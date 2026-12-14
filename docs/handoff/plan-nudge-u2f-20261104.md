@@ -190,3 +190,54 @@
   - plan 이 코드로 본 것: 하네스 아침 questSnapshotOf 한 번 더(pantryKeepStatus → pantryLotsOf)는 곳간 목록을 앞에서 덜어 총액에 맞출 뿐이다. 다음 부름도 같은 결과를 내므로 갈림 까닭으로 안 본다(코드 위 · 판 못 잼).
 - 남은 것: growth 앞뒤 수를 명세 기대와 댄다(투룸 범용 93 → 0 · nudgeBack 388 → 빈 칩 날만 · GH 제 줄 다음 날 66 → 22).
   - core 14판의 «원룸 Worry 29 → 1»은 plan 셈이 못 본 판(lazy 꼴)이 섞였다. growth 판에서 빠진 까닭(제 줄 날 · 칩 ≠ 임자 · 열린 날 모름)을 갈라 본다.
+
+---
+
+## growth 앞뒤 대조 (12-15 · growth ac9afe40 · 8aa170ce → 51ebf8f4 · byeot-plan-verify)
+
+- 규칙 어긋남 0. 뒤 판 네 벌(V1 14 · GH 22 · H0 22 · JGH 44)에서 ㉯ · ㉰ · ㉱ 가 모두 0 이다. 수는 docs/handoff/growth-u2f-nudge.json 에서 읽었다.
+- 줄마다(기대 → growth)
+  - ③ 투룸 범용 줄 93 → 0: JGH 93 → 0 · V1 11 → 0. 맞음.
+  - ③ 투룸 nudgeBack 388 → 빈 칩 날만: JGH 388 → 52 이고 52번 모두 화면 칩이 빈 날이다. V1 20 → 0. 맞음.
+  - ㉮ 투룸 이사 이튿날(446) 걱정 0: V1 3 → 0 · JGH 6 → 0. 맞음.
+  - ㉯ 범용 줄 날 화면 칩 ≠ 임자: V1 24 · GH 24 · H0 22 · JGH 141 → 모두 0. «임자가 그날 아침 끝난 날»은 앞 판에도 0 이다.
+  - ㉰ 걱정은 칩에 7일 넘게: 뒤 판 걱정 V1 1 · GH 3 · H0 7 · JGH 0 이고 가장 짧은 잇달음이 8일이다. 맞음.
+  - ㉱ 쌓는 줄 범용 0 · 고른 줄 걱정 V1 11 · JGH 93 → 0. 맞음.
+    - 고른 줄(pp_hold_pink · al_plant_corm)의 권함 · 물음은 뒤 판에서 0번 섰다. 고른 줄은 fresh0(열린 날 · 이튿날 88 판-날)로만 화면을 쥐었고, 그날 칩 줄은 oneroom_home_fund(쌓는 줄)다. ① 덧(fresh0 날 범용 셋이 쉼)대로다.
+  - ㉲ GH 제 줄 다음 날 범용 줄 66 → 23. plan 기대 22 는 plan 셈이 틀렸다(아래 고침 ㉠).
+- 남은 «제 줄 다음 날» 짝은 모두 권함 칸(1~3일) 제 줄 → 이튿날(4일째) 범용 물음이다. ④ 는 같은 칸만 막으므로 명세대로다.
+  - GH: nudgeSiruComing → 물음(siru5_cycle5) 22 · nudgeVarieOffer → 물음(varie_bright) 1.
+  - V1: nudgeSiruComing → 물음 12 · nudgeSiruOffer → 물음 2 · nudgeSiruBag → 물음(siru16) 2. H0: nudgeSiruComing → 물음 22. JGH: nudgeSiruComing → 물음 44 · nudgeVarieOffer → 물음 4.
+  - 같은 칸 짝(Push → 걱정 · VarieOffer → 권함 · VarieWait → 걱정 · RecutPush → 걱정)은 네 판 모두 0 이다.
+  - 제 줄의 칸은 51ebf8f4 dialogue.js 4253~4274 에서 읽었다. Offer 짝 · nudgeSiruBag · nudgeSiruComing 은 모두 days 1~3 이다.
+- 원룸 범용 셋이 늘어난 것(GH 15 → 23 · JGH 0 → 20)
+  - 임자는 앞뒤 같고(oneroom_unpack · oneroom_root_bright) 칩 = 임자다.
+  - 앞 판에서는 반지하 «nudgeVarieOffer → 이튿날 범용 권함»이 범용 gap 30 을 먼저 썼다. ④ 로 그 줄이 빠지자 원룸 권함이 선다.
+  - 권함 «할 일에 적힌 거, 해 보면 알 거야.»는 칩 1~3일째에 서므로 참이다.
+- 앞 대조의 남은 것 «원룸 Worry 29 → 1»(core V1)
+  - 뒤 1 은 칩에 8일 넘게 잇달아 선 날이라 참이다.
+  - 빠진 28 중 8 은 nudgeRecutPush → 이튿날 걱정(oneroom_recut · ④ 같은 칸)이다.
+  - 나머지 20 의 갈래(칩 ≠ 임자 · 칩 날수 7 못 됨)는 growth json 에 방별로 없다. 기록(byeot-pin-u2f-b-8aa170ce/runs/V1_tr)은 Temp 가 쓸려 비었다.
+  - 뒤 판 걱정이 모두 참이고 글 · 값에 걸린 것이 없다. 다시 돌리지 않고 닫는다.
+
+### plan 고침
+
+- ㉠ ㉲ 기대 «66 → 22»는 «66 → 23»이었다.
+  - plan 은 66 을 넷(22 · 22 · 13 · 8 = 65)으로만 갈랐다. 남은 하나는 nudgeVarieOffer → 이튿날 범용 물음(GH 앞 판에 이미 1)이다.
+  - 칸이 달라 ④ 뒤에도 남는다. 넷을 더해 66 과 맞춰 보지 않고 기대를 적은 탓이다.
+- ㉡ «바꾸지 않는 것 — 판 값(지갑 · 날 · 갈래)은 그대로다»는 거짓이었다.
+  - D98 ㉮(51ebf8f4 game.html 15434 · probe_branches 382)는 nudgeSiruPush 가 선 날 반지하 사건 카드를 내일로 민다.
+  - U2-f 로 nudgeSiruPush 가 덜 선다(미룸 GH 16 → 4 · JGH 32 → 8). 그래서 카드 날 차례가 당겨진다.
+  - 하네스 손(V1 · H0): 끝 지갑 · 이사 · 끝 날은 같다. 반지하 Day 37~81 의 중간 지갑만 2,500~5,000원 갈렸다가 돌아온다.
+  - 게임 손: 씨앗 8 여섯 판이 Day 46 카드(parcel → cat2)에서 갈린다. humanQ 8 내 집 323 → 440 · guide 8 끝 지갑 −8,000원 · 진로 넷 씨앗 8 끝 지갑 −8,300 ~ +603,410원.
+  - 보인 카드 묶음 · 카드 돈 합은 모든 판에서 같다.
+  - plan 이 못 본 까닭: 독촉 줄 id 를 읽는 곳이 대사 밖에도 있다. 명세를 쓸 때 `ids.includes('nudge` 꼴을 grep 하지 않았다.
+- ㉡ 가름(총괄 몫 · plan 추천)
+  - 후보: 그대로 둔다 · D98 ㉮ 미룸을 독촉 줄 대신 다른 조건(예: siru8 이 칩에 7일 넘게 선 날)에 묶는다(규칙이 바뀌고 판 값이 또 바뀐다).
+  - 고른 것(추천): 그대로 둔다.
+  - 까닭
+    - 카드 묶음 · 돈 합은 같고 날 차례만 바뀐다.
+    - 하루 밀림이 내 집 날을 크게 흔드는 것은 장비 재기에서 본 결(growth-equip-sensitivity · −143 ~ +107일)과 같다.
+    - 미룸의 뜻은 «재촉 말이 선 날 카드가 그 말을 덮지 않게»다. 말이 덜 서면 덜 미루는 것이 뜻에 맞다.
+  - 참인 조건: 시루 재촉(nudgeSiruPush)이 선 날 그날 카드가 서지 않는다.
+  - 잴 차례: 없음(growth ac9afe40 이 잼).
