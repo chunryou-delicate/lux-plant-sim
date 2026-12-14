@@ -394,9 +394,9 @@
 - 하루 한 줄 고르는 차례: 이사 · 내 집 > 사건 카드 > 무늬 드러남(F1) > 첫 기록(C) > 새 잎 > 거둠 > 날씨.
 - 엔진이 이미 아는 것
   - 사건 카드: events_banjiha.js BJ_KEYS(아홉) · 원룸 · 진로 사건.
-  - 새 잎 · 무늬: F1 · 단계 줄(leaf_wait) · varieSeen · varieHalfMoon.
-  - 거둠: turn.cropNow.harvestTotal(dialogue.js 4350).
-  - 날씨: src/engine/weather.js §weatherOf(day) — 날짜가 씨앗이라 늘 같은 답이다.
+  - 새 잎 · 무늬: F1 §revealUnfurl(S.unfurl · S.album) · 단계 turn.plants[].growthPhase.phaseId(plant_grow §phaseAt). varieSeen · varieHalfMoon 장면은 튜토 모그루 프롤로그에만 선다(12-15).
+  - 거둠: turn.cropNow.harvestTotal(loop.js 904 · 콩나물 시루 harvestCount 합).
+  - 날씨: io.light.skyFor(S.day, S.sim).weather(light_adapter.js 197 · clear · cloudy · rain). 반지하는 novice 라 맑음 · 여름 고정이고 원룸부터 굴린다. weatherOf(day) 를 바로 부르면 yearDay0 · 씨앗이 빠진다(12-15).
 - 새로 세야 하는 것
   - 세이브 칸 `S.diary = [{d, k, a}]`: 글이 아니라 열쇠로 적는다(한 줄 약 15바이트 · 1,000일이면 약 15KB).
   - 열쇠 → 글 표(dialogue.js 꼴 · 아래 «F2 글 표»).
@@ -410,52 +410,66 @@
 #### F2 글 표 (11-03 · 총괄 청 · core 가 짓기 시작할 때 쓸 것)
 
 - 꼴: 한 줄은 자취 말투 «~다»로 끝난다. 쪽 머리 «Day {n} · {철}»은 화면 글이다(몬이 말이 아님).
+  - {철}은 [나] 창 «오늘» 줄과 같은 SEASON_KO[seasonAt(ts, d)](game.html 5581)다. skyFor 의 season 은 반지하(novice)에서 여름 고정이라 쓰지 않는다. 쓰면 위 띠가 «가을»인 날 쪽 머리가 «여름»이 된다(12-15).
 - 고르는 차례는 표 위에서 아래로다. 같은 무리 안에서 둘이면 표에서 위의 것을 쓴다.
+  - 예외(12-15): 1 무리는 그날 선 것을 표 차례대로 다 적는다. 엔딩 뒤 진로를 고를 때까지 날이 잠겨(game.html §endingLockedNow) `home:buy` · `move:home` · 첫 `career:*` 가 늘 한 날이다. 위 것만 쓰면 뒤 둘은 한 번도 안 선다.
 - `{그루}`는 §potNameKo(이름을 붙였으면 그 이름)다. 조사는 josa.js 로 붙인다(`{을/를}` · `{이/가}`).
 - 모든 줄은 «그날 그 일이 실제로 일어났을 때만» 선다. 그것이 참인 조건이다.
 
 | 차례 | 열쇠 | 그날 일어난 일(엔진) | 글 |
 |---|---|---|---|
-| 1 | `move:oneroom` | 원룸으로 이사한 날(tutorial.movedOut 이 선 날) | 반지하를 나와 원룸으로 이사했다. |
-| 1 | `home:buy` | 집을 계약한 날(story.ending.doneOnDay) | 집을 계약했다. |
-| 1 | `move:home` | 산 집으로 옮긴 날(story.homeOnDay) | 내 집으로 이사했다. |
-| 1 | `career:shop` · `career:care` · `career:breed` | 진로를 고른 날 | 가게를 열었다. · 돌봄 일을 시작했다. · 육종을 시작했다. |
-| 1 | `career_end:shop` · `care` · `breed` | 끝맺음 날(game.html shopEndSub 와 같은 조건) | 단골이 서른이 됐다. · 살린 화분이 서른이 됐다. · 이름 붙인 품종이 셋이 됐다. |
+| 1 | `move:oneroom` | 원룸으로 이사한 날(story.movedInOnDay · oneroom.js 252 — tutorial.movedOut 은 참 · 거짓뿐이라 날이 없다) | 반지하를 나와 원룸으로 이사했다. |
+| 1 | `home:buy` | 집을 계약한 날(story.ending.doneOnDay · ending.js §finishEnding) | 집을 계약했다. |
+| 1 | `move:home` | 산 집으로 옮긴 날(story.homeOnDay · oneroom.js §moveIntoOwnedHome) | 내 집으로 이사했다. |
+| 1 | `career:shop` · `career:care` · `career:breed` | 진로를 고른 날(story.job.since — 처음은 job_shop · job_care · job_breed §start*Job, 바꾼 날은 job_switch §switchJob) | 가게를 열었다. · 돌봄 일을 시작했다. · 육종을 시작했다. |
+| 1 | `career_end:shop` · `care` · `breed` | 문턱에 닿은 날(jobShop.milestones[30] · jobCare.milestones[30] · jobBreed.milestones[3]). 끝맺음 카드 날(story.jobs[id].endedOn)은 그 이튿날 아침이고, shopEndSub 는 조건이 아니라 카드 부제(JOB_GOAL_KO)다 | 단골이 서른이 됐다. · 살린 화분이 서른이 됐다. · 이름 붙인 품종이 셋이 됐다. |
 | 2 | `ev:cat1:a` · `ev:cat1:b` | 사건 카드 cat1 · 고른 단추 | 창밖 고양이에게 멸치를 조금 줬다. · 창밖 고양이를 가만히 봤다. |
 | 2 | `ev:cat2:a` · `ev:cat2:b` | cat2 | 그 고양이가 또 왔다. 멸치를 줬다. · 그 고양이가 또 왔다. 가만히 봤다. |
 | 2 | `ev:cat3` | cat3 | 고양이가 창 앞 햇볕에 길게 누워 있었다. |
-| 2 | `ev:parcel:a` · `ev:parcel:b` | parcel | 윗집 택배를 올려다 드렸다. · 윗집 택배에 쪽지를 붙였다. |
+| 2 | `ev:parcel:a` · `ev:parcel:b` | parcel | 윗집 택배를 올려다 드렸다. · 윗집 택배가 잘못 와서 문에 쪽지를 붙였다. |
 | 2 | `ev:truck:a` · `ev:truck:b` | truck | 창 앞에 트럭이 섰다. 빛 분포를 켜 봤다. · 창 앞에 트럭이 섰다. |
 | 2 | `ev:grandma` | grandma | 윗집 할머니가 콩나물은 어둡게 키워야 하얗다고 하셨다. |
 | 2 | `ev:kids1:a` · `ev:kids1:b` | kids1 | 등굣길 아이들에게 손을 흔들었다. · 등굣길 아이들이 창 앞에 앉았다 갔다. |
 | 2 | `ev:kids2` | kids2 | 그 아이들이 또 와서 인사했다. |
 | 2 | `ev:chuseok:a` · `ev:chuseok:b` | chuseok | 윗집 할머니가 추석 음식을 갖다주신다고 했다. · 윗집 할머니의 추석 음식을 사양했다. |
-| 2 | `ev:kimchi` | 뒷일 배너 kimchi 가 선 날 | 윗집 할머니가 김치를 주셨다. |
-| 2 | `ev:side_dish` | 뒷일 배너 side_dish 가 선 날(두 번) | 할머니가 준 추석 음식을 먹었다. |
-| 2 | `ev:neighbor_order` | 반찬가게 사건 날 | 반찬가게 사장님이 오늘 거둔 걸 사 가셨다. |
-| 3 | `leaf:open` | F1 💠 를 눌러 펼친 날 | {그루} {n}번째 잎을 펼쳐 봤다. {등급}이다. |
-| 3 | `leaf:shown` | 무늬가 저절로 드러난 날(F1 끔 · 다음 날 아침 저절로 · 프롤로그) | {그루} {n}번째 잎의 무늬가 드러났다. {등급}이다. |
-| 3 | (덧) `leaf:*` 의 첫 꼴 | S.album 에 처음 든 꼴 | 위 줄 뒤에 «처음 보는 무늬다.»를 붙인다 |
-| 4 | `first:harvest` | 처음 거둔 날 | 처음으로 콩나물을 거뒀다. |
-| 4 | `first:spear` | ts.learned.spear 가 선 날 | 몬스테라에 처음 새순이 올라왔다. |
-| 4 | `first:varie` | 무늬 잎을 처음 본 날(varieSeen) | 처음으로 무늬 잎을 봤다. |
-| 4 | `first:halfmoon` | 하프문이 처음 드러난 날 | 처음으로 하프문 잎이 나왔다. |
-| 4 | `first:root` | 삽수가 처음 뿌리를 낸 날 | 삽수가 처음 뿌리를 내렸다. |
-| 4 | `first:sale` | 식물(삽수 · 화분)이 처음 팔린 날 | 처음으로 식물이 팔렸다. |
-| 4 | `first:double` | 쌍혹이 처음 난 날 | 몬스테라에 처음 쌍혹이 났다. |
-| 4 | `count:harvest30` | 거둔 수(turn.cropNow.harvestTotal · 콩나물 시루 거둔 횟수 합)가 30 이 된 날 | 콩나물을 서른 번 거뒀다. |
-| 4 | `first:delivery` · `first:care_return` · `first:breed_name` | 진로 첫 납품 · 첫 돌려줌 · 첫 품종 이름 | 처음으로 주문을 납품했다. · 처음으로 맡은 화분을 돌려줬다. · 처음으로 품종 이름을 지었다. |
+| 2 | `ev:kimchi` | 뒷일 bj_followup(key kimchi)이 선 날 — parcel a 이튿날 아침(events_banjiha §stepBanjihaEvents ①) | 윗집 할머니가 김치를 주셨다. |
+| 2 | `ev:side_dish` | 뒷일 bj_followup(key side_dish)이 선 날 — chuseok a 뒤 이틀 · 사흘(두 번) | 할머니가 준 추석 음식을 먹었다. |
+| 2 | `ev:neighbor_order` | 사건 neighbor_order 가 선 날(loop.js §neighborOrderStep — 수확 길 · Day 110 결산 길 둘 다) | 아랫길 반찬가게 사장님이 우리 채소를 사 가셨다. |
+| 3 | `leaf:open` | F1 💠 를 눌러 펼친 날(§revealUnfurl tap) · 무늬 등급(varie: true)만 | {그루} {n}번째 잎을 펼쳐 봤다. {등급}이다. |
+| 3 | `leaf:shown` | 무늬가 저절로 드러난 날(다음 날 아침 §flushUnfurl · 펼치기 끔 · 프롤로그 — 끔 · 프롤로그는 §assignPotLeafGrades 곧장 배너 길) · 무늬 등급만 | {그루} {n}번째 잎의 무늬가 드러났다. {등급}이다. |
+| 3 | (덧) `leaf:*` 의 첫 꼴 | S.album 에 처음 든 꼴(§unfurlAlbumNote 가 참 · 꼴 카드 id 로 셈) | 위 줄 뒤에 «처음 보는 무늬다.»를 붙인다 |
+| 4 | `first:harvest` | 콩나물을 처음 거둔 날(turn.cropNow.harvestTotal 이 처음 1 이상 — ts.learned.harvest 는 작물을 안 가린다) | 처음으로 콩나물을 거뒀다. |
+| 4 | `first:spear` | ts.learned.spear 가 선 날(tutorial.js 884 · ev.spearFurled) | 몬스테라에 처음 새순이 올라왔다. |
+| 4 | `first:root` | 삽수가 처음 뿌리를 낸 날(사건 cutting_rooted · propagation.js 2063) | 삽수가 처음 뿌리를 내렸다. |
+| 4 | `first:sale` | 식물이 처음 팔린 날 — 중고 거래 plant_sold · cutting_sold(shop.js §dealListing) · 새 종 [💰 팔기](game.html §sellSpeciesNow · 사건 id 없음) 셋 다 센다 | 처음으로 식물이 팔렸다. |
+| 4 | `count:harvest30` | 거둔 수(turn.cropNow.harvestTotal · loop.js 904 · 콩나물 시루 거둔 횟수 합)가 30 이 된 날 | 콩나물을 서른 번 거뒀다. |
+| 4 | `first:delivery` · `first:care_return` · `first:breed_name` | 첫 order_done(job_shop.js 593) · 첫 care_return(job_care.js 277) · 첫 breed_register(job_breed.js 274) | 처음으로 주문을 납품했다. · 처음으로 맡은 화분을 돌려줬다. · 처음으로 품종 이름을 지었다. |
 | 5 | `bday:pot` · `bday:cut` | F3 생일(이름 붙인 그루만) | 오늘은 {이름} 생일이다. 온 지 {n}년. · 오늘은 {이름} 생일이다. 자른 지 {n}년. |
 | 5 | `day100:pot` · `day100:cut` | 온 날 · 자른 날 뒤 100일(이름 붙인 그루만) | 오늘은 {이름} 백일이다. |
-| 6 | `species:arrive` | 새 종을 들인 날 | {종}{을/를} 들였다. |
-| 6 | `phase:spear_opening` | 그 그루 단계가 spear_opening 이 된 날 | {그루} 새순이 펴지기 시작했다. |
+| 6 | `species:arrive` | 새 종을 들인 날(새 종 그루 origin shop · trade 의 gotDay — 맡은 그루 care · 자른 윗부분 cut · 심은 구근 corm 은 안 셈) | {종}{을/를} 들였다. |
+| 6 | `phase:spear_opening` | 몬스테라 그루의 turn.plants[].growthPhase.phaseId(plant_grow §phaseAt · 가장 새 잎)가 spear_opening 이 된 날 | {그루} 새순이 펴지기 시작했다. |
 | 6 | `phase:leaf_mature` | leaf_mature 가 된 날 | {그루} 잎 하나가 다 자랐다. |
 | 6 | `phase:axis_rising` | axis_rising 이 된 날 | {그루}에 새 줄기가 올라오기 시작했다. |
-| 7 | `sale:cutting` · `sale:pot` | 삽수 · 화분이 팔린 날(첫 판매 날은 4가 이긴다) | 삽수가 팔렸다. · 몬스테라 화분이 팔렸다. |
-| 7 | `sell_crop` | 남는 채소를 판 날 | 남는 채소를 팔았다. |
+| 7 | `sale:cutting` · `sale:pot` | cutting_sold · plant_sold 가 선 날(첫 판매 날은 4가 이긴다) | 삽수가 팔렸다. · 몬스테라 화분이 팔렸다. |
+| 7 | `sell_crop` | 남는 채소를 판 날(crop_surplus_sold · pantry_crop_sold — state.js §sellCropSurplus · §sellPantryCrop) | 남는 채소를 팔았다. |
 | 8 | `harvest:{작물}` | 거둔 날(작물이 여럿이면 처음 거둔 것) | {작물}{을/를} 거뒀다. |
 | 9 | `sky:clear` · `sky:cloudy` · `sky:rain` | **원룸부터만** · io.light.skyFor(S.day, S.sim) 의 그날 날씨 | 하루 종일 맑았다. · 하루 종일 흐렸다. · 비가 왔다. |
 | 9 | `quiet:a` · `quiet:b` | 반지하에서 위 아무것도 없는 날(짝수 날 a · 홀수 날 b) | 별일 없는 하루였다. · 조용히 지나간 하루였다. |
+
+- [12-15 엔진 대조 · HEAD 959d92f5 코드 · 총괄 청 ②] 표의 «그날 일어난 일(엔진)» 칸을 지금 코드와 줄마다 댔다. 고친 줄은 위 표에 넣었다. core 몫 정리는 plan-to-core-f2-20261215.md 다.
+  - 있음 · 이름 같음: BJ_KEYS 아홉(cat1 · parcel · truck · grandma · kids1 · chuseok · cat2 · cat3 · kids2) · 단추 수(bjChoicesOf — 둘: cat1 · cat2 · parcel · truck · kids1 · chuseok / 하나: cat3 · grandma · kids2) · story.homeOnDay · story.ending.doneOnDay · ts.learned.spear · S.album · harvestTotal · 단계 열쇠 셋 · skyFor · potNameKo · josa.js.
+  - 이름 · 자리가 달라 고친 칸: move:oneroom(movedOut 은 날이 없음) · career_end(shopEndSub 는 부제 글) · kimchi · side_dish(bj_followup) · leaf:* · first:harvest · first:sale(새 종 팔기 셈) · 진로 첫 일 셋(사건 id).
+  - 걷은 줄 셋(글 0줄 더함)
+    - `first:varie` · `first:halfmoon`: 첫 드러남 날에 같은 드러남의 `leaf:*`(3)가 늘 이겨 한 번도 안 선다. varieSeen · varieHalfMoon 장면은 튜토 모그루 프롤로그에만 선다(game.html 4033 · 4034). 처음 본 날은 `leaf:*` 뒤 «처음 보는 무늬다.»(S.album)가 말한다.
+    - `first:double`: 쌍혹을 알리는 사건 · 칸이 엔진에 없다(growth_adapter 의 twins 는 잎 지우기용). «쌍혹» 낱말이 게임 화면에 한 번도 안 서서, 일기에서 처음 보는 낱말이 된다.
+  - 고르는 차례 고침 둘: 1 무리 예외(위 머리) · 쪽 머리 {철}은 seasonAt(위 머리).
+  - 글 고침 둘(총괄 «글 0» 밖 · 거짓 줄이라 고침)
+    - `ev:parcel:b`: 카드 단추는 «문에 쪽지를 붙인다»다. 옛 글 «윗집 택배에 쪽지를 붙였다.»는 쪽지 자리가 틀렸다. 새 글은 카드 글(«잘못 와 있다») · 단추(«문에 쪽지»)만 옮겼다(24자).
+    - `ev:neighbor_order`: Day 110 결산 길은 «가장 최근에» 거둔 것을 가져간다(loop.js §neighborOrderStep · plan §17 에서 배너를 고친 자리). 옛 글 «오늘 거둔 걸»은 그 길에서 거짓이다. 새 글은 게임 대사 neighborOrder 첫 줄 그대로다(27자).
+  - 무늬 등급만인 까닭: 💠 · 펼침 줄에는 무지 잎도 든다(game.html §assignPotLeafGrades 길 · 거름 없음). 무지 잎에 «무늬가 드러났다»는 거짓이다. 무늬 등급(산반 · 하프문 · 풀문)은 모두 받침으로 끝나 «{등급}이다»가 늘 맞다.
+  - 고아 캐논: 표 안 grep 고아|엄마|집에 전화 0. 새 글 둘에도 없다.
+  - 참인 조건: 위 «모든 줄은 그날 그 일이 실제로 일어났을 때만»에 더해, 걷은 줄 셋은 안 선다.
+  - 잴 차례(위 ㉮~㉱에 더함): ㉲ 엔딩 날 쪽에 home:buy · move:home · career 세 줄이 차례대로 선다. ㉳ 반지하 Day 45 넘은 날 쪽 머리 철이 위 띠(tutSeason)와 같다. ㉴ 무지 잎을 펼친 날 leaf:* 줄이 없다. ㉵ Day 110 결산 길 반찬가게 날에 새 글이 선다. ㉶ 새 종을 먼저 판 판에서 뒤 삽수 판매 날 «처음으로 식물이 팔렸다»가 안 선다.
 
 - 참인 조건 · 지킬 것
   - 반지하 빛은 «맑음 · 여름 고정»이다(dialogue.js EVENT_CARDS 머리말 ⛔). 그래서 반지하에서는 날씨 줄을 안 쓴다. 원룸부터는 skyFor 의 날씨가 빛 셈에 들어가므로 참이다(game-season-is-skyfor · seasonOf 를 쓰지 않는다).
