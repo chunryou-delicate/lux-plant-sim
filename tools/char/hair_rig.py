@@ -25,6 +25,12 @@
   3) 머리 섬(머리색 면이 ISLAND_FR 넘는 UV 섬) 면의 UV 를 텍스처 안 넓은 단색 머리 자리 한 점으로 옮긴다
      ⇒ 번짐 줄이 사라진다. 옷 여섯 벌 그림에서도 그 자리가 머리색인 점만 고른다.
   4) 앞 옆머리 끝이 안으로 굽은 것(뿔 꼴) — straighten_locks: 늘어진 앞 가닥의 아래 정점을 위쪽 결 따라 편다.
+  5) (12-16 넷째) seam_fix — 가닥 무게가 머리 면 정점에만 가서 같은 정점을 쓰는 머리 밖 면이 늘어나던 것(잠든 사진 «검은 마름모»):
+     머리 속 살색 조각(몸과 안 이어진 작은 덩이)은 가닥 무게로 · 몸(얼굴 · 목) 경계는 원래 무게에서 SEAM_TAPER 동안 섞는다. 깃발 --no-seam
+  6) (12-16 넷째) ease_snap — idle 1.37~1.57초 고개 휙 돌림(얼굴 한 칸 10.5cm)을 neck·Head 시간 휨으로 편다(지나는 자세 · 창 끝 · 길이 그대로).
+     깃발 --no-ease · --ease-idle=a,b,σ,끝섞기
+  7) (12-16 넷째) despike — 중력 굽기 키가 한 칸 SNAP_DEG 넘게 뒤집히는 자리(inspect B 88°)를 앞뒤 SNAP_PAD 초 slerp 로. 깃발 --no-despike
+     ⇒ --no-seam --no-ease --no-despike 면 r7(a172ec40)과 바이트까지 같다.
 
 ■ 관문
   ① 바인드(클립 없음)에서 새 무게로 푼 정점 = 원래 정점(1e-5 m)
@@ -63,6 +69,8 @@ SPLIT = 0.6           # 1마디 몫
 HAIR_RGB = np.array([92.0, 74.0, 76.0])
 ISLAND_FR = 0.8
 GATE_IDLE_CM = 1.5
+PATCH_MAX = 200       # 머리 속 살색 조각 — 머리 밖 면 덩이가 이 면 수 이하이고 머리뼈 정점과 이어지면 머리로 친다(seam_fix)
+SEAM_TAPER = 0.03     # 몸(얼굴 · 목) 경계에서 가닥 무게를 0 → 1 로 늘리는 거리(m · 이음 따라)
 
 
 def norm(v):
@@ -178,6 +186,76 @@ def lean_clip(js, bn, rig, name, deg, counter):
     f0 = rot_of(W0[rig.byname['Head']]) @ np.array([0, 0, 1.0]); f1 = rot_of(W1[rig.byname['Head']]) @ np.array([0, 0, 1.0])
     print('■ %s 기대기 %.1f° · 목 되돌림 %.2f — 끝 자세 Head 뼈 옮김 (%+.3f, %+.3f, %+.3f) m · 얼굴 방향 차 %.1f°' % (
         name, deg, counter, *(h1 - h0), np.degrees(np.arccos(np.clip(f0 @ f1, -1, 1)))))
+
+
+EASE_IDLE = (1.25, 2.55, 0.20, 0.10)   # idle 고개 휙 돌림 펴기: 창 a~b 초(고개가 거의 멈춘 두 자리) · 빠르기 흐림 σ · 창 끝 섞기 폭(초)
+
+
+def _samp(T, V, t, rot):
+    if t <= T[0]:
+        return V[0].copy()
+    if t >= T[-1]:
+        return V[-1].copy()
+    k = int(np.searchsorted(T, t) - 1); a = (t - T[k]) / max(1e-9, T[k + 1] - T[k])
+    v0, v1 = V[k], V[k + 1].copy()
+    if rot and np.dot(v0, v1) < 0:
+        v1 = -v1
+    v = v0 * (1 - a) + v1 * a
+    return v / np.linalg.norm(v) if rot else v
+
+
+def ease_snap(js, bn, rig, name, nodes, a, b, sig, ramp):
+    """총괄 12-16 «idle 1.40~1.50초 고개가 한 칸에 7~11cm 튐 — 0.3~0.5초에 걸쳐 펴라 · 처음과 끝 · 길이 그대로».
+    재 보니 neck·Head 지역 회전이 1.27초(왼쪽 끝 · 거의 멈춤)에서 1.37~1.57초에 한 칸 20° 까지 휙 돌고 6° 로 떨어진다(골반은 그대로).
+    ⇒ 고개가 지나는 자세들은 그대로 두고 «빠르기»만 편다 — 창 [a, b](고개가 거의 멈춘 두 자리) 안에서
+       neck·Head 합친 회전의 각속도 v 를 σ 로 흐린 것과 섞어(창 끝 ramp 동안은 원래 그대로) 새 빠르기 u 를 만들고,
+       창 안 합(∫u = ∫v)을 맞춰 시간 휨 w = Cv⁻¹(Cu) 를 얻는다 ⇒ w(a)=a · w(b)=b · 창 밖 키 · 클립 길이 그대로.
+       새 키(창 안) = 옛 트랙을 w(t) 에서 읽은 값. 다른 뼈(몸 · 다리)는 안 건드린다 ⇒ 발 미끄러짐 없음."""
+    from scipy.ndimage import gaussian_filter1d
+    an = next((x for x in js['animations'] if x['name'] == name), None)
+    if an is None:
+        return
+    ids = [rig.byname[n] for n in nodes]
+    chs = [c for c in an['channels'] if c['target']['node'] in ids and c['target']['path'] in ('rotation', 'translation')]
+    data = {}
+    for c in chs:
+        s = an['samplers'][c['sampler']]
+        data[(c['target']['node'], c['target']['path'])] = (acc_array(js, bn, s['input']).ravel().astype(np.float64),
+                                                          acc_array(js, bn, s['output']).astype(np.float64), c)
+    dt = 1.0 / 240
+    tg = np.arange(a, b + dt * 0.5, dt)
+
+    def comp(t):
+        R = np.eye(3)
+        for i in ids:
+            T, V, _ = data[(i, 'rotation')]
+            R = R @ quat_to_mat(_samp(T, V, t, True))
+        return R
+    Rs = [comp(t) for t in tg]
+    v = np.array([np.arccos(np.clip((np.trace(Rs[k].T @ Rs[k + 1]) - 1) / 2, -1, 1)) for k in range(len(tg) - 1)]) / dt
+    v = np.r_[v, v[-1]]
+    ub = gaussian_filter1d(v, sig / dt, mode='nearest')
+    r = smooth(a, a + ramp, tg) * (1 - smooth(b - ramp, b, tg))
+    kf = np.trapezoid(r * v, tg) / max(1e-12, np.trapezoid(r * ub, tg))
+    u = (1 - r) * v + r * kf * ub
+    Cv = np.r_[0, np.cumsum((v[1:] + v[:-1]) / 2 * dt)] + 1e-9 * (tg - a)
+    Cu = np.r_[0, np.cumsum((u[1:] + u[:-1]) / 2 * dt)]
+    Cu *= Cv[-1] / Cu[-1]
+    warp = lambda t: float(np.interp(np.interp(t, tg, Cu), Cv, tg))
+    before = np.degrees(v.max() / 30)
+    for (node, path), (T, V, c) in data.items():
+        Vn = V.copy()
+        for k, t in enumerate(T):
+            if a < t < b:
+                Vn[k] = _samp(T, V, warp(t), path == 'rotation')
+        if path == 'rotation':
+            for k in range(1, len(Vn)):
+                if np.dot(Vn[k], Vn[k - 1]) < 0:
+                    Vn[k] = -Vn[k]
+        an['samplers'][c['sampler']]['output'] = add_acc(js, bn, Vn.astype(np.float32), 'VEC4' if path == 'rotation' else 'VEC3')
+    rig._ch = {}
+    print('■ %s 고개 빠르기 펴기 %.2f~%.2fs σ %.2fs — neck·Head 합친 회전 1/30초당 최대 %.1f° → %.1f°' % (
+        name, a, b, sig, before, np.degrees(u.max() / 30)))
 
 
 class Rig:
@@ -511,6 +589,122 @@ def add_backing_prim(js, bn, mesh, add):
     print('■ 받침막 프리미티브 · 감김 뒤집은 면 %d/%d' % (flip.sum(), len(Fp)))
 
 
+def seam_fix(P, F, hair_f, headw, sel, g, ylim):
+    """12-16 넷째 판 (총괄 «잠든 사진 왼쪽 머리끝 옆 새까만 마름모 · 다른 상태에도 있나»).
+    재 보니 가닥 무게가 «머리 면»의 정점에만 갔다 ⇒ 같은 정점을 쓰는 머리 밖 면 134개가 꼭짓점 일부만 가닥을 따라가
+    누우면(sleep) 8~78배로 늘어났다(원본 hero2 는 머리 통째로 Head 라 안 늘어남). 둘이다.
+      ① 머리 속 살색 조각 — 몸과 이어지지 않은 작은 덩이(옆 뒤 좌우 면 31 · 26 · 앞 가닥 속 22 …). 잠옷 그림은 그 자리가
+         새까맣다(= 마름모) ⇒ 조각 정점도 같은 식의 가닥 무게로 — 둘레 가닥과 같이 움직여 안 늘어난다.
+      ② 몸(얼굴 · 목) 큰 덩이 경계 — 경계 정점은 원래 무게 그대로 · 머리 쪽으로 SEAM_TAPER 동안 가닥 무게 몫을 0 → 1.
+    돌려주는 것: 새 sel · 정점마다 가닥 무게 몫 t(0..1) · 보고 dict."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components, dijkstra
+    ng = int(g.max()) + 1
+    non = np.where(~hair_f)[0]
+    n = len(non)
+    fg = g[F[non]]
+    adj = coo_matrix((np.ones(3 * n), (np.repeat(np.arange(n), 3), n + fg.ravel())), shape=(n + ng, n + ng))
+    nc, lab = connected_components(adj, directed=False)
+    flab = lab[:n]
+    sz = np.bincount(flab, minlength=nc)
+    selg = np.zeros(ng, bool); selg[g[sel]] = True
+    touch = np.zeros(nc, bool); np.logical_or.at(touch, flab, selg[fg].any(1))
+    headok = np.ones(nc, bool); np.logical_and.at(headok, flab, (headw[F[non]] >= 0.6).all(1))
+    patch_c = (sz <= PATCH_MAX) & touch & headok
+    pf = non[patch_c[flab]]
+    addg = np.zeros(ng, bool); addg[g[F[pf].ravel()]] = True
+    sel2 = (sel | addg[g]) & ylim
+    body = non[~patch_c[flab]]
+    pin_g = np.zeros(ng, bool); pin_g[g[F[body]].ravel()] = True
+    pinned = sel2 & pin_g[g]
+    # 이음 따라 거리 — 같은 자리 정점(무리)을 한 마디로
+    e = np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]])
+    ga, gb = np.minimum(g[e[:, 0]], g[e[:, 1]]), np.maximum(g[e[:, 0]], g[e[:, 1]])
+    keep = ga != gb
+    key, first = np.unique(ga[keep] * ng + gb[keep], return_index=True)
+    ea, eb = ga[keep][first], gb[keep][first]
+    w = np.linalg.norm(P[e[keep][first, 0]] - P[e[keep][first, 1]], axis=1)
+    Gm = coo_matrix((np.r_[w, w], (np.r_[ea, eb], np.r_[eb, ea])), shape=(ng, ng)).tocsr()
+    src = np.unique(g[pinned])
+    d = np.full(ng, np.inf)
+    if len(src):
+        d = dijkstra(Gm, directed=False, indices=src, limit=SEAM_TAPER * 1.5, min_only=True)
+    dv = d[g]
+    t = np.where(np.isfinite(dv), smooth(0.0, SEAM_TAPER, np.where(np.isfinite(dv), dv, SEAM_TAPER)), 1.0)
+    rep = {'patchComps': int(patch_c.sum()), 'patchFaces': int(len(pf)), 'addVerts': int((sel2 & ~sel).sum()),
+           'pinnedVerts': int(pinned.sum()), 'taperVerts': int((sel2 & (t > 0) & (t < 1)).sum()), 'taper': SEAM_TAPER}
+    print('■ 이음 고침 — 머리 속 조각 %d(면 %d · 정점 %d 더함) · 몸 경계로 묶은 정점 %d · %.0fcm 동안 섞는 정점 %d' % (
+        rep['patchComps'], rep['patchFaces'], rep['addVerts'], rep['pinnedVerts'], SEAM_TAPER * 100, rep['taperVerts']))
+    return sel2, t, rep
+
+
+SNAP_DEG, SNAP_PAD = 25.0, 0.30   # 머리뼈 굽기 키가 한 칸에 이 각 넘게 뒤집히면(특이점) 앞뒤 SNAP_PAD 초를 slerp 로 편다
+
+
+def qslerp(a, b, t):
+    d = float(np.dot(a, b))
+    if d < 0:
+        b = -b; d = -d
+    if d > 0.9995:
+        q = a + t * (b - a)
+        return q / np.linalg.norm(q)
+    th = np.arccos(d)
+    return (np.sin((1 - t) * th) * a + np.sin(t * th) * b) / np.sin(th)
+
+
+def despike(T, qs):
+    """12-16 넷째 판 — 관문 ② 를 클립 열넷으로 넓혀 재니 inspect 1.27~1.33초 뒤 가닥 B 가 머리 기준 한 칸에 12cm 튄다(r8 부터).
+    고개를 깊이 숙이면 머리 «아래» 축 d 와 중력 목표가 177° 까지 벌어져 «가장 짧은 회전»의 축이 한 칸 사이에 반대로 뒤집힌다
+    (MAX_SWING 150° 에 걸린 가닥이 반대편으로 휙 넘어감). ⇒ 한 칸에 SNAP_DEG 넘게 도는 키를 찾아 앞뒤 SNAP_PAD 초 창 안을
+    창 끝 두 키 사이 slerp(smoothstep 시간)로 바꾼다 — 가닥이 쉬는 자세(머리 밖) 쪽을 지나 넘어간다 · 창 끝 키 · 클립 끝 그대로.
+    qs = 같은 가닥의 (1마디, 2마디) 키 배열 — 제자리에서 고친다. 돌려주는 것: [(창 시작, 끝, 한 칸 최대 각)]."""
+    n = len(T)
+    ang = np.zeros(n)
+    for q in qs:
+        dots = np.clip(np.abs(np.sum(q[1:] * q[:-1], 1)), 0, 1)
+        ang[1:] = np.maximum(ang[1:], np.degrees(2 * np.arccos(dots)))
+    ks = np.where(ang > SNAP_DEG)[0]
+    if not len(ks):
+        return []
+    win = []
+    for k in ks:
+        s = max(0, int(np.searchsorted(T, T[k - 1] - SNAP_PAD - 1e-6)))
+        e = min(n - 1, int(np.searchsorted(T, T[k] + SNAP_PAD - 1e-6)))
+        if win and s <= win[-1][1]:
+            win[-1][1] = max(win[-1][1], e)
+        else:
+            win.append([s, e])
+    out = []
+    for s, e in win:
+        mx = float(ang[s + 1:e + 1].max())
+        for q in qs:
+            a, b = q[s].copy(), q[e].copy()
+            for k in range(s + 1, e):
+                q[k] = qslerp(a, b, float(smooth(T[s], T[e], T[k])))
+        out.append((float(T[s]), float(T[e]), mx))
+    for q in qs:
+        for k in range(1, len(q)):
+            if np.dot(q[k], q[k - 1]) < 0:
+                q[k] = -q[k]
+    return out
+
+
+def blend_w(Ja, Wa, Jb, Wb, t):
+    """두 무게를 (1-t):t 로 섞어 큰 넷만 남기고 합 1."""
+    inf = {}
+    for k in range(4):
+        if Wa[k] > 0:
+            inf[int(Ja[k])] = inf.get(int(Ja[k]), 0.0) + (1 - t) * Wa[k]
+        if Wb[k] > 0:
+            inf[int(Jb[k])] = inf.get(int(Jb[k]), 0.0) + t * Wb[k]
+    top = sorted(((v, j) for j, v in inf.items() if v > 1e-6), reverse=True)[:4]
+    s = sum(v for v, _ in top)
+    J = np.zeros(4, np.int64); W = np.zeros(4)
+    for k, (v, j) in enumerate(top):
+        J[k] = j; W[k] = v / s
+    return J, W
+
+
 def weld_groups(P):
     q = np.round(P / 1e-5).astype(np.int64)
     _, inv = np.unique(q, axis=0, return_inverse=True)
@@ -531,6 +725,9 @@ def main():
     js, bn = read_glb(src)
     rig = Rig(js, bn)
     lean_clip(js, bn, rig, 'sit', SIT_LEAN, SIT_NECK)
+    if 'no-ease' not in o:
+        ea = [float(x) for x in o.get('ease-idle', ','.join(str(x) for x in EASE_IDLE)).split(',')]
+        ease_snap(js, bn, rig, 'idle', ('neck', 'Head'), *ea)
     pr = js['meshes'][0]['primitives'][0]; A = pr['attributes']
     P = acc_array(js, bn, A['POSITION']).astype(np.float64)
     UV = acc_array(js, bn, A['TEXCOORD_0']).astype(np.float64)
@@ -558,8 +755,15 @@ def main():
     sel = hv & (headw >= 0.6) & (P[:, 1] < Y_PIV + BLEND_TOP + 0.02)
     g = weld_groups(P)
     grp_on = np.zeros(g.max() + 1, bool); grp_on[g[sel]] = True
-    sel = grp_on[g] & (P[:, 1] < Y_PIV + BLEND_TOP + 0.02)
+    ylim = P[:, 1] < Y_PIV + BLEND_TOP + 0.02
+    sel = grp_on[g] & ylim
     print('■ 머리 면 %d(식구 %d · 섬 %d) · 늘어진 머리 정점 %d' % (hair_f.sum(), fam.sum(), island.sum(), sel.sum()))
+    sel_ring = sel                      # 가닥 뿌리 · 마디 자리는 옛 고르기로 잰다(뼈 자리 r7 그대로)
+    seam_rep = None
+    if 'no-seam' in o:
+        tw = np.ones(len(P))
+    else:
+        sel, tw, seam_rep = seam_fix(P, F, hair_f, headw, sel, g, ylim)
     if 'uv-only' in o:
         # 첫 덩이(총괄 12-16 «줄무늬 먼저») — 뼈·무게·클립은 그대로. UV · 받침막 · 앞 가닥 펴기(바인드 자리)
         if straight:
@@ -581,7 +785,7 @@ def main():
         return
 
     # ── 가닥 뿌리 · 마디 자리(바인드 · 파일 m) ──
-    Q = P[sel]; ang = np.degrees(np.arctan2(Q[:, 0], Q[:, 2]))
+    Q = P[sel_ring]; ang = np.degrees(np.arctan2(Q[:, 0], Q[:, 2]))
 
     def ring(phi, y0, y1):
         d = (ang - phi + 540) % 360 - 180
@@ -657,7 +861,10 @@ def main():
             NJ[i, k] = j; NW[i, k] = v / ssum
     J0n, W0n, JEn, WEn = J0.copy(), W0.copy(), JE.copy(), WE.copy()
     for Jx, Wx in ((J0n, W0n), (JEn, WEn)):
-        Jx[sel] = NJ[sel]; Wx[sel] = NW[sel]
+        full = sel & (tw >= 1.0)
+        Jx[full] = NJ[full]; Wx[full] = NW[full]
+        for i in np.where(sel & (tw < 1.0))[0]:      # 몸 경계 둘레 — 원래 무게와 섞음(경계 정점 tw 0 = 원래 그대로)
+            Jx[i], Wx[i] = blend_w(Jx[i], Wx[i], NJ[i], NW[i], tw[i])
 
     # 관문 ① — 바인드에서 새 무게로 푼 정점 = 원래
     ibm_all = np.concatenate([ibm_old, np.stack(new_ibm)])
@@ -681,6 +888,7 @@ def main():
     down = np.array([0.0, -1.0, 0.0])
     added = 0
     report_rows = []
+    spikes = []
     for an in js['animations']:
         hc = next(c for c in an['channels'] if c['target']['node'] == nH and c['target']['path'] == 'rotation')
         tin = an['samplers'][hc['sampler']]['input']
@@ -711,17 +919,27 @@ def main():
                 R1w = RHw @ Q1
                 Q2 = R1w.T @ S2 @ R1w                  # 2마디 지역 회전(부모 1마디 틀)
                 Qs[(nm, 1)].append(mat_to_quat(Q1)); Qs[(nm, 2)].append(mat_to_quat(Q2))
+        qa = {}
         for key, ql in Qs.items():
             q = np.array(ql)
             for k in range(1, len(q)):
                 if np.dot(q[k], q[k - 1]) < 0:
                     q[k] = -q[k]
+            qa[key] = q
+        if 'no-despike' not in o:
+            for nm_c, *_ in chains:
+                fixed = despike(T, (qa[(nm_c, 1)], qa[(nm_c, 2)]))
+                if fixed:
+                    spikes.append((an['name'], nm_c, fixed))
+        for key, q in qa.items():
             if not report:
                 oi = add_acc(js, bn, q.astype(np.float32), 'VEC4')
                 an['samplers'].append({'input': tin, 'output': oi, 'interpolation': 'LINEAR'})
                 an['channels'].append({'sampler': len(an['samplers']) - 1, 'target': {'node': bone_of[key][1], 'path': 'rotation'}})
                 added += 1
         report_rows.append((an['name'], len(T), worst))
+    for cl_, nm_c, fx in spikes:
+        print('■ 머리뼈 뒤집힘 펴기 %s %s ' % (cl_, nm_c) + ' · '.join('%.2f~%.2fs(한 칸 %.0f°)' % w for w in fx))
     for nm_, n_, w_ in report_rows:
         print('  클립 %-12s 키 %4d · 가장 크게 돈 각 %5.1f°' % (nm_, n_, w_))
 
@@ -746,6 +964,8 @@ def main():
     ex['hairRig'] = {'chains': [c[0] for c in CHAINS], 'yPiv': Y_PIV, 'grav': GRAV, 'maxSwing': MAX_SWING,
                      'backLim': BACK_LIM, 'headLim': HEAD_LIM, 'split': SPLIT, 'flatHairUV': [float(uv0[0]), float(uv0[1])],
                      'src': os.path.basename(src), 'straight': straight, 'sitLean': SIT_LEAN, 'sitNeck': SIT_NECK}
+    if seam_rep:
+        ex['hairRig']['seam'] = seam_rep
     if 'no-backing' not in o:   # 받침막 — 무게는 새 무게(머리 뼈 섞임)에서 가장 가까운 머리 정점 것
         add = add_backing(P, F, island, J0n, W0n, JEn, WEn, uv0)
         add_backing_prim(js, bn, js['meshes'][0], add)
