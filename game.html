@@ -4775,6 +4775,30 @@ let fenceMiss = 0;
      ⛔ 상점 줄은 그릴 때마다 새 요소로 갈린다 — 요소로 가르면 다시 그릴 때마다 셈이 0 으로 돌아가,
        총괄 판 Day 31~33 에 울타리 밖을 열네 번 눌러도 «세 번이면 풂»이 안 먹었다(막힘 ①) */
 let fenceKey = null;
+/* ★ 12-16 A4 ②(core · 총괄 12-15 18:14 · 글 plan 19cd94c4 docs/handoff/plan-fence-line-20261215.md) — **막힌 누름에 손가락 말풍선 글을 잠깐 갈음한다.**
+     비판 9 MAJOR ②: «세 번이면 풂»은 지켜지고 있었다 — 사람이 그것을 몰랐을 뿐이다(core 12-15 fm208 진단). 이 줄이 그것을 알린다.
+     글: «여기 먼저 · 두 번 더 누르면 풀립니다» → 둘째 막힘 «한 번 더». 수 낱말은 FENCE_GIVE_UP − fenceMiss 에서 짓는다(글자로 안 박는다 · 4 까지 · 그 밖은 줄 없음).
+     걷는 때는 셈에서 저절로 선다: 짚는 것이 바뀌어 셈이 0 이면 · 셋째 누름이 지나가면(남은 0) 원래 말로. 손가락이 꺼지면 말풍선째 없다.
+     옆 말풍선(#hint.side)은 늘 좁은 글(plan §3 «줄 수로 가르기 어려우면 옆 말풍선은 늘 좁은 글») — 앞 프레임 자리로 가른다.
+     머무는 시간 FENCE_LINE_MS(core 고름) — 지나면 원래 말로. 값 0 · 문턱 그대로 */
+const FENCE_LINE_MS = 6000;
+const FENCE_NUM_KO = { 1: '한', 2: '두', 3: '세', 4: '네' };
+let fenceLineAt = -1e9;
+function fenceSayOf(say, side) {
+  if (!(fenceMiss >= 1) || performance.now() - fenceLineAt > FENCE_LINE_MS) return say;
+  const w = FENCE_NUM_KO[FENCE_GIVE_UP - fenceMiss];
+  if (!w) return say;
+  return side ? `${w} 번 더 누르면 풀립니다` : `여기 먼저 · ${w} 번 더 누르면 풀립니다`;
+}
+/* 누름 그 자리에서 글을 바꾼다 — 따라다니는 손가락은 다음 프레임에도 §placeHintAt 이 같은 셈으로 다시 쓴다. 점만 짚고 안 따라다니는 손가락은 여기와 아래 시계뿐이다 */
+function fenceLineShow(blocked) {
+  if (blocked) fenceLineAt = performance.now();
+  const h = $('hint'), s = h && h.querySelector('.say');
+  if (!s || h.dataset.sayBase == null) return;
+  s.textContent = fenceSayOf(h.dataset.sayBase, h.classList.contains('side'));
+  clearTimeout(fenceLineShow.t);
+  if (blocked) fenceLineShow.t = setTimeout(() => { try { if (h.dataset.sayBase != null) s.textContent = fenceSayOf(h.dataset.sayBase, h.classList.contains('side')); } catch (e) { void e; } }, FENCE_LINE_MS + 40);
+}
 function fenceKeyOf(el, say) {
   if (!el) return 'point|' + (say || '');
   const g = n => (el.getAttribute && el.getAttribute(n)) || '';
@@ -4843,9 +4867,9 @@ function fenceKeyOf(el, say) {
       /* ⚠ **누름만 센다.** 한 번 누르면 `pointerdown` 과 `click` 이 둘 다 오므로,
          같이 세면 「세 번」이 실은 «한 번 반»이 된다. 사람이 센 것과 자가 센 것이 달라진다. */
       if (type === 'pointerdown') fenceMiss++;
-      if (fenceMiss >= FENCE_GIVE_UP) return;         /* 풀어 준다 — 이 걸음 동안만 */
+      if (fenceMiss >= FENCE_GIVE_UP) { if (type === 'pointerdown') fenceLineShow(false); return; }   /* 풀어 준다 — 이 걸음 동안만 · 12-16 A4 ② 줄도 원래 말로 */
       e.preventDefault(); e.stopPropagation();
-      if (type === 'pointerdown') knock();
+      if (type === 'pointerdown') { knock(); fenceLineShow(true); }   /* ★ 12-16 A4 ② — «여기 먼저 · N 번 더 누르면 풀립니다»(§fenceSayOf) */
     }, true);
   }
 }
@@ -4949,7 +4973,8 @@ function hintAt(el, say) {
 function placePointHint(cx, cy, say, r = 48) {
   const h = $('hint');
   hintRoomClear(null);   /* ★ 11-02 #13 — 상점 줄 위 틈(§hintRoomClear) */
-  h.querySelector('.say').textContent = say;
+  h.dataset.sayBase = say;   /* ★ 12-16 A4 ② */
+  h.querySelector('.say').textContent = fenceSayOf(say, false);   /* ★ 12-16 A4 ② — 점 손가락은 가운데 말풍선 */
   h.querySelector('.say').style.maxWidth = '';   /* ★ 11-01 b106 — 좁힌 옆자리 폭을 되돌린다 */
   h.querySelector('.say').style.whiteSpace = ''; h.querySelector('.say').style.width = ''; h.querySelector('.say').style.wordBreak = '';
   /* ★ 11-03 HINT_OOB(regs17 test_questui · 총괄) — 앞 손가락(§placeHintAt ①-b «아래 · 한 줄»)이 남긴 'below' · 'row' 와 손 민 자리(hand.style.left)도 지운다.
@@ -5022,7 +5047,8 @@ function placeHintAt(el, say) {
   if (!r.width || !r.height) { h.classList.remove('on'); dimOff(); hintRoomClear(null); return; }   // 안 보이는 것은 안 가리킨다
   dimAt(r.left + r.width / 2, r.top + r.height / 2, Math.max(r.width, r.height) / 2 + 16);
   const hand = h.querySelector('.hand');
-  h.querySelector('.say').textContent = say;
+  h.dataset.sayBase = say;   /* ★ 12-16 A4 ② — 원래 말(§fenceLineShow 가 되돌릴 것) */
+  h.querySelector('.say').textContent = fenceSayOf(say, h.classList.contains('side'));   /* ★ 12-16 A4 ② — 막힌 누름 뒤 잠깐 갈음 · side 는 앞 프레임 자리(아래 줄이 곧 지운다) */
   h.querySelector('.say').style.maxWidth = '';   /* ★ 11-01 b106 — 좁힌 옆자리(§sideNarrow)의 폭을 되돌린다 */
   h.querySelector('.say').style.whiteSpace = ''; h.querySelector('.say').style.width = ''; h.querySelector('.say').style.wordBreak = '';   /* ★ 11-02 넷째 묶음 — 위 자리에서 접은 말(§hintAvoidChip ⓪-b)을 되돌린다 */
   h.classList.remove('side', 'toRight', 'below', 'row', 'navSide', 'handOnly');   /* ★ 7C2 꼬리 — 칩 좁힘 표(navSide)도 자리마다 새로 · ★ 7C6 손만 표도 */
@@ -23104,6 +23130,26 @@ for (const [id, close] of [['pantryPanel', closePantryPanel], ['mealPanel', clos
                            ['questPanel', closeQuestPanel], ['diaryPanel', closeDiaryPanel]]) {   /* ★ 12-15 F2 일기 */
   const el = $(id);
   if (el) el.addEventListener('click', e => { if (e.target === el) guard(close)(); });
+}
+/* ★ 12-16 A4 ①(core · 총괄 12-15 18:14 · 비판 9 MAJOR ②) — **창 뒷막이는 연 뒤 0.5초 동안 사람 누름에 안 닫힌다.**
+     잰 것(core 12-15 fm208 probe_fence_slow ㉰ 빨강): 울타리를 푼 누름이 창([나] → #detail)을 열면, 같은 자리 다음 누름은 그 창의 뒷막이(화면 통째)에
+     떨어져 창을 닫았다 — 열림 · 닫힘 되뒤집힘. 사람에게는 «눌러도 안 열린다»로 보였다(0.25초 연타 셋이 열림 · 닫힘 · 열림).
+     ⇒ 뒷막이(.pop 자신 · #detail 자신)를 누른 click 이 연 지 POP_GRACE_MS 안이면 삼킨다. 창 안 단추 · 코드가 부른 click(isTrusted 거짓)은 그대로.
+     ⚠ 2초 간격 다시 누름은 «닫기»로 읽는다 — 뒤 누르기는 닫는 길 셋 중 하나다(위 2026-08-17 지시 «뒤를 눌러도 안 닫히게 하지 마라»). 값 0 */
+const POP_GRACE_MS = 500;
+{
+  const openedAt = new WeakMap();
+  for (const el of document.querySelectorAll('.pop, #detail')) {
+    let was = el.classList.contains('on');
+    new MutationObserver(() => { const on = el.classList.contains('on'); if (on && !was) openedAt.set(el, performance.now()); was = on; })
+      .observe(el, { attributes: true, attributeFilter: ['class'] });
+  }
+  document.addEventListener('click', e => {
+    const t = e.target;
+    if (!e.isTrusted || !t || !t.matches || !t.matches('.pop, #detail')) return;
+    const at = openedAt.get(t);
+    if (at != null && performance.now() - at < POP_GRACE_MS) { e.stopPropagation(); e.preventDefault(); }
+  }, true);
 }
 /* Esc·뒤로가기가 부른다(비모듈 스크립트에 있는 손이라 창구로 낸다). 닫았으면 참을 낸다 —
    거짓을 내면 그쪽이 시트까지 같이 닫아 「위엣것은 남고 밑엣것이 사라지는」 화면이 된다. */

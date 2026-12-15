@@ -201,7 +201,8 @@ function seedOnce(S) {
   if (cuts.some(c => c && (c.rootedOnDay != null || c.status === 'rooted' || c.status === 'established')) || s.eb.cut > 0) past('first:root');
   /* F2-c — 옛 판은 화분 직삽과 분갈이를 못 가른다 ⇒ potted 면 넓게 지난 것(거짓 «처음» 대신 줄 하나를 잃는 쪽) */
   if (cuts.some(c => c && (c.potted || Number.isInteger(c.pottedOnDay)))) past('first:repot');
-  if (cuts.some(c => c && (c.grewLeaves || 0) > 0)) past('first:cut_leaf');
+  /* 12-16 A4(총괄 12-15) — 삽수를 판 적이 있으면(eb.cut > 0) 판 삽수에 잎이 났을 수 있다 ⇒ 지난 것(거짓 «처음» 대신 줄 하나를 잃는 쪽 · first:root 와 같은 자) */
+  if (cuts.some(c => c && (c.grewLeaves || 0) > 0) || s.eb.cut > 0) past('first:cut_leaf');
   const eb = (S && S.shop && S.shop.earnedBy) || {};
   if (s.eb.pot + s.eb.cut + s.eb.spc > 0 || (+eb.unknown || 0) > 0) past('first:sale');
   if (s.done > 0) past('first:delivery');
@@ -331,7 +332,8 @@ export function diaryCandidatesOf(S, wip, once = {}, opt = {}) {
     first('first:repot', potDays.includes(d) && !potDays.some(x => x < d), potDays.length > 0); }
   { const ln = notes.find(n => n && n.k === 'first:cut_leaf'), grew = cuts.reduce((a, c) => a + ((c && c.grewLeaves) || 0), 0);
     const tonight = (ln && ln.a && Number.isInteger(ln.a.n)) ? ln.a.n : (ln ? 1 : 0);
-    first('first:cut_leaf', !!ln && grew <= tonight, grew > 0); }
+    const soldCut = (now.eb.cut || 0) > 0;   /* 12-16 A4 — 판 삽수가 있으면 «처음»을 못 가린다 ⇒ 지난 것(seedOnce 와 같은 자) */
+    first('first:cut_leaf', !!ln && grew <= tonight && !soldCut, grew > 0 || soldCut); }
   const sold = s => (s.eb.pot || 0) + (s.eb.cut || 0) + (s.eb.spc || 0);   /* 식물 = 화분 · 삽수 · 새 종(plan 0d9e6176 A) */
   first('first:sale', sold(now) > sold(prev), sold(now) > 0);
   first('count:harvest30', prev.ht < 30 && now.ht >= 30, now.ht >= 30);

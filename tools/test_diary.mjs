@@ -440,6 +440,27 @@ await check('㉭ F2-c 삽수 줄 다섯 — 글 · 무리 · R · 밤사이 새 
   assert.deepEqual(rb.events.map(e => e.id), [], '가방 · 방 밖 삽수 사건 0');
 });
 
+/* ㉯ 12-16 A4(총괄 12-15) — 삽수를 판 판은 first:cut_leaf 를 지난 것으로(판 삽수에 잎이 났을 수 있다) */
+await check('A4 cut_leaf 문 — 삽수 판 판은 «처음 새 잎» 0 · 안 판 판은 그대로', async () => {
+  const LEAF = id => ({ plants: [], events: [{ id: 'cutting_leaf', cuttingId: id, variegated: false, grade: null }] });
+  const day = (S, d) => S.diary.filter(e => e.d === d).map(e => e.k);
+  /* 옛 세이브(일기 칸 없음) — 판 삽수가 있으면 seedOnce 가 지난 것으로 */
+  const O = St({ cuttings: [{ id: 'o1', status: 'established', potted: true, grewLeaves: 0 }], earnedBy: { cutting: 12000 } }); D.diaryEnsure(O);
+  assert.equal(O.diaryWork.once['first:cut_leaf'], -1, 'seedOnce — eb.cut > 0 이면 지난 것');
+  /* 판 중에 삽수를 팔고(40) 남은 삽수가 첫 잎(41) — «처음» 0 */
+  const c1 = { id: 'c1', status: 'established', potted: true, grewLeaves: 0, rootedOnDay: 30 };
+  const S = St({ cuttings: [c1] }); openDay(S);
+  assert.ok(S.diaryWork.once['first:cut_leaf'] == null, '판 앞 — 안 지나감');
+  S.shop.earnedBy.cutting = 9000; D.diaryCloseDay(S, {});
+  S.day = 41; c1.grewLeaves = 1; D.diaryTurn(S, LEAF('c1')); D.diaryCloseDay(S, {});
+  assert.ok(!day(S, 41).includes('first:cut_leaf'), '판 뒤 첫 잎 — «처음» 0 ' + JSON.stringify(day(S, 41)));
+  /* 대조 — 안 판 판은 그대로 «처음» */
+  const c2 = { id: 'c2', status: 'established', potted: true, grewLeaves: 0, rootedOnDay: 30 };
+  const T = St({ cuttings: [c2] }); openDay(T); D.diaryCloseDay(T, {});
+  T.day = 41; c2.grewLeaves = 1; D.diaryTurn(T, LEAF('c2')); D.diaryCloseDay(T, {});
+  assert.deepEqual(day(T, 41), ['first:cut_leaf'], '안 판 판 — 첫 잎 «처음» 그대로');
+});
+
 let fail = 0;
 for (const [st, name, msg] of results) { if (st === 'FAIL') fail++; console.log(`${st}  ${name}${msg ? '\n      → ' + msg : ''}`); }
 console.log(fail ? `\ntest_diary: 빨강 ${fail}` : '\ntest_diary: 다 통과');
