@@ -14,7 +14,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <!-- 지금 보고 있는 판이 언제 것인지. 캐시가 의심되면 이걸 본다 -->
-<meta name="byeot-build" content="2026-12-16T0627-b10">
+<meta name="byeot-build" content="2026-12-16T0647-b10b">
 <!-- ★★ 글씨 (2026-08-06 박사님: "글씨체가 이상해. 한글이 안 읽히네 뭔가. 잘 안 보여").
      Pretendard 를 **실제로 받아 온다.** 이름만 적어 두면 그 글씨가 깔린 기계에서만 보이고,
      안 깔린 기계에서는 조용히 system-ui 로 떨어진다 — 화면이 기계마다 달라진다.
@@ -1347,6 +1347,7 @@
   #dBody .row span{color:var(--dim)}
   #dBody .row b{font-weight:700;color:#fff;font-weight:400}
   #dBody p{margin:10px 0 0;color:rgba(255,255,255,.72)}
+  #dBody p.meAbout{word-break:keep-all;overflow-wrap:break-word}   /* ★ 12-16 총괄 06:28 — [나] 문단 «몬이뿐/이다.» 갈림(위 .dbtns 와 같은 까닭) */
   #dBody .todo{margin:10px 0 0;padding:0;list-style:none}
   #dBody .todo li{padding:5px 0 5px 22px;position:relative;color:var(--dim)}
   #dBody .todo li::before{content:'○';position:absolute;left:2px;color:var(--dim)}
@@ -1358,6 +1359,9 @@
   #dNote{margin-top:6px;padding:0 2px;font-size:11px;line-height:1.5;color:var(--dim)}
   #dNote:empty{display:none}
   .dbtns button{flex:1;min-height:var(--tap);font-weight:700;font-size:14px;border-radius:12px}
+  /* ★ 12-16 총괄 06:28 — [나] 창 단추가 넷(업적)이 되어 폭이 줄자 «몬이는 누/구?»가 낱말 가운데서 갈렸다(390 사진).
+       한글도 낱말(띄어쓰기) 단위로 꺾는다 · 한 낱말이 단추보다 길 때만 overflow-wrap 으로 꺾인다 */
+  .dbtns button{word-break:keep-all;overflow-wrap:break-word}
   #dClose{position:absolute;right:10px;top:10px;width:34px;height:34px;border-radius:50%;
     background:rgba(255,255,255,.07);border:0;color:var(--dim);font-size:15px}
   /* 아이템 카드는 이제 눌러서 연다 — 눌리는 것처럼 보여야 한다 */
@@ -5745,7 +5749,7 @@ const detail = {
       art: heroFaceSrc('neutral'),
       title: '나', sub: ME_KO.sub.replace('{room}', ME_KO.room[roomKey]).replace('{season}', seasonKo),   /* ★ U0 */
       body: rows.map(([k, v]) => `<div class="row"><span>${k}</span><b>${v}</b></div>`).join('')
-        + `<p>${ME_KO.body[roomKey]}</p>`
+        + `<p class="meAbout">${ME_KO.body[roomKey]}</p>`   /* ★ 12-16 — 낱말 단위로 꺾는다(§#dBody p.meAbout) */
         + '<ul class="todo">' + learn.map(([k, ok]) => `<li class="${ok ? 'done' : ''}">${k}</li>`).join('') + '</ul>'
         /* ★ 11-04 F1 — 설정 «새 잎 직접 펼치기»(끄면 무늬가 바로 드러남 · localStorage byeot.unfurl) */
         /* ★ 12-16 ⑧-6(plan 634e46e7) — 몬스테라가 오기 전엔 «새 잎 직접 펼치기» 줄을 안 보인다(첫 판 · 펼칠 잎이 없다 · 비판 9 Day 2) · 손잡이는 위임이라(§setUnfurl) 없어도 안전 */

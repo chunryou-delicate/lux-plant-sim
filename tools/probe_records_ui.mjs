@@ -48,6 +48,19 @@ await tapEl(`document.getElementById('navPlants')`); await sleep(700);
 for (let i = 0; i < 4; i++) { if (await J(`document.getElementById('detail').classList.contains('on')`)) break; await tapEl(`document.getElementById('meChip')`); await sleep(1200); }
 const me = await J(`(()=>({ on: document.getElementById('detail').classList.contains('on'), bs: [...document.querySelectorAll('#dBtns button')].map(b=>b.textContent) }))()`);
 ok(me.on && me.bs[2] === '💬 의견 보내기' && me.bs[3] === `🏅 업적 ${n0}/16`, '㉯ [나] 넷째 단추 «🏅 업적 n/16» · 셋째 «💬 의견 보내기» 그대로', JSON.stringify(me));
+/* ★ 12-16 총괄 06:28 — 단추 넷 · 문단이 낱말 가운데서 안 갈리나(글자마다 줄 높이를 재어 한 낱말이 두 줄에 걸치면 갈림) · 넘침 0 */
+const wb = await J(`(()=>{ const splitOf = el => { const out = []; if (!el) return ['(없음)'];
+    const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n;
+    while ((n = tw.nextNode())) { const t = n.textContent;
+      for (const m of t.matchAll(/\\S+/g)) { const tops = [];
+        for (let k = m.index; k < m.index + m[0].length; k++) { const c = t.charCodeAt(k); if (c >= 0xD800 && c <= 0xDFFF) continue;
+          const r = document.createRange(); r.setStart(n, k); r.setEnd(n, k + 1); const rc = r.getClientRects()[0]; if (rc && rc.width > 0) tops.push(rc.top); }
+        if (tops.length && Math.max(...tops) - Math.min(...tops) > 6) out.push(m[0]); } }
+    return out; };
+  const bs = [...document.querySelectorAll('#dBtns button')], p = document.querySelector('#dBody > p');
+  return { split: [...bs.flatMap(b => splitOf(b)), ...splitOf(p)], over: [...bs, p].filter(e => e && e.scrollWidth > e.clientWidth + 1).map(e => e.textContent.slice(0, 14)),
+           lines: bs.map(b => Math.round(b.getBoundingClientRect().height)) }; })()`);
+ok(!!wb && !wb.탈 && Array.isArray(wb.split) && wb.split.length === 0 && Array.isArray(wb.over) && wb.over.length === 0, `㉯ [나] 단추 넷 · 문단: 낱말 가운데 갈림 0 · 넘침 0(${W})`, JSON.stringify(wb));
 await shot('rec_me');
 if (me.bs[3]) await tapEl(`[...document.querySelectorAll('#dBtns button')][3]`);
 await sleep(800);
