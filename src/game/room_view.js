@@ -8306,6 +8306,7 @@ export async function createRoomView(canvas, opts = {}) {
     let faceWait = null;    // { resolve } — 다 돌아서면 푼다
     let clipRun = null;     // { a, sec, t, onTick, resolve, y0, hold } — 모션 한 번
     let heldAction = null;  // ⑦ 끝 자세를 잡고 있는 동작(앉기·눕기) — abortAct 가 푼다
+    let breakA = null, breakDone = null;   // 12-16 지금 도는 idle 변주(긁적·끄덕·듣기)와 그 finished 처리기 — §stopBreak
 
     function settleWalk(ok, reason) {
       if (!walkWait) return;
@@ -8344,6 +8345,7 @@ export async function createRoomView(canvas, opts = {}) {
       walking = true;
       walkAct.reset(); walkAct.enabled = true; walkAct.setEffectiveWeight(1);
       walkAct.crossFadeFrom(base, 0.22, false).play();
+      stopBreak(0.22, false);   // 12-16 도는 몸짓도 같이 끈다 — 안 끄면 걷기와 반반 섞여 걷는다
       /* ★ 걷기 클립은 idle 보다 11cm 아래에 선다 — 클립을 바꿀 때 접지 높이도 같이 바꾼다 */
       groundY = measureGround(walkAct.getClip(), 'walking');
     }
@@ -8408,10 +8410,23 @@ export async function createRoomView(canvas, opts = {}) {
        ⚠ 절차적 몸짓은 뼈를 안 건드린다. 뼈를 굽혀 봐야 같은 프레임에 믹서가
          idle 로 되돌려 놓는다(믹서가 나중에 쓴다). 대신 래퍼(root·model)를 움직인다.
        onTick(0..1) 을 매 프레임 부른다. 다 돌면 true 로 푼다(중간에 끊기면 false). */
+    /* 12-16 (char · 총괄 «몸짓 도중 눕기·앉기가 굳는다») — 도는 idle 변주를 끈다.
+       변주는 base 를 끄고(crossFadeFrom) 혼자 무게 1 로 돈다. runClip · playWalk 가 base 만 끄면 변주와 동작이 반반 섞이고,
+       변주가 끝나면 finished 처리기가 idle 을 켜 잡은 자세(앉기·눕기)에 idle 이 반 섞인 채 굳었다(눕기가 침대 위에 앉아 선 꼴).
+       toBase: 이어받을 클립이 없을 때(절차적 몸짓) — base 가 꺼져 있으니 base 로 되돌린다(안 하면 무게 0 → 바인드 자세). */
+    function stopBreak(fade, toBase) {
+      if (!breakA) return;
+      if (breakDone) mixer.removeEventListener('finished', breakDone);
+      if (toBase) { base.reset().crossFadeFrom(breakA, fade, false).play(); groundY = measureGround(idleClip, 'idle'); }
+      else breakA.fadeOut(fade);
+      breakA = null; breakDone = null;
+    }
+
     function runClip(clip, sec, onTick, hold) {
       if (clipRun) { const c = clipRun; clipRun = null; c.resolve(false); }
       if (heldAction) { heldAction.stop(); heldAction = null; }
       const dur = Math.max(0.2, +sec || 1.6);
+      stopBreak(Math.min(0.26, dur * 0.16), !clip);
       let a = null;
       if (clip) {
         a = mixer.clipAction(clip);
@@ -8478,12 +8493,17 @@ export async function createRoomView(canvas, opts = {}) {
           a.reset().crossFadeFrom(base, 0.3, false).play();
           /* 변주 클립도 저마다 다른 높이에 선다 — 안 재면 머리를 긁는 동안 발이 뜬다 */
           groundY = measureGround(clips[name], 'clip:' + name);
-          mixer.addEventListener('finished', function done(e) {
+          const done = function (e) {
             if (e.action !== a) return;
             mixer.removeEventListener('finished', done);
+            if (breakA === a) { breakA = null; breakDone = null; }
+            /* 12-16 그새 걷기·동작·잡은 자세가 시작됐으면 idle 도 접지 높이도 건드리지 않는다(그쪽이 이어받았다) */
+            if (walking || clipRun || heldAction) return;
             base.reset().crossFadeFrom(a, 0.3, false).play();
             groundY = measureGround(idleClip, 'idle');
-          });
+          };
+          breakA = a; breakDone = done;
+          mixer.addEventListener('finished', done);
         } catch (e) {
           console.warn(`[방뷰] idle 변주 '${name}' 을 못 실었습니다 — 기본 idle 만 돕니다:`, e.message);
         }
