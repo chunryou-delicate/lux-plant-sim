@@ -1,0 +1,870 @@
+{
+ "made": "2026-12-16 [Asset] glb_slim.py · img_slim.py",
+ "note": "rename=true 줄만 game.html 이 고칠 것(옛 이름 파일은 그대로 남아 있다 = 원본)",
+ "rows": [
+  {
+   "kind": "glb",
+   "old": "assets/monstera/pot.glb",
+   "new": "assets/monstera/pot.glb",
+   "original": "assets/monstera/_src2k/pot.glb",
+   "bytes_old": 1813660,
+   "bytes_new": 369740,
+   "rename": false
+  },
+  {
+   "kind": "glb",
+   "old": "assets/monstera/pot_c1.glb",
+   "new": "assets/monstera/pot_c1.glb",
+   "original": "assets/monstera/_src2k/pot_c1.glb",
+   "bytes_old": 2482828,
+   "bytes_new": 385164,
+   "rename": false
+  },
+  {
+   "kind": "glb",
+   "old": "assets/monstera/pot_c2.glb",
+   "new": "assets/monstera/pot_c2.glb",
+   "original": "assets/monstera/_src2k/pot_c2.glb",
+   "bytes_old": 2477696,
+   "bytes_new": 384204,
+   "rename": false
+  },
+  {
+   "kind": "glb",
+   "old": "assets/monstera/monstera_leaf_mature.glb",
+   "new": "assets/monstera/monstera_leaf_mature.glb",
+   "original": "assets/monstera/_src2k/monstera_leaf_mature.glb",
+   "bytes_old": 2279464,
+   "bytes_new": 272984,
+   "rename": false
+  },
+  {
+   "kind": "glb",
+   "old": "assets/monstera/monstera_leaf_mid2.glb",
+   "new": "assets/monstera/monstera_leaf_mid2.glb",
+   "original": "assets/monstera/_src2k/monstera_leaf_mid2.glb",
+   "bytes_old": 1185684,
+   "bytes_new": 253436,
+   "rename": false
+  },
+  {
+   "kind": "glb",
+   "old": "assets/monstera/monstera_leaf_mid1.glb",
+   "new": "assets/monstera/monstera_leaf_mid1.glb",
+   "original": "assets/monstera/_src2k/monstera_leaf_mid1.glb",
+   "bytes_old": 986068,
+   "bytes_new": 283600,
+   "rename": false
+  },
+  {
+   "kind": "glb",
+   "old": "assets/monstera/monstera_leaf_young.glb",
+   "new": "assets/monstera/monstera_leaf_young.glb",
+   "original": "assets/monstera/_src2k/monstera_leaf_young.glb",
+   "bytes_old": 1124420,
+   "bytes_new": 286172,
+   "rename": false
+  },
+  {
+   "kind": "glb",
+   "old": "assets/monstera/monstera_bud_furled.glb",
+   "new": "assets/monstera/monstera_bud_furled.glb",
+   "original": "assets/monstera/_src2k/monstera_bud_furled.glb",
+   "bytes_old": 1011508,
+   "bytes_new": 266688,
+   "rename": false
+  },
+  {
+   "kind": "glb",
+   "old": "assets/monstera/monstera_bud_opening2.glb",
+   "new": "assets/monstera/monstera_bud_opening2.glb",
+   "original": "assets/monstera/_src2k/monstera_bud_opening2.glb",
+   "bytes_old": 1111488,
+   "bytes_new": 298148,
+   "rename": false
+  },
+  {
+   "kind": "glb",
+   "old": "assets/monstera/stem_late_bump.glb",
+   "new": "assets/monstera/stem_late_bump.glb",
+   "original": "assets/monstera/_src2k/stem_late_bump.glb",
+   "bytes_old": 1168216,
+   "bytes_new": 280440,
+   "rename": false
+  },
+  {
+   "kind": "glb",
+   "old": "assets/monstera/stem_late_double.glb",
+   "new": "assets/monstera/stem_late_double.glb",
+   "original": "assets/monstera/_src2k/stem_late_double.glb",
+   "bytes_old": 1104360,
+   "bytes_new": 286676,
+   "rename": false
+  },
+  {
+   "kind": "glb",
+   "old": "assets/monstera/stem_early.glb",
+   "new": "assets/monstera/stem_early.glb",
+   "original": "assets/monstera/_src2k/stem_early.glb",
+   "bytes_old": 951280,
+   "bytes_new": 236344,
+   "rename": false
+  },
+  {
+   "kind": "glb",
+   "old": "assets/monstera/stem_mid_1.glb",
+   "new": "assets/monstera/stem_mid_1.glb",
+   "original": "assets/monstera/_src2k/stem_mid_1.glb",
+   "bytes_old": 878728,
+   "bytes_new": 226880,
+   "rename": false
+  },
+  {
+   "kind": "glb",
+   "old": "assets/monstera/stem_mid_2.glb",
+   "new": "assets/monstera/stem_mid_2.glb",
+   "original": "assets/monstera/_src2k/stem_mid_2.glb",
+   "bytes_old": 783996,
+   "bytes_new": 244808,
+   "rename": false
+  },
+  {
+   "kind": "illust",
+   "old": "assets/illust/ev_al_corm.png",
+   "new": "assets/illust/ev_al_corm.jpg",
+   "original": "assets/illust/ev_al_corm.png",
+   "bytes_old": 1496432,
+   "bytes_new": 230325,
+   "rename": true
+  },
+  {
+   "kind": "illust",
+   "old": "assets/illust/ev_al_sprout_varie.png",
+   "new": "assets/illust/ev_al_sprout_varie.jpg",
+   "original": "assets/illust/ev_al_sprout_varie.png",
+   "bytes_old": 1484113,
+   "bytes_new": 224970,
+   "rename": true
+  },
+  {
+   "kind": "illust",
+   "old": "assets/illust/ev_first_story_end.png",
+   "new": "assets/illust/ev_first_story_end.jpg",
+   "original": "assets/illust/ev_first_story_end.png",
+   "bytes_old": 1439936,
+   "bytes_new": 210967,
+   "rename": true
+  },
+  {
+   "kind": "illust",
+   "old": "assets/illust/ev_first_varie_halfmoon.png",
+   "new": "assets/illust/ev_first_varie_halfmoon.jpg",
+   "original": "assets/illust/ev_first_varie_halfmoon.png",
+   "bytes_old": 898237,
+   "bytes_new": 133090,
+   "rename": true
+  },
+  {
+   "kind": "illust",
+   "old": "assets/illust/ev_first_varie_sanban.png",
+   "new": "assets/illust/ev_first_varie_sanban.jpg",
+   "original": "assets/illust/ev_first_varie_sanban.png",
+   "bytes_old": 1688204,
+   "bytes_new": 266262,
+   "rename": true
+  },
+  {
+   "kind": "illust",
+   "old": "assets/illust/ev_furniture_shop.png",
+   "new": "assets/illust/ev_furniture_shop.jpg",
+   "original": "assets/illust/ev_furniture_shop.png",
+   "bytes_old": 1595529,
+   "bytes_new": 264452,
+   "rename": true
+  },
+  {
+   "kind": "illust",
+   "old": "assets/illust/ev_home_ending.png",
+   "new": "assets/illust/ev_home_ending.jpg",
+   "original": "assets/illust/ev_home_ending.png",
+   "bytes_old": 1341517,
+   "bytes_new": 202928,
+   "rename": true
+  },
+  {
+   "kind": "illust",
+   "old": "assets/illust/ev_home_ending_noplant.png",
+   "new": "assets/illust/ev_home_ending_noplant.jpg",
+   "original": "assets/illust/ev_home_ending_noplant.png",
+   "bytes_old": 1479872,
+   "bytes_new": 171832,
+   "rename": true
+  },
+  {
+   "kind": "illust",
+   "old": "assets/illust/ev_home_mark_half.png",
+   "new": "assets/illust/ev_home_mark_half.jpg",
+   "original": "assets/illust/ev_home_mark_half.png",
+   "bytes_old": 1876411,
+   "bytes_new": 306278,
+   "rename": true
+  },
+  {
+   "kind": "illust",
+   "old": "assets/illust/ev_home_mark_near.png",
+   "new": "assets/illust/ev_home_mark_near.jpg",
+   "original": "assets/illust/ev_home_mark_near.png",
+   "bytes_old": 1872954,
+   "bytes_new": 307234,
+   "rename": true
+  },
+  {
+   "kind": "illust",
+   "old": "assets/illust/ev_home_mark_quarter.png",
+   "new": "assets/illust/ev_home_mark_quarter.jpg",
+   "original": "assets/illust/ev_home_mark_quarter.png",
+   "bytes_old": 1874749,
+   "bytes_new": 307299,
+   "rename": true
+  },
+  {
+   "kind": "illust",
+   "old": "assets/illust/ev_home_mark_threequarter.png",
+   "new": "assets/illust/ev_home_mark_threequarter.jpg",
+   "original": "assets/illust/ev_home_mark_threequarter.png",
+   "bytes_old": 1765862,
+   "bytes_new": 279270,
+   "rename": true
+  },
+  {
+   "kind": "illust",
+   "old": "assets/illust/ev_leaf_stage_axis.png",
+   "new": "assets/illust/ev_leaf_stage_axis.jpg",
+   "original": "assets/illust/ev_leaf_stage_axis.png",
+   "bytes_old": 1106531,
+   "bytes_new": 141917,
+   "rename": true
+  },
+  {
+   "kind": "illust",
+   "old": "assets/illust/ev_leaf_stage_mature.png",
+   "new": "assets/illust/ev_leaf_stage_mature.jpg",
+   "original": "assets/illust/ev_leaf_stage_mature.png",
+   "bytes_old": 1188358,
+   "bytes_new": 154211,
+   "rename": true
+  },
+  {
+   "kind": "illust",
+   "old": "assets/illust/ev_leaf_stage_mid.png",
+   "new": "assets/illust/ev_leaf_stage_mid.jpg",
+   "original": "assets/illust/ev_leaf_stage_mid.png",
+   "bytes_old": 1010996,
+   "bytes_new": 112501,
+   "rename": true
+  },
+  {
+   "kind": "illust",
+   "old": "assets/illust/ev_leaf_stage_opening.png",
+   "new": "assets/illust/ev_leaf_stage_opening.jpg",
+   "original": "assets/illust/ev_leaf_stage_opening.png",
+   "bytes_old": 1001057,
+   "bytes_new": 102734,
+   "rename": true
+  },
+  {
+   "kind": "illust",
+   "old": "assets/illust/ev_leaf_stage_young.png",
+   "new": "assets/illust/ev_leaf_stage_young.jpg",
+   "original": "assets/illust/ev_leaf_stage_young.png",
+   "bytes_old": 911416,
+   "bytes_new": 88923,
+   "rename": true
+  },
+  {
+   "kind": "illust",
+   "old": "assets/illust/ev_monstera_arrive_v2.png",
+   "new": "assets/illust/ev_monstera_arrive_v2.jpg",
+   "original": "assets/illust/ev_monstera_arrive_v2.png",
+   "bytes_old": 1710646,
+   "bytes_new": 259001,
+   "rename": true
+  },
+  {
+   "kind": "illust",
+   "old": "assets/illust/ev_moveout_cuttings.png",
+   "new": "assets/illust/ev_moveout_cuttings.jpg",
+   "original": "assets/illust/ev_moveout_cuttings.png",
+   "bytes_old": 1161699,
+   "bytes_new": 170536,
+   "rename": true
+  },
+  {
+   "kind": "illust",
+   "old": "assets/illust/ev_moveout_keep.png",
+   "new": "assets/illust/ev_moveout_keep.jpg",
+   "original": "assets/illust/ev_moveout_keep.png",
+   "bytes_old": 1659261,
+   "bytes_new": 252267,
+   "rename": true
+  },
+  {
+   "kind": "illust",
+   "old": "assets/illust/ev_moveout_sold.png",
+   "new": "assets/illust/ev_moveout_sold.jpg",
+   "original": "assets/illust/ev_moveout_sold.png",
+   "bytes_old": 1348851,
+   "bytes_new": 183888,
+   "rename": true
+  },
+  {
+   "kind": "illust",
+   "old": "assets/illust/ev_neighbor_order.png",
+   "new": "assets/illust/ev_neighbor_order.jpg",
+   "original": "assets/illust/ev_neighbor_order.png",
+   "bytes_old": 1591872,
+   "bytes_new": 236936,
+   "rename": true
+  },
+  {
+   "kind": "illust",
+   "old": "assets/illust/ev_oneroom_arrive.png",
+   "new": "assets/illust/ev_oneroom_arrive.jpg",
+   "original": "assets/illust/ev_oneroom_arrive.png",
+   "bytes_old": 1392130,
+   "bytes_new": 193532,
+   "rename": true
+  },
+  {
+   "kind": "illust",
+   "old": "assets/illust/ev_oneroom_firstday.png",
+   "new": "assets/illust/ev_oneroom_firstday.jpg",
+   "original": "assets/illust/ev_oneroom_firstday.png",
+   "bytes_old": 1297455,
+   "bytes_new": 154126,
+   "rename": true
+  },
+  {
+   "kind": "illust",
+   "old": "assets/illust/ev_oneroom_full.png",
+   "new": "assets/illust/ev_oneroom_full.jpg",
+   "original": "assets/illust/ev_oneroom_full.png",
+   "bytes_old": 1756840,
+   "bytes_new": 307315,
+   "rename": true
+  },
+  {
+   "kind": "illust",
+   "old": "assets/illust/ev_pp_trade_done.png",
+   "new": "assets/illust/ev_pp_trade_done.jpg",
+   "original": "assets/illust/ev_pp_trade_done.png",
+   "bytes_old": 1482761,
+   "bytes_new": 228629,
+   "rename": true
+  },
+  {
+   "kind": "illust",
+   "old": "assets/illust/ev_pp_trade_offer.png",
+   "new": "assets/illust/ev_pp_trade_offer.jpg",
+   "original": "assets/illust/ev_pp_trade_offer.png",
+   "bytes_old": 1553879,
+   "bytes_new": 218867,
+   "rename": true
+  },
+  {
+   "kind": "illust",
+   "old": "assets/illust/ev_shop_open.png",
+   "new": "assets/illust/ev_shop_open.jpg",
+   "original": "assets/illust/ev_shop_open.png",
+   "bytes_old": 1626079,
+   "bytes_new": 269571,
+   "rename": true
+  },
+  {
+   "kind": "illust",
+   "old": "assets/illust/ev_shop_sign.png",
+   "new": "assets/illust/ev_shop_sign.jpg",
+   "original": "assets/illust/ev_shop_sign.png",
+   "bytes_old": 1561833,
+   "bytes_new": 249256,
+   "rename": true
+  },
+  {
+   "kind": "portrait",
+   "old": "assets/characters/portraits/portrait_jachwi_apron.png",
+   "new": "assets/characters/portraits/portrait_jachwi_apron.webp",
+   "original": "assets/characters/portraits/portrait_jachwi_apron.png",
+   "bytes_old": 492469,
+   "bytes_new": 52304,
+   "rename": true
+  },
+  {
+   "kind": "portrait",
+   "old": "assets/characters/portraits/portrait_jachwi_beam.png",
+   "new": "assets/characters/portraits/portrait_jachwi_beam.webp",
+   "original": "assets/characters/portraits/portrait_jachwi_beam.png",
+   "bytes_old": 485660,
+   "bytes_new": 56376,
+   "rename": true
+  },
+  {
+   "kind": "portrait",
+   "old": "assets/characters/portraits/portrait_jachwi_beam_apron.png",
+   "new": "assets/characters/portraits/portrait_jachwi_beam_apron.webp",
+   "original": "assets/characters/portraits/portrait_jachwi_beam_apron.png",
+   "bytes_old": 587815,
+   "bytes_new": 52754,
+   "rename": true
+  },
+  {
+   "kind": "portrait",
+   "old": "assets/characters/portraits/portrait_jachwi_bulb.png",
+   "new": "assets/characters/portraits/portrait_jachwi_bulb.webp",
+   "original": "assets/characters/portraits/portrait_jachwi_bulb.png",
+   "bytes_old": 491407,
+   "bytes_new": 56900,
+   "rename": true
+  },
+  {
+   "kind": "portrait",
+   "old": "assets/characters/portraits/portrait_jachwi_cry.png",
+   "new": "assets/characters/portraits/portrait_jachwi_cry.webp",
+   "original": "assets/characters/portraits/portrait_jachwi_cry.png",
+   "bytes_old": 55348,
+   "bytes_new": 47242,
+   "rename": true
+  },
+  {
+   "kind": "portrait",
+   "old": "assets/characters/portraits/portrait_jachwi_curious.png",
+   "new": "assets/characters/portraits/portrait_jachwi_curious.webp",
+   "original": "assets/characters/portraits/portrait_jachwi_curious.png",
+   "bytes_old": 401962,
+   "bytes_new": 41478,
+   "rename": true
+  },
+  {
+   "kind": "portrait",
+   "old": "assets/characters/portraits/portrait_jachwi_happy.png",
+   "new": "assets/characters/portraits/portrait_jachwi_happy.webp",
+   "original": "assets/characters/portraits/portrait_jachwi_happy.png",
+   "bytes_old": 52292,
+   "bytes_new": 44570,
+   "rename": true
+  },
+  {
+   "kind": "portrait",
+   "old": "assets/characters/portraits/portrait_jachwi_happy_apron.png",
+   "new": "assets/characters/portraits/portrait_jachwi_happy_apron.webp",
+   "original": "assets/characters/portraits/portrait_jachwi_happy_apron.png",
+   "bytes_old": 549857,
+   "bytes_new": 43728,
+   "rename": true
+  },
+  {
+   "kind": "portrait",
+   "old": "assets/characters/portraits/portrait_jachwi_m_apron.png",
+   "new": "assets/characters/portraits/portrait_jachwi_m_apron.webp",
+   "original": "assets/characters/portraits/portrait_jachwi_m_apron.png",
+   "bytes_old": 518632,
+   "bytes_new": 37656,
+   "rename": true
+  },
+  {
+   "kind": "portrait",
+   "old": "assets/characters/portraits/portrait_jachwi_m_beam.png",
+   "new": "assets/characters/portraits/portrait_jachwi_m_beam.webp",
+   "original": "assets/characters/portraits/portrait_jachwi_m_beam.png",
+   "bytes_old": 536557,
+   "bytes_new": 39398,
+   "rename": true
+  },
+  {
+   "kind": "portrait",
+   "old": "assets/characters/portraits/portrait_jachwi_m_bulb.png",
+   "new": "assets/characters/portraits/portrait_jachwi_m_bulb.webp",
+   "original": "assets/characters/portraits/portrait_jachwi_m_bulb.png",
+   "bytes_old": 537491,
+   "bytes_new": 40368,
+   "rename": true
+  },
+  {
+   "kind": "portrait",
+   "old": "assets/characters/portraits/portrait_jachwi_m_cry.png",
+   "new": "assets/characters/portraits/portrait_jachwi_m_cry.webp",
+   "original": "assets/characters/portraits/portrait_jachwi_m_cry.png",
+   "bytes_old": 37376,
+   "bytes_new": 31510,
+   "rename": true
+  },
+  {
+   "kind": "portrait",
+   "old": "assets/characters/portraits/portrait_jachwi_m_curious.png",
+   "new": "assets/characters/portraits/portrait_jachwi_m_curious.webp",
+   "original": "assets/characters/portraits/portrait_jachwi_m_curious.png",
+   "bytes_old": 500695,
+   "bytes_new": 32694,
+   "rename": true
+  },
+  {
+   "kind": "portrait",
+   "old": "assets/characters/portraits/portrait_jachwi_m_happy.png",
+   "new": "assets/characters/portraits/portrait_jachwi_m_happy.webp",
+   "original": "assets/characters/portraits/portrait_jachwi_m_happy.png",
+   "bytes_old": 34744,
+   "bytes_new": 29404,
+   "rename": true
+  },
+  {
+   "kind": "portrait",
+   "old": "assets/characters/portraits/portrait_jachwi_m_neutral.png",
+   "new": "assets/characters/portraits/portrait_jachwi_m_neutral.webp",
+   "original": "assets/characters/portraits/portrait_jachwi_m_neutral.png",
+   "bytes_old": 483065,
+   "bytes_new": 31734,
+   "rename": true
+  },
+  {
+   "kind": "portrait",
+   "old": "assets/characters/portraits/portrait_jachwi_m_numb.png",
+   "new": "assets/characters/portraits/portrait_jachwi_m_numb.webp",
+   "original": "assets/characters/portraits/portrait_jachwi_m_numb.png",
+   "bytes_old": 42110,
+   "bytes_new": 36516,
+   "rename": true
+  },
+  {
+   "kind": "portrait",
+   "old": "assets/characters/portraits/portrait_jachwi_m_proud.png",
+   "new": "assets/characters/portraits/portrait_jachwi_m_proud.webp",
+   "original": "assets/characters/portraits/portrait_jachwi_m_proud.png",
+   "bytes_old": 41094,
+   "bytes_new": 36236,
+   "rename": true
+  },
+  {
+   "kind": "portrait",
+   "old": "assets/characters/portraits/portrait_jachwi_m_scissors.png",
+   "new": "assets/characters/portraits/portrait_jachwi_m_scissors.webp",
+   "original": "assets/characters/portraits/portrait_jachwi_m_scissors.png",
+   "bytes_old": 525173,
+   "bytes_new": 38090,
+   "rename": true
+  },
+  {
+   "kind": "portrait",
+   "old": "assets/characters/portraits/portrait_jachwi_m_surprise.png",
+   "new": "assets/characters/portraits/portrait_jachwi_m_surprise.webp",
+   "original": "assets/characters/portraits/portrait_jachwi_m_surprise.png",
+   "bytes_old": 35132,
+   "bytes_new": 29780,
+   "rename": true
+  },
+  {
+   "kind": "portrait",
+   "old": "assets/characters/portraits/portrait_jachwi_m_think.png",
+   "new": "assets/characters/portraits/portrait_jachwi_m_think.webp",
+   "original": "assets/characters/portraits/portrait_jachwi_m_think.png",
+   "bytes_old": 41806,
+   "bytes_new": 36176,
+   "rename": true
+  },
+  {
+   "kind": "portrait",
+   "old": "assets/characters/portraits/portrait_jachwi_m_tired.png",
+   "new": "assets/characters/portraits/portrait_jachwi_m_tired.webp",
+   "original": "assets/characters/portraits/portrait_jachwi_m_tired.png",
+   "bytes_old": 33999,
+   "bytes_new": 28872,
+   "rename": true
+  },
+  {
+   "kind": "portrait",
+   "old": "assets/characters/portraits/portrait_jachwi_m_winter.png",
+   "new": "assets/characters/portraits/portrait_jachwi_m_winter.webp",
+   "original": "assets/characters/portraits/portrait_jachwi_m_winter.png",
+   "bytes_old": 592094,
+   "bytes_new": 46570,
+   "rename": true
+  },
+  {
+   "kind": "portrait",
+   "old": "assets/characters/portraits/portrait_jachwi_m_worry.png",
+   "new": "assets/characters/portraits/portrait_jachwi_m_worry.webp",
+   "original": "assets/characters/portraits/portrait_jachwi_m_worry.png",
+   "bytes_old": 34843,
+   "bytes_new": 29680,
+   "rename": true
+  },
+  {
+   "kind": "portrait",
+   "old": "assets/characters/portraits/portrait_jachwi_neutral.png",
+   "new": "assets/characters/portraits/portrait_jachwi_neutral.webp",
+   "original": "assets/characters/portraits/portrait_jachwi_neutral.png",
+   "bytes_old": 64910,
+   "bytes_new": 55974,
+   "rename": true
+  },
+  {
+   "kind": "portrait",
+   "old": "assets/characters/portraits/portrait_jachwi_numb.png",
+   "new": "assets/characters/portraits/portrait_jachwi_numb.webp",
+   "original": "assets/characters/portraits/portrait_jachwi_numb.png",
+   "bytes_old": 56879,
+   "bytes_new": 48622,
+   "rename": true
+  },
+  {
+   "kind": "portrait",
+   "old": "assets/characters/portraits/portrait_jachwi_proud.png",
+   "new": "assets/characters/portraits/portrait_jachwi_proud.webp",
+   "original": "assets/characters/portraits/portrait_jachwi_proud.png",
+   "bytes_old": 59668,
+   "bytes_new": 51252,
+   "rename": true
+  },
+  {
+   "kind": "portrait",
+   "old": "assets/characters/portraits/portrait_jachwi_scissors.png",
+   "new": "assets/characters/portraits/portrait_jachwi_scissors.webp",
+   "original": "assets/characters/portraits/portrait_jachwi_scissors.png",
+   "bytes_old": 506142,
+   "bytes_new": 56988,
+   "rename": true
+  },
+  {
+   "kind": "portrait",
+   "old": "assets/characters/portraits/portrait_jachwi_surprise.png",
+   "new": "assets/characters/portraits/portrait_jachwi_surprise.webp",
+   "original": "assets/characters/portraits/portrait_jachwi_surprise.png",
+   "bytes_old": 54646,
+   "bytes_new": 46310,
+   "rename": true
+  },
+  {
+   "kind": "portrait",
+   "old": "assets/characters/portraits/portrait_jachwi_surprise_apron.png",
+   "new": "assets/characters/portraits/portrait_jachwi_surprise_apron.webp",
+   "original": "assets/characters/portraits/portrait_jachwi_surprise_apron.png",
+   "bytes_old": 555758,
+   "bytes_new": 44916,
+   "rename": true
+  },
+  {
+   "kind": "portrait",
+   "old": "assets/characters/portraits/portrait_jachwi_think.png",
+   "new": "assets/characters/portraits/portrait_jachwi_think.webp",
+   "original": "assets/characters/portraits/portrait_jachwi_think.png",
+   "bytes_old": 57012,
+   "bytes_new": 48696,
+   "rename": true
+  },
+  {
+   "kind": "portrait",
+   "old": "assets/characters/portraits/portrait_jachwi_think_apron.png",
+   "new": "assets/characters/portraits/portrait_jachwi_think_apron.webp",
+   "original": "assets/characters/portraits/portrait_jachwi_think_apron.png",
+   "bytes_old": 537597,
+   "bytes_new": 44014,
+   "rename": true
+  },
+  {
+   "kind": "portrait",
+   "old": "assets/characters/portraits/portrait_jachwi_tired.png",
+   "new": "assets/characters/portraits/portrait_jachwi_tired.webp",
+   "original": "assets/characters/portraits/portrait_jachwi_tired.png",
+   "bytes_old": 58102,
+   "bytes_new": 50294,
+   "rename": true
+  },
+  {
+   "kind": "portrait",
+   "old": "assets/characters/portraits/portrait_jachwi_winter.png",
+   "new": "assets/characters/portraits/portrait_jachwi_winter.webp",
+   "original": "assets/characters/portraits/portrait_jachwi_winter.png",
+   "bytes_old": 499844,
+   "bytes_new": 55622,
+   "rename": true
+  },
+  {
+   "kind": "portrait",
+   "old": "assets/characters/portraits/portrait_jachwi_worry.png",
+   "new": "assets/characters/portraits/portrait_jachwi_worry.webp",
+   "original": "assets/characters/portraits/portrait_jachwi_worry.png",
+   "bytes_old": 58553,
+   "bytes_new": 49894,
+   "rename": true
+  },
+  {
+   "kind": "portrait",
+   "old": "assets/characters/portraits/portrait_moni_bulb.png",
+   "new": "assets/characters/portraits/portrait_moni_bulb.webp",
+   "original": "assets/characters/portraits/portrait_moni_bulb.png",
+   "bytes_old": 202255,
+   "bytes_new": 38216,
+   "rename": true
+  },
+  {
+   "kind": "portrait",
+   "old": "assets/characters/portraits/portrait_moni_calm.png",
+   "new": "assets/characters/portraits/portrait_moni_calm.webp",
+   "original": "assets/characters/portraits/portrait_moni_calm.png",
+   "bytes_old": 205224,
+   "bytes_new": 24294,
+   "rename": true
+  },
+  {
+   "kind": "portrait",
+   "old": "assets/characters/portraits/portrait_moni_cheer.png",
+   "new": "assets/characters/portraits/portrait_moni_cheer.webp",
+   "original": "assets/characters/portraits/portrait_moni_cheer.png",
+   "bytes_old": 166217,
+   "bytes_new": 24466,
+   "rename": true
+  },
+  {
+   "kind": "portrait",
+   "old": "assets/characters/portraits/portrait_moni_curious.png",
+   "new": "assets/characters/portraits/portrait_moni_curious.webp",
+   "original": "assets/characters/portraits/portrait_moni_curious.png",
+   "bytes_old": 34097,
+   "bytes_new": 28610,
+   "rename": true
+  },
+  {
+   "kind": "portrait",
+   "old": "assets/characters/portraits/portrait_moni_excited.png",
+   "new": "assets/characters/portraits/portrait_moni_excited.webp",
+   "original": "assets/characters/portraits/portrait_moni_excited.png",
+   "bytes_old": 35503,
+   "bytes_new": 30156,
+   "rename": true
+  },
+  {
+   "kind": "portrait",
+   "old": "assets/characters/portraits/portrait_moni_neutral.png",
+   "new": "assets/characters/portraits/portrait_moni_neutral.webp",
+   "original": "assets/characters/portraits/portrait_moni_neutral.png",
+   "bytes_old": 35352,
+   "bytes_new": 29864,
+   "rename": true
+  },
+  {
+   "kind": "portrait",
+   "old": "assets/characters/portraits/portrait_moni_proud.png",
+   "new": "assets/characters/portraits/portrait_moni_proud.webp",
+   "original": "assets/characters/portraits/portrait_moni_proud.png",
+   "bytes_old": 156049,
+   "bytes_new": 20228,
+   "rename": true
+  },
+  {
+   "kind": "portrait",
+   "old": "assets/characters/portraits/portrait_moni_sad.png",
+   "new": "assets/characters/portraits/portrait_moni_sad.webp",
+   "original": "assets/characters/portraits/portrait_moni_sad.png",
+   "bytes_old": 30206,
+   "bytes_new": 25104,
+   "rename": true
+  },
+  {
+   "kind": "portrait",
+   "old": "assets/characters/portraits/portrait_moni_scissors.png",
+   "new": "assets/characters/portraits/portrait_moni_scissors.webp",
+   "original": "assets/characters/portraits/portrait_moni_scissors.png",
+   "bytes_old": 206207,
+   "bytes_new": 39364,
+   "rename": true
+  },
+  {
+   "kind": "portrait",
+   "old": "assets/characters/portraits/portrait_moni_shh.png",
+   "new": "assets/characters/portraits/portrait_moni_shh.webp",
+   "original": "assets/characters/portraits/portrait_moni_shh.png",
+   "bytes_old": 214244,
+   "bytes_new": 39354,
+   "rename": true
+  },
+  {
+   "kind": "portrait",
+   "old": "assets/characters/portraits/portrait_moni_surprise.png",
+   "new": "assets/characters/portraits/portrait_moni_surprise.webp",
+   "original": "assets/characters/portraits/portrait_moni_surprise.png",
+   "bytes_old": 32460,
+   "bytes_new": 27714,
+   "rename": true
+  },
+  {
+   "kind": "portrait",
+   "old": "assets/characters/portraits/portrait_moni_teach.png",
+   "new": "assets/characters/portraits/portrait_moni_teach.webp",
+   "original": "assets/characters/portraits/portrait_moni_teach.png",
+   "bytes_old": 155454,
+   "bytes_new": 22236,
+   "rename": true
+  },
+  {
+   "kind": "portrait",
+   "old": "assets/characters/portraits/portrait_moni_worry.png",
+   "new": "assets/characters/portraits/portrait_moni_worry.webp",
+   "original": "assets/characters/portraits/portrait_moni_worry.png",
+   "bytes_old": 201910,
+   "bytes_new": 24326,
+   "rename": true
+  },
+  {
+   "kind": "portrait",
+   "old": "assets/characters/portraits/portrait_npc_couple.png",
+   "new": "assets/characters/portraits/portrait_npc_couple.webp",
+   "original": "assets/characters/portraits/portrait_npc_couple.png",
+   "bytes_old": 623473,
+   "bytes_new": 71324,
+   "rename": true
+  },
+  {
+   "kind": "portrait",
+   "old": "assets/characters/portraits/portrait_npc_elder.png",
+   "new": "assets/characters/portraits/portrait_npc_elder.webp",
+   "original": "assets/characters/portraits/portrait_npc_elder.png",
+   "bytes_old": 489927,
+   "bytes_new": 62374,
+   "rename": true
+  },
+  {
+   "kind": "portrait",
+   "old": "assets/characters/portraits/portrait_npc_office.png",
+   "new": "assets/characters/portraits/portrait_npc_office.webp",
+   "original": "assets/characters/portraits/portrait_npc_office.png",
+   "bytes_old": 444259,
+   "bytes_new": 47138,
+   "rename": true
+  },
+  {
+   "kind": "portrait",
+   "old": "assets/characters/portraits/portrait_npc_plant.png",
+   "new": "assets/characters/portraits/portrait_npc_plant.webp",
+   "original": "assets/characters/portraits/portrait_npc_plant.png",
+   "bytes_old": 507478,
+   "bytes_new": 67950,
+   "rename": true
+  },
+  {
+   "kind": "portrait",
+   "old": "assets/characters/portraits/portrait_npc_shop.png",
+   "new": "assets/characters/portraits/portrait_npc_shop.webp",
+   "original": "assets/characters/portraits/portrait_npc_shop.png",
+   "bytes_old": 463778,
+   "bytes_new": 48528,
+   "rename": true
+  },
+  {
+   "kind": "portrait",
+   "old": "assets/characters/portraits/portrait_npc_student.png",
+   "new": "assets/characters/portraits/portrait_npc_student.webp",
+   "original": "assets/characters/portraits/portrait_npc_student.png",
+   "bytes_old": 445974,
+   "bytes_new": 50098,
+   "rename": true
+  }
+ ]
+}

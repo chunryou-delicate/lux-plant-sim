@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>GLB 한 벌 찍기</title>
+<style>html,body{margin:0;background:#f3efe6}canvas{display:block}</style>
+<script src="../../vendor/three/three.min.js"></script>
+<script src="../../vendor/three/GLTFLoader.js"></script>
+</head><body>
+<script>
+/* tools/leaf/glb_ab.html — GLB 한 벌을 «확대창(plant_grow)과 같은 빛»으로 찍는다([Asset] 12-16 · 가볍게 한 판과 원본 견주기)
+   빛·톤은 leaf_compare.html 과 같다(ACES · 노출 1.05 · 반구빛 · 주광 · 보조 · 그림자).
+   틀은 상자로 잡는다: 상자 가운데 = 원점 · 가장 긴 변 = 1 · 카메라는 감싸는 공이 화면의 fill 만큼 차게.
+   ⇒ 메시 바이트가 같은 두 GLB(원본 · glb_slim 판)는 카메라가 똑같다 — 픽셀 차이는 텍스처 차이뿐이다.
+   ?u=<glb>&view=front|3q|side|top|back&size=1000x1000&fill=0.95&mode=raw|tint&tint=5f8f4a
+     mode=raw  : GLB 재질 그대로(맵 전부) — 가장 엄한 자
+     mode=tint : plant_grow tintObj 와 같다 — map 만 빼고 단색(노멀 · 거칠기 맵은 남음) = 게임의 민잎 · 봉오리 · 잎자루
+     mode=keep : tintKeepTex 와 같다 — map 은 두고 색을 곱함 = 게임의 stem_thick · stem_main(혹 무늬)
+   window.__ready 가 true 가 되면 찍는다(tools/test_cdp.mjs page.shot). */
+const q = new URLSearchParams(location.search);
+const [W, H] = (q.get('size') || '1000x1000').split('x').map(Number);
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H);
+renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0xf3efe6);
+scene.add(new THREE.HemisphereLight(0xbcd0ff, 0x30281f, 0.75));
+const dir = new THREE.DirectionalLight(0xfff2dc, 1.4); dir.position.set(5, 11, 6); dir.castShadow = true;
+dir.shadow.mapSize.set(2048, 2048); dir.shadow.bias = -0.0004; dir.shadow.radius = 5;
+Object.assign(dir.shadow.camera, { near: 0.5, far: 40, left: -2, right: 2, top: 2, bottom: -2 });
+scene.add(dir, dir.target); scene.add(new THREE.DirectionalLight(0x88aaff, 0.3).translateX(-6));
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: 0.28 }));
+ground.rotation.x = -Math.PI / 2; ground.position.y = -0.62; ground.receiveShadow = true; scene.add(ground);
+const loader = new THREE.GLTFLoader();
+const load1 = url => new Promise((res, rej) => loader.load(url, g => res(g.scene), undefined, rej));
+const load = async url => { let e; for (let i = 0; i < 3; i++) { try { return await load1(url); } catch (x) { e = x; await new Promise(r => setTimeout(r, 400)); } } throw e; };
+window.addEventListener('load', () => (async () => {
+  const s = await load(q.get('u'));
+  const mode = q.get('mode') || 'raw', tc = new THREE.Color('#' + (q.get('tint') || '5f8f4a'));
+  s.traverse(o => { if (!o.isMesh) return; o.castShadow = true; o.receiveShadow = true;
+    const m = o.material.clone(); m.side = THREE.DoubleSide;
+    if (mode === 'tint') { m.color = tc.clone(); m.map = null; }
+    else if (mode === 'keep') { m.color = tc.clone(); }
+    o.material = m; });
+  s.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(s), size = new THREE.Vector3(), c = new THREE.Vector3();
+  box.getSize(size); box.getCenter(c);
+  const k = 1 / Math.max(size.x, size.y, size.z);
+  const g = new THREE.Group(); s.position.sub(c); g.add(s); g.scale.setScalar(k); scene.add(g);
+  const R = 0.5 * size.length() * k, fov = 30, fill = +(q.get('fill') || 0.95);
+  const d = R / Math.sin(fov / 2 * Math.PI / 180) / fill;
+  const V = { front: [0, 0.18, -1], back: [0, 0.18, 1], side: [1, 0.18, 0], top: [0, 1, -0.35], '3q': [-0.62, 0.5, -0.78] }[q.get('view') || '3q'];
+  const cam = new THREE.PerspectiveCamera(fov, W / H, 0.01, 100);
+  cam.position.set(...new THREE.Vector3(...V).normalize().multiplyScalar(d).toArray()); cam.lookAt(0, 0, 0);
+  renderer.render(scene, cam);
+  window.__info = { size: size.toArray(), maps: [] };
+  s.traverse(o => { if (o.isMesh) for (const key of ['map', 'normalMap', 'roughnessMap', 'metalnessMap']) if (o.material[key] && o.material[key].image) window.__info.maps.push(key + ':' + o.material[key].image.width); });
+  window.__ready = true;
+})().catch(e => { window.__err = String(e && (e.message || (e.target && e.target.status)) || e); window.__ready = true; }));
+</script>
+</body></html>
