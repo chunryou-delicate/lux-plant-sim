@@ -3602,7 +3602,8 @@ import { createCameraMoves } from './src/game/camera_moves.js';
 import { seasonAt, seasonDayAt, SEASON_KO, tutorialGoal, learningLeft,
          canMoveOut, moveOut, buyLamp, lampPriceAt, lampNextIndex,
          dailyCashOutWon, lampElectricityWon,
-         walletWeekDeltaOf /* ★ 10-31 D90 ③ 가계부 «지난 이레» */ } from './src/game/tutorial.js';
+         walletWeekDeltaOf /* ★ 10-31 D90 ③ 가계부 «지난 이레» */,
+         rentWonOf /* ★ 12-15 U12 지금 월세 한 셈(§rentNowWon) */ } from './src/game/tutorial.js';
 /* ★이사는 사건이 아니라 **이동**이다. moveOut 은 돈과 판정만 하고 방을 안 바꿨다 —
    moveIntoOneroom 이 그 위에서 S.home.room 과 자리를 옮긴다(oneroom.js 머리말). */
 import { moveIntoOneroom, storyOf } from './src/game/oneroom.js';
@@ -5634,7 +5635,8 @@ const detail = {
     ];
     if (ts && ts.enabled && fp.completed) {
       rows.push(['소지금', won(ts.cashWon)]);
-      if (!homeNow) rows.push(['월세', won(ts.rules && ts.rules.rentWon) + ' / 달']);   /* ★ U0 — 내 집이면 월세 줄을 안 그린다 */
+      /* ★ U0 — 내 집이면 월세 줄을 안 그린다 · ★ 12-15 U12 ② — 값은 §rentNowWon 한 셈(원룸이면 원룸 월세) · 계약 뒤 진로 전(산 판)은 «없습니다 (내 집)»(critic8 §8 표 · 가계부 월세 줄과 같은 글) */
+      if (!homeNow) { const rn = rentNowWon(); if (rn != null) rows.push(['월세', rn > 0 ? won(rn) + ' / 달' : '없습니다 (내 집)']); }
     }
     const learn = [
       ['어두운 자리에도 쓸모가 있다', ts && ts.learned && ts.learned.cropDark],
@@ -5765,7 +5767,7 @@ const detail = {
       art: musunK ? MUSUN_TRAY_GROWN_PIC : OPEN_SIRU.thumbnail,
       title: musunK ? '이삿짐 — 무순 재배판' : '이삿짐 — 콩나물 시루',
       sub: `${n}개 · 놓으면 이어서 자랍니다`,
-      body: '<p>반지하에서 자라던 채로 싸 온 짐이다. 가방에 있는 동안에는 날이 가지 않는다 — 놓으면 그날부터 이어서 자란다.</p>'
+      body: '<p>살던 방에서 자라던 채로 싸 온 짐이다. 가방에 있는 동안에는 날이 가지 않는다 — 놓으면 그날부터 이어서 자란다.</p>'   /* ★ 12-15 U12 ④ — «반지하에서» → «살던 방에서»(투룸 이삿짐은 원룸에서 왔다) */
         + '<p>가방의 이 칸을 방으로 끌거나 누르면 한 개씩 따로 선다.</p>'
         + (musunK ? '<p>무순은 밝아야 파래진다 — 창 가까운 자리가 좋다.</p>'
                   : '<p>콩나물은 어두울수록 잘 자란다 — 창에서 먼 가구 위가 어둡다.</p>')
@@ -5838,8 +5840,11 @@ const detail = {
            ⇒ 문턱이 3 이 됐는데 무늬는 여전히 «둘째» 잎부터 난다. 그대로 두면 거짓말이 된다.
            ★ 새 까닭은 이것이다 — 잎이 셋이면 무늬가 «둘»이고, 그때 그루가 이사비에 닿는 값이 된다.
              (실측: 잎2 일 때 1,078,000 · 잎3 이 되는 날 1,960,000) */
-        + `<p><b>잎이 ${MARKET_MIN_LEAVES}장</b>이 되면 열린다. 우연이 아니다 — 그때 `
-        + `<b>무늬 잎이 둘</b>이 되고, 비로소 <b>이사 자금에 닿는 값</b>이 된다.</p>`
+        /* ★ 12-15 U12 ③ — 이사 뒤(movedOut)엔 이사 자금을 이미 냈다 · 문턱만 말한다(반지하는 그대로) */
+        + ((S.tutorial && S.tutorial.movedOut)
+          ? `<p><b>잎이 ${MARKET_MIN_LEAVES}장</b>이 되면 열린다.</p>`
+          : `<p><b>잎이 ${MARKET_MIN_LEAVES}장</b>이 되면 열린다. 우연이 아니다 — 그때 `
+            + `<b>무늬 잎이 둘</b>이 되고, 비로소 <b>이사 자금에 닿는 값</b>이 된다.</p>`)
         + (gate.open ? '' : `<p>${gate.reason}</p>`)
     };
   },
@@ -12614,6 +12619,15 @@ const CHAPTER_KO = Object.freeze({ locked: '먼저 진로를 고르세요', lock
   again: '처음부터 다시', againArmed: '한 번 더 누르면 지웁니다' });
 function endingDoneNow() {
   try { return !!(S.story && S.story.ending && Number.isInteger(S.story.ending.doneOnDay)); } catch { return false; }
+}
+/* ★ 12-15 U12 ①②(plan-to-core-u-next2 §3 · plan-to-core-critic8 §8 «규칙(core · 한 셈)») — 지금 월세
+     = 산 판(endingDoneNow ∨ ts.homeOwned)이면 0 · 아니면 tutorial §rentWonOf(반지하 rentWon · 원룸 oneroomRentWon).
+     채소 팔기 «월세가 먼저»(§drawPantrySale 밑글 · 판매 창)와 [나] 창 월세 줄이 이 한 셈을 쓴다 · 못 읽으면 null(그 말을 안 한다).
+     ⛔ 경고 글만 바뀐다 — 판 수 · [−][+] 막힘 · 파는 값 · 월세 값 · 월세 날 · 월세 막힘은 이 셈을 안 본다(총괄 12:28 못 박음) */
+function rentNowWon() {
+  const ts = S.tutorial; if (!ts || !ts.rules) return null;
+  if (endingDoneNow()) return 0;
+  try { const r = rentWonOf(ts); return Number.isFinite(r) ? r : null; } catch (e) { return null; }
 }
 /* ══ ★★ 2026-10-10 D59 — 주문판(상점 탭 맨 위) · [납품] ════════════════════════════════
    주문 줄 «{손님} · {원하는 것} · {남은 날}» · [납품]은 맞는 것이 있을 때만 켜진다(가방이든 놓였든 · 고르는 카드).
@@ -22752,7 +22766,8 @@ function drawPantrySale() {
        값이 두 벌이 되고 하나가 낡는다. 못 읽으면 **저지대 말을 아예 안 한다**(평소 말로 둔다).
      ⚠ 금액은 `pantrySaleStatus` 가 이미 낸다. 여기서 다시 세지 않는다.
      ══════════════════════════════════════════════════════════════════════════ */
-  const rentWon = (S.tutorial && S.tutorial.rules && S.tutorial.rules.rentWon) || null;
+  /* ★ 12-15 U12 ① — 지금 사는 방의 월세(§rentNowWon) · 산 판이면 0 이라 «월세가 먼저»가 안 선다(내 집 계약 뒤 남는 돈이 적은 판 · 8판 A_071) · 원룸은 원룸 월세에 대어 «N할» */
+  const rentWon = rentNowWon();
   const cashWon = (S.tutorial && S.tutorial.cashWon) || 0;
   const lowCash = Number.isFinite(rentWon) && rentWon > 0 && cashWon < rentWon;
   let allWon = 0;
