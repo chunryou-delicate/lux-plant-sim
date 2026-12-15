@@ -580,6 +580,15 @@
     background:linear-gradient(180deg,rgba(20,16,32,.0),#141020 18%);z-index:2}
   #monthClose,#questClose{position:absolute;right:9px;top:9px;width:44px;height:44px;border-radius:50%;
     background:rgba(255,255,255,.07);border:0;color:var(--dim);font-size:15px;line-height:1}
+  /* ★ 12-15 F2 자취 일기 — 가계부 창과 같은 틀(✕ · 바닥 단추 줄) · 머리 «Day {n} · {철}»은 묶음 머리(.lhead)와 같은 금빛 작은 글 */
+  #diaryPanel .popcard{position:relative}
+  #diaryPanel .ptitle{padding-right:46px}
+  #diaryPanel .mfoot{position:sticky;bottom:-15px;margin:10px -14px -15px;padding:8px 14px 12px;
+    background:linear-gradient(180deg,rgba(20,16,32,.0),#141020 18%);z-index:2}
+  #diaryClose{position:absolute;right:9px;top:9px;width:44px;height:44px;border-radius:50%;
+    background:rgba(255,255,255,.07);border:0;color:var(--dim);font-size:15px;line-height:1}
+  #diaryRows .dhead{margin:9px 0 1px;font-size:11.5px;font-weight:700;color:var(--gold);opacity:.9;white-space:nowrap}
+  #diaryRows p{margin:0 0 3px;font-size:13px;line-height:1.55;color:rgba(255,255,255,.86);word-break:keep-all}
   #ledger .tip{margin-top:7px;padding:7px 9px;border-radius:9px;line-height:1.55;
     background:rgba(255,180,84,.09);border:1px solid rgba(255,180,84,.20);color:rgba(255,255,255,.8)}
   #ledger .tip b{color:var(--gold);font-weight:700;font-weight:400}
@@ -1315,6 +1324,9 @@
   #dBody .todo li.done::before{content:'●';color:var(--gold)}
   .dbtns{display:flex;gap:8px;margin-top:14px}
   .dbtns:empty{display:none}
+  /* 단추 아래 한 줄(F2 빈 일기 · plan 0d9e6176 F③) — 비면 숨음 */
+  #dNote{margin-top:6px;padding:0 2px;font-size:11px;line-height:1.5;color:var(--dim)}
+  #dNote:empty{display:none}
   .dbtns button{flex:1;min-height:var(--tap);font-weight:700;font-size:14px;border-radius:12px}
   #dClose{position:absolute;right:10px;top:10px;width:34px;height:34px;border-radius:50%;
     background:rgba(255,255,255,.07);border:0;color:var(--dim);font-size:15px}
@@ -2374,6 +2386,7 @@
     <div class="dhead"><img id="dArt" alt=""><div><b id="dTitle">—</b><small id="dSub"></small></div></div>
     <div id="dBody"></div>
     <div class="dbtns" id="dBtns"></div>
+    <div id="dNote"></div>
   </div>
 </div>
 
@@ -2570,6 +2583,28 @@
     </div>
     <div class="pbtns">
       <button id="monthGo" class="go" type="button">알겠습니다</button>
+    </div>
+    </div>
+  </div>
+</div>
+
+<!-- ★ 12-15 F2 자취 일기(plan-ui-fun §F2 · 총괄 12-15) — [나] 창 [📔 일기]가 연다.
+     ★ 읽는 창이다(가계부 #monthPanel 꼴 그대로) — 닫아도 아무것도 안 바뀐다. 닫는 길 넷: [알겠습니다] · ✕ · 뒤 누르기 · Esc
+     ★ 한 쪽 = 한 주(Day 7k ~ 7k+6) · ‹ › 로 넘긴다(쪽이 둘 이상일 때만 · §monthNav 꼴) · 줄마다 머리 «Day {n} · {철}» + 그날 한 줄(<p> 라 꺾여도 된다)
+     ★ 줄은 src/game/diary.js 가 하루가 넘어갈 때 고른다(열쇠로 적고 글은 표에서) — 여기는 보이기만 -->
+<div id="diaryPanel" class="pop" aria-hidden="true">
+  <div class="popcard" role="dialog" aria-modal="true" aria-labelledby="diaryTitle">
+    <button id="diaryClose" type="button" aria-label="닫기">✕</button>
+    <div class="ptitle" id="diaryTitle">일기</div>
+    <div id="diaryRows"></div>
+    <div class="mfoot">
+    <div class="prow" id="diaryNav" style="display:none">
+      <button id="diaryPrev" class="ghost" type="button">‹ 이전 주</button>
+      <button id="diaryWhich" class="ghost pcount" type="button" disabled>1 / 1</button>
+      <button id="diaryNext" class="ghost" type="button">다음 주 ›</button>
+    </div>
+    <div class="pbtns">
+      <button id="diaryGo" class="go" type="button">알겠습니다</button>
     </div>
     </div>
   </div>
@@ -3501,6 +3536,7 @@ import { leafCardOf, bestLeafCardOf } from './src/game/shop.js';   /* ★ 10-10 
 import { furnitureCatalogList, isFurnitureItemId } from './src/game/shop.js';
 import { placeBoughtFurniture, giveFurniture } from './src/game/state.js';
 import * as NICK from './src/game/nick.js';   /* ★ 11-03 F3 그루 이름(받는 글자 · 8자 · 원래 이름 · 세이브 칸) */
+import * as DIARY from './src/game/diary.js';   /* ★ 12-15 F2 자취 일기(하루 한 줄 고르기는 모듈 · 여기는 부르기 · 보이기만) */
 import { hangSpotsOf, hangPoseOf, hangFits, boardAs, signOf } from './src/game/hang_spots.js';   /* ★ 10-10 D59 가게 첫날 주문판 자리(방뷰를 다시 짓기 전에 셈한다) */   /* ★ 2026-10-09 사건 원화 — 처음 드러난 무늬 등급(§firstSeenGradeOf) */
 import { weatherE } from './src/engine/weather.js';
 import * as save from './src/game/save.js';
@@ -3907,6 +3943,7 @@ function revealUnfurl(u, opt = {}) {
     finally { if (!lead) { try { selectLeadPlant(S, io.growth); } catch (e) { void e; } } }
   }
   const first = unfurlAlbumNote(u.card);
+  diaryLeafNote(opt.tap ? 'leaf:open' : 'leaf:shown', p, u.leafNo, u.leafBirth, first);   /* ★ 12-15 F2 일기 — 💠 누름 · 아침 저절로 */
   const b = { title: u.title, sub: (u.sub || '') + (opt.tap && first ? `<br>${UNFURL_KO.firstSeen}` : '') };
   if (u.img) b.img = u.img;
   (window.__stageLog ||= []).push({ day: S.day, kind: opt.tap ? 'leaf:open' : 'leaf:shown', potId: u.potId, leafBirth: u.leafBirth, first });
@@ -3917,6 +3954,14 @@ function revealUnfurl(u, opt = {}) {
 }
 /* 아침 — 어제(또는 그 앞)에 넣은 것을 지금 배너로 · all: 전부(설정을 끈 때) */
 function flushUnfurl(all) { for (const u of (Array.isArray(S.unfurl) ? S.unfurl.slice() : [])) if (all || !(u && u.day >= S.day)) revealUnfurl(u, { tap: false }); }
+/* ★ 12-15 F2 자취 일기 — 무늬가 드러난 그 순간을 그날 일기 몫으로(src/game/diary.js §diaryNote · 고르기는 하루가 넘어갈 때 모듈이 한다)
+     등급은 그 그루 장부(pot.leafGrades — 잎이 날 때 빛으로 이미 정해짐)에서 읽는다 · 그루가 없으면(팔림) 이름을 몰라 글이 안 선다(지어내지 않는다) */
+function diaryLeafNote(k, pot, leafNo, leafBirth, first, grade) {
+  try {
+    const g = grade || (pot ? (potLeafGradesOf(pot) || {})[leafBirth] : null);
+    DIARY.diaryNoteLeaf(S, k, pot, leafNo, g, first);   /* 이름은 §potNameKo 와 같은 nick §potNameOf · 하네스도 같은 함수 */
+  } catch (e) { console.warn('[일기 잎]', e && e.message); }
+}
 /* 💠 방 말풍선 — 그 그루 위(놓인 그루만 · 가방 그루는 아침에 저절로) · 글은 aria-label · title(말풍선은 그림만 · 08-17) */
 function unfurlMarks() {
   const out = [];
@@ -4028,7 +4073,7 @@ function notePotLeafGrades(t, pot, isLead) {
         S.unfurl.push({ potId: pot.id, leafBirth: a.leafBirth, day: S.day, leafNo: a.leafNo, title: b.title, sub: b.sub, img: b.img || null, card });
         continue;
       }
-      unfurlAlbumNote(card);
+      { const firstC = unfurlAlbumNote(card); diaryLeafNote('leaf:shown', pot, a.leafNo, a.leafBirth, firstC, a.grade); }   /* ★ 12-15 F2 일기 — 펼치기 끔 · 프롤로그 */
       banners([b]); leafBanners.push(b);
       if (isLead && a.why === 'prologue' && a.leafNo === 2) pendingLeafScene = pendingLeafScene || 'seen';
       if (isLead && a.why === 'prologue' && a.grade === 'halfmoon') pendingLeafScene = 'half';
@@ -5566,6 +5611,7 @@ const detail = {
       el.onclick = () => { this.close(); b.go && b.go(); };
       btns.appendChild(el);
     }
+    $('dNote').textContent = v.note || '';   /* 단추 아래 한 줄(없으면 숨음) */
     d.classList.add('on'); d.setAttribute('aria-hidden', 'false');
     hintAt(null);
   },
@@ -5603,7 +5649,10 @@ const detail = {
         /* ★ 11-04 F1 — 설정 «새 잎 직접 펼치기»(끄면 무늬가 바로 드러남 · localStorage byeot.unfurl) */
         + `<div class="row setRow"><span>${UNFURL_KO.setName}</span><button type="button" id="setUnfurl"${unfurlOn() ? '' : ' class="ghost"'} aria-pressed="${unfurlOn()}">${unfurlOn() ? UNFURL_KO.on : UNFURL_KO.off}</button></div>`
         + `<p class="setNote">${UNFURL_KO.setNote}</p>`,
-      btns: [{ ko: '몬이는 누구?', go: () => detail.open('moni') }]
+      /* ★ 12-15 F2 — [📔 일기](아직 한 줄도 없으면 회색 + 단추 아래 한 줄 · 하루가 넘어가야 첫 줄이 선다) */
+      note: diaryPages().length ? '' : DIARY_UI.empty,
+      btns: [{ ko: DIARY_UI.open, off: !diaryPages().length, why: diaryPages().length ? undefined : DIARY_UI.empty, go: () => openDiary() },
+             { ko: '몬이는 누구?', go: () => detail.open('moni') }]
     };
   },
   moni() {
@@ -8811,6 +8860,58 @@ function drawLedgerBackBtn() {
     : '월세를 처음 내는 날 첫 장부가 생깁니다 — 그때부터 여기서 다시 볼 수 있습니다';
 }
 $('ledgerBack').onclick = guard(() => { monthOpenAt(monthLogList().length - 1); });
+
+/* ★★ 12-15 F2 자취 일기 창(plan-ui-fun §F2) — [나] 창 [📔 일기] · 한 쪽 = 한 주 · ‹ › · 읽는 창(가계부 꼴)
+   ⚠ 줄 고르기 · 글은 src/game/diary.js 한 곳(하네스와 같은 함수) — 여기는 쪽을 펴서 보이기만 한다.
+   화면 글 넷 = plan 0d9e6176 F(제목 «일기» · ‹ 이전 주 · {n} / {m} · 다음 주 › · 빈 일기 한 줄 · 알겠습니다 · ✕) — 쪽 머리 철 = §seasonAt([나] «오늘» 줄과 같음) */
+const DIARY_UI = Object.freeze({ open: '📔 일기', title: '일기', prev: '‹ 이전 주', next: '다음 주 ›', head: 'Day {n} · {철}',
+  empty: '하루를 넘기면 그날 일이 한 줄 적힙니다 — 그때부터 여기서 넘겨 볼 수 있습니다' });
+let diaryOpen = false, diaryAt = 0;
+function diaryPages() { try { return DIARY.diaryPagesOf(S && S.diary); } catch (e) { console.warn('[일기 쪽]', e && e.message); return []; } }
+function drawDiaryPanel() {
+  const panel = $('diaryPanel');
+  if (!panel) return;
+  const pages = diaryOpen ? diaryPages() : [];
+  const on = diaryOpen && pages.length > 0;
+  panel.classList.toggle('on', on);
+  panel.setAttribute('aria-hidden', on ? 'false' : 'true');
+  if (!on) { diaryOpen = false; return; }
+  diaryAt = Math.max(0, Math.min(pages.length - 1, diaryAt));
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const ts = S.tutorial;
+  $('diaryRows').innerHTML = pages[diaryAt].rows.map(e =>
+    `<div class="dhead">${esc(DIARY_UI.head.replace('{n}', String(e.d)).replace('{철}', SEASON_KO[seasonAt(ts, e.d)] || '여름'))}</div>`
+    + `<p>${esc(DIARY.diaryTextOf(e))}</p>`).join('');
+  const nav = $('diaryNav');
+  nav.style.display = pages.length > 1 ? '' : 'none';
+  $('diaryPrev').textContent = DIARY_UI.prev; $('diaryNext').textContent = DIARY_UI.next;
+  $('diaryWhich').textContent = `${diaryAt + 1} / ${pages.length}`;
+  $('diaryPrev').disabled = diaryAt <= 0;
+  $('diaryNext').disabled = diaryAt >= pages.length - 1;
+}
+/* 가장 최근 쪽을 연다 · 쌓인 줄이 없으면 안 연다(빈 창을 보이지 않는다 — §monthOpenAt 과 같은 결) */
+function openDiary(at) {
+  const n = diaryPages().length;
+  if (!n) return false;
+  diaryAt = Number.isInteger(at) ? at : n - 1;
+  diaryOpen = true;
+  drawDiaryPanel();
+  return true;
+}
+function closeDiaryPanel() { diaryOpen = false; drawDiaryPanel(); }
+$('diaryPrev').onclick = guard(() => { diaryAt -= 1; drawDiaryPanel(); });
+$('diaryNext').onclick = guard(() => { diaryAt += 1; drawDiaryPanel(); });
+$('diaryGo').onclick = guard(() => { closeDiaryPanel(); });
+$('diaryClose').onclick = guard(() => { closeDiaryPanel(); });
+/* 재는 손잡이(읽기) — 줄 · 글 · 그날 칸 · 창 상태 */
+window.__byeotDiary = () => {
+  const W = S && S.diaryWork;
+  return { log: (Array.isArray(S && S.diary) ? S.diary : []).map(e => ({ d: e.d, k: e.k, a: e.a || null, t: DIARY.diaryTextOf(e) })),
+           work: W ? { d: W.wip && W.wip.d, part: W.wip && W.wip.part, notes: ((W.wip && W.wip.notes) || []).map(n => n.k), once: { ...(W.once || {}) } } : null,
+           open: diaryOpen, at: diaryAt, pages: diaryPages().length,
+           rows: diaryOpen ? [...document.querySelectorAll('#diaryRows p')].map(p => p.textContent) : [],
+           heads: diaryOpen ? [...document.querySelectorAll('#diaryRows .dhead')].map(p => p.textContent) : [] };
+};
 
 /* ★★ [가방] 탭의 [할 일] — 다섯 줄을 한 화면에 편다(§questPanel).
    ⚠ 이 창은 **읽는 창**이라 아무것도 안 움직인다. 닫는 길은 넷이다:
@@ -22826,7 +22927,7 @@ $('pantryCancel').onclick = guard(() => { closePantryPanel(); });
 function closePantryPanel() { pantrySellOpen = false; pantrySellFromBtn = false; pantrySellN = 1; pantrySellKind = null; drawPantrySale(); }   /* ★ C12 */
 for (const [id, close] of [['pantryPanel', closePantryPanel], ['mealPanel', closeMealPanel],
                            ['buyPanel', closeBuyPanel], ['monthPanel', closeMonthPanel],
-                           ['questPanel', closeQuestPanel]]) {
+                           ['questPanel', closeQuestPanel], ['diaryPanel', closeDiaryPanel]]) {   /* ★ 12-15 F2 일기 */
   const el = $(id);
   if (el) el.addEventListener('click', e => { if (e.target === el) guard(close)(); });
 }
@@ -22840,6 +22941,7 @@ window.__byeotPopClose = () => {
   /* ★ 2026-08-18 — 한 달 가계부는 **이미 끝난 일을 보는 창**이라 닫아도 아무것도 안 바뀐다.
      제일 늦게 떴으므로 제일 먼저 닫힌다. */
   if (monthOpen)      { closeMonthPanel();  return true; }
+  if (diaryOpen)      { closeDiaryPanel();  return true; }   /* ★ 12-15 F2 — 일기도 읽는 창 */
   /* ★ 2026-08-18 — 할 일 창도 **읽는 창**이라 닫아도 아무것도 안 바뀐다 */
   if (questOpen)      { closeQuestPanel();  return true; }
   /* ★ 2026-08-18 — 주문 개수 창. 셋 다 **돈이 안 나간다** */
@@ -23885,6 +23987,8 @@ try {
        있다(§9589 *"배너는 draw 가 낸다"* · §10192 · §14094). **부팅만 빠져 있었다.**
      ⚠ 값싸다 — 부팅에 한 번이고, 그 한 번이 첫걸음이 「했는데 안 했다고 한다」를 없앤다. */
   try { draw(); } catch (e) { console.warn('[부팅 그리기]', e && e.message); }
+  /* ★ 12-15 F2 — 일기 칸을 세운다(그날 앞머리 사진 · 옛 세이브는 빈 일기 + «처음» 미리 채움 · 하루 중간에 연 판은 그날 날씨 · 빈 날 줄을 안 씀) */
+  try { DIARY.diaryEnsure(S); } catch (e) { console.warn('[일기 세우기]', e && e.message); }
   window.__byeotBooted = true;      // 밖의 감시자에게 "여기까지는 왔다"고 알린다
   bindGuide();                      // 조작 안내판 — 처음이면 인트로 뒤에 저절로 뜬다
   bindDetail();                     // 나 · 아이템 · 식물 상세

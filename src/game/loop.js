@@ -89,6 +89,7 @@ import { QUESTS } from './quest.js';
 /* ★ 2026-10-08 — 둘째 잎 기다림 «상태 줄»의 칸([plan] plan-leafwait ③ · turn.leafWait) */
 import { readLeafNow, stepLeafWatch } from './leaf_wait.js';
 import { stepBanjihaEvents } from './events_banjiha.js';   /* ★ 2026-10-31 D96 반지하 사건 첫 묶음 */
+import { diaryCloseDay, diaryTurn, diaryHarvestCounts, diaryNoteHarvest } from './diary.js';   /* ★ 12-15 F2 자취 일기(하루 한 줄 · 값 0) */
 
 /* ══ 걷는 속도 — 밝기가 「품질」만이 아니라 「속도」도 정한다 (2026-08-05 박사님 확정) ══
    ------------------------------------------------------------------------------
@@ -1162,6 +1163,9 @@ function nextDayBody(S, io) {
      화분 목록이 바뀌어 있어도 `S.dliHist` 가 늘 첫 화분의 그것을 가리키게 한다. */
   syncPotLead(S);
 
+  /* ★ 12-15 F2 자취 일기 — 날짜를 올리기 «바로 앞»에 그날 한 줄을 적는다(diary §diaryCloseDay · 하네스도 같은 길).
+       앞 검사(계약 · 단계)가 던지면 여기 안 온다 — 안 간 하루에 줄이 서지 않는다. 일기가 던져도 하루는 간다(로그만) */
+  try { diaryCloseDay(S, { skyOf: d => io.light.skyFor(d, S.sim) }); } catch (e) { pushLog(S, `⚠ 일기 — ${(e && e.message) || e}`); }
   S.day++;
   /* ★ 하루가 갔으니 체력이 **가득 찬다** (2026-08-05 · docs/stamina.md §4).
      이월도 누적도 없다 — 쌓이게 두면 "며칠 참았다가 한꺼번에"가 최적해가 되어
@@ -1582,6 +1586,8 @@ function nextDayBody(S, io) {
   /* ★ 2026-10-31 총괄 D96 — 반지하 사건(events_banjiha) · 다른 사건이 다 실린 «뒤»에 부른다(그날 사건 대사 · 월세 · 굶음이 섰으면 카드를 미룬다) ·
        카드 하나와 예약된 뒷일(김치 · 반찬 택배)이 같은 turn.events 에 실린다 · 하네스도 같은 길 · ?ev=0 · --ev=0 이면 끔 */
   try { stepBanjihaEvents(S, done); } catch (e) { done.bjError = (e && e.message) || String(e); pushLog(S, `⚠ 반지하 사건 — ${done.bjError}`); }
+  /* ★ 12-15 F2 — 밤사이 그루 단계가 바뀐 것을 새 날 일기 몫으로(diary §diaryTurn) */
+  try { diaryTurn(S, done); } catch (e) { pushLog(S, `⚠ 일기 — ${(e && e.message) || e}`); }
   return { S, turn: done };
 }
 
@@ -1632,6 +1638,8 @@ export function harvestCrop(S, io, opt = {}) {
   if (!io || !io.light || !io.growth)
     throw new Error('[수확] 조도·생장 계약이 필요합니다 — nextDay 와 같은 io 를 넘겨 주세요');
   const b = fp.beansprout;
+  let diaryHk0 = null;   /* ★ 12-15 F2 — 거두기 전 작물마다 거둔 횟수(일기 «먼저 거둔 것») */
+  try { diaryHk0 = diaryHarvestCounts(S); } catch (e) { diaryHk0 = null; pushLog(S, `⚠ 일기 — ${(e && e.message) || e}`); }
   /* ★ 2026-08-10 — 사본이 아니라 **방에 선 시루**로 묻는다(first_play.harvestBeansprout 과 같은 판정).
      여기가 사본을 보면 무순만 선 판에서 [수확하기]가 통째로 막힌다. */
   if (!cropSites(fp).some(s => placedCropPots(s).length)) {
@@ -1860,6 +1868,7 @@ export function harvestCrop(S, io, opt = {}) {
   }
   /* ★ D35 — 반찬가게 주문(창 안의 첫 수확이면 그날 거둔 몫을 사 간다 · §neighborOrderStep) */
   { const no = neighborOrderStep(S, { harvested: true }); if (no) events.push(no); }
+  if (diaryHk0) { try { diaryNoteHarvest(S, diaryHk0); } catch (e) { pushLog(S, `⚠ 일기 — ${(e && e.message) || e}`); } }   /* ★ 12-15 F2 */
   return { ...r, arrived, growthPhase: arrivalPhase, events };
 }
 

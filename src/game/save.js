@@ -66,6 +66,7 @@ import { packJobCare, unpackJobCare } from './job_care.js';   /* ★ 2026-10-24 
 import { packJobBreed, unpackJobBreed } from './job_breed.js';   /* ★ 2026-10-24 C 판 육종 */
 import { packHero, unpackHero, packCharacter } from './hero_branch.js';
 import { bjEventsSnapshot } from './events_banjiha.js';   /* ★ 2026-10-31 D96 반지하 사건 저장 칸 */
+import { packDiary, packDiaryWork, unpackDiary, unpackDiaryWork } from './diary.js';   /* ★ 12-15 F2 자취 일기(칸 없는 판은 null) */
 
 /* 저장 봉투의 스키마. **모르는 값이면 읽지 않는다**(fail-loud). */
 export const SAVE_SCHEMA = 'game_save/1';
@@ -1360,6 +1361,9 @@ export function serialize(S, opt = {}) {
       /* ★ 2026-10-31 총괄 D90 종합5 — 본 대사(§packTalk) · 칸 없는 판은 null */
       talk: packTalk(S.talk),
       unfurl: packUnfurl(S.unfurl), album: packAlbum(S.album),   /* ★ 11-04 F1 */
+      /* ★ 12-15 F2 자취 일기 — 줄(S.diary = [{d,k,a}]) · 그날 칸(S.diaryWork) · 칸 없는 판(옛 세이브 · 아직 안 씀)은 null */
+      diary: Array.isArray(S.diary) ? packDiary(S.diary) : null,
+      diaryWork: packDiaryWork(S.diaryWork),
       firstPlay: packFirstPlay(S.firstPlay),
       story: packStory(S.story),
       tutorial: packTutorial(S.tutorial),
@@ -1831,6 +1835,8 @@ export function deserialize(raw, opt = {}) {
   S.jobBreed = st.jobBreed ? unpackJobBreed(st.jobBreed) : null;   /* C 육종 · 옛 세이브는 null */
   { const h = unpackHero(st.hero); if (h) S.hero = h; const c = packCharacter(st.character); if (c) S.character = c; }
   { const t = packTalk(st.talk); if (t) S.talk = t; }
+  /* ★ 12-15 F2 — 일기 칸이 없으면 안 세운다(옛 세이브는 빈 일기 · 처음 쓸 때 diary §diaryEnsure 가 «처음»을 지금 상태로 미리 채운다) */
+  { const dl = unpackDiary(st.diary); if (dl) S.diary = dl; const dw = unpackDiaryWork(st.diaryWork); if (dw) S.diaryWork = dw; }
   { const u = packUnfurl(st.unfurl); if (u) S.unfurl = u; const a = packAlbum(st.album); if (a) S.album = a; }   /* ★ 11-04 F1 — 없으면 칸을 안 세운다 */   /* ★ 10-31 본 대사 — 없으면 칸을 안 세운다(처음부터 · 예전 그대로) */   /* 남녀·캐릭터 — 없으면 칸을 안 세운다(기본 'f' · 'jachwi') */
   if (S.species) for (const q of S.species.pots) q.at = q.at ? makeAt(q.at) : null;
   S.cuttings = needArr(st.cuttings || [], 'state.cuttings').map((c, i) => {
