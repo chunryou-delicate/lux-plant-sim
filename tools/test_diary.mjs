@@ -11,6 +11,7 @@
    ㉩ 단계 · 생일 — 밤사이 단계가 바뀐 그루만(처음 본 그루는 적기만) · 이름 붙인 그루 생일 · 백일(이름 없는 그루 0)
    ㉫ F2-b 되풀이 거름(plan 3eb34bed §1 · §7) — R 쉼 7일 · 다 쉼 → 가장 오래전 · 1 · 4 무리 다 적기 · R 은 4 무리에 짐 · 조용한 날은 R 만일 때 · 방 안 가림
    ㉬ F2-b 새 열쇠 넷 — first:crop · count:harvest · room:harvest(이사 전 0 · 옛 세이브 0) · best:harvest(옛 세이브 0 · n ≥ 3 · 최고보다 많을 때만) · 일기 칸 왕복
+   ㉭ F2-c 삽수 줄 다섯 — first:repot · first:cut_leaf(4) · cutleaf:varie(3) · cut:root · cut:repot(6 · R) · 밤사이 새 날 · «또»는 처음 뒤만 · 옛 세이브 · F2-b 칸 · 가방 삽수 0
    빨강 먼저: 작업 전 판(465d9d63)에는 src/game/diary.js 가 없다 — 모듈을 못 읽어 모두 빨강 · ㉫ ㉬ 는 F2 판(67354916)에서 빨강 */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -368,6 +369,75 @@ await check('㉬ F2-b 새 열쇠 넷 — first:crop · count:harvest · room:har
   assert.deepEqual([S6.diaryWork.rooms, S6.diaryWork.best, S6.diaryWork.full], [{ oneroom: ['musun'] }, 7, 1], '왕복');
   const pk = D.packDiaryWork({ wip: { d: 3, part: 0, snap: null, notes: [] }, once: {}, ph: {} });
   assert.ok(!('rooms' in pk) && pk.best === 0 && pk.full === 0, 'F2 칸(rooms 없음) — 안 지어냄 ' + JSON.stringify(pk));
+});
+
+/* ㉭ F2-c 삽수 줄 다섯(plan 11a1fcc0 §4-7) */
+await check('㉭ F2-c 삽수 줄 다섯 — 글 · 무리 · R · 밤사이 새 날 · 분갈이 그날 · «또»는 처음 뒤만 · 등급 없으면 무늬 줄 0 · 옛 세이브 · F2-b 칸 · R 7일 쉼 · 쪽지 왕복 · 가방 삽수 사건 0', async () => {
+  const t = (k, a) => D.diaryTextOf({ d: 1, k, a });
+  assert.equal(t('first:repot'), '처음으로 삽수를 분갈이했다.');
+  assert.equal(t('first:cut_leaf'), '삽수에 처음 새 잎이 났다.');
+  assert.equal(t('cutleaf:varie', { r: '하프문' }), '삽수에 무늬 잎이 났다. 하프문이다.');
+  assert.equal(t('cut:root'), '삽수가 또 뿌리를 내렸다.');
+  assert.equal(t('cut:repot'), '삽수를 또 분갈이했다.');
+  const K5 = ['first:repot', 'first:cut_leaf', 'cutleaf:varie', 'cut:root', 'cut:repot'];
+  assert.deepEqual(K5.map(k => D.diaryGroupOf(k)), [4, 4, 3, 6, 6], '무리');
+  assert.deepEqual(K5.map(k => D.diaryIsRepeat(k)), [false, false, false, true, true], 'R');
+  assert.deepEqual(K5.map(k => D.DIARY_KO[k]).filter(x => /고아|엄마|집에 전화/.test(x)), [], '고아 캐논');
+  const LEAF = (id, v, g) => ({ plants: [], events: [{ id: 'cutting_leaf', cuttingId: id, variegated: v, grade: g }] });
+  const day = (S, d) => S.diary.filter(e => e.d === d).map(e => e.k);
+  /* 밤사이 첫 잎(무지) — 새 날 줄 · 무늬 줄 0 → 둘째 잎 무늬 — 무늬 줄만 */
+  const c1 = { id: 'c1', status: 'established', potted: true, grewLeaves: 0, rootedOnDay: 30 };
+  const S = St({ cuttings: [c1] }); openDay(S);
+  D.diaryCloseDay(S, {});
+  S.day = 41; c1.grewLeaves = 1; D.diaryTurn(S, LEAF('c1', false, null)); D.diaryCloseDay(S, {});
+  assert.deepEqual(day(S, 41), ['first:cut_leaf'], '첫 잎 — 새 날(41) · 무지는 무늬 줄 0');
+  S.day = 42; c1.grewLeaves = 2; D.diaryTurn(S, LEAF('c1', true, 'halfmoon')); D.diaryCloseDay(S, {});
+  assert.deepEqual(S.diary.filter(e => e.d === 42).map(e => D.diaryTextOf(e)), ['삽수에 무늬 잎이 났다. 하프문이다.'], '무늬 잎 줄 · 첫 잎 줄 다시 0');
+  S.day = 43; c1.grewLeaves = 3; D.diaryTurn(S, LEAF('c1', true, null));
+  assert.ok(!cand(S, {}).includes('cutleaf:varie'), '등급 null 이면 무늬 줄 0');
+  S.diaryWork.wip.notes = []; D.diaryTurn(S, LEAF('c1', false, 'plain'));
+  assert.ok(!cand(S, {}).includes('cutleaf:varie'), 'plain 이면 무늬 줄 0');
+  /* 첫 잎이 무늬면 둘 다(3 · 4) */
+  const c2 = { id: 'c2', status: 'established', potted: true, grewLeaves: 0 };
+  const V = St({ cuttings: [c2] }); openDay(V); D.diaryCloseDay(V, {});
+  V.day = 41; c2.grewLeaves = 1; D.diaryTurn(V, LEAF('c2', true, 'fullmoon')); D.diaryCloseDay(V, {});
+  assert.deepEqual(day(V, 41), ['cutleaf:varie', 'first:cut_leaf'], '첫 잎이 무늬 — 둘 다(표 차례)');
+  /* 분갈이 — 그날 · 둘째 뿌리 «또»(밤사이 새 날) · 둘째 분갈이 «또» · R 7일 쉼 */
+  const r1 = { id: 'r1', status: 'rooted', method: 'water', potted: false, rootedOnDay: 35 }, r2 = { id: 'r2', status: 'rooting', method: 'water', potted: false };
+  const P = St({ cuttings: [r1, r2] }); openDay(P);
+  assert.ok(P.diaryWork.once['first:repot'] == null, '분갈이 전 판 — first:repot 안 지나감');
+  r1.status = 'established'; r1.potted = true; r1.pottedOnDay = 40; D.diaryCloseDay(P, {});
+  assert.deepEqual(day(P, 40), ['first:repot'], '첫 분갈이 — 그날(40)');
+  P.day = 41; r2.status = 'rooted'; r2.rootedOnDay = 41; D.diaryCloseDay(P, {});
+  assert.deepEqual(day(P, 41), ['cut:root'], '둘째 뿌리 — «또» 새 날');
+  P.day = 42; r2.status = 'established'; r2.potted = true; r2.pottedOnDay = 42; D.diaryCloseDay(P, {});
+  assert.deepEqual(day(P, 42), ['cut:repot'], '둘째 분갈이 — «또» 그날');
+  const r3 = { id: 'r3', status: 'rooted', method: 'water', potted: false, rootedOnDay: 30 }; P.cuttings.push(r3);
+  P.day = 43; r3.status = 'established'; r3.potted = true; r3.pottedOnDay = 43;
+  assert.ok(cand(P, {}).includes('cut:repot'), '43 후보엔 섬');
+  D.diaryCloseDay(P, {});
+  assert.ok(day(P, 43).length === 1 && !day(P, 43).includes('cut:repot'), 'R 7일 쉼 — 이레 안 «또 분갈이»는 쉼 ' + JSON.stringify(day(P, 43)));
+  /* first:root 날엔 cut:root 0(한 밤에 둘이 뿌리내려도) */
+  const Q = St({ cuttings: [{ id: 'q1', status: 'rooting', method: 'water', potted: false }, { id: 'q2', status: 'rooting', method: 'water', potted: false }] }); openDay(Q);
+  D.diaryCloseDay(Q, {}); Q.day = 41; Q.cuttings.forEach(c => { c.status = 'rooted'; c.rootedOnDay = 41; });
+  assert.deepEqual(cand(Q, {}).filter(k => /root/.test(k)), ['first:root'], 'first:root 날 cut:root 0');
+  /* 옛 세이브 — potted · 잎 난 삽수면 두 «처음» 지나감 */
+  const O = St({ cuttings: [{ id: 'o1', status: 'established', potted: true, grewLeaves: 2 }] }); D.diaryEnsure(O);
+  assert.deepEqual([O.diaryWork.once['first:repot'], O.diaryWork.once['first:cut_leaf']], [-1, -1], '옛 세이브 seedOnce');
+  /* F2 · F2-b 칸(새 열쇠 없음) — 전에 분갈이 · 잎 흔적이 보이면 «처음» 0 · «또 분갈이»는 섬 */
+  const w1 = { id: 'w1', status: 'established', potted: true, pottedOnDay: 20, grewLeaves: 3 }, w2 = { id: 'w2', status: 'rooted', method: 'water', potted: false, rootedOnDay: 39 };
+  const W2 = St({ cuttings: [w1, w2] }); openDay(W2); delete W2.diaryWork.once['first:repot']; delete W2.diaryWork.once['first:cut_leaf'];
+  w2.status = 'established'; w2.potted = true; w2.pottedOnDay = 40; w1.grewLeaves = 4; D.diaryNote(W2, 'first:cut_leaf', { n: 1 });
+  const k2 = cand(W2, {});
+  assert.ok(!k2.includes('first:repot') && !k2.includes('first:cut_leaf') && k2.includes('cut:repot'), 'F2 · F2-b 칸 — «처음» 0 · «또 분갈이» ' + JSON.stringify(k2));
+  /* 쪽지 · once 왕복 */
+  const pk = D.packDiaryWork({ wip: { d: 5, part: 0, snap: null, notes: [{ k: 'first:cut_leaf', a: { n: 2 } }, { k: 'cutleaf:varie', a: { r: '풀문', x: 'fullmoon' } }] }, once: { 'first:repot': 3, 'first:cut_leaf': -1 }, ph: {} });
+  assert.deepEqual([pk.wip.notes, pk.once], [[{ k: 'first:cut_leaf', a: { n: 2 } }, { k: 'cutleaf:varie', a: { r: '풀문', x: 'fullmoon' } }], { 'first:repot': 3, 'first:cut_leaf': -1 }], '쪽지 · once 왕복');
+  /* 가방 · 방 밖 삽수 — 하루가 안 가 사건 0(propagation §stepCuttings 2028 · 2034) ⇒ 일기 쪽지 0 */
+  const PR = await import('../src/game/propagation.js');
+  const Sb = { day: 40, sim: { seed: 7, mode: 'novice' }, cuttings: [{ id: 'b1', status: 'bag', method: null }, { id: 'b2', status: 'rooting', method: 'water', days: 200, at: null, slotId: null }] };
+  const rb = PR.stepCuttings(Sb, {});
+  assert.deepEqual(rb.events.map(e => e.id), [], '가방 · 방 밖 삽수 사건 0');
 });
 
 let fail = 0;

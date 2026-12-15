@@ -23,6 +23,10 @@
        고른 줄이 R 이고 4 무리가 있으면 R 은 뺀다(날마다 하는 일로 «처음» 날을 채우지 않는다) · 조용한 날 줄은 방을 안 가린다(짝홀 걷음 · 돌려 쓴다)
      새 열쇠 넷 — first:crop(콩나물 아닌 작물 처음) · count:harvest(작물마다 50 · 100 · 200 · 300 · 500 · 그 뒤 500마다) · room:harvest(이사 온 방에서 그 작물 처음) · best:harvest(하루 최고 · Day 0 부터 센 일기만)
      일기 칸 더함 셋(S.diaryWork) — rooms { oneroom | home: [작물 id] } · best(하루 최고 거둔 수) · full(Day 0 부터 셌나 1 | 0)
+   ★ 12-15 F2-c 삽수 줄(plan 11a1fcc0 · 몬스테라 삽수 S.cuttings 만 · 배너 없음)
+     first:repot(처음 분갈이 · pottedOnDay — 그날 손) · first:cut_leaf(삽수 첫 새 잎 · 밤사이 cutting_leaf) — 4 무리
+     cutleaf:varie(삽수 무늬 잎 · 등급 GRADE_KO) — 3 무리 · cut:root · cut:repot(둘째부터 «또») — 6 무리 R(이레에 한 번)
+     밤사이 잎은 §diaryTurn 이 turn.events 의 cutting_leaf 를 새 날 쪽지로 적는다(게임 · 하네스 같은 nextDay 한 길)
    ★ 값 0 — 아무 수도 안 바꾼다. 화면에 안 열면 그만이다(쌓기는 늘 한다).
    ⚠ 자취 줄(who: 'jachwi')이다 — 수를 말해도 된다. 고아 캐논: 가족 낱말 0(누구에게 쓰는 글이 아니다).
 ============================================================ */
@@ -67,11 +71,14 @@ export const DIARY_KO = Object.freeze({
   /* 3 무늬 드러남(F1) */
   'leaf:open': '{그루} {n}번째 잎을 펼쳐 봤다. {등급}이다.',
   'leaf:shown': '{그루} {n}번째 잎의 무늬가 드러났다. {등급}이다.',
+  'cutleaf:varie': '삽수에 무늬 잎이 났다. {등급}이다.',   /* F2-c — 그 밤 무늬 등급 잎(첫 하나) · 3 무리(R 밖) */
   /* 4 첫 기록 — first:varie · first:halfmoon · first:double 은 걷음(plan 0d9e6176 B: 첫 둘은 같은 드러남의 leaf:* 에 늘 짐 · 쌍혹은 엔진 신호 없음) */
   'first:harvest': '처음으로 콩나물을 거뒀다.',
   'first:crop': '처음으로 {작물}{을/를} 거뒀다.',   /* F2-b — 콩나물 아닌 작물(무순) 처음 · 콩나물은 first:harvest */
   'first:spear': '몬스테라에 처음 새순이 올라왔다.',
   'first:root': '삽수가 처음 뿌리를 내렸다.',
+  'first:repot': '처음으로 삽수를 분갈이했다.',   /* F2-c — pottedOnDay(§repotCutting · 그날 손) */
+  'first:cut_leaf': '삽수에 처음 새 잎이 났다.',   /* F2-c — 밤사이 cutting_leaf(무늬 · 무지 가리지 않음) */
   'first:sale': '처음으로 식물이 팔렸다.',
   'count:harvest30': '콩나물을 서른 번 거뒀다.',
   'count:harvest': '{작물}{을/를} {n}번째 거뒀다.',   /* F2-b — 작물마다 고비(50 · 100 · 200 · 300 · 500 · 그 뒤 500마다) · 콩나물 30 은 위 줄 */
@@ -90,6 +97,8 @@ export const DIARY_KO = Object.freeze({
   'phase:axis_rising': '{그루}에 새 줄기가 올라오기 시작했다.',
   'room:harvest': '{방}에서 처음 {작물}{을/를} 거뒀다.',   /* F2-b — 이사 온 방(원룸 · 내 집)에서 그 작물 처음 · 열쇠가 harvest: 로 시작하면 8 무리로 읽힌다 */
   'best:harvest': '하루에 {n}번 거뒀다. 가장 많이 거둔 날이다.',   /* F2-b — 하루 거둔 수 ≥ 3 · 이 일기가 센 하루 최고보다 많음 · Day 0 부터 센 일기만 */
+  'cut:root': '삽수가 또 뿌리를 내렸다.',   /* F2-c — first:root 가 그 전에 선 뒤 · R */
+  'cut:repot': '삽수를 또 분갈이했다.',   /* F2-c — first:repot 가 그 전에 선 뒤 · R */
   /* 7 판매 */
   'sale:cutting': '삽수가 팔렸다.',
   'sale:pot': '몬스테라 화분이 팔렸다.',
@@ -110,7 +119,7 @@ export const DIARY_FIRST_SEEN = '처음 보는 무늬다.';
 export const DIARY_ORDER = Object.freeze(Object.keys(DIARY_KO));
 export const DIARY_GROUP = Object.freeze({
   move: 1, home: 1, career: 1, career_end: 1, ev: 2, leaf: 3, first: 4, count: 4,
-  bday: 5, day100: 5, species: 6, phase: 6, room: 6, best: 6, sale: 7, sell_crop: 7, harvest: 8, sky: 9, quiet: 9
+  bday: 5, day100: 5, species: 6, phase: 6, room: 6, best: 6, cut: 6, cutleaf: 3, sale: 7, sell_crop: 7, harvest: 8, sky: 9, quiet: 9
 });
 const baseKey = k => (String(k).startsWith('harvest:') ? 'harvest' : String(k));
 export function diaryRankOf(k) { const i = DIARY_ORDER.indexOf(baseKey(k)); return i < 0 ? Infinity : i; }
@@ -121,7 +130,7 @@ const PHASE_IDS = Object.freeze(['spear_opening', 'leaf_mature', 'axis_rising'])
 const LEAF_KEYS = new Set(['leaf:open', 'leaf:shown']);
 /* F2-b — 되풀이 열쇠(R) · 쉬는 날 수 · 방 이름 */
 export const DIARY_REST_DAYS = 7;
-export function diaryIsRepeat(k) { const x = String(k); return x.startsWith('harvest:') || x === 'sell_crop' || x.startsWith('sky:') || x.startsWith('quiet:'); }
+export function diaryIsRepeat(k) { const x = String(k); return x.startsWith('harvest:') || x === 'sell_crop' || x.startsWith('sky:') || x.startsWith('quiet:') || x === 'cut:root' || x === 'cut:repot'; }   /* F2-c — 둘째 뿌리 · 분갈이 */
 const ROOM_KO = Object.freeze({ oneroom: '원룸', home: '내 집' });
 /* 지금 사는 이사 온 방 — 내 집 > 원룸 · 반지하는 null(F2-b room:harvest) */
 export function diaryRoomOf(S) { const ts = (S && S.tutorial) || {}; return ts.homeOwned ? 'home' : ts.movedOut ? 'oneroom' : null; }
@@ -190,6 +199,9 @@ function seedOnce(S) {
   if (s.sp) past('first:spear');
   const cuts = (S && Array.isArray(S.cuttings)) ? S.cuttings : [];
   if (cuts.some(c => c && (c.rootedOnDay != null || c.status === 'rooted' || c.status === 'established')) || s.eb.cut > 0) past('first:root');
+  /* F2-c — 옛 판은 화분 직삽과 분갈이를 못 가른다 ⇒ potted 면 넓게 지난 것(거짓 «처음» 대신 줄 하나를 잃는 쪽) */
+  if (cuts.some(c => c && (c.potted || Number.isInteger(c.pottedOnDay)))) past('first:repot');
+  if (cuts.some(c => c && (c.grewLeaves || 0) > 0)) past('first:cut_leaf');
   const eb = (S && S.shop && S.shop.earnedBy) || {};
   if (s.eb.pot + s.eb.cut + s.eb.spc > 0 || (+eb.unknown || 0) > 0) past('first:sale');
   if (s.done > 0) past('first:delivery');
@@ -254,6 +266,14 @@ export function diaryTurn(S, turn) {
     W.ph[r.potId] = id;
   }
   for (const k of Object.keys(W.ph)) if (!pots.some(p => p && p.id === k)) delete W.ph[k];
+  /* F2-c — 밤사이 삽수 새 잎(propagation §stepCuttings 사건 cutting_leaf) · 새 날 쪽지(그 밤 한 장 · 쪽지는 32장까지라 잎마다 안 적음)
+       first:cut_leaf 쪽지 n = 그 밤 난 잎 수(§diaryCandidatesOf 가 «그 전에 난 잎이 없었나»를 가른다) · 무늬 등급 잎은 첫 하나만 */
+  const leaves = ((turn && Array.isArray(turn.events)) ? turn.events : []).filter(e => e && e.id === 'cutting_leaf');
+  if (leaves.length) {
+    diaryNote(S, 'first:cut_leaf', { n: leaves.length });
+    const v = leaves.find(e => e.variegated && e.grade && GRADE_KO[e.grade]);
+    if (v) diaryNote(S, 'cutleaf:varie', { r: GRADE_KO[v.grade], x: v.grade });
+  }
 }
 
 /* ── 그날 일어난 일 목록(후보) — 고르기 전 · node 자가 바로 잰다 ───────────────
@@ -294,6 +314,8 @@ export function diaryCandidatesOf(S, wip, once = {}, opt = {}) {
   /* 3 무늬 드러남 */
   const leafNotes = notes.filter(n => n && LEAF_KEYS.has(n.k) && n.a);
   for (const n of leafNotes) add(n.k, { g: n.a.g, n: n.a.n, r: n.a.r, ...(n.a.f ? { f: 1 } : {}) });
+  /* F2-c — 삽수 무늬 잎(그 밤 첫 하나) */
+  { const cv = notes.find(n => n && n.k === 'cutleaf:varie' && n.a && n.a.r); if (cv) add('cutleaf:varie', { r: cv.a.r }); }
   /* 4 첫 기록 */
   first('first:harvest', now.ht > prev.ht && now.ht > 0, now.ht > 0);
   /* F2-b — 콩나물 아닌 작물을 처음 거둔 날(그 작물 수 0 → 1 이상 · 한 번) */
@@ -303,6 +325,13 @@ export function diaryCandidatesOf(S, wip, once = {}, opt = {}) {
   first('first:spear', now.sp && !prev.sp, now.sp);
   const cuts = (S && Array.isArray(S.cuttings)) ? S.cuttings : [];
   first('first:root', cuts.some(c => c && c.rootedOnDay === d), cuts.some(c => c && (c.rootedOnDay != null || c.status === 'rooted' || c.status === 'established')));
+  /* F2-c — 처음 분갈이 · 처음 삽수 잎(뿌리 → 분갈이 → 첫 잎 차례)
+       ⚠ 칸이 이미 선 판(F2 · F2-b 세이브)은 새 열쇠를 seedOnce 로 못 채운다 ⇒ «처음»은 그 전 흔적이 없을 때만(전에 분갈이한 삽수 · 전에 난 잎이 보이면 지난 것) */
+  { const potDays = cuts.filter(c => c && Number.isInteger(c.pottedOnDay)).map(c => c.pottedOnDay);
+    first('first:repot', potDays.includes(d) && !potDays.some(x => x < d), potDays.length > 0); }
+  { const ln = notes.find(n => n && n.k === 'first:cut_leaf'), grew = cuts.reduce((a, c) => a + ((c && c.grewLeaves) || 0), 0);
+    const tonight = (ln && ln.a && Number.isInteger(ln.a.n)) ? ln.a.n : (ln ? 1 : 0);
+    first('first:cut_leaf', !!ln && grew <= tonight, grew > 0); }
   const sold = s => (s.eb.pot || 0) + (s.eb.cut || 0) + (s.eb.spc || 0);   /* 식물 = 화분 · 삽수 · 새 종(plan 0d9e6176 A) */
   first('first:sale', sold(now) > sold(prev), sold(now) > 0);
   first('count:harvest30', prev.ht < 30 && now.ht >= 30, now.ht >= 30);
@@ -334,6 +363,9 @@ export function diaryCandidatesOf(S, wip, once = {}, opt = {}) {
       if (dn > 0 && got && !got.includes(c.id)) add('room:harvest', { m: ROOM_KO[room], c: c.ko });
     }
     if (W.full === 1 && !wip.part && dayN >= 3 && dayN > (Number.isInteger(W.best) ? W.best : 0)) add('best:harvest', { n: dayN }); }
+  /* F2-c — 둘째부터(«또») · first:* 가 그 전에 섰을 때만(once 가 오늘이 아님 · −1 포함) · 위 4 무리 first() 가 먼저 돌아 once 가 찬다 */
+  if (once['first:root'] != null && once['first:root'] !== d && cuts.some(c => c && c.rootedOnDay === d)) add('cut:root');
+  if (once['first:repot'] != null && once['first:repot'] !== d && cuts.some(c => c && c.pottedOnDay === d)) add('cut:repot');
   /* 7 판매 */
   if (now.eb.cut > prev.eb.cut) add('sale:cutting');
   if (now.eb.pot > prev.eb.pot) add('sale:pot');
