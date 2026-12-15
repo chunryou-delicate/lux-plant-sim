@@ -373,12 +373,14 @@ function breakClipFrom(src, name) {
 /* 12-16 (char · 친구 시험판 A1 뒤 · 총괄): 잠옷 = pajama_sleep.jpg — 감은 눈 + 크림빛 양말(tools/char/pajama_sleep_tex.py · 손으로 칠함).
      잠옷은 «침대에 누워 자리를 잡은 동안»에만 입힌다(room_view applyHeroOutfit) ⇒ 잘 때만 눈을 감고 신발이 없다.
      ⚠ 깨어 있는 장면에 잠옷을 입히게 되면 눈이 감긴 채다 — 그때는 pajama.jpg(눈 뜸·슬리퍼)를 따로 쓴다.
-     옛 그림은 ?pj=0 · localStorage 'pj'='0'. */
+     옛 그림은 ?pj=0 · localStorage 'pj'='0'.
+     12-16 둘째 판: 멀리서 «긁힌 얼굴»(섬 가장자리 밉맵 번짐)을 막으려 섬 밖 빈칸과 «머리 점으로 옮긴 머리 섬»을 가까운 섬 색으로 채웠다
+     ⇒ 이 그림은 hero2_hair.glb 짝이다. 옛 머리(?hair=0 · hero2.glb)는 머리 섬을 그대로 읽으므로 그때는 옛 잠옷(pajama.jpg)을 쓴다. */
 const PAJAMA_FILE = (() => {
   try {
     const q = new URLSearchParams(location.search);
     const off = q.get('pj') === '0' || (q.get('pj') !== '1' && localStorage.getItem('pj') === '0');
-    return off ? 'pajama.jpg' : 'pajama_sleep.jpg';
+    return off || heroFile() !== 'hero2_hair.glb' ? 'pajama.jpg' : 'pajama_sleep.jpg';
   } catch (e) { return 'pajama_sleep.jpg'; }
 })();
 const OUTFIT_FILES = { spring: 'spring.jpg', autumn: 'autumn.jpg', winter: 'winter.jpg', pajama: PAJAMA_FILE, rain: 'rain.jpg',

@@ -8,7 +8,10 @@
 UV 가 Meshy 자동이라 눈·발이 여러 섬에 흩어져 있다 ⇒ 그림 칸(텍셀)마다 3D 자리(바인드 · 모델 m)를 되짚어 3D 에서 칠한다.
   ① 발: 3D 높이 y < FOOT_Y(발목 맨살 0.08~0.12 아래 — 회색 슬리퍼 + 검은 밑창) → 양말색. 원래 명암 비는 조금 남긴다.
   ② 눈: 눈 타원 안(정면 · 앞 겉면만) → 둘레 살색으로 덮고, 아래로 휜 감은 눈꺼풀 선 + 바깥 끝 속눈썹 하나.
-쓰기: python tools/char/pajama_sleep_tex.py [--out=<jpg>] [--preview=<png>]   — 이미 있으면 덮지 않는다.
+  ③ 빈칸: 임자 없는 텍셀(섬 테 · 섬 밖 · hero2_hair 에서 죽은 머리 섬)을 가장 가까운 임자 텍셀 색으로 채운다
+     (멀리서 «긁힌 얼굴» — 12-16 총괄) · 단색 머리 점 둘레는 그대로 · 이 그림은 hero2_hair 짝.
+  ④ 이마: 앞머리 높이 위 이마를 머리색으로(가닥 틈으로 비치던 «살색 가시»).
+쓰기: python tools/char/pajama_sleep_tex.py [--out=<jpg|png>] [--preview=<png>] [--hair-glb=<glb>] [--no-fore]   — 이미 있으면 덮지 않는다.
 """
 import os, sys
 import numpy as np
@@ -20,6 +23,7 @@ from strip_stray_parts import read_glb, acc_array
 
 ROOT = os.path.dirname(os.path.dirname(R))
 GLB = os.path.join(ROOT, 'assets', 'v2', 'char', 'hero2.glb')
+HAIR_GLB = os.path.join(ROOT, 'assets', 'v2', 'char', 'hero2_hair.glb')   # 이 그림의 짝 — 머리 섬 면은 단색 머리 점만 읽는다
 SRC = os.path.join(ROOT, 'assets', 'v2', 'char', 'outfit', 'pajama.jpg')
 DST_DEFAULT = os.path.join(ROOT, 'assets', 'v2', 'char', 'outfit', 'pajama_sleep.jpg')
 
@@ -36,6 +40,14 @@ LASH = np.array([62.0, 36.0, 34.0])
 
 
 GROW_PX = 2.5                               # 섬 가장자리 너머 이만큼(텍셀) 더 칠한다 — 밉맵·선형 걸러짐이 섬 밖 텍셀을 섞는다
+
+# ③ 빈칸 채우기(12-16 총괄 «긁힌 얼굴»): 섬 밖 텍셀(그림의 ~45%)이 머리색 갈색(96,80,80)이라, 멀리서 밉맵이 섞이면
+#    얼굴 섬 가장자리마다 검은 점 · 가는 선이 된다 ⇒ 섬 밖 텍셀은 «가장 가까운 섬 텍셀»의 색으로 채운다(보통 굽기의 테 넓히기).
+#    단 단색 머리 점(hair_rig uv_fix 가 고른 자리 · hero2_hair 의 머리 · 받침막이 모두 이 한 점을 읽는다)은 섬 밖에 있으니 둘레를 그대로 둔다.
+#    — hair_rig 를 다시 돌려도 이 점의 9x9 가 그대로라 같은 점이 다시 골린다(다른 후보만 줄어든다).
+KEEP_UV, KEEP_R = (0.95654, 0.00635), 24
+SMALL_PX = 1.0
+FORE_Y0, FORE_F, FORE_Z = 1.040, 0.008, 0.0   # 이마 머리색: 이 높이부터 · 섞는 폭 · 앞쪽(z>)만
 
 
 def tri_texels(uv_tri, W, H, grow=0.0, grow_px=0.0):
@@ -66,8 +78,68 @@ def tri_texels(uv_tri, W, H, grow=0.0, grow_px=0.0):
     return gx[m], gy[m], np.stack([a0[m], a1[m], a2[m]], 1)
 
 
+def hair_faces(hair_glb, F):
+    """머리 섬 면: hero2_hair 에서 UV 가 단색 머리 점 하나로 옮겨진 면 — 게임에서 제 섬 텍셀을 안 읽는다(죽은 텍셀 · 아틀라스의 44%).
+    그 텍셀은 «임자 없음»으로 보고 칠하기 · 빈칸 채우기에 쓴다 ⇒ 채운 그림은 hero2_hair 짝(옛 hero2 는 v2_hero 가 옛 그림을 쓴다).
+    outfit_fill.py 도 이 함수를 쓴다."""
+    js2, bn2 = read_glb(hair_glb)
+    pr2 = js2['meshes'][0]['primitives'][0]
+    if not np.array_equal(acc_array(js2, bn2, pr2['indices']).reshape(-1, 3), F):
+        raise SystemExit('⛔ hero2_hair 와 hero2 의 면 차례가 다르다')
+    UV2 = acc_array(js2, bn2, pr2['attributes']['TEXCOORD_0']).astype(np.float64)
+    u_, c_ = np.unique(np.round(UV2, 5), axis=0, return_counts=True)
+    if np.abs(u_[c_.argmax()] - np.array(KEEP_UV)).max() > 1e-4:
+        raise SystemExit('⛔ hero2_hair 의 단색 머리 점 %s 가 KEEP_UV %s 와 다르다 — KEEP_UV 를 고친다' % (u_[c_.argmax()], KEEP_UV))
+    return np.abs(UV2[F] - np.array(KEEP_UV)).max(axis=(1, 2)) < 1e-4
+
+
+def texel_owner(UV, F, hairf, W, H):
+    """텍셀 임자 = 텍셀 한가운데를 품은 면(머리 섬 면 빼고). 한가운데를 하나도 못 품는 작은 면 — Meshy 가 섬 밖 칸에 1텍셀²도 안 되게
+    구운 면 — 은 제 둘레 SMALL_PX 안 빈 텍셀을 임자로 준다. 첫 판은 이걸 몰라 넘쳐 칠하며 남의 작은 면 582개를 덮었다(12-16 둘째 판).
+    임자 없는 텍셀(섬 테 · 빈칸 · 죽은 머리 섬)은 fill_empty 가 가장 가까운 임자 텍셀 색으로 채운다 ⇒ 칠하기는 제 임자 텍셀만.
+    돌려줌: (own[H,W] 면 번호 또는 −1, 작은 면 수)"""
+    own = -np.ones((H, W), np.int64)
+    for fi, f in enumerate(F):
+        if hairf[fi]:
+            continue
+        r = tri_texels(UV[f], W, H)
+        if r is not None:
+            own[r[1], r[0]] = fi
+    cnt = np.bincount(own[own >= 0], minlength=len(F))
+    small = np.where((cnt == 0) & ~hairf)[0]
+    for fi in small:
+        r = tri_texels(UV[F[fi]], W, H, grow_px=SMALL_PX)
+        if r is not None:
+            k = own[r[1], r[0]] < 0
+            own[r[1][k], r[0][k]] = fi
+    return own, len(small)
+
+
+FAR_D, FAR_SIG = 12.0, 6.0   # 섬에서 FAR_D 텍셀까지는 가까운 섬 색 그대로 · FAR_D→2×FAR_D 사이 흐린 채움으로 섞고 · 그 밖은 흐린 채움
+
+
+def fill_empty(out, own):
+    """③ 빈칸 채우기 — 임자 없는 텍셀을 가장 가까운 임자 텍셀 색으로(제자리 바꿈). 단색 머리 점 둘레(KEEP_R)는 그대로.
+    먼 빈칸(섬에서 FAR_D 넘게)은 흐린 채움으로 바꾼다 — 가까운 색 채우기는 섬 사이 한가운데에 모서리를 만들어
+    JPEG 가 18% 까지 커졌다(12-16 낮 옷 · 가을). 밉맵 ⅛ 단(8텍셀)까지 읽는 자리는 FAR_D(12) 안이라 순수 채움 그대로다.
+    돌려줌: (채운 칸 표, 머리 점 둘레 표)"""
+    from scipy.ndimage import distance_transform_edt, gaussian_filter
+    H, W = own.shape
+    empty = own < 0
+    dist, (iy, ix) = distance_transform_edt(empty, return_distances=True, return_indices=True)
+    yy, xx = np.mgrid[0:H, 0:W]
+    keep = (xx - (KEEP_UV[0] * W - 0.5)) ** 2 + (yy - (KEEP_UV[1] * H - 0.5)) ** 2 <= KEEP_R ** 2
+    fill = empty & ~keep
+    out[fill] = out[iy[fill], ix[fill]]
+    blur = np.stack([gaussian_filter(out[..., c], FAR_SIG) for c in range(3)], -1)
+    t = (np.clip((dist - FAR_D) / FAR_D, 0, 1) * fill)[..., None]
+    out[:] = out * (1 - t) + blur * t
+    return fill, empty & keep
+
+
 def main():
     o = dict(x[2:].split('=', 1) for x in sys.argv[1:] if x.startswith('--') and '=' in x)
+    o.update({x[2:]: True for x in sys.argv[1:] if x.startswith('--') and '=' not in x})
     DST = o.get('out', DST_DEFAULT)
     if os.path.exists(DST):
         raise SystemExit('⛔ 이미 있다(덮지 않는다): ' + DST)
@@ -81,16 +153,16 @@ def main():
     H, W = img.shape[:2]
     out = img.copy()
     C = P[F].mean(1)
-    # 텍셀 임자(여유 0으로 덮는 면) — 넘쳐 칠하기는 «빈 틈» 텍셀이나 칠할 면들 자신의 텍셀에만
-    own = -np.ones((H, W), np.int64)
-    for fi, f in enumerate(F):
-        r = tri_texels(UV[f], W, H)
-        if r is not None:
-            own[r[1], r[0]] = fi
+    hairf = hair_faces(o.get('hair-glb', HAIR_GLB), F)
+    print('■ 머리 점으로 옮긴 면 %d(이 면들의 텍셀은 죽은 텍셀)' % hairf.sum())
+    own, nsmall = texel_owner(UV, F, hairf, W, H)
+    print('■ 임자 텍셀 %.1f%% · 한가운데 못 품은 작은 면 %d(둘레 %.1f텍셀을 줌)' % ((own >= 0).mean() * 100, nsmall, SMALL_PX))
+
+    feet = np.where(P[F][:, :, 1].min(1) < FOOT_Y + FOOT_FEATHER)[0]
+    cand = np.where((np.abs(np.abs(C[:, 0]) - 0.125) < EA + 0.03) & (np.abs(C[:, 1] - 0.967) < EB + 0.03) & (C[:, 2] > 0.05))[0]
+    painted = np.zeros(len(F), bool); painted[feet] = True; painted[cand] = True
 
     # ① 발 — 양말
-    feet = np.where(P[F][:, :, 1].min(1) < FOOT_Y + FOOT_FEATHER)[0]
-    okf = np.zeros(len(F) + 1, bool); okf[feet] = True; okf[-1] = True      # own −1 → 맨 끝 칸
     lum0 = []
     jobs = []
     for fi in feet:
@@ -98,7 +170,7 @@ def main():
         if r is None:
             continue
         gx, gy, b = r
-        k = okf[own[gy, gx]]
+        k = own[gy, gx] == fi
         gx, gy, b = gx[k], gy[k], b[k]
         y = b @ P[F[fi], 1]
         jobs.append((gx, gy, y)); lum0.append(img[gy, gx].mean(1)[y < FOOT_Y])
@@ -131,15 +203,13 @@ def main():
     skin_s = skin_s[(lum > np.percentile(lum, 30)) & (skin_s[:, 0] > skin_s[:, 2] + 15)]
     SKIN = np.median(skin_s, 0)
     print('■ 둘레 살색 %s (표본 %d)' % (np.round(SKIN).astype(int), len(skin_s)))
-    cand = np.where((np.abs(np.abs(C[:, 0]) - 0.125) < EA + 0.03) & (np.abs(C[:, 1] - 0.967) < EB + 0.03) & (C[:, 2] > 0.05))[0]
     neye = 0
-    oke = np.zeros(len(F) + 1, bool); oke[cand] = True; oke[-1] = True
     for fi in cand:
         r = tri_texels(UV[F[fi]], W, H, grow_px=GROW_PX)
         if r is None:
             continue
         gx, gy, b = r
-        k = oke[own[gy, gx]]
+        k = own[gy, gx] == fi
         gx, gy, b = gx[k], gy[k], b[k]
         if not len(gx):
             continue
@@ -150,7 +220,8 @@ def main():
         for ex, ey in EYES:
             dx = (p[:, 0] - ex) / EA; dy = (p[:, 1] - ey) / EB
             rr = np.sqrt(dx * dx + dy * dy)
-            cover = np.clip((1.0 - rr) * (EA / EFEATHER), 0, 1) * front
+            # 타원 끝(rr 1)까지 꽉 덮고 밖으로 옅어진다 — 첫 판은 안쪽(rr 0.87~1)부터 옅어져 옛 윗 속눈썹이 고리로 남았다(12-16 둘째 판)
+            cover = np.clip((1.0 + EFEATHER / EA - rr) * (EA / EFEATHER), 0, 1) * front
             if not cover.any():
                 continue
             # 눈꺼풀 선 — 바깥 끝(x 부호 쪽)이 조금 더 길게 · 아래로 휜 호
@@ -171,11 +242,70 @@ def main():
             neye += int((cover > 0).sum())
     print('■ 눈 후보 면 %d · 덮은 텍셀 %d' % (len(cand), neye))
 
-    Image.fromarray(np.clip(out + 0.5, 0, 255).astype(np.uint8)).save(DST, quality=92)
+    # ④ 앞머리 뒤 이마 — 머리색. 가닥과 이마 깊이가 거의 같아(z 0.287 · 0.289) 가닥 틈으로 이마가 길게 비쳐 «살색 가시»가 됐다
+    #    (12-16 총괄 · 원본에도 있음). 앞머리 끝 높이(FORE_Y0) 위 머리 아닌 면을 단색 머리 점 색으로 · 가닥 끝 아래는 살색 그대로.
+    HAIR = img[int(KEEP_UV[1] * H - 0.5), int(KEEP_UV[0] * W - 0.5)]
+    fore = np.where(~hairf & (P[F][:, :, 1].max(1) > FORE_Y0) & (C[:, 2] > FORE_Z))[0] if 'no-fore' not in o else np.zeros(0, int)
+    nfore = 0
+    for fi in fore:
+        r = tri_texels(UV[F[fi]], W, H, grow_px=GROW_PX)
+        if r is None:
+            continue
+        gx, gy, b = r
+        k = own[gy, gx] == fi
+        gx, gy, b = gx[k], gy[k], b[k]
+        y = b @ P[F[fi], 1]
+        t = np.clip((y - FORE_Y0) / FORE_F, 0, 1)[:, None]
+        out[gy, gx] = out[gy, gx] * (1 - t) + HAIR * t
+        nfore += int((t > 0).sum())
+    painted[fore] = True
+    print('■ 이마 면 %d · 머리색 %s 칠한 텍셀 %d' % (len(fore), HAIR.astype(int), nfore))
+
+    # ③ 빈칸 채우기 — 칠한 뒤에(칠한 눈꺼풀 선도 같이 번진다)
+    fill, kept = fill_empty(out, own)
+    print('■ 빈칸 채움 텍셀 %d(%.1f%%) · 머리 점 둘레 그대로 %d' % (fill.sum(), fill.mean() * 100, kept.sum()))
+    # 관문 — 안 칠한 면(눈 · 발 · 이마 · 머리 섬 빼고)의 «임자 텍셀»은 하나도 안 바뀐다(칠하기는 제 임자 텍셀만 · 채우기는 임자 없는 텍셀만).
+    #   첫 판 사고(넘쳐 칠하다 남의 작은 면 142 를 통째로 덮음)는 이 관문에 걸린다.
+    #   알림: 섬 테를 채우면 테를 같이 읽던 아주 작은 면(임자 텍셀 1~2)은 원본 크기 색이 «제 색»에서 조금 멀어지거나 가까워진다.
+    pe = np.append(painted, True)                 # own −1 → 맨 끝 칸(임자 없음 = 걸지 않음)
+    moved = ~pe[own] & (np.abs(out - img).max(2) > 0.5)
+    sel = ~painted & ~hairf
+    o_ = own.ravel(); k_ = o_ >= 0
+    n_ = np.bincount(o_[k_], minlength=len(F)).astype(float)
+    mine = np.stack([np.bincount(o_[k_], weights=img.reshape(-1, 3)[k_, c], minlength=len(F)) for c in range(3)], 1) / np.maximum(n_, 1)[:, None]
+    sel &= n_ > 0
+    s_old, fsel = sample_faces(img, UV, F, sel)
+    s_new, _ = sample_faces(out, UV, F, sel)
+    away = (np.abs(s_new - mine[fsel]) - np.abs(s_old - mine[fsel])).max(1)
+    a3 = np.linalg.norm(np.cross(P[F[fsel, 1]] - P[F[fsel, 0]], P[F[fsel, 2]] - P[F[fsel, 0]]), axis=1) / 2 * 1e4
+    print('■ 관문 — 안 칠한 면의 임자 텍셀 바뀜 %d(0 이어야) · 알림: 원본 크기 색이 제 색에서 12 넘게 멀어진 면 %d(%.1fcm²) · 6 넘게 가까워진 면 %d' % (
+        int(moved.sum()), int((away > 12).sum()), a3[away > 12].sum(), int((away < -6).sum())))
+    if moved.any():
+        raise SystemExit('⛔ 관문 — 칠하지 않은 면의 임자 텍셀을 덮었다')
+
+    im8 = Image.fromarray(np.clip(out + 0.5, 0, 255).astype(np.uint8))
+    if DST.lower().endswith('.png'):
+        im8.save(DST)                                          # 견주기용(손실 없음)
+    else:
+        im8.save(DST, quality=int(o.get('q', 92)), subsampling=int(o.get('sub', 2)))
     print('■ 씀 %s (%d 바이트)' % (DST, os.path.getsize(DST)))
     if o.get('preview'):
         prev = preview(P, F, UV, out)
         prev.save(o['preview']); print('■ 미리보기', o['preview'])
+
+
+def sample_faces(t, UV, F, sel, n=24):
+    """면마다 무게중심 표본 n 점(변 가까이 포함)을 쌍선형(원본 크기)으로 읽은 평균 색 · 고른 면 번호."""
+    H, W = t.shape[:2]
+    rng = np.random.default_rng(3)
+    b = rng.dirichlet((0.6, 0.6, 0.6), n)
+    fi = np.where(sel)[0]
+    uv = np.einsum('sk,fkc->fsc', b, UV[F[fi]]).reshape(-1, 2) % 1.0
+    x = uv[:, 0] * W - 0.5; y = uv[:, 1] * H - 0.5
+    x0 = np.floor(x).astype(int); y0 = np.floor(y).astype(int); ax = (x - x0)[:, None]; ay = (y - y0)[:, None]
+    g = lambda yy, xx: t[np.clip(yy, 0, H - 1), np.clip(xx, 0, W - 1)]
+    c = (g(y0, x0) * (1 - ax) + g(y0, x0 + 1) * ax) * (1 - ay) + (g(y0 + 1, x0) * (1 - ax) + g(y0 + 1, x0 + 1) * ax) * ay
+    return c.reshape(len(fi), n, 3).mean(1), fi
 
 
 def preview(P, F, UV, tex):

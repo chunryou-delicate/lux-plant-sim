@@ -269,6 +269,9 @@ def sampler(tex):
     return f
 
 
+EYE_X, EYE_HX, EYE_Y, EYE_HY, EYE_Z = 0.125, 0.10, 0.967, 0.065, 0.12   # 눈 상자(|x| 중심 · 반폭 · y 중심 · 반높이 · 앞 z>)
+
+
 def hair_faces(P, UV, F, tex, headw=None):
     """머리색 «식구»(밝은 번짐 줄 포함) 면 · 머리 섬(UV 섬 중 식구 면이 ISLAND_FR 넘는 섬) 면.
     headw(정점마다 머리뼈 무게)를 주면 섬 평균이 0.5 아래인 섬은 머리가 아니다 — 12-16 첫 덩이(888f2627)가
@@ -299,6 +302,15 @@ def hair_faces(P, UV, F, tex, headw=None):
             print('■ 머리색 섬이지만 몸에 붙은 섬 %d(면 %d · 정점 %d) — 머리로 안 친다' % (
                 len(np.unique(inv[body])), body.sum(), len(np.unique(F[body].ravel()))))
         island &= hw[inv] >= 0.5
+    # 눈 둘레 섬(속눈썹 · 눈꼬리 · 눈매 테)은 머리가 아니다 — 12-16 둘째 판(총괄 «잠든 얼굴이 긁힌 자국»): 첫 덩이가
+    # 두 눈 상자 안에 통째로 든 작은 섬(면 369)을 머리 점으로 옮겨, 낮엔 속눈썹이 그림 대신 머리색 · 잘 때는 잠옷 그림으로 못 지웠다.
+    Cf = P[F].mean(1)
+    ineye = (np.abs(np.abs(Cf[:, 0]) - EYE_X) < EYE_HX) & (np.abs(Cf[:, 1] - EYE_Y) < EYE_HY) & (Cf[:, 2] > EYE_Z)
+    eyefr = np.bincount(inv, weights=ineye.astype(float), minlength=len(isl)) / cnt
+    eye = island & (eyefr[inv] >= 1.0)
+    if eye.any():
+        print('■ 머리색 섬이지만 눈 둘레에 통째로 든 섬 %d(면 %d) — 머리로 안 친다' % (len(np.unique(inv[eye])), eye.sum()))
+    island &= ~eye
     return fam, island
 
 

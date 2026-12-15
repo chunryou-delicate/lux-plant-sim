@@ -30,6 +30,8 @@ if (process.env.OUTFIT) {
   await sleep(1500);
   console.log('입은 옷:', await page.eval(`window.view.heroOutfit()`));
 }
+/* 찍기 전 한 줄(시험용) — EVAL='…' 꼴. 12-16 정수리 띠 «빛 반사냐 그림이냐» 가르기(재질 거칠기 바꿔 보기)에 씀 */
+if (process.env.EVAL) { console.log('EVAL:', await page.eval(process.env.EVAL)); await sleep(500); }
 
 const HELP = `(() => {
   const V = window.view, T = V.three, THREE = window.THREE;
