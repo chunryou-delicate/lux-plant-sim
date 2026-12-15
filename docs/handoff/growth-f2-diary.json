@@ -1,0 +1,4283 @@
+{
+ "about": "growth F2 자취 일기 줄 분포 — 67354916 · 하네스 341d57cf(--diary) · 게임 손 = EQ_GAMEWATER=1 EQ_GAMEHAND=1(고정 복사본 장비 깃발) · 2026-12-15",
+ "human_game": {
+  "runs": 22,
+  "T": {
+   "entries": 8563,
+   "days": 8563,
+   "multiDays": 0,
+   "missingDays": 0,
+   "byKey": {
+    "quiet:a": 121,
+    "quiet:b": 121,
+    "first:harvest": 22,
+    "harvest:beansprout": 6015,
+    "sell_crop": 1450,
+    "phase:axis_rising": 103,
+    "count:harvest30": 22,
+    "first:spear": 22,
+    "ev:truck:a": 22,
+    "phase:spear_opening": 77,
+    "ev:cat1:a": 22,
+    "ev:kids1:a": 22,
+    "ev:parcel:a": 22,
+    "ev:kimchi": 22,
+    "ev:cat2:a": 22,
+    "ev:kids2": 22,
+    "ev:chuseok:a": 22,
+    "ev:side_dish": 44,
+    "leaf:shown": 42,
+    "ev:cat3": 22,
+    "ev:grandma": 22,
+    "ev:neighbor_order": 18,
+    "first:root": 22,
+    "move:oneroom": 22,
+    "sale:cutting": 204,
+    "phase:leaf_mature": 19,
+    "first:sale": 15,
+    "leaf:open": 4
+   },
+   "byGroup": {
+    "1": 22,
+    "2": 282,
+    "3": 46,
+    "4": 103,
+    "6": 199,
+    "7": 1654,
+    "8": 6015,
+    "9": 242
+   },
+   "byRoomGroup": {
+    "banjiha": {
+     "2": 282,
+     "3": 35,
+     "4": 76,
+     "6": 100,
+     "7": 446,
+     "8": 1942,
+     "9": 242
+    },
+    "oneroom": {
+     "1": 22,
+     "3": 11,
+     "4": 27,
+     "6": 99,
+     "7": 1208,
+     "8": 4073
+    }
+   },
+   "roomDays": {
+    "banjiha": 3123,
+    "oneroom": 5440
+   },
+   "sky": {
+    "oneroom": {},
+    "home": {}
+   },
+   "quiet": {
+    "a": 121,
+    "b": 121
+   },
+   "rep7": {
+    "quiet:a": 88,
+    "quiet:b": 99,
+    "harvest:beansprout": 5987,
+    "sell_crop": 1267,
+    "ev:side_dish": 22,
+    "sale:cutting": 21
+   },
+   "rep7All": 7484,
+   "leaf": {
+    "leaf:shown": 42,
+    "leaf:open": 4
+   },
+   "diaryErr": 0
+  },
+  "per": [
+   {
+    "id": "B_g_guide_1",
+    "mv": 135,
+    "hm": null,
+    "last": 435,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 308,
+     "of": 435
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 81,
+     "of": 135
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 227,
+     "of": 300
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 31,
+     "oneroom": 76,
+     "home": 0
+    },
+    "news": {
+     "banjiha": {
+      "n": 24,
+      "of": 135
+     },
+     "oneroom": {
+      "n": 7,
+      "of": 300
+     }
+    },
+    "rep7": 378,
+    "pages": 63,
+    "pages4": 58,
+    "pagesBanjiha": 19,
+    "pages4Banjiha": 15
+   },
+   {
+    "id": "B_g_guide_10",
+    "mv": 150,
+    "hm": null,
+    "last": 269,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 187,
+     "of": 269
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 96,
+     "of": 150
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 91,
+     "of": 119
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 32,
+     "oneroom": 61,
+     "home": 0
+    },
+    "news": {
+     "banjiha": {
+      "n": 23,
+      "of": 150
+     },
+     "oneroom": {
+      "n": 4,
+      "of": 119
+     }
+    },
+    "rep7": 230,
+    "pages": 39,
+    "pages4": 35,
+    "pagesBanjiha": 21,
+    "pages4Banjiha": 18
+   },
+   {
+    "id": "B_g_guide_2",
+    "mv": 142,
+    "hm": null,
+    "last": 410,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 287,
+     "of": 410
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 87,
+     "of": 142
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 200,
+     "of": 268
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 20,
+     "oneroom": 82,
+     "home": 0
+    },
+    "news": {
+     "banjiha": {
+      "n": 24,
+      "of": 142
+     },
+     "oneroom": {
+      "n": 6,
+      "of": 268
+     }
+    },
+    "rep7": 361,
+    "pages": 59,
+    "pages4": 54,
+    "pagesBanjiha": 20,
+    "pages4Banjiha": 16
+   },
+   {
+    "id": "B_g_guide_3",
+    "mv": 133,
+    "hm": null,
+    "last": 360,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 249,
+     "of": 360
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 80,
+     "of": 133
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 169,
+     "of": 227
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 20,
+     "oneroom": 80,
+     "home": 0
+    },
+    "news": {
+     "banjiha": {
+      "n": 22,
+      "of": 133
+     },
+     "oneroom": {
+      "n": 6,
+      "of": 227
+     }
+    },
+    "rep7": 310,
+    "pages": 52,
+    "pages4": 45,
+    "pagesBanjiha": 19,
+    "pages4Banjiha": 14
+   },
+   {
+    "id": "B_g_guide_4",
+    "mv": 150,
+    "hm": null,
+    "last": 445,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 315,
+     "of": 445
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 93,
+     "of": 150
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 222,
+     "of": 295
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 27,
+     "oneroom": 91,
+     "home": 0
+    },
+    "news": {
+     "banjiha": {
+      "n": 24,
+      "of": 150
+     },
+     "oneroom": {
+      "n": 8,
+      "of": 295
+     }
+    },
+    "rep7": 389,
+    "pages": 64,
+    "pages4": 58,
+    "pagesBanjiha": 21,
+    "pages4Banjiha": 16
+   },
+   {
+    "id": "B_g_guide_5",
+    "mv": 150,
+    "hm": null,
+    "last": 473,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 341,
+     "of": 473
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 97,
+     "of": 150
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 244,
+     "of": 323
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 30,
+     "oneroom": 106,
+     "home": 0
+    },
+    "news": {
+     "banjiha": {
+      "n": 21,
+      "of": 150
+     },
+     "oneroom": {
+      "n": 9,
+      "of": 323
+     }
+    },
+    "rep7": 420,
+    "pages": 68,
+    "pages4": 62,
+    "pagesBanjiha": 21,
+    "pages4Banjiha": 17
+   },
+   {
+    "id": "B_g_guide_6",
+    "mv": 150,
+    "hm": null,
+    "last": 360,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 252,
+     "of": 360
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 94,
+     "of": 150
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 158,
+     "of": 210
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 34,
+     "oneroom": 71,
+     "home": 0
+    },
+    "news": {
+     "banjiha": {
+      "n": 23,
+      "of": 150
+     },
+     "oneroom": {
+      "n": 6,
+      "of": 210
+     }
+    },
+    "rep7": 311,
+    "pages": 52,
+    "pages4": 45,
+    "pagesBanjiha": 21,
+    "pages4Banjiha": 16
+   },
+   {
+    "id": "B_g_guide_7",
+    "mv": 150,
+    "hm": null,
+    "last": 440,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 316,
+     "of": 440
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 95,
+     "of": 150
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 221,
+     "of": 290
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 20,
+     "oneroom": 85,
+     "home": 0
+    },
+    "news": {
+     "banjiha": {
+      "n": 23,
+      "of": 150
+     },
+     "oneroom": {
+      "n": 8,
+      "of": 290
+     }
+    },
+    "rep7": 388,
+    "pages": 63,
+    "pages4": 59,
+    "pagesBanjiha": 21,
+    "pages4Banjiha": 17
+   },
+   {
+    "id": "B_g_guide_8",
+    "mv": 150,
+    "hm": null,
+    "last": 440,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 309,
+     "of": 440
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 95,
+     "of": 150
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 214,
+     "of": 290
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 34,
+     "oneroom": 87,
+     "home": 0
+    },
+    "news": {
+     "banjiha": {
+      "n": 24,
+      "of": 150
+     },
+     "oneroom": {
+      "n": 8,
+      "of": 290
+     }
+    },
+    "rep7": 387,
+    "pages": 63,
+    "pages4": 57,
+    "pagesBanjiha": 21,
+    "pages4Banjiha": 16
+   },
+   {
+    "id": "B_g_guide_9",
+    "mv": 140,
+    "hm": null,
+    "last": 320,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 215,
+     "of": 320
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 85,
+     "of": 140
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 130,
+     "of": 180
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 29,
+     "oneroom": 76,
+     "home": 0
+    },
+    "news": {
+     "banjiha": {
+      "n": 23,
+      "of": 140
+     },
+     "oneroom": {
+      "n": 5,
+      "of": 180
+     }
+    },
+    "rep7": 274,
+    "pages": 46,
+    "pages4": 41,
+    "pagesBanjiha": 20,
+    "pages4Banjiha": 16
+   },
+   {
+    "id": "B_g_guide_g",
+    "mv": 150,
+    "hm": null,
+    "last": 415,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 295,
+     "of": 415
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 95,
+     "of": 150
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 200,
+     "of": 265
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 25,
+     "oneroom": 86,
+     "home": 0
+    },
+    "news": {
+     "banjiha": {
+      "n": 23,
+      "of": 150
+     },
+     "oneroom": {
+      "n": 8,
+      "of": 265
+     }
+    },
+    "rep7": 365,
+    "pages": 60,
+    "pages4": 55,
+    "pagesBanjiha": 21,
+    "pages4Banjiha": 17
+   },
+   {
+    "id": "B_g_humanQ_1",
+    "mv": 135,
+    "hm": null,
+    "last": 425,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 300,
+     "of": 425
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 81,
+     "of": 135
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 219,
+     "of": 290
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 31,
+     "oneroom": 76,
+     "home": 0
+    },
+    "news": {
+     "banjiha": {
+      "n": 24,
+      "of": 135
+     },
+     "oneroom": {
+      "n": 7,
+      "of": 290
+     }
+    },
+    "rep7": 370,
+    "pages": 61,
+    "pages4": 56,
+    "pagesBanjiha": 19,
+    "pages4Banjiha": 15
+   },
+   {
+    "id": "B_g_humanQ_10",
+    "mv": 135,
+    "hm": null,
+    "last": 255,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 171,
+     "of": 255
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 86,
+     "of": 135
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 85,
+     "of": 120
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 32,
+     "oneroom": 62,
+     "home": 0
+    },
+    "news": {
+     "banjiha": {
+      "n": 20,
+      "of": 135
+     },
+     "oneroom": {
+      "n": 8,
+      "of": 120
+     }
+    },
+    "rep7": 216,
+    "pages": 37,
+    "pages4": 32,
+    "pagesBanjiha": 19,
+    "pages4Banjiha": 16
+   },
+   {
+    "id": "B_g_humanQ_2",
+    "mv": 140,
+    "hm": null,
+    "last": 505,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 365,
+     "of": 505
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 86,
+     "of": 140
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 279,
+     "of": 365
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 20,
+     "oneroom": 135,
+     "home": 0
+    },
+    "news": {
+     "banjiha": {
+      "n": 23,
+      "of": 140
+     },
+     "oneroom": {
+      "n": 8,
+      "of": 365
+     }
+    },
+    "rep7": 452,
+    "pages": 73,
+    "pages4": 68,
+    "pagesBanjiha": 20,
+    "pages4Banjiha": 16
+   },
+   {
+    "id": "B_g_humanQ_3",
+    "mv": 133,
+    "hm": null,
+    "last": 350,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 241,
+     "of": 350
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 80,
+     "of": 133
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 161,
+     "of": 217
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 20,
+     "oneroom": 80,
+     "home": 0
+    },
+    "news": {
+     "banjiha": {
+      "n": 22,
+      "of": 133
+     },
+     "oneroom": {
+      "n": 6,
+      "of": 217
+     }
+    },
+    "rep7": 301,
+    "pages": 50,
+    "pages4": 44,
+    "pagesBanjiha": 19,
+    "pages4Banjiha": 14
+   },
+   {
+    "id": "B_g_humanQ_4",
+    "mv": 140,
+    "hm": null,
+    "last": 348,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 241,
+     "of": 348
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 86,
+     "of": 140
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 155,
+     "of": 208
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 27,
+     "oneroom": 91,
+     "home": 0
+    },
+    "news": {
+     "banjiha": {
+      "n": 22,
+      "of": 140
+     },
+     "oneroom": {
+      "n": 8,
+      "of": 208
+     }
+    },
+    "rep7": 302,
+    "pages": 50,
+    "pages4": 44,
+    "pagesBanjiha": 20,
+    "pages4Banjiha": 15
+   },
+   {
+    "id": "B_g_humanQ_5",
+    "mv": 140,
+    "hm": null,
+    "last": 355,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 250,
+     "of": 355
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 89,
+     "of": 140
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 161,
+     "of": 215
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 30,
+     "oneroom": 72,
+     "home": 0
+    },
+    "news": {
+     "banjiha": {
+      "n": 20,
+      "of": 140
+     },
+     "oneroom": {
+      "n": 8,
+      "of": 215
+     }
+    },
+    "rep7": 312,
+    "pages": 51,
+    "pages4": 47,
+    "pagesBanjiha": 20,
+    "pages4Banjiha": 16
+   },
+   {
+    "id": "B_g_humanQ_6",
+    "mv": 140,
+    "hm": null,
+    "last": 405,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 288,
+     "of": 405
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 87,
+     "of": 140
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 201,
+     "of": 265
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 34,
+     "oneroom": 72,
+     "home": 0
+    },
+    "news": {
+     "banjiha": {
+      "n": 21,
+      "of": 140
+     },
+     "oneroom": {
+      "n": 8,
+      "of": 265
+     }
+    },
+    "rep7": 355,
+    "pages": 58,
+    "pages4": 53,
+    "pagesBanjiha": 20,
+    "pages4Banjiha": 15
+   },
+   {
+    "id": "B_g_humanQ_7",
+    "mv": 140,
+    "hm": null,
+    "last": 380,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 267,
+     "of": 380
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 88,
+     "of": 140
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 179,
+     "of": 240
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 20,
+     "oneroom": 73,
+     "home": 0
+    },
+    "news": {
+     "banjiha": {
+      "n": 21,
+      "of": 140
+     },
+     "oneroom": {
+      "n": 9,
+      "of": 240
+     }
+    },
+    "rep7": 334,
+    "pages": 55,
+    "pages4": 49,
+    "pagesBanjiha": 20,
+    "pages4Banjiha": 16
+   },
+   {
+    "id": "B_g_humanQ_8",
+    "mv": 140,
+    "hm": null,
+    "last": 440,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 309,
+     "of": 440
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 88,
+     "of": 140
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 221,
+     "of": 300
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 34,
+     "oneroom": 86,
+     "home": 0
+    },
+    "news": {
+     "banjiha": {
+      "n": 22,
+      "of": 140
+     },
+     "oneroom": {
+      "n": 9,
+      "of": 300
+     }
+    },
+    "rep7": 387,
+    "pages": 63,
+    "pages4": 56,
+    "pagesBanjiha": 20,
+    "pages4Banjiha": 15
+   },
+   {
+    "id": "B_g_humanQ_9",
+    "mv": 140,
+    "hm": null,
+    "last": 313,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 211,
+     "of": 313
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 85,
+     "of": 140
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 126,
+     "of": 173
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 29,
+     "oneroom": 71,
+     "home": 0
+    },
+    "news": {
+     "banjiha": {
+      "n": 23,
+      "of": 140
+     },
+     "oneroom": {
+      "n": 4,
+      "of": 173
+     }
+    },
+    "rep7": 270,
+    "pages": 45,
+    "pages4": 41,
+    "pagesBanjiha": 20,
+    "pages4Banjiha": 16
+   },
+   {
+    "id": "B_g_humanQ_g",
+    "mv": 140,
+    "hm": null,
+    "last": 420,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 298,
+     "of": 420
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 88,
+     "of": 140
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 210,
+     "of": 280
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 25,
+     "oneroom": 86,
+     "home": 0
+    },
+    "news": {
+     "banjiha": {
+      "n": 21,
+      "of": 140
+     },
+     "oneroom": {
+      "n": 9,
+      "of": 280
+     }
+    },
+    "rep7": 372,
+    "pages": 60,
+    "pages4": 56,
+    "pagesBanjiha": 20,
+    "pages4Banjiha": 16
+   }
+  ]
+ },
+ "career_game": {
+  "runs": 44,
+  "T": {
+   "entries": 50616,
+   "days": 50528,
+   "multiDays": 44,
+   "missingDays": 0,
+   "byKey": {
+    "quiet:a": 264,
+    "quiet:b": 264,
+    "first:harvest": 44,
+    "harvest:beansprout": 37696,
+    "sell_crop": 9300,
+    "phase:axis_rising": 298,
+    "count:harvest30": 44,
+    "first:spear": 44,
+    "ev:truck:a": 44,
+    "phase:spear_opening": 271,
+    "ev:cat1:a": 44,
+    "ev:kids1:a": 44,
+    "ev:parcel:a": 44,
+    "ev:kimchi": 44,
+    "ev:cat2:a": 44,
+    "ev:kids2": 44,
+    "ev:chuseok:a": 44,
+    "ev:side_dish": 88,
+    "leaf:shown": 84,
+    "ev:cat3": 44,
+    "ev:grandma": 44,
+    "ev:neighbor_order": 36,
+    "first:root": 44,
+    "move:oneroom": 44,
+    "sale:cutting": 778,
+    "species:arrive": 244,
+    "phase:leaf_mature": 96,
+    "home:buy": 44,
+    "move:home": 44,
+    "career:breed": 17,
+    "leaf:open": 12,
+    "first:breed_name": 12,
+    "career_end:breed": 11,
+    "first:sale": 28,
+    "sky:clear": 140,
+    "sky:cloudy": 95,
+    "sky:rain": 44,
+    "career:care": 18,
+    "first:care_return": 18,
+    "career_end:care": 17,
+    "career:shop": 22,
+    "career_end:shop": 15
+   },
+   "byGroup": {
+    "1": 232,
+    "2": 564,
+    "3": 96,
+    "4": 234,
+    "6": 909,
+    "7": 10078,
+    "8": 37696,
+    "9": 807
+   },
+   "byRoomGroup": {
+    "banjiha": {
+     "2": 564,
+     "3": 84,
+     "4": 156,
+     "6": 216,
+     "7": 872,
+     "8": 4020,
+     "9": 528
+    },
+    "oneroom": {
+     "1": 44,
+     "3": 8,
+     "4": 48,
+     "6": 268,
+     "7": 2128,
+     "8": 7248
+    },
+    "home": {
+     "1": 188,
+     "3": 4,
+     "4": 30,
+     "6": 425,
+     "7": 7078,
+     "8": 26428,
+     "9": 279
+    }
+   },
+   "roomDays": {
+    "banjiha": 6440,
+    "oneroom": 9744,
+    "home": 34344
+   },
+   "sky": {
+    "oneroom": {},
+    "home": {
+     "sky:clear": 140,
+     "sky:cloudy": 95,
+     "sky:rain": 44
+    }
+   },
+   "quiet": {
+    "a": 264,
+    "b": 264
+   },
+   "rep7": {
+    "quiet:a": 176,
+    "quiet:b": 220,
+    "harvest:beansprout": 37636,
+    "sell_crop": 8703,
+    "ev:side_dish": 44,
+    "species:arrive": 88,
+    "sale:cutting": 84,
+    "sky:clear": 68,
+    "sky:rain": 10,
+    "sky:cloudy": 37
+   },
+   "rep7All": 47066,
+   "leaf": {
+    "leaf:shown": 84,
+    "leaf:open": 12
+   },
+   "diaryErr": 0
+  },
+  "per": [
+   {
+    "id": "B_gc_breedR_1",
+    "mv": 135,
+    "hm": 386,
+    "last": 1116,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 816,
+     "of": 1116
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 81,
+     "of": 135
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 186,
+     "of": 251
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 31,
+     "oneroom": 75,
+     "home": 316
+    },
+    "news": {
+     "banjiha": {
+      "n": 24,
+      "of": 135
+     },
+     "oneroom": {
+      "n": 9,
+      "of": 251
+     },
+     "home": {
+      "n": 14,
+      "of": 730
+     }
+    },
+    "rep7": 1027,
+    "pages": 160,
+    "pages4": 154,
+    "pagesBanjiha": 19,
+    "pages4Banjiha": 15
+   },
+   {
+    "id": "B_gc_breedR_10",
+    "mv": 150,
+    "hm": 325,
+    "last": 1055,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 638,
+     "of": 1055
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 96,
+     "of": 150
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 132,
+     "of": 175
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 32,
+     "oneroom": 84,
+     "home": 263
+    },
+    "news": {
+     "banjiha": {
+      "n": 23,
+      "of": 150
+     },
+     "oneroom": {
+      "n": 6,
+      "of": 175
+     },
+     "home": {
+      "n": 30,
+      "of": 730
+     }
+    },
+    "rep7": 888,
+    "pages": 151,
+    "pages4": 118,
+    "pagesBanjiha": 21,
+    "pages4Banjiha": 18
+   },
+   {
+    "id": "B_gc_breedR_2",
+    "mv": 142,
+    "hm": 367,
+    "last": 1097,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 813,
+     "of": 1097
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 87,
+     "of": 142
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 168,
+     "of": 225
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 20,
+     "oneroom": 82,
+     "home": 299
+    },
+    "news": {
+     "banjiha": {
+      "n": 24,
+      "of": 142
+     },
+     "oneroom": {
+      "n": 7,
+      "of": 225
+     },
+     "home": {
+      "n": 19,
+      "of": 730
+     }
+    },
+    "rep7": 1022,
+    "pages": 157,
+    "pages4": 151,
+    "pagesBanjiha": 20,
+    "pages4Banjiha": 16
+   },
+   {
+    "id": "B_gc_breedR_3",
+    "mv": 133,
+    "hm": 343,
+    "last": 1073,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 791,
+     "of": 1073
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 80,
+     "of": 133
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 155,
+     "of": 210
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 20,
+     "oneroom": 80,
+     "home": 279
+    },
+    "news": {
+     "banjiha": {
+      "n": 22,
+      "of": 133
+     },
+     "oneroom": {
+      "n": 8,
+      "of": 210
+     },
+     "home": {
+      "n": 20,
+      "of": 730
+     }
+    },
+    "rep7": 989,
+    "pages": 154,
+    "pages4": 145,
+    "pagesBanjiha": 19,
+    "pages4Banjiha": 14
+   },
+   {
+    "id": "B_gc_breedR_4",
+    "mv": 150,
+    "hm": 390,
+    "last": 1120,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 830,
+     "of": 1120
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 93,
+     "of": 150
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 180,
+     "of": 240
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 27,
+     "oneroom": 74,
+     "home": 324
+    },
+    "news": {
+     "banjiha": {
+      "n": 24,
+      "of": 150
+     },
+     "oneroom": {
+      "n": 10,
+      "of": 240
+     },
+     "home": {
+      "n": 16,
+      "of": 730
+     }
+    },
+    "rep7": 1025,
+    "pages": 160,
+    "pages4": 153,
+    "pagesBanjiha": 21,
+    "pages4Banjiha": 16
+   },
+   {
+    "id": "B_gc_breedR_5",
+    "mv": 160,
+    "hm": 390,
+    "last": 1120,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 826,
+     "of": 1120
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 104,
+     "of": 160
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 170,
+     "of": 230
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 30,
+     "oneroom": 48,
+     "home": 329
+    },
+    "news": {
+     "banjiha": {
+      "n": 22,
+      "of": 160
+     },
+     "oneroom": {
+      "n": 10,
+      "of": 230
+     },
+     "home": {
+      "n": 16,
+      "of": 730
+     }
+    },
+    "rep7": 1020,
+    "pages": 160,
+    "pages4": 155,
+    "pagesBanjiha": 22,
+    "pages4Banjiha": 18
+   },
+   {
+    "id": "B_gc_breedR_6",
+    "mv": 150,
+    "hm": 377,
+    "last": 1107,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 818,
+     "of": 1107
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 94,
+     "of": 150
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 167,
+     "of": 227
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 34,
+     "oneroom": 66,
+     "home": 316
+    },
+    "news": {
+     "banjiha": {
+      "n": 23,
+      "of": 150
+     },
+     "oneroom": {
+      "n": 9,
+      "of": 227
+     },
+     "home": {
+      "n": 16,
+      "of": 730
+     }
+    },
+    "rep7": 1024,
+    "pages": 159,
+    "pages4": 149,
+    "pagesBanjiha": 21,
+    "pages4Banjiha": 16
+   },
+   {
+    "id": "B_gc_breedR_7",
+    "mv": 150,
+    "hm": 355,
+    "last": 1085,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 802,
+     "of": 1085
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 95,
+     "of": 150
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 155,
+     "of": 205
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 20,
+     "oneroom": 75,
+     "home": 292
+    },
+    "news": {
+     "banjiha": {
+      "n": 23,
+      "of": 150
+     },
+     "oneroom": {
+      "n": 9,
+      "of": 205
+     },
+     "home": {
+      "n": 21,
+      "of": 730
+     }
+    },
+    "rep7": 996,
+    "pages": 155,
+    "pages4": 149,
+    "pagesBanjiha": 21,
+    "pages4Banjiha": 17
+   },
+   {
+    "id": "B_gc_breedR_8",
+    "mv": 150,
+    "hm": 351,
+    "last": 1081,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 792,
+     "of": 1081
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 95,
+     "of": 150
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 149,
+     "of": 201
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 34,
+     "oneroom": 87,
+     "home": 287
+    },
+    "news": {
+     "banjiha": {
+      "n": 24,
+      "of": 150
+     },
+     "oneroom": {
+      "n": 8,
+      "of": 201
+     },
+     "home": {
+      "n": 15,
+      "of": 730
+     }
+    },
+    "rep7": 982,
+    "pages": 155,
+    "pages4": 146,
+    "pagesBanjiha": 21,
+    "pages4Banjiha": 16
+   },
+   {
+    "id": "B_gc_breedR_9",
+    "mv": 140,
+    "hm": 317,
+    "last": 1047,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 770,
+     "of": 1047
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 85,
+     "of": 140
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 128,
+     "of": 177
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 29,
+     "oneroom": 75,
+     "home": 254
+    },
+    "news": {
+     "banjiha": {
+      "n": 23,
+      "of": 140
+     },
+     "oneroom": {
+      "n": 6,
+      "of": 177
+     },
+     "home": {
+      "n": 27,
+      "of": 730
+     }
+    },
+    "rep7": 964,
+    "pages": 150,
+    "pages4": 144,
+    "pagesBanjiha": 20,
+    "pages4Banjiha": 16
+   },
+   {
+    "id": "B_gc_breedR_g",
+    "mv": 150,
+    "hm": 445,
+    "last": 1175,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 869,
+     "of": 1175
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 95,
+     "of": 150
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 222,
+     "of": 295
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 25,
+     "oneroom": 74,
+     "home": 370
+    },
+    "news": {
+     "banjiha": {
+      "n": 23,
+      "of": 150
+     },
+     "oneroom": {
+      "n": 10,
+      "of": 295
+     },
+     "home": {
+      "n": 16,
+      "of": 730
+     }
+    },
+    "rep7": 1087,
+    "pages": 168,
+    "pages4": 160,
+    "pagesBanjiha": 21,
+    "pages4Banjiha": 17
+   },
+   {
+    "id": "B_gc_careR_1",
+    "mv": 135,
+    "hm": 386,
+    "last": 1116,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 828,
+     "of": 1116
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 81,
+     "of": 135
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 186,
+     "of": 251
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 31,
+     "oneroom": 75,
+     "home": 201
+    },
+    "news": {
+     "banjiha": {
+      "n": 24,
+      "of": 135
+     },
+     "oneroom": {
+      "n": 9,
+      "of": 251
+     },
+     "home": {
+      "n": 9,
+      "of": 730
+     }
+    },
+    "rep7": 1030,
+    "pages": 160,
+    "pages4": 154,
+    "pagesBanjiha": 19,
+    "pages4Banjiha": 15
+   },
+   {
+    "id": "B_gc_careR_10",
+    "mv": 150,
+    "hm": 325,
+    "last": 1055,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 650,
+     "of": 1055
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 96,
+     "of": 150
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 132,
+     "of": 175
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 32,
+     "oneroom": 84,
+     "home": 165
+    },
+    "news": {
+     "banjiha": {
+      "n": 23,
+      "of": 150
+     },
+     "oneroom": {
+      "n": 6,
+      "of": 175
+     },
+     "home": {
+      "n": 11,
+      "of": 730
+     }
+    },
+    "rep7": 888,
+    "pages": 151,
+    "pages4": 118,
+    "pagesBanjiha": 21,
+    "pages4Banjiha": 18
+   },
+   {
+    "id": "B_gc_careR_2",
+    "mv": 142,
+    "hm": 367,
+    "last": 1097,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 817,
+     "of": 1097
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 87,
+     "of": 142
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 168,
+     "of": 225
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 20,
+     "oneroom": 82,
+     "home": 166
+    },
+    "news": {
+     "banjiha": {
+      "n": 24,
+      "of": 142
+     },
+     "oneroom": {
+      "n": 7,
+      "of": 225
+     },
+     "home": {
+      "n": 8,
+      "of": 730
+     }
+    },
+    "rep7": 1021,
+    "pages": 157,
+    "pages4": 151,
+    "pagesBanjiha": 20,
+    "pages4Banjiha": 16
+   },
+   {
+    "id": "B_gc_careR_3",
+    "mv": 133,
+    "hm": 343,
+    "last": 1073,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 791,
+     "of": 1073
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 80,
+     "of": 133
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 155,
+     "of": 210
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 20,
+     "oneroom": 80,
+     "home": 175
+    },
+    "news": {
+     "banjiha": {
+      "n": 22,
+      "of": 133
+     },
+     "oneroom": {
+      "n": 8,
+      "of": 210
+     },
+     "home": {
+      "n": 9,
+      "of": 730
+     }
+    },
+    "rep7": 989,
+    "pages": 154,
+    "pages4": 147,
+    "pagesBanjiha": 19,
+    "pages4Banjiha": 14
+   },
+   {
+    "id": "B_gc_careR_4",
+    "mv": 150,
+    "hm": 390,
+    "last": 1120,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 839,
+     "of": 1120
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 93,
+     "of": 150
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 180,
+     "of": 240
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 27,
+     "oneroom": 74,
+     "home": 171
+    },
+    "news": {
+     "banjiha": {
+      "n": 24,
+      "of": 150
+     },
+     "oneroom": {
+      "n": 10,
+      "of": 240
+     },
+     "home": {
+      "n": 8,
+      "of": 730
+     }
+    },
+    "rep7": 1028,
+    "pages": 160,
+    "pages4": 153,
+    "pagesBanjiha": 21,
+    "pages4Banjiha": 16
+   },
+   {
+    "id": "B_gc_careR_5",
+    "mv": 160,
+    "hm": 390,
+    "last": 1120,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 840,
+     "of": 1120
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 104,
+     "of": 160
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 170,
+     "of": 230
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 30,
+     "oneroom": 48,
+     "home": 215
+    },
+    "news": {
+     "banjiha": {
+      "n": 22,
+      "of": 160
+     },
+     "oneroom": {
+      "n": 10,
+      "of": 230
+     },
+     "home": {
+      "n": 8,
+      "of": 730
+     }
+    },
+    "rep7": 1039,
+    "pages": 160,
+    "pages4": 156,
+    "pagesBanjiha": 22,
+    "pages4Banjiha": 18
+   },
+   {
+    "id": "B_gc_careR_6",
+    "mv": 150,
+    "hm": 377,
+    "last": 1107,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 822,
+     "of": 1107
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 94,
+     "of": 150
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 167,
+     "of": 227
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 34,
+     "oneroom": 66,
+     "home": 177
+    },
+    "news": {
+     "banjiha": {
+      "n": 23,
+      "of": 150
+     },
+     "oneroom": {
+      "n": 9,
+      "of": 227
+     },
+     "home": {
+      "n": 8,
+      "of": 730
+     }
+    },
+    "rep7": 1022,
+    "pages": 159,
+    "pages4": 150,
+    "pagesBanjiha": 21,
+    "pages4Banjiha": 16
+   },
+   {
+    "id": "B_gc_careR_7",
+    "mv": 150,
+    "hm": 355,
+    "last": 1085,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 813,
+     "of": 1085
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 95,
+     "of": 150
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 155,
+     "of": 205
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 20,
+     "oneroom": 75,
+     "home": 174
+    },
+    "news": {
+     "banjiha": {
+      "n": 23,
+      "of": 150
+     },
+     "oneroom": {
+      "n": 9,
+      "of": 205
+     },
+     "home": {
+      "n": 9,
+      "of": 730
+     }
+    },
+    "rep7": 1007,
+    "pages": 155,
+    "pages4": 150,
+    "pagesBanjiha": 21,
+    "pages4Banjiha": 17
+   },
+   {
+    "id": "B_gc_careR_8",
+    "mv": 150,
+    "hm": 351,
+    "last": 1081,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 801,
+     "of": 1081
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 95,
+     "of": 150
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 149,
+     "of": 201
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 34,
+     "oneroom": 87,
+     "home": 147
+    },
+    "news": {
+     "banjiha": {
+      "n": 24,
+      "of": 150
+     },
+     "oneroom": {
+      "n": 8,
+      "of": 201
+     },
+     "home": {
+      "n": 10,
+      "of": 730
+     }
+    },
+    "rep7": 991,
+    "pages": 155,
+    "pages4": 147,
+    "pagesBanjiha": 21,
+    "pages4Banjiha": 16
+   },
+   {
+    "id": "B_gc_careR_9",
+    "mv": 140,
+    "hm": 317,
+    "last": 1047,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 770,
+     "of": 1047
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 85,
+     "of": 140
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 128,
+     "of": 177
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 29,
+     "oneroom": 75,
+     "home": 144
+    },
+    "news": {
+     "banjiha": {
+      "n": 23,
+      "of": 140
+     },
+     "oneroom": {
+      "n": 6,
+      "of": 177
+     },
+     "home": {
+      "n": 12,
+      "of": 730
+     }
+    },
+    "rep7": 966,
+    "pages": 150,
+    "pages4": 143,
+    "pagesBanjiha": 20,
+    "pages4Banjiha": 16
+   },
+   {
+    "id": "B_gc_careR_g",
+    "mv": 150,
+    "hm": 445,
+    "last": 1175,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 883,
+     "of": 1175
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 95,
+     "of": 150
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 222,
+     "of": 295
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 25,
+     "oneroom": 74,
+     "home": 247
+    },
+    "news": {
+     "banjiha": {
+      "n": 23,
+      "of": 150
+     },
+     "oneroom": {
+      "n": 10,
+      "of": 295
+     },
+     "home": {
+      "n": 8,
+      "of": 730
+     }
+    },
+    "rep7": 1092,
+    "pages": 168,
+    "pages4": 163,
+    "pagesBanjiha": 21,
+    "pages4Banjiha": 17
+   },
+   {
+    "id": "B_gc_shop71_1",
+    "mv": 135,
+    "hm": 386,
+    "last": 1116,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 845,
+     "of": 1116
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 81,
+     "of": 135
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 186,
+     "of": 251
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 31,
+     "oneroom": 75,
+     "home": 201
+    },
+    "news": {
+     "banjiha": {
+      "n": 24,
+      "of": 135
+     },
+     "oneroom": {
+      "n": 9,
+      "of": 251
+     },
+     "home": {
+      "n": 8,
+      "of": 730
+     }
+    },
+    "rep7": 1053,
+    "pages": 160,
+    "pages4": 155,
+    "pagesBanjiha": 19,
+    "pages4Banjiha": 15
+   },
+   {
+    "id": "B_gc_shop71_10",
+    "mv": 150,
+    "hm": 325,
+    "last": 1055,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 806,
+     "of": 1055
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 96,
+     "of": 150
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 132,
+     "of": 175
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 32,
+     "oneroom": 84,
+     "home": 170
+    },
+    "news": {
+     "banjiha": {
+      "n": 23,
+      "of": 150
+     },
+     "oneroom": {
+      "n": 6,
+      "of": 175
+     },
+     "home": {
+      "n": 11,
+      "of": 730
+     }
+    },
+    "rep7": 995,
+    "pages": 151,
+    "pages4": 147,
+    "pagesBanjiha": 21,
+    "pages4Banjiha": 18
+   },
+   {
+    "id": "B_gc_shop71_2",
+    "mv": 142,
+    "hm": 367,
+    "last": 1097,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 830,
+     "of": 1097
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 87,
+     "of": 142
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 168,
+     "of": 225
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 20,
+     "oneroom": 82,
+     "home": 219
+    },
+    "news": {
+     "banjiha": {
+      "n": 24,
+      "of": 142
+     },
+     "oneroom": {
+      "n": 7,
+      "of": 225
+     },
+     "home": {
+      "n": 8,
+      "of": 730
+     }
+    },
+    "rep7": 1041,
+    "pages": 157,
+    "pages4": 152,
+    "pagesBanjiha": 20,
+    "pages4Banjiha": 16
+   },
+   {
+    "id": "B_gc_shop71_3",
+    "mv": 133,
+    "hm": 343,
+    "last": 1073,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 812,
+     "of": 1073
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 80,
+     "of": 133
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 155,
+     "of": 210
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 20,
+     "oneroom": 80,
+     "home": 146
+    },
+    "news": {
+     "banjiha": {
+      "n": 22,
+      "of": 133
+     },
+     "oneroom": {
+      "n": 8,
+      "of": 210
+     },
+     "home": {
+      "n": 9,
+      "of": 730
+     }
+    },
+    "rep7": 1012,
+    "pages": 154,
+    "pages4": 147,
+    "pagesBanjiha": 19,
+    "pages4Banjiha": 14
+   },
+   {
+    "id": "B_gc_shop71_4",
+    "mv": 150,
+    "hm": 390,
+    "last": 1120,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 854,
+     "of": 1120
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 93,
+     "of": 150
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 180,
+     "of": 240
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 27,
+     "oneroom": 74,
+     "home": 215
+    },
+    "news": {
+     "banjiha": {
+      "n": 24,
+      "of": 150
+     },
+     "oneroom": {
+      "n": 10,
+      "of": 240
+     },
+     "home": {
+      "n": 7,
+      "of": 730
+     }
+    },
+    "rep7": 1053,
+    "pages": 160,
+    "pages4": 153,
+    "pagesBanjiha": 21,
+    "pages4Banjiha": 16
+   },
+   {
+    "id": "B_gc_shop71_5",
+    "mv": 160,
+    "hm": 390,
+    "last": 1120,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 854,
+     "of": 1120
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 104,
+     "of": 160
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 170,
+     "of": 230
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 30,
+     "oneroom": 48,
+     "home": 215
+    },
+    "news": {
+     "banjiha": {
+      "n": 22,
+      "of": 160
+     },
+     "oneroom": {
+      "n": 10,
+      "of": 230
+     },
+     "home": {
+      "n": 8,
+      "of": 730
+     }
+    },
+    "rep7": 1057,
+    "pages": 160,
+    "pages4": 156,
+    "pagesBanjiha": 22,
+    "pages4Banjiha": 18
+   },
+   {
+    "id": "B_gc_shop71_6",
+    "mv": 150,
+    "hm": 377,
+    "last": 1107,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 839,
+     "of": 1107
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 94,
+     "of": 150
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 167,
+     "of": 227
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 34,
+     "oneroom": 66,
+     "home": 177
+    },
+    "news": {
+     "banjiha": {
+      "n": 23,
+      "of": 150
+     },
+     "oneroom": {
+      "n": 9,
+      "of": 227
+     },
+     "home": {
+      "n": 7,
+      "of": 730
+     }
+    },
+    "rep7": 1046,
+    "pages": 159,
+    "pages4": 150,
+    "pagesBanjiha": 21,
+    "pages4Banjiha": 16
+   },
+   {
+    "id": "B_gc_shop71_7",
+    "mv": 150,
+    "hm": 355,
+    "last": 1085,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 827,
+     "of": 1085
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 95,
+     "of": 150
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 155,
+     "of": 205
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 20,
+     "oneroom": 75,
+     "home": 148
+    },
+    "news": {
+     "banjiha": {
+      "n": 23,
+      "of": 150
+     },
+     "oneroom": {
+      "n": 9,
+      "of": 205
+     },
+     "home": {
+      "n": 9,
+      "of": 730
+     }
+    },
+    "rep7": 1024,
+    "pages": 155,
+    "pages4": 150,
+    "pagesBanjiha": 21,
+    "pages4Banjiha": 17
+   },
+   {
+    "id": "B_gc_shop71_8",
+    "mv": 150,
+    "hm": 351,
+    "last": 1081,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 819,
+     "of": 1081
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 95,
+     "of": 150
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 149,
+     "of": 201
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 34,
+     "oneroom": 87,
+     "home": 147
+    },
+    "news": {
+     "banjiha": {
+      "n": 24,
+      "of": 150
+     },
+     "oneroom": {
+      "n": 8,
+      "of": 201
+     },
+     "home": {
+      "n": 10,
+      "of": 730
+     }
+    },
+    "rep7": 1018,
+    "pages": 155,
+    "pages4": 148,
+    "pagesBanjiha": 21,
+    "pages4Banjiha": 16
+   },
+   {
+    "id": "B_gc_shop71_9",
+    "mv": 140,
+    "hm": 317,
+    "last": 1047,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 789,
+     "of": 1047
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 85,
+     "of": 140
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 128,
+     "of": 177
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 29,
+     "oneroom": 75,
+     "home": 144
+    },
+    "news": {
+     "banjiha": {
+      "n": 23,
+      "of": 140
+     },
+     "oneroom": {
+      "n": 6,
+      "of": 177
+     },
+     "home": {
+      "n": 12,
+      "of": 730
+     }
+    },
+    "rep7": 988,
+    "pages": 150,
+    "pages4": 144,
+    "pagesBanjiha": 20,
+    "pages4Banjiha": 16
+   },
+   {
+    "id": "B_gc_shop71_g",
+    "mv": 150,
+    "hm": 445,
+    "last": 1175,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 895,
+     "of": 1175
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 95,
+     "of": 150
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 222,
+     "of": 295
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 25,
+     "oneroom": 74,
+     "home": 162
+    },
+    "news": {
+     "banjiha": {
+      "n": 23,
+      "of": 150
+     },
+     "oneroom": {
+      "n": 10,
+      "of": 295
+     },
+     "home": {
+      "n": 8,
+      "of": 730
+     }
+    },
+    "rep7": 1113,
+    "pages": 168,
+    "pages4": 163,
+    "pagesBanjiha": 21,
+    "pages4Banjiha": 17
+   },
+   {
+    "id": "B_gc_switchW_1",
+    "mv": 135,
+    "hm": 386,
+    "last": 1300,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 993,
+     "of": 1300
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 81,
+     "of": 135
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 186,
+     "of": 251
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 31,
+     "oneroom": 75,
+     "home": 385
+    },
+    "news": {
+     "banjiha": {
+      "n": 24,
+      "of": 135
+     },
+     "oneroom": {
+      "n": 9,
+      "of": 251
+     },
+     "home": {
+      "n": 8,
+      "of": 914
+     }
+    },
+    "rep7": 1237,
+    "pages": 186,
+    "pages4": 182,
+    "pagesBanjiha": 19,
+    "pages4Banjiha": 15
+   },
+   {
+    "id": "B_gc_switchW_10",
+    "mv": 150,
+    "hm": 325,
+    "last": 1300,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 992,
+     "of": 1300
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 96,
+     "of": 150
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 132,
+     "of": 175
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 32,
+     "oneroom": 84,
+     "home": 170
+    },
+    "news": {
+     "banjiha": {
+      "n": 23,
+      "of": 150
+     },
+     "oneroom": {
+      "n": 6,
+      "of": 175
+     },
+     "home": {
+      "n": 25,
+      "of": 975
+     }
+    },
+    "rep7": 1228,
+    "pages": 186,
+    "pages4": 181,
+    "pagesBanjiha": 21,
+    "pages4Banjiha": 18
+   },
+   {
+    "id": "B_gc_switchW_2",
+    "mv": 142,
+    "hm": 367,
+    "last": 1300,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 990,
+     "of": 1300
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 87,
+     "of": 142
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 168,
+     "of": 225
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 20,
+     "oneroom": 82,
+     "home": 219
+    },
+    "news": {
+     "banjiha": {
+      "n": 24,
+      "of": 142
+     },
+     "oneroom": {
+      "n": 7,
+      "of": 225
+     },
+     "home": {
+      "n": 13,
+      "of": 933
+     }
+    },
+    "rep7": 1237,
+    "pages": 186,
+    "pages4": 181,
+    "pagesBanjiha": 20,
+    "pages4Banjiha": 16
+   },
+   {
+    "id": "B_gc_switchW_3",
+    "mv": 133,
+    "hm": 343,
+    "last": 1300,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 977,
+     "of": 1300
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 80,
+     "of": 133
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 155,
+     "of": 210
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 20,
+     "oneroom": 80,
+     "home": 148
+    },
+    "news": {
+     "banjiha": {
+      "n": 22,
+      "of": 133
+     },
+     "oneroom": {
+      "n": 8,
+      "of": 210
+     },
+     "home": {
+      "n": 29,
+      "of": 957
+     }
+    },
+    "rep7": 1223,
+    "pages": 186,
+    "pages4": 180,
+    "pagesBanjiha": 19,
+    "pages4Banjiha": 14
+   },
+   {
+    "id": "B_gc_switchW_4",
+    "mv": 150,
+    "hm": 390,
+    "last": 1300,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 998,
+     "of": 1300
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 93,
+     "of": 150
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 180,
+     "of": 240
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 27,
+     "oneroom": 74,
+     "home": 348
+    },
+    "news": {
+     "banjiha": {
+      "n": 24,
+      "of": 150
+     },
+     "oneroom": {
+      "n": 10,
+      "of": 240
+     },
+     "home": {
+      "n": 7,
+      "of": 910
+     }
+    },
+    "rep7": 1233,
+    "pages": 186,
+    "pages4": 179,
+    "pagesBanjiha": 21,
+    "pages4Banjiha": 16
+   },
+   {
+    "id": "B_gc_switchW_5",
+    "mv": 160,
+    "hm": 390,
+    "last": 1300,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 993,
+     "of": 1300
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 104,
+     "of": 160
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 170,
+     "of": 230
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 30,
+     "oneroom": 48,
+     "home": 199
+    },
+    "news": {
+     "banjiha": {
+      "n": 22,
+      "of": 160
+     },
+     "oneroom": {
+      "n": 10,
+      "of": 230
+     },
+     "home": {
+      "n": 13,
+      "of": 910
+     }
+    },
+    "rep7": 1232,
+    "pages": 186,
+    "pages4": 180,
+    "pagesBanjiha": 22,
+    "pages4Banjiha": 18
+   },
+   {
+    "id": "B_gc_switchW_6",
+    "mv": 150,
+    "hm": 377,
+    "last": 1300,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 994,
+     "of": 1300
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 94,
+     "of": 150
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 167,
+     "of": 227
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 34,
+     "oneroom": 66,
+     "home": 370
+    },
+    "news": {
+     "banjiha": {
+      "n": 23,
+      "of": 150
+     },
+     "oneroom": {
+      "n": 9,
+      "of": 227
+     },
+     "home": {
+      "n": 7,
+      "of": 923
+     }
+    },
+    "rep7": 1239,
+    "pages": 186,
+    "pages4": 178,
+    "pagesBanjiha": 21,
+    "pages4Banjiha": 16
+   },
+   {
+    "id": "B_gc_switchW_7",
+    "mv": 150,
+    "hm": 355,
+    "last": 1300,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 995,
+     "of": 1300
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 95,
+     "of": 150
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 155,
+     "of": 205
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 20,
+     "oneroom": 75,
+     "home": 199
+    },
+    "news": {
+     "banjiha": {
+      "n": 23,
+      "of": 150
+     },
+     "oneroom": {
+      "n": 9,
+      "of": 205
+     },
+     "home": {
+      "n": 14,
+      "of": 945
+     }
+    },
+    "rep7": 1231,
+    "pages": 186,
+    "pages4": 181,
+    "pagesBanjiha": 21,
+    "pages4Banjiha": 17
+   },
+   {
+    "id": "B_gc_switchW_8",
+    "mv": 150,
+    "hm": 351,
+    "last": 1300,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 989,
+     "of": 1300
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 95,
+     "of": 150
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 149,
+     "of": 201
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 34,
+     "oneroom": 87,
+     "home": 213
+    },
+    "news": {
+     "banjiha": {
+      "n": 24,
+      "of": 150
+     },
+     "oneroom": {
+      "n": 8,
+      "of": 201
+     },
+     "home": {
+      "n": 15,
+      "of": 949
+     }
+    },
+    "rep7": 1231,
+    "pages": 186,
+    "pages4": 179,
+    "pagesBanjiha": 21,
+    "pages4Banjiha": 16
+   },
+   {
+    "id": "B_gc_switchW_9",
+    "mv": 140,
+    "hm": 317,
+    "last": 1300,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 992,
+     "of": 1300
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 85,
+     "of": 140
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 128,
+     "of": 177
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 29,
+     "oneroom": 75,
+     "home": 397
+    },
+    "news": {
+     "banjiha": {
+      "n": 23,
+      "of": 140
+     },
+     "oneroom": {
+      "n": 6,
+      "of": 177
+     },
+     "home": {
+      "n": 11,
+      "of": 983
+     }
+    },
+    "rep7": 1243,
+    "pages": 186,
+    "pages4": 181,
+    "pagesBanjiha": 20,
+    "pages4Banjiha": 16
+   },
+   {
+    "id": "B_gc_switchW_g",
+    "mv": 150,
+    "hm": 445,
+    "last": 1300,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 994,
+     "of": 1300
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 95,
+     "of": 150
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 222,
+     "of": 295
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 25,
+     "oneroom": 74,
+     "home": 273
+    },
+    "news": {
+     "banjiha": {
+      "n": 23,
+      "of": 150
+     },
+     "oneroom": {
+      "n": 10,
+      "of": 295
+     },
+     "home": {
+      "n": 10,
+      "of": 855
+     }
+    },
+    "rep7": 1235,
+    "pages": 186,
+    "pages4": 181,
+    "pagesBanjiha": 21,
+    "pages4Banjiha": 17
+   }
+  ]
+ },
+ "human_harness": {
+  "runs": 22,
+  "T": {
+   "entries": 8243,
+   "days": 8243,
+   "multiDays": 0,
+   "missingDays": 0,
+   "byKey": {
+    "quiet:a": 121,
+    "quiet:b": 121,
+    "first:harvest": 22,
+    "harvest:beansprout": 5772,
+    "sell_crop": 1384,
+    "phase:axis_rising": 100,
+    "count:harvest30": 22,
+    "first:spear": 22,
+    "ev:truck:a": 22,
+    "phase:spear_opening": 79,
+    "ev:cat1:a": 22,
+    "ev:kids1:a": 22,
+    "ev:parcel:a": 22,
+    "ev:kimchi": 22,
+    "ev:cat2:a": 22,
+    "ev:kids2": 22,
+    "ev:chuseok:a": 22,
+    "ev:side_dish": 44,
+    "leaf:shown": 42,
+    "ev:cat3": 22,
+    "ev:grandma": 22,
+    "ev:neighbor_order": 18,
+    "first:root": 22,
+    "move:oneroom": 22,
+    "sale:cutting": 196,
+    "phase:leaf_mature": 18,
+    "first:sale": 14,
+    "leaf:open": 4
+   },
+   "byGroup": {
+    "1": 22,
+    "2": 282,
+    "3": 46,
+    "4": 102,
+    "6": 197,
+    "7": 1580,
+    "8": 5772,
+    "9": 242
+   },
+   "byRoomGroup": {
+    "banjiha": {
+     "2": 282,
+     "3": 33,
+     "4": 76,
+     "6": 100,
+     "7": 435,
+     "8": 1900,
+     "9": 242
+    },
+    "oneroom": {
+     "1": 22,
+     "3": 13,
+     "4": 26,
+     "6": 97,
+     "7": 1145,
+     "8": 3872
+    }
+   },
+   "roomDays": {
+    "banjiha": 3068,
+    "oneroom": 5175
+   },
+   "sky": {
+    "oneroom": {},
+    "home": {}
+   },
+   "quiet": {
+    "a": 121,
+    "b": 121
+   },
+   "rep7": {
+    "quiet:a": 88,
+    "quiet:b": 99,
+    "harvest:beansprout": 5744,
+    "sell_crop": 1203,
+    "ev:side_dish": 22,
+    "sale:cutting": 24
+   },
+   "rep7All": 7180,
+   "leaf": {
+    "leaf:shown": 42,
+    "leaf:open": 4
+   },
+   "diaryErr": 0
+  },
+  "per": [
+   {
+    "id": "B_h_guide_1",
+    "mv": 135,
+    "hm": null,
+    "last": 435,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 306,
+     "of": 435
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 81,
+     "of": 135
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 225,
+     "of": 300
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 31,
+     "oneroom": 76,
+     "home": 0
+    },
+    "news": {
+     "banjiha": {
+      "n": 24,
+      "of": 135
+     },
+     "oneroom": {
+      "n": 7,
+      "of": 300
+     }
+    },
+    "rep7": 380,
+    "pages": 63,
+    "pages4": 57,
+    "pagesBanjiha": 19,
+    "pages4Banjiha": 15
+   },
+   {
+    "id": "B_h_guide_10",
+    "mv": 150,
+    "hm": null,
+    "last": 269,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 187,
+     "of": 269
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 96,
+     "of": 150
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 91,
+     "of": 119
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 32,
+     "oneroom": 61,
+     "home": 0
+    },
+    "news": {
+     "banjiha": {
+      "n": 23,
+      "of": 150
+     },
+     "oneroom": {
+      "n": 4,
+      "of": 119
+     }
+    },
+    "rep7": 230,
+    "pages": 39,
+    "pages4": 35,
+    "pagesBanjiha": 21,
+    "pages4Banjiha": 18
+   },
+   {
+    "id": "B_h_guide_2",
+    "mv": 142,
+    "hm": null,
+    "last": 410,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 287,
+     "of": 410
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 87,
+     "of": 142
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 200,
+     "of": 268
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 20,
+     "oneroom": 82,
+     "home": 0
+    },
+    "news": {
+     "banjiha": {
+      "n": 24,
+      "of": 142
+     },
+     "oneroom": {
+      "n": 6,
+      "of": 268
+     }
+    },
+    "rep7": 361,
+    "pages": 59,
+    "pages4": 54,
+    "pagesBanjiha": 20,
+    "pages4Banjiha": 16
+   },
+   {
+    "id": "B_h_guide_3",
+    "mv": 133,
+    "hm": null,
+    "last": 360,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 249,
+     "of": 360
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 80,
+     "of": 133
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 169,
+     "of": 227
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 20,
+     "oneroom": 80,
+     "home": 0
+    },
+    "news": {
+     "banjiha": {
+      "n": 22,
+      "of": 133
+     },
+     "oneroom": {
+      "n": 6,
+      "of": 227
+     }
+    },
+    "rep7": 310,
+    "pages": 52,
+    "pages4": 45,
+    "pagesBanjiha": 19,
+    "pages4Banjiha": 14
+   },
+   {
+    "id": "B_h_guide_4",
+    "mv": 145,
+    "hm": null,
+    "last": 343,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 239,
+     "of": 343
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 90,
+     "of": 145
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 149,
+     "of": 198
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 27,
+     "oneroom": 91,
+     "home": 0
+    },
+    "news": {
+     "banjiha": {
+      "n": 23,
+      "of": 145
+     },
+     "oneroom": {
+      "n": 8,
+      "of": 198
+     }
+    },
+    "rep7": 294,
+    "pages": 49,
+    "pages4": 43,
+    "pagesBanjiha": 20,
+    "pages4Banjiha": 15
+   },
+   {
+    "id": "B_h_guide_5",
+    "mv": 145,
+    "hm": null,
+    "last": 477,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 346,
+     "of": 477
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 93,
+     "of": 145
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 253,
+     "of": 332
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 30,
+     "oneroom": 109,
+     "home": 0
+    },
+    "news": {
+     "banjiha": {
+      "n": 21,
+      "of": 145
+     },
+     "oneroom": {
+      "n": 9,
+      "of": 332
+     }
+    },
+    "rep7": 422,
+    "pages": 69,
+    "pages4": 63,
+    "pagesBanjiha": 20,
+    "pages4Banjiha": 16
+   },
+   {
+    "id": "B_h_guide_6",
+    "mv": 150,
+    "hm": null,
+    "last": 346,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 240,
+     "of": 346
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 94,
+     "of": 150
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 146,
+     "of": 196
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 34,
+     "oneroom": 72,
+     "home": 0
+    },
+    "news": {
+     "banjiha": {
+      "n": 23,
+      "of": 150
+     },
+     "oneroom": {
+      "n": 5,
+      "of": 196
+     }
+    },
+    "rep7": 299,
+    "pages": 50,
+    "pages4": 44,
+    "pagesBanjiha": 21,
+    "pages4Banjiha": 16
+   },
+   {
+    "id": "B_h_guide_7",
+    "mv": 145,
+    "hm": null,
+    "last": 450,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 323,
+     "of": 450
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 91,
+     "of": 145
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 232,
+     "of": 305
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 20,
+     "oneroom": 80,
+     "home": 0
+    },
+    "news": {
+     "banjiha": {
+      "n": 23,
+      "of": 145
+     },
+     "oneroom": {
+      "n": 8,
+      "of": 305
+     }
+    },
+    "rep7": 397,
+    "pages": 65,
+    "pages4": 59,
+    "pagesBanjiha": 20,
+    "pages4Banjiha": 16
+   },
+   {
+    "id": "B_h_guide_8",
+    "mv": 145,
+    "hm": null,
+    "last": 445,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 313,
+     "of": 445
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 91,
+     "of": 145
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 222,
+     "of": 300
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 34,
+     "oneroom": 85,
+     "home": 0
+    },
+    "news": {
+     "banjiha": {
+      "n": 24,
+      "of": 145
+     },
+     "oneroom": {
+      "n": 8,
+      "of": 300
+     }
+    },
+    "rep7": 392,
+    "pages": 64,
+    "pages4": 58,
+    "pagesBanjiha": 20,
+    "pages4Banjiha": 15
+   },
+   {
+    "id": "B_h_guide_9",
+    "mv": 140,
+    "hm": null,
+    "last": 320,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 215,
+     "of": 320
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 85,
+     "of": 140
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 130,
+     "of": 180
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 29,
+     "oneroom": 76,
+     "home": 0
+    },
+    "news": {
+     "banjiha": {
+      "n": 23,
+      "of": 140
+     },
+     "oneroom": {
+      "n": 5,
+      "of": 180
+     }
+    },
+    "rep7": 274,
+    "pages": 46,
+    "pages4": 41,
+    "pagesBanjiha": 20,
+    "pages4Banjiha": 16
+   },
+   {
+    "id": "B_h_guide_g",
+    "mv": 145,
+    "hm": null,
+    "last": 350,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 250,
+     "of": 350
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 92,
+     "of": 145
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 158,
+     "of": 205
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 25,
+     "oneroom": 85,
+     "home": 0
+    },
+    "news": {
+     "banjiha": {
+      "n": 22,
+      "of": 145
+     },
+     "oneroom": {
+      "n": 8,
+      "of": 205
+     }
+    },
+    "rep7": 298,
+    "pages": 50,
+    "pages4": 46,
+    "pagesBanjiha": 20,
+    "pages4Banjiha": 16
+   },
+   {
+    "id": "B_h_humanQ_1",
+    "mv": 135,
+    "hm": null,
+    "last": 425,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 298,
+     "of": 425
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 81,
+     "of": 135
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 217,
+     "of": 290
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 31,
+     "oneroom": 76,
+     "home": 0
+    },
+    "news": {
+     "banjiha": {
+      "n": 24,
+      "of": 135
+     },
+     "oneroom": {
+      "n": 7,
+      "of": 290
+     }
+    },
+    "rep7": 371,
+    "pages": 61,
+    "pages4": 56,
+    "pagesBanjiha": 19,
+    "pages4Banjiha": 15
+   },
+   {
+    "id": "B_h_humanQ_10",
+    "mv": 135,
+    "hm": null,
+    "last": 255,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 172,
+     "of": 255
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 86,
+     "of": 135
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 86,
+     "of": 120
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 32,
+     "oneroom": 62,
+     "home": 0
+    },
+    "news": {
+     "banjiha": {
+      "n": 20,
+      "of": 135
+     },
+     "oneroom": {
+      "n": 8,
+      "of": 120
+     }
+    },
+    "rep7": 215,
+    "pages": 37,
+    "pages4": 32,
+    "pagesBanjiha": 19,
+    "pages4Banjiha": 16
+   },
+   {
+    "id": "B_h_humanQ_2",
+    "mv": 140,
+    "hm": null,
+    "last": 505,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 365,
+     "of": 505
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 86,
+     "of": 140
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 279,
+     "of": 365
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 20,
+     "oneroom": 133,
+     "home": 0
+    },
+    "news": {
+     "banjiha": {
+      "n": 23,
+      "of": 140
+     },
+     "oneroom": {
+      "n": 8,
+      "of": 365
+     }
+    },
+    "rep7": 452,
+    "pages": 73,
+    "pages4": 68,
+    "pagesBanjiha": 20,
+    "pages4Banjiha": 16
+   },
+   {
+    "id": "B_h_humanQ_3",
+    "mv": 133,
+    "hm": null,
+    "last": 350,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 241,
+     "of": 350
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 80,
+     "of": 133
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 161,
+     "of": 217
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 20,
+     "oneroom": 80,
+     "home": 0
+    },
+    "news": {
+     "banjiha": {
+      "n": 22,
+      "of": 133
+     },
+     "oneroom": {
+      "n": 6,
+      "of": 217
+     }
+    },
+    "rep7": 301,
+    "pages": 50,
+    "pages4": 44,
+    "pagesBanjiha": 19,
+    "pages4Banjiha": 14
+   },
+   {
+    "id": "B_h_humanQ_4",
+    "mv": 135,
+    "hm": null,
+    "last": 357,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 250,
+     "of": 357
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 82,
+     "of": 135
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 168,
+     "of": 222
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 27,
+     "oneroom": 66,
+     "home": 0
+    },
+    "news": {
+     "banjiha": {
+      "n": 22,
+      "of": 135
+     },
+     "oneroom": {
+      "n": 9,
+      "of": 222
+     }
+    },
+    "rep7": 308,
+    "pages": 51,
+    "pages4": 46,
+    "pagesBanjiha": 19,
+    "pages4Banjiha": 14
+   },
+   {
+    "id": "B_h_humanQ_5",
+    "mv": 135,
+    "hm": null,
+    "last": 330,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 231,
+     "of": 330
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 85,
+     "of": 135
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 146,
+     "of": 195
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 30,
+     "oneroom": 72,
+     "home": 0
+    },
+    "news": {
+     "banjiha": {
+      "n": 20,
+      "of": 135
+     },
+     "oneroom": {
+      "n": 8,
+      "of": 195
+     }
+    },
+    "rep7": 288,
+    "pages": 48,
+    "pages4": 42,
+    "pagesBanjiha": 19,
+    "pages4Banjiha": 15
+   },
+   {
+    "id": "B_h_humanQ_6",
+    "mv": 135,
+    "hm": null,
+    "last": 330,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 225,
+     "of": 330
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 83,
+     "of": 135
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 142,
+     "of": 195
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 34,
+     "oneroom": 72,
+     "home": 0
+    },
+    "news": {
+     "banjiha": {
+      "n": 21,
+      "of": 135
+     },
+     "oneroom": {
+      "n": 7,
+      "of": 195
+     }
+    },
+    "rep7": 285,
+    "pages": 48,
+    "pages4": 42,
+    "pagesBanjiha": 19,
+    "pages4Banjiha": 14
+   },
+   {
+    "id": "B_h_humanQ_7",
+    "mv": 135,
+    "hm": null,
+    "last": 440,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 313,
+     "of": 440
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 84,
+     "of": 135
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 229,
+     "of": 305
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 20,
+     "oneroom": 73,
+     "home": 0
+    },
+    "news": {
+     "banjiha": {
+      "n": 21,
+      "of": 135
+     },
+     "oneroom": {
+      "n": 10,
+      "of": 305
+     }
+    },
+    "rep7": 392,
+    "pages": 63,
+    "pages4": 58,
+    "pagesBanjiha": 19,
+    "pages4Banjiha": 15
+   },
+   {
+    "id": "B_h_humanQ_8",
+    "mv": 135,
+    "hm": null,
+    "last": 323,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 222,
+     "of": 323
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 84,
+     "of": 135
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 138,
+     "of": 188
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 34,
+     "oneroom": 81,
+     "home": 0
+    },
+    "news": {
+     "banjiha": {
+      "n": 22,
+      "of": 135
+     },
+     "oneroom": {
+      "n": 7,
+      "of": 188
+     }
+    },
+    "rep7": 280,
+    "pages": 47,
+    "pages4": 41,
+    "pagesBanjiha": 19,
+    "pages4Banjiha": 14
+   },
+   {
+    "id": "B_h_humanQ_9",
+    "mv": 140,
+    "hm": null,
+    "last": 313,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 211,
+     "of": 313
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 85,
+     "of": 140
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 126,
+     "of": 173
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 29,
+     "oneroom": 71,
+     "home": 0
+    },
+    "news": {
+     "banjiha": {
+      "n": 23,
+      "of": 140
+     },
+     "oneroom": {
+      "n": 4,
+      "of": 173
+     }
+    },
+    "rep7": 270,
+    "pages": 45,
+    "pages4": 41,
+    "pagesBanjiha": 20,
+    "pages4Banjiha": 16
+   },
+   {
+    "id": "B_h_humanQ_g",
+    "mv": 135,
+    "hm": null,
+    "last": 410,
+    "top": {
+     "text": "콩나물을 거뒀다.",
+     "n": 289,
+     "of": 410
+    },
+    "topB": {
+     "text": "콩나물을 거뒀다.",
+     "n": 84,
+     "of": 135
+    },
+    "topO": {
+     "text": "콩나물을 거뒀다.",
+     "n": 205,
+     "of": 275
+    },
+    "hvMax": 4,
+    "quietMax": 6,
+    "routineMax": {
+     "banjiha": 25,
+     "oneroom": 84,
+     "home": 0
+    },
+    "news": {
+     "banjiha": {
+      "n": 21,
+      "of": 135
+     },
+     "oneroom": {
+      "n": 10,
+      "of": 275
+     }
+    },
+    "rep7": 361,
+    "pages": 59,
+    "pages4": 55,
+    "pagesBanjiha": 19,
+    "pages4Banjiha": 15
+   }
+  ]
+ }
+}
