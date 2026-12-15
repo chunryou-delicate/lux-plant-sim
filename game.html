@@ -4851,7 +4851,7 @@ function fenceSayOf(say, side) {
   if (!(fenceMiss >= 1) || performance.now() - fenceLineAt > FENCE_LINE_MS) return say;
   const w = FENCE_NUM_KO[FENCE_GIVE_UP - fenceMiss];
   if (!w) return say;
-  return side ? `${w} 번 더 누르면 풀립니다` : `여기 먼저 · ${w} 번 더 누르면 풀립니다`;
+  return side ? `${w} 번 더 누르면 눌립니다` : `여기 먼저 · ${w} 번 더 누르면 눌립니다`;   /* ★ 12-16 plan §3 (다)(7e2e6ced) — «풀립니다» → «눌립니다»(누른 단추가 된다고 말한다) */
 }
 /* 누름 그 자리에서 글을 바꾼다 — 따라다니는 손가락은 다음 프레임에도 §placeHintAt 이 같은 셈으로 다시 쓴다. 점만 짚고 안 따라다니는 손가락은 여기와 아래 시계뿐이다 */
 function fenceLineShow(blocked) {
@@ -4891,7 +4891,16 @@ function fenceKeyOf(el, say) {
     /* ★ 2026-11-02 총괄 C1(비판 6판 #1 · d10_002 · d11_002) — 게임이 띄운 바닥 단추(거두기 · 물 · 다시 심기 · 🛒 씨앗 미리 주문 · 남는 채소 팔기)도 지나간다.
          ⛔ Day 10 «🛒 콩 씨앗 주문 (내일 심을 씨앗이 모자랍니다)»이 손가락이 [다음 날]을 짚는 동안 두 번 말없이 안 먹히고 셋째(§FENCE_GIVE_UP)에 열렸다 ·
            Day 11 손가락이 시루 말풍선을 짚는 동안 «🥣 콩나물 거두기»도 안 먹혔다. ⇒ 울타리는 방 바닥 · 레일 · 시트만 막는다(id 는 §BOTTOM_LEFT_BTNS 와 같은 다섯) */
-    return !!el.closest('.draggable, [data-potbag], .pop, #next, #hint, #waterCrop, #harvestCrop, #waterPot, #resow, #sellSurplusBtn');
+    if (el.closest('.draggable, [data-potbag], .pop, #next, #hint, #waterCrop, #harvestCrop, #waterPot, #resow, #sellSurplusBtn')) return true;
+    /* ★ 12-16 비판 10 MAJOR ① J1(총괄 07:44 · probe_fence_inwin) — 덮개 «위» 층 창 둘도 지나간다: #detail([나] · 몬이 · 식물 자세히 · z 82) · #guide(도움말 · z 80).
+         ⛔ .pop 만 지나가서, 손가락이 [다음 날]을 짚는 날 [나] 창 안 [의견 보내기] · [일기] · ✕ 와 도움말 ✕ 가 두 번씩 헛눌렸다(작업 전 빨강 7).
+           창이 열리면 hintAt(null) 이어도 지킴이(§HINT_WATCH_MS)가 0.5초 안에 손가락을 다시 세워 덮개가 창 밑에서 다시 선다 · 막힌 까닭 줄은 창 뒤에 가려 안 보였다.
+         ⇒ 창이 손가락을 덮는 층이면 그 창 안 누름은 안 막는다(.pop 과 같은 까닭). 닫히면 display:none 이라 저절로 예전대로.
+         ⚠ 손가락이 그 창 «안»을 짚고 있으면 지금 동작 그대로(구멍 밖은 막는다 · 지금은 그런 갈래 없음 · 총괄 꼴).
+         ⚠ 시트(#sheet z 40)는 덮개 «밑»이라 안 넣었다(넓은 화면엔 늘 펴져 있다 · 11-02 C1 «시트만 막는다») — 총괄에게 따로 물음 */
+    const win = el.closest('#detail.on, #guide.on');
+    if (win) { let t = null; try { t = hintTargetEl; } catch { t = null; } if (!(t && win.contains(t))) return true; }
+    return false;
   };
   for (const type of ['pointerdown', 'click']) {
     document.addEventListener(type, (e) => {

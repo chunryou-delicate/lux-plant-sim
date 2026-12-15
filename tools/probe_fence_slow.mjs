@@ -4,7 +4,7 @@
    잼: 누름마다 창(.pop.on)이 열렸나 · 누름 사이 hintAt 부름(window.__hintLast setter 로 다 적음 · 부른 자리 · 짚는 것 · 말)
    ㉮ S 세 번째 안에 열린다(총괄 «2초 간격 세 번째에 풀림») · ㉯ F 세 번째 안에 열린다(지금도 됨 · 견줌)
    ㉰ (TAPS ≥ 4) 열린 뒤 0.5초 안 같은 자리 다시 누름에도 창이 열린 채(A4 ① · 2초 간격은 «닫기»로 읽는다 — 참고로만 적음)
-   ㉱ (덮개 있는 판) 막힌 첫 누름 «여기 먼저 · 두 번 더 누르면 풀립니다» → 둘째 «한 번 더 …» → 셋째에 열리고 줄이 걷힘 · 줄은 한 줄(A4 ② · plan 19cd94c4 §6 ㉮ ㉰)
+   ㉱ (덮개 있는 판) 막힌 첫 누름 «여기 먼저 · 두 번 더 누르면 눌립니다»(12-16 plan §3 (다) · 전 «풀립니다») → 둘째 «한 번 더 …» → 셋째에 열리고 줄이 걷힘 · 줄은 한 줄(A4 ② · plan 19cd94c4 §6 ㉮ ㉰)
    W=360 이면 360 폭(옆 말풍선이면 좁은 글)
    예외 0 */
 import fs from 'node:fs';
@@ -92,12 +92,12 @@ if (Number(process.env.TAPS || 3) >= 4) for (const R of [S, F]) {
   if (slow.length) console.log(`  참고 [${R.tag}] 늦은 다시 누름(뒤 누르기는 닫는 길 · 의도) ${JSON.stringify(slow)}`);
 }
 /* ㉱ A4 ② — 막힌 누름 한 줄(덮개 있는 판만) */
-const LINE = n => new RegExp(`^(여기 먼저 · )?${n} 번 더 누르면 풀립니다$`);
+const LINE = n => new RegExp(`^(여기 먼저 · )?${n} 번 더 누르면 눌립니다$`);   /* 12-16 plan §3 (다) «풀립니다 → 눌립니다» */
 for (const R of [S, F]) {
   if (!R.s0 || !R.s0.dim || !R.taps) { console.log(`  ㉱ [${R.tag}] 덮개 없는 판 — 건너뜀`); continue; }
   const [a, b, c] = R.taps;
   const full = x => x && (x.side ? /^[두한] 번 더/.test(x.say || '') : /^여기 먼저 · /.test(x.say || ''));
-  ok(!!a && !a.pop && LINE('두').test(a.say || '') && full(a) && a.lines === 1, `㉱ [${R.tag}] 막힌 첫 누름 — «여기 먼저 · 두 번 더 누르면 풀립니다» 한 줄(옆 말풍선이면 좁은 글)`, JSON.stringify(a && { say: a.say, side: a.side, lines: a.lines, pop: a.pop }));
+  ok(!!a && !a.pop && LINE('두').test(a.say || '') && full(a) && a.lines === 1, `㉱ [${R.tag}] 막힌 첫 누름 — «여기 먼저 · 두 번 더 누르면 눌립니다» 한 줄(옆 말풍선이면 좁은 글)`, JSON.stringify(a && { say: a.say, side: a.side, lines: a.lines, pop: a.pop }));
   ok(!!b && !b.pop && LINE('한').test(b.say || '') && b.lines === 1, `㉱ [${R.tag}] 둘째 막힘 — «한 번 더» 한 줄`, JSON.stringify(b && { say: b.say, lines: b.lines, pop: b.pop }));
   ok(!!c && !!c.pop && !(c.hintOn && /번 더 누르면/.test(c.say || '')), `㉱ [${R.tag}] 셋째에 열리고 줄이 걷힘`, JSON.stringify(c && { say: c.say, hintOn: c.hintOn, pop: c.pop }));
 }
