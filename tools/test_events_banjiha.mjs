@@ -11,6 +11,7 @@
      H ★ D98 ㉮ 미루기(deferBjCard) — 그날 카드를 안 본 것으로 되돌려 이튿날 다시 · 고른 뒤 · 다른 날엔 못 민다
      F 고르기: 택배 a → 체력 1 · 이튿날 아침 김치(밥 한 몫) / 체력 0 이면 a 못 고름 · 추석 a → 이틀 뒤 · 사흘 뒤 한 몫씩 · 두 번 못 고름
      G 저장 칸 왕복(bjEventsSnapshot) — 모르는 칸 · 잘못된 값은 버림 · 없으면 null
+     I ★ 12-16 friend ㉢ — 첫 두 장 당김(cat1 첫 수확 다음 아침 · truck monstera_home 뒤 창턱 · cat1+6) · 되풀이 시계 열림 전에도 · 큰 차례는 열린 뒤만
    ⚠ 판은 가짜 S(최소 칸)다 — 게임 판 걸음은 하네스(probe_branches · out.bjEvents)와 core probe_d96_ev(화면)가 잰다.
 ============================================================ */
 import assert from 'node:assert';
@@ -179,6 +180,44 @@ console.log('== G 저장 칸 ==');
   const bad = bjEventsSnapshot({ open: 'x', seen: { nope: 3, cat1: 'd' }, pending: [{ key: 'zzz', day: 1, won: 5 }], card: { key: 'cat1', day: 'z' } });
   ok('G-3 모르는 칸 · 잘못된 값은 버린다', bad.open === null && Object.keys(bad.seen).length === 0 && bad.pending.length === 0 && bad.card === null, JSON.stringify(bad));
   ok('G-4 새 칸 모양', JSON.stringify(Object.keys(createBjEvents()).sort()) === JSON.stringify(['card', 'cat', 'choice', 'kids', 'last', 'next', 'open', 'pending', 'seen', 'streak']));
+}
+
+console.log('== I ★ 12-16 friend ㉢ 첫 두 장 당김 · 되풀이 시계(plan-friend-b §8-1) ==');
+{
+  /* 첫 플레이 판 · 큰 차례 안 열림(siru16 안 끝남 · 첫 플레이 중) · 첫 수확 Day H(그날 거둬 이튿날 아침 판엔 1) · monstera_home 끝 Day M */
+  const mk = (seed = 7, o = {}) => { const S = makeS(seed, { taken: [], day: 0, noSill: !!o.noSill }); S.firstPlay = { enabled: true, completed: false, beansprout: { harvestCount: 0 }, monstera: { arrived: false } }; return S; };
+  const walkFP = (S, days, o = {}) => walk(S, days, { choose: o.choose, turnOf: d => {
+    if (d > (o.H ?? 5)) S.firstPlay.beansprout.harvestCount = Math.max(S.firstPlay.beansprout.harvestCount, 1);
+    if (d > (o.M ?? 9) && !S.stamina.questsTaken.includes('monstera_home')) S.stamina.questsTaken.push('monstera_home');
+    if (o.openOn != null && d >= o.openOn && !S.stamina.questsTaken.includes('siru16')) S.stamina.questsTaken.push('siru16');
+    return o.turnOf ? o.turnOf(d) : { events: [] }; } });
+  const fmt = a => a.map(x => x.day + ':' + x.key + (x.choice == null ? '(안 고름)' : '')).join(' ');
+  { const S = mk(), a = cards(walkFP(S, 30));
+    ok('I-1 첫 수확(Day 5) 다음 아침 Day 6 에 cat1 — 큰 차례 열림 전', a.length > 0 && a[0].key === 'cat1' && a[0].day === 6 && S.tutorial.bjEvents.open == null, fmt(a)); }
+  { const a = cards(walkFP(mk(), 30, { H: 999, M: 999 }));
+    ok('I-2 거둔 적 없으면 열림 전 카드 0(Day 30 까지)', a.length === 0, fmt(a)); }
+  { const a = cards(walkFP(mk(), 30, { turnOf: d => ({ events: d === 6 ? [{ id: 'rent' }] : [] }) }));
+    ok('I-3 막힌 날(Day 6 월세) → Day 7', a.length > 0 && a[0].key === 'cat1' && a[0].day === 7, fmt(a)); }
+  { const S = mk(); const a = cards(walkFP(S, 30, { choose: e => { if (e.key === 'cat1' && e.day === 6) { deferBjCard(S); return null; } return 0; } }));
+    const got = a.filter(x => x.choice != null);
+    ok('I-4 미룬 날(Day 6 · §deferBjCard) → Day 7 에 다시', got.length > 0 && got[0].key === 'cat1' && got[0].day === 7, fmt(a)); }
+  { const a = cards(walkFP(mk(), 34));
+    const t = a.find(x => x.key === 'truck');
+    ok('I-5 truck — monstera_home 끝(Day 9) · 창턱 있음 → cat1 + 6 = Day 12', !!t && t.day === 12, fmt(a)); }
+  { const a = cards(walkFP(mk(7, { noSill: true }), 34));
+    ok('I-6 창턱이 빈 판은 열림 전 truck 없음', !a.some(x => x.key === 'truck'), fmt(a)); }
+  { const a = cards(walkFP(mk(), 34));
+    const c2 = a.find(x => x.key === 'cat2');
+    ok('I-7 되풀이 시계가 열림 전에도 돈다 — cat2 가 Day 34 안', !!c2 && c2.day <= 34, fmt(a)); }
+  { const a = cards(walkFP(mk(), 34));
+    ok('I-8 큰 차례 넷(택배 · 할머니 · 아이들 · 추석)은 열림 전에 안 선다', a.every(x => ['cat1', 'truck', 'cat2', 'cat3'].includes(x.key)), fmt(a)); }
+  { let bad = [];
+    for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
+      const a = cards(walkFP(mk(seed), 130, { openOn: 40 }));
+      const gaps = a.slice(1).map((x, i) => x.day - a[i].day), keys = a.map(x => x.key);
+      if (!(gaps.every(g => g >= 6) && BJ_KEYS.every(k => keys.filter(x => x === k).length <= 1) && keys.includes('parcel'))) bad.push(seed + ' ' + fmt(a));
+    }
+    ok('I-9 열린 뒤(Day 40) 큰 차례가 이어 선다 · 사이 엿새 · 사건마다 한 번(씨앗 여덟)', bad.length === 0, bad.join(' | ')); }
 }
 
 console.log(`\n${fail === 0 ? '✅' : '❌'} 통과 ${pass} · 실패 ${fail}`);

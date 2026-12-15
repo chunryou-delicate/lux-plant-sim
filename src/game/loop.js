@@ -1397,7 +1397,12 @@ function nextDayBody(S, io) {
        "수확했는데 배웠다고 안 적히는" 회차가 났다. 하루에 반환구가 둘이면
        둘 다 챙겨야 한다. */
     earlyTurn.tutorial = stepTutorial(S, earlyTurn, io);
-    return { S, turn: attachEvents(S, earlyTurn, fpBefore) };
+    const earlyDone = attachEvents(S, earlyTurn, fpBefore);
+    /* ★ 12-16 Plan 01:41 가)(총괄 00:04 «cat1 은 첫 수확 다음 아침부터» · 00:17 ㉮ 되풀이 시계 열림 전에도) — 이 이른 길도 반지하 사건 칸을 부른다.
+         ⛔ 전엔 몬스테라 화분이 놓이기 전(둘째 수확 · Day 9~11) 사건 칸이 아예 안 돌아 cat1 이 Day 13 에야 섰다(core f5chips2 · S.tutorial.bjEvents Day 0~11 null).
+         아래 마지막 반환(§1588)과 같은 자리 · 같은 꼴(다른 사건이 다 실린 뒤) · 트럭은 onSill 문이라 몬스테라 전엔 안 선다 */
+    try { stepBanjihaEvents(S, earlyDone); } catch (e) { earlyDone.bjError = (e && e.message) || String(e); pushLog(S, `⚠ 반지하 사건 — ${earlyDone.bjError}`); }
+    return { S, turn: earlyDone };
   }
 
   /* ★★★ 여러 그루 (2026-08-15) — **화분마다 제 자리의 빛으로 제 하루를 간다.**

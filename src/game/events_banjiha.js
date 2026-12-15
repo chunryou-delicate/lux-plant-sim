@@ -21,6 +21,11 @@
      kids2      E9 둘째 1     자기 시계(흔든 판만)                          —
      chuseok    E8      2     55 ≤ Day ≤ 80                               a 받는다 → 이틀 뒤 · 사흘 뒤 아침 밥 한 몫씩 아낌 · b 괜찮다
 
+   ★★ 12-16 friend ㉢(plan-friend-b §8-1 · 총괄 12-16 00:04 · 00:17 ㉮) — 첫 두 장은 큰 차례가 열리기 전으로 당긴다(새 세이브 칸 0):
+       cat1  첫 수확이 끝난 뒤(fp.beansprout.harvestCount ≥ 1) 첫 아침
+       truck monstera_home 이 끝났고 · 창턱에 그루나 시루(onSill) · cat1 뒤 쉼(MIN_GAP)이 지난 첫 아침
+       막힌 날 · 미룬 날(§deferBjCard)은 하루씩 민다. 되풀이 시계(cat2 · cat3 · kids2)도 열림 전에 돈다. 큰 차례(넷)만 아래 «열림» 뒤다.
+       큰 차례가 열릴 때까지 못 선 것(창턱이 빈 판의 truck)은 큰 차례 후보로 남는다.
    ★ 언제부터(plan §2 ㉠) — 할 일 siru16 이 끝난 다음 아침. 못 닿은 판도 첫 플레이가 끝나고 몬스테라가 왔으면 Day 35 에 연다.
      ⚠ 실제(growth 43e9bda6 · 총괄 D98 ㉰): siru16 은 Day 25 께 열려 49 께 끝나는 긴 일이라 거의 모든 판이 «Day 35» 길로 연다 —
        siru16 이 열린 동안에도 Day 35 부터 뜬다(박사님 «반지하가 삭막하다»). 튜토 보호는 첫 수확 · 몬스테라 자리까지다.
@@ -125,6 +130,19 @@ function shouldOpen(S) {
   return S.day >= 35 && !!(fp && (fp.completed || !fp.enabled) && fp.monstera && fp.monstera.arrived);
 }
 
+/* ★ 12-16 friend ㉢ — 큰 차례가 열리기 전 당겨 오는 두 장(머리말 ★★). 오늘 설 key 또는 null(쉼 · 막힘은 부르는 쪽이 본다) */
+function earlyCardOf(S, B, c) {
+  if (B.seen.cat1 == null) {
+    const b = S.firstPlay && S.firstPlay.beansprout;
+    return ((b && b.harvestCount) || 0) >= 1 ? 'cat1' : null;   /* 시루 전부의 합(§syncCropLead) — 줄지 않는다 */
+  }
+  if (B.seen.truck == null && c.onSill) {
+    const taken = (S.stamina && Array.isArray(S.stamina.questsTaken)) ? S.stamina.questsTaken : [];
+    if (taken.includes('monstera_home')) return 'truck';
+  }
+  return null;
+}
+
 /* ★ 아침 한 번 — 뒷일(김치 · 반찬)을 치르고, 오늘 카드 하나를 고른다. turn.events 에 싣고 그 사건들을 돌려준다.
    opt.ctx — 검사용 맥락 덮어쓰기 */
 export function stepBanjihaEvents(S, turn, opt = {}) {
@@ -148,23 +166,26 @@ export function stepBanjihaEvents(S, turn, opt = {}) {
   if (B.open == null) {
     if (shouldOpen(S)) { B.open = day; B.next = day + gapOf(S, day, 1, 1, 3); }
   }
-  if (B.open == null || day < B.open) return finish(turn, out);
+  /* ★ 12-16 friend ㉢ — 열림 전에도 돈다: 당김 두 장(③-2) · 되풀이 시계(④). 큰 차례(⑤)만 열린 뒤(총괄 00:17 ㉮) */
+  const opened = B.open != null && day >= B.open;
   const blocked = bjBlockedBy(turn);
   const c = { ...bjContextOf(S), ...(opt.ctx || {}) };
   let card = null;
   /* ★ 카드끼리 적어도 나흘(MIN_GAP) — 되풀이 시계가 큰 차례 바로 다음 날에 붙던 것(core 하네스 잼 · 62 · 63 / 73 · 74). 쉬는 동안 되풀이는 기다리고 큰 차례는 미뤄진다 */
   const cooled = !Number.isInteger(B.last) || day - B.last >= MIN_GAP;
   /* ★ D98 ㉯ 덧 — 기한이 열흘 안인 큰 차례가 오늘 설 수 있으면 되풀이는 하루 기다린다(쉼 6일에 되풀이가 빈 칸을 먼저 차지해 추석 창이 지나감 · humanQ g) */
-  const soonBig = cooled && !blocked && Number.isInteger(B.next) && day >= B.next
+  const soonBig = opened && cooled && !blocked && Number.isInteger(B.next) && day >= B.next
     && BJ_EVENTS.some(e => B.seen[e.key] == null && Number.isInteger(e.until) && e.until - day <= 10 && e.when(c));
-  /* ④ 되풀이 — 제 시계(막히면 다음 빈 날) */
-  if (!B.card && cooled && !soonBig) {
+  /* ③-2 당김 두 장 — 큰 차례가 열리기 전에만(막히면 · 쉬는 중이면 다음 날 · 열린 뒤 안 본 것은 ⑤ 후보) */
+  if (!opened && !B.card && cooled && !blocked) card = earlyCardOf(S, B, c);
+  /* ④ 되풀이 — 제 시계(막히면 다음 빈 날) · 열림 전에도 */
+  if (!card && !B.card && cooled && !soonBig) {
     const catKey = !B.seen.cat2 ? 'cat2' : (!B.seen.cat3 ? 'cat3' : null);
     if (catKey && B.seen.cat1 != null && Number.isInteger(B.cat.due) && day >= B.cat.due && !blocked) card = catKey;
     else if (!B.seen.kids2 && B.seen.kids1 != null && Number.isInteger(B.kids.due) && day >= B.kids.due && !blocked) card = 'kids2';
   }
   /* ⑤ 큰 차례 — 다음 날이 왔고 안 막혔으면 조건 맞고 안 본 것 가운데 씨앗으로 */
-  if (!card && !B.card && cooled && Number.isInteger(B.next) && day >= B.next) {
+  if (!card && opened && !B.card && cooled && Number.isInteger(B.next) && day >= B.next) {
     if (blocked) {
       B.streak = (B.streak || 0) + 1;
       if (B.streak >= 3) { B.streak = 0; B.next = day + gapOf(S, day, 2, 6, 10); }
