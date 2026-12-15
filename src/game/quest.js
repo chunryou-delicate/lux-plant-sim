@@ -280,6 +280,8 @@ function snapOf(s) { return { ...emptySnapshot(), ...(s && typeof s === 'object'
 
 const arr = v => (Array.isArray(v) ? v : []);
 const num = v => (Number.isFinite(v) ? v : 0);
+/* ★ 12-16 S1 — «세 번째 수확까지»의 수 낱말(order_seed need.cycles 에서 짓는다 · 없는 수는 «N번째») */
+const ORDINAL_KO = Object.freeze({ 1: '첫', 2: '두 번째', 3: '세 번째', 4: '네 번째', 5: '다섯 번째' });
 /* ★ 2026-11-02 총괄 C4 · [plan] 507ba40d P1 §1-1 — 자르기 문 조각(propagation §CUT_DOOR_KO 와 같은 글 · 이 파일은 가져오기가 없어 제 줄에 둔다 · test_quest 가 둘이 같은지 본다) */
 export const CUT_DOOR_KO_Q = '다 자란 무늬 잎 {need}장 · 지금 {n}/{need}';
 const cutDoorKoQ = (n, need) => CUT_DOOR_KO_Q.replace(/\{need\}/g, String(need)).replace('{n}', String(Math.min(num(n), need)));
@@ -470,7 +472,8 @@ const FIRST_PLAY_CHAIN = Object.freeze([
     /* ★ 2026-11-02 총괄 C9(비판 6판 #12 · d06_006 · d11_010) · [plan] 171798ae §15 — 주문 · 도착 · 심기를 다 했는데 «기다리는 중 — 시루가 익기를»이라 «했는데 멎은 줄»로 읽혔다.
          ⇒ 씨앗이 오는 중 · 시루가 익는 중이면 정본 수(cropHarvestTotal · 끝 규칙과 같은 수) 그대로 진행 줄 · 익은 시루가 있으면 null(«익은 시루부터 거두세요» 그대로) */
     waitDoOf: (q, s, key) => (key === 'seedComing' || key === 'cropGrowing')
-      ? `거둔 횟수 ${Math.min(num(s && s.cropHarvestTotal), q.need.cycles)}/${q.need.cycles} — ${key === 'seedComing' ? '씨앗이 오는 중' : '시루가 익는 중'}`
+      /* ★ 12-16 S1(plan cff199a2 §4) — «거둔 횟수»는 제목(씨앗 주문)과 다른 것을 세는 줄로 읽혔다(비판 9) ⇒ 끝 규칙(cropHarvestTotal ≥ cycles)을 그대로 말한다 · 수 낱말은 cycles 에서 */
+      ? `${ORDINAL_KO[q.need.cycles] || `${q.need.cycles}번째`} 수확까지 ${Math.min(num(s && s.cropHarvestTotal), q.need.cycles)}/${q.need.cycles} — ${key === 'seedComing' ? '씨앗이 오는 중' : '시루가 익는 중'}`
       : null,
     after: 'first_harvest',
     opens: (s, ctx) => !!(ctx && ctx.doneIds.includes('first_harvest')),
@@ -1983,7 +1986,9 @@ export function stepQuests(S, snapshot) {
         } catch { }
         opened.push(q.id);
         { const k = keptOf(q, s);   /* ★ D85 ③ — 간판 한 자리면 «몫도 한다» 글 · 사건에 kept */
-          events.push({ id: 'quest_opened', questId: q.id, ko: k ? q.kept.ko : q.ko, todo: questTodo(q, s), ...(k ? { kept: true } : {}) }); }
+          /* ★ 12-16 A6 ㉠(plan 45c35fa1 §1) — order_seed 는 열리는 그 순간의 콩 씨앗(가진 것 · 오는 것)을 싣는다 — 여는 대사가 «봉지가 비었어»를 거짓으로 안 말하게(dialogue §scriptOf) */
+          const seed = q.id !== 'order_seed' ? null : ((+s.seedStock || 0) > 0 ? 'have' : s.seedOrdered ? 'coming' : null);
+          events.push({ id: 'quest_opened', questId: q.id, ko: k ? q.kept.ko : q.ko, todo: questTodo(q, s), ...(k ? { kept: true } : {}), ...(seed ? { seed } : {}) }); }
         changed = true;
       }
       let isDone = false;

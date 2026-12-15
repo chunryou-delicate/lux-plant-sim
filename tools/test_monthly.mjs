@@ -247,7 +247,7 @@ console.log('\n== B~G. ★★ 월세 낸 날 가계부가 뜬다 ==');
     const mm = String(t).match(/(−|-)?([\d,]+)원/);
     return mm ? (mm[1] ? -1 : 1) * +mm[2].replace(/,/g, '') : null;
   };
-  const rent = val('월세'), living = val('식비 · 공과'), power = val('식물등 전기') || 0,
+  const rent = val('월세'), living = val('식비 · 공과금'), power = val('식물등 전기') || 0,
         bought = val('상점에서 산 것'), veg = val('채소 판 것'), plant = val('식물 판 것'),
         gapShown = val('장부에 안 잡힌 것') || 0;
   ok('★★ 월세 줄이 **규칙값과 같다**', rent === before.rentWon,

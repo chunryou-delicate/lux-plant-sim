@@ -87,7 +87,7 @@ export const CATALOG = Object.freeze({
        실구매 5,000원을 내는 정가는 3,500 < L ≤ 3,571 구간이고, 그 안의 고른 값이 **3,550원**이다
        (3,550 × 1.4 = 4,970 → 100원 올림 5,000). `tools/test_econ.mjs §D` 가 이 값을 잰다. */
   siru: Object.freeze({
-    id: 'siru', ko: '콩나물 시루 (차광 용기)', kind: 'container',
+    id: 'siru', ko: '콩나물 시루', kind: 'container',   /* ★ 12-16 ⑧-7(plan 634e46e7) — «(차광 용기)»를 뗀다 · 이 글을 열쇠로 쓰는 곳 0(grep · 칸 이름은 원래 괄호를 뗐다 g §칸) */
     listWon: 3_550, leadDays: 2,
     note: '2026-08-09 박사님 확정 — 정가 3,550원 → 실구매 5,000원. ' +
           '예전 근거(sale_economy.md §4 "묘목 5,000원")는 정가 5,000원이었는데 ' +

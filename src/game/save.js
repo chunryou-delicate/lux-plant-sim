@@ -1364,6 +1364,7 @@ export function serialize(S, opt = {}) {
       /* ★ 12-15 F2 자취 일기 — 줄(S.diary = [{d,k,a}]) · 그날 칸(S.diaryWork) · 칸 없는 판(옛 세이브 · 아직 안 씀)은 null */
       diary: Array.isArray(S.diary) ? packDiary(S.diary) : null,
       diaryWork: packDiaryWork(S.diaryWork),
+      diaryOpenedDay: Number.isInteger(S.diaryOpenedDay) ? S.diaryOpenedDay : null,   /* ★ 12-16 — 일기 창을 처음 연 날(chatDiary · 칸 없는 판은 null) */
       firstPlay: packFirstPlay(S.firstPlay),
       story: packStory(S.story),
       tutorial: packTutorial(S.tutorial),
@@ -1837,6 +1838,7 @@ export function deserialize(raw, opt = {}) {
   { const t = packTalk(st.talk); if (t) S.talk = t; }
   /* ★ 12-15 F2 — 일기 칸이 없으면 안 세운다(옛 세이브는 빈 일기 · 처음 쓸 때 diary §diaryEnsure 가 «처음»을 지금 상태로 미리 채운다) */
   { const dl = unpackDiary(st.diary); if (dl) S.diary = dl; const dw = unpackDiaryWork(st.diaryWork); if (dw) S.diaryWork = dw; }
+  if (Number.isInteger(st.diaryOpenedDay) && st.diaryOpenedDay >= 0) S.diaryOpenedDay = st.diaryOpenedDay;   /* ★ 12-16 — 없으면 안 세운다(옛 세이브 · 아직 안 연 판) */
   { const u = packUnfurl(st.unfurl); if (u) S.unfurl = u; const a = packAlbum(st.album); if (a) S.album = a; }   /* ★ 11-04 F1 — 없으면 칸을 안 세운다 */   /* ★ 10-31 본 대사 — 없으면 칸을 안 세운다(처음부터 · 예전 그대로) */   /* 남녀·캐릭터 — 없으면 칸을 안 세운다(기본 'f' · 'jachwi') */
   if (S.species) for (const q of S.species.pots) q.at = q.at ? makeAt(q.at) : null;
   S.cuttings = needArr(st.cuttings || [], 'state.cuttings').map((c, i) => {

@@ -5723,8 +5723,9 @@ const detail = {
         + `<p>${ME_KO.body[roomKey]}</p>`
         + '<ul class="todo">' + learn.map(([k, ok]) => `<li class="${ok ? 'done' : ''}">${k}</li>`).join('') + '</ul>'
         /* ★ 11-04 F1 — 설정 «새 잎 직접 펼치기»(끄면 무늬가 바로 드러남 · localStorage byeot.unfurl) */
-        + `<div class="row setRow"><span>${UNFURL_KO.setName}</span><button type="button" id="setUnfurl"${unfurlOn() ? '' : ' class="ghost"'} aria-pressed="${unfurlOn()}">${unfurlOn() ? UNFURL_KO.on : UNFURL_KO.off}</button></div>`
-        + `<p class="setNote">${UNFURL_KO.setNote}</p>`,
+        /* ★ 12-16 ⑧-6(plan 634e46e7) — 몬스테라가 오기 전엔 «새 잎 직접 펼치기» 줄을 안 보인다(첫 판 · 펼칠 잎이 없다 · 비판 9 Day 2) · 손잡이는 위임이라(§setUnfurl) 없어도 안전 */
+        + (((fp && fp.enabled) && !(fp.monstera && fp.monstera.arrived)) ? '' : `<div class="row setRow"><span>${UNFURL_KO.setName}</span><button type="button" id="setUnfurl"${unfurlOn() ? '' : ' class="ghost"'} aria-pressed="${unfurlOn()}">${unfurlOn() ? UNFURL_KO.on : UNFURL_KO.off}</button></div>`
+        + `<p class="setNote">${UNFURL_KO.setNote}</p>`),
       /* ★ 12-15 F2 — [📔 일기](아직 한 줄도 없으면 회색 + 단추 아래 한 줄 · 하루가 넘어가야 첫 줄이 선다) */
       note: diaryPages().length ? '' : DIARY_UI.empty,
       btns: [{ ko: DIARY_UI.open, off: !diaryPages().length, why: diaryPages().length ? undefined : DIARY_UI.empty, go: () => openDiary() },
@@ -8855,7 +8856,7 @@ function drawMonthPanel() {
   $('monthRows').innerHTML =
       head('나간 돈')
     + ((r.homeOwned && !(r.rent > 0)) ? row('월세', '없습니다 (내 집)') : row('월세', won(r.rent)))   /* ★ ③ [plan] «없습니다 (내 집)» */
-    + row('식비 · 공과', won(r.living))
+    + row('식비 · 공과금', won(r.living))   /* ★ 12-16 ⑧-5(plan 634e46e7) — «공과» → «공과금» */
     + (r.power > 0 ? row('식물등 전기', won(r.power)) : '')
     + row('상점에서 산 것', won(r.bought))
     + ((r.move || 0) > 0 ? row('이사비', won(r.move)) : '')   /* ★ D99 §5-4 */
@@ -8984,6 +8985,7 @@ function openDiary(at) {
   if (!n) return false;
   diaryAt = Number.isInteger(at) ? at : n - 1;
   diaryOpen = true;
+  if (!Number.isInteger(S.diaryOpenedDay)) S.diaryOpenedDay = S.day;   /* ★ 12-16(plan 00:52) — 일기 창을 처음 연 날 · chatDiary 가 «연 판엔 안 섬»으로 읽는다 · 세이브 한 칸 */
   drawDiaryPanel();
   return true;
 }
@@ -10124,8 +10126,8 @@ function bagHelpHTML(anyPlaceable) {
        시루 칸이 격자에서 사라지므로 `.baghelp` 도 같이 사라진다. 「이제 더 놓아야 한다」를
        말할 자리가 하필 그때 없어졌다 — 그래서 이 줄이 **칸과 무관하게** 뜬다. */
   if (spare > 0)
-    out += more('가방에 시루가 <b>' + spare + '개</b> 더 있습니다 — 한 자리에 몰지 말고 ' +
-                '<b>어두운 칸을 갈라</b> 놓으면 하루 밥값이 그만큼 돕니다');
+    out += more('가방에 시루가 <b>' + spare + '개</b> 더 있습니다 — ' +
+                '<b>어두운 칸</b>에 하나씩 놓으면 그만큼 밥값을 아낍니다');   /* ★ 12-16 ⑧-8(plan 634e46e7) */
   else if (coming > 0)
     out += more('시루 <b>' + coming + '개</b>가 오는 중입니다 — 도착하면 <b>다른 어두운 칸</b>에 놓으세요');
   /* ★ 2026-10-31 총괄 D93 ⑤ (plan 28edd259 §2-1) — «하나로는»은 놓인 시루가 하나일 때만 참이다. 열여섯에서 «더 주문해»는 할 일과 어긋났다(비판 둘째 판 Day 45).
@@ -11981,7 +11983,13 @@ function seedTomorrowOf(kind, rows0, st0) {
   /* ★ 2026-11-02 다섯째 7C1(총괄 ㉯ · [plan] critic7 §1) — 안 심은 줄(needsSow)도 센다: 오늘 심을 몫이다.
        ⛔ 바닥 🛒 지름길(안 심은 새 시루 ∧ 씨앗 0)로 연 주문 창이 «씨앗은 모자라지 않습니다»가 될 판(want 0) · 이 셈 하나를 주문 창 · 바닥 🛒 미리 · «씨앗을 사러» 손가락이 같이 쓴다
        ⚠ 네 갈래(안 심음 · 거둠 · 익음 · 내일 익음)는 서로 겹치지 않는 줄 상태라 한 줄을 두 번 세지 않는다 */
-  const want = mine.filter(r => r.needsSow || r.harvested || r.ready || (r.growing && Number.isFinite(r.daysLeft) && r.daysLeft <= 1)).length;
+  /* ★ 12-16 A6 ㉡(plan 45c35fa1 §2 · 비판 9 ⑤-5) — 가방 빈 그릇(§spareContainerOf · 가방 칸 ×N 과 같은 자 · 이삿짐 뺌)과 내일까지 오는 그릇(주문 daysLeft ≤ 1)도
+       «오늘 · 내일 심을» 몫이다. ⛔ Day 12 시루 셋 주문 → Day 13 «시루 1개 — 1개 모자랍니다» → 권하는 대로 사면 Day 14 빈 시루 셋이 하루 놀았다.
+       오늘 시킨 그릇(daysLeft 2 · 시루 leadDays 2)은 모레 오므로 내일 사도 늦지 않다 — 안 센다. have 는 그대로 */
+  let more = 0;
+  try { more += Math.max(0, spareContainerOf(kind) || 0); } catch { }
+  try { const cid = kk && kk.containerItemId; if (cid && st) more += (st.orders || []).filter(o => o && o.itemId === cid && o.daysLeft >= 0 && o.daysLeft <= 1).reduce((a, o) => a + (o.qty || 1), 0); } catch { }
+  const want = mine.filter(r => r.needsSow || r.harvested || r.ready || (r.growing && Number.isFinite(r.daysLeft) && r.daysLeft <= 1)).length + more;
   const have = (st ? ((st.stock && st.stock[sid]) || 0) : 0)
              + (st ? (st.orders || []).filter(o => o && o.itemId === sid && o.daysLeft >= 0).reduce((a, o) => a + (o.qty || 1), 0) : 0);
   return { sid, rows: mine.length, want, have };
@@ -12132,10 +12140,10 @@ function drawLevelUps() {
   sfx.chime();                        /* ★ 체력이 늘었다 */
   banners(ups.map(u => ({
     title: `✨ 체력이 늘었습니다 — 하루 ${u.max}번`,
-    sub: u.quest ? `퀘스트 — ${questKo(u.quest)}` : '돌본 만큼 늘었습니다'
+    sub: u.quest ? `할 일 — ${questKo(u.quest)}` : '돌본 만큼 늘었습니다'   /* ★ 12-16 ⑬ — 탭 · 칩 · 창이 다 «할 일» */
   })));
   ups.forEach(u => pushLog(S, `✨ 체력이 ${u.max} 로 늘었습니다` +
-                              (u.quest ? ` (퀘스트 — ${questKo(u.quest)})` : '')));
+                              (u.quest ? ` (할 일 — ${questKo(u.quest)})` : '')));
 }
 
 /* ══ ★★★ 퀘스트 「시루 5개를 분배로 5주기 완주」 (2026-08-11) ═══════════════
@@ -16243,13 +16251,14 @@ function drawMealPanel() {
         const other = Math.max(0, dailyCashOutWon(ts) - (ms.dailyFoodWon || 0));
         const power = lampElectricityWon(ts, { count: (S.lamps && S.lamps.count) || 0, litHours: (S.lamps && S.lamps.litHours) || 12 }) || 0;
         const out = Math.max(0, dailyCashOutWon(ts) - (ms.savedWon || 0)) + power;
-        return row('그 밖 공과·전기', won(other + power), 'cash') + row('오늘 지갑에서 나가는 돈', won(out), 'cash');
+        return row('그 밖 공과금·전기', won(other + power), 'cash') + row('오늘 지갑에서 나가는 돈', won(out), 'cash');
       } catch { return ''; } })()
     /* ★★ **남는 것을 반드시 말한다**(박사님: *"남는 거 팔아먹든 하는 거"*) —
        버려지는 줄 알면 급하게 팔거나 시루를 안 늘린다. */
     + row('남는 보유 채소', formatGram(ms.restGrams), ms.restGrams > 0 ? '' : 'dim')
     /* ★ 2026-10-31 D93 ⑤ M3 ①-3 — 파는 말은 아래 한 문장(§mealSay)만 한다(한 판에 두 번 안 말함) · 곳간은 쉬지 않는다 */
-    + (ms.restGrams > 0 ? why('버려지지 않습니다 — 그대로 쌓여 다음 밥상에 오릅니다') : '');
+    /* ★ 12-16 ⑭(plan 634e46e7) — 줄 밑 «버려지지 않습니다 — …»를 뺀다. 상자 끝 문장(«… 남은 Ng은 다음 밥상에 오릅니다.» D93 ⑤)이 같은 말을 한다 */
+    ;
 
   /* ══ ★ 「왜 이 값인가」 한 줄 — **네 갈래를 갈라 말한다** ═══════════════════════
      ⚠ 옛 화면은 넷을 「곳간이 그만큼 없습니다」 하나로 뭉갰고, 그래서 셋에서 거짓말을 했다. */
