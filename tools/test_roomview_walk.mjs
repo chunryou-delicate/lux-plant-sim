@@ -415,7 +415,8 @@ async function main() {
        그래서 v2 판에서 light=false heavy=false 는 맞는 그림이었다 — 검사만 옛 계약에 남아 빨강이었다.
        ⇒ 계약: ① 2.4MB 원본(lq/*_walking)은 어느 길에서도 안 받는다 ② v2 몸이면 따로 받는 걷기 파일이 없다 · 옛 몸이면 35KB 파생본.
        ★ 파일 이름만 보면 «걷기 동작이 빠졌는데 검사는 초록»을 못 가른다 — 그건 아래 G2 가 발뼈로 잰다. */
-  const usedV2 = netUrls.some(u => /assets\/v2\/char\/hero2?\.glb/.test(u));
+  /* 12-16 (char A1): 기본 몸 파일이 hero2_hair.glb 가 됐다(머리만 고친 hero2 · ?hair=0 이면 hero2.glb) */
+  const usedV2 = netUrls.some(u => /assets\/v2\/char\/hero2?(_hair)?\.glb/.test(u));
   const usedLight = netUrls.some(u => /derived\/char_clips\/char_\w+_walking\.glb/.test(u));
   const usedHeavy = netUrls.some(u => /characters\/3d\/lq\/char_\w+_walking\.glb/.test(u));
   ok('G 걷기 클립 — 2.4MB 원본을 안 받는다 · v2 몸은 몸 파일 안의 걷기(따로 안 받음) · 옛 몸은 35KB 파생본',

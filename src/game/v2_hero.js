@@ -20,13 +20,20 @@
 import { pickByGender } from './hero_branch.js';
 
 /* 10-09 (char): 주인공 몸 = hero2(긴 생머리 · A포즈 · Meshy rig 01a11e7a) — 총괄 10-09 «기본을 hero2 로»(박사님 «초상화처럼 긴 생머리»).
-   옛 몸(hero.glb · T포즈)은 ?hero2=0 · localStorage 'hero2'='0' 으로 남긴다(되돌리기 쉽게). */
+   옛 몸(hero.glb · T포즈)은 ?hero2=0 · localStorage 'hero2'='0' 으로 남긴다(되돌리기 쉽게).
+   12-16 (char · 친구 시험판 A1): 기본 = hero2_hair.glb — hero2 와 같은 몸인데 머리만 고쳤다(tools/char/hair_rig.py).
+     박사님 «머리 조각모양» — Meshy 자동 UV 의 작은 머리 섬 가장자리에 피부·셔츠 색이 번져, 게임 거리(밉맵)에서 머리가 밝은 줄로 쪼개져 보였다
+     ⇒ 머리 섬 면의 UV 를 텍스처 안 단색 머리 자리 한 점으로 옮겼다(옷 여섯 벌 그림도 그 점이 같은 머리색).
+     고치기 전 머리는 ?hair=0 · localStorage 'hair'='0' 으로 남긴다(앞뒤를 같은 판에서 나란히 보게). */
 function heroFile() {
   try {
     const q = new URLSearchParams(location.search);
-    const off = q.get('hero2') === '0' || (q.get('hero2') !== '1' && localStorage.getItem('hero2') === '0');
-    return off ? 'hero.glb' : 'hero2.glb';
-  } catch (e) { return 'hero2.glb'; }
+    const ls = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+    const off = q.get('hero2') === '0' || (q.get('hero2') !== '1' && ls('hero2') === '0');
+    if (off) return 'hero.glb';
+    const hairOff = q.get('hair') === '0' || (q.get('hair') !== '1' && ls('hair') === '0');
+    return hairOff ? 'hero2.glb' : 'hero2_hair.glb';
+  } catch (e) { return 'hero2_hair.glb'; }
 }
 /* ★ 2026-10-10 남녀 «추후 분기»의 길(plan-branch-job-gender §3-4) — 성별은 game.html 이 hero_branch §heroGenderOf 로 읽어
      setHeroGender 로 세워 둔다(이 모듈은 판 상태를 모른다). 'm' 몸(hero2_m.glb)은 아직 없다 → 'f' + 경고 한 줄. char 가 만들면 표의 m 칸만 채운다 */
