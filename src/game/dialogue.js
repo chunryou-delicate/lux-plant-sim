@@ -157,9 +157,10 @@ export const SCRIPTS = {
   /* 시루를 놓은 직후 — 왜 어두운 곳이어야 하는지는 여기서 말하지 않는다.
      수확 때 품질로 직접 겪는 편이 낫다. */
   cropPlaced: [
-    { who: 'moni', text: BEAN_DAYS_KO
-        ? `좋아. 물을 주면 ${BEAN_DAYS_KO} 뒤에 먹을 수 있어.`
-        : '좋아. 물을 주면 그날부터 자라.' }
+    /* ★ 2026-12-16 [plan] 비판 10 m18(B/b68 · Day 6 셋째 시루) — «좋아. 물을 주면 5일 뒤에 먹을 수 있어.»는 둘이 틀렸다.
+         몬이가 수를 말했고(규율), 놓은 시루는 빈 시루라(game.html placeSiru sow:false) 물보다 심기가 먼저다.
+         BEAN_DAYS_KO 는 이제 이 줄이 안 쓴다(위 «나흘» 기록은 그대로 둔다) */
+    { who: 'moni', text: '좋아. 씨앗을 심고 물을 주면 자라.' }
   ],
 
   /* 수확 직후. 식비 결과를 **본 뒤에** 나온다(계약 순서).
@@ -1047,7 +1048,9 @@ export const SCRIPTS = {
   questSiru5: [
     /* ★ 2026-12-16 [plan] 친구판 ㉳ — 6줄 → 5줄. «하루에 물 줄 수 있는 횟수.»는 반만 참이었다(체력은 물 · 다시 심기 · 거두기에 다 하나씩 · stamina.js ACT_COST).
          몬이 «손»과 화면 «체력»을 여기서 처음 잇는다. «손?»(웃음) · «이 방에서 제일 모자란 거.»(감정)는 남김 */
-    { who: 'moni',   face: 'teach', text: '이제 늘려 볼 때야. 시루 하나로는 하루가 안 메꿔져.' },
+    /* ★ 2026-12-16 [plan] 비판 10 m18(B/b105 · 시루 셋) — «시루 하나로는 하루가 안 메꿔져»는 열릴 때 늘 거짓이었다
+         (quest.js siru5_cycle5 opens = 놓인 콩나물 시루 ≥ 2). 수 · 끼니 셈 없이 «늘린 만큼 거둔다»만 말한다(뿌린 만큼 거둔다) */
+    { who: 'moni',   face: 'teach', text: '이제 늘려 볼 때야. 늘린 만큼 거둬.' },
     { who: 'moni',   text: '대신 손이 모자랄걸.' },
     { who: 'jachwi', face: 'curious', text: '손?' },
     { who: 'moni',   face: 'teach', text: '**체력.** 심고, 물 주고, 거두는 데 다 들어.' },
@@ -1099,7 +1102,9 @@ export const SCRIPTS = {
     { who: 'moni',   face: 'teach', text: '응. 여기선 그게 제일 정직한 길이야.' }
   ],
   questDoneSiru8: [
-    { who: 'jachwi', face: 'surprise', text: '확실히 채소가 빨리 쌓인다.' },
+    /* ★ 2026-12-16 [plan] 비판 10 m18(A/e5 · Day 18) — done = 놓인 시루 여덟(quest.js siru8)이라 막 놓은 시루는 비어 있다.
+         «확실히 채소가 빨리 쌓인다»(지금 일)는 거짓 ⇒ 앞일로 */
+    { who: 'jachwi', face: 'think', text: '다 심어 돌리면 채소가 빨리 쌓이겠다.' },
     { who: 'moni',   text: '아직 본전은 아니야. 조금 더 가야 해.' }
   ],
   /* ②-c ★ **본전이 되는 자리.** 이 줄이 「살림이 돈다」를 처음 말한다 */
