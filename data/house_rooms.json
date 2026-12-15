@@ -1520,7 +1520,7 @@
         }
       ],
       "facing": "south",
-      "facing_note": "거실 남향 / 침실 동향 — 방 두 개의 밝기가 다르다.",
+      "facing_note": "침실 남향 / 거실 동향 — 방 두 개의 밝기가 다르다(창마다 orient 가 정본).",
       "measured": {
         "_label": "★ 라벨 없는 숫자는 쓰지 않는다. space=가구 없는 공간 / slots=지금 가구 배치. peak_summer=맑음·여름 하루 최고. avg7_summer=7일 이동평균 기댓값(=peak×0.643).",
         "space": {
