@@ -8893,8 +8893,9 @@ function drawDiaryPanel() {
   diaryAt = Math.max(0, Math.min(pages.length - 1, diaryAt));
   const esc = v => String(v == null ? '' : v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const ts = S.tutorial;
-  $('diaryRows').innerHTML = pages[diaryAt].rows.map(e =>
-    `<div class="dhead">${esc(DIARY_UI.head.replace('{n}', String(e.d)).replace('{철}', SEASON_KO[seasonAt(ts, e.d)] || '여름'))}</div>`
+  /* ★ 12-15 F2-b §3(plan 3eb34bed) — 같은 날 줄이 여럿이면(1 무리 · 4 무리 다 적기) 쪽 머리 «Day n · 철»은 한 번 · 줄은 그 밑에 잇는다(줄은 날 차례 · §diaryPagesOf) */
+  $('diaryRows').innerHTML = pages[diaryAt].rows.map((e, i, rows) =>
+    (i > 0 && rows[i - 1].d === e.d ? '' : `<div class="dhead">${esc(DIARY_UI.head.replace('{n}', String(e.d)).replace('{철}', SEASON_KO[seasonAt(ts, e.d)] || '여름'))}</div>`)
     + `<p>${esc(DIARY.diaryTextOf(e))}</p>`).join('');
   const nav = $('diaryNav');
   nav.style.display = pages.length > 1 ? '' : 'none';

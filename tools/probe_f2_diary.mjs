@@ -73,7 +73,8 @@ const headOk = (h, d) => new RegExp(`^Day ${d} · (봄|여름|가을|겨울)$`).
 const pageCheck = (v, pg, tag) => {
   const want = pg ? pg.rows.map(e => DM.diaryTextOf(e)) : null;
   const heads = (v && v.heads) || [];
-  ok(!!v && !v.탈 && !!pg && JSON.stringify(v.rows) === JSON.stringify(want) && pg.rows.every((e, i) => headOk(heads[i], e.d)),
+  const days = pg ? pg.rows.map(e => e.d).filter((d, i, a) => i === 0 || a[i - 1] !== d) : [];   /* ★ 12-15 F2-b §3 — 머리는 날마다 한 번 */
+  ok(!!v && !v.탈 && !!pg && JSON.stringify(v.rows) === JSON.stringify(want) && heads.length === days.length && days.every((d, i) => headOk(heads[i], d)),
      `${tag} — 줄 ${pg ? pg.rows.length : '?'}(Day ${pg ? pg.from : '?'}~${pg ? pg.to : '?'}) · 글 = 모듈 글 · 머리 «Day n · 철»`,
      JSON.stringify({ rows: v && v.rows, heads: heads.slice(0, 3), want: want && want.slice(0, 3) }).slice(0, 400));
 };
@@ -123,9 +124,10 @@ await J(`(()=>{ document.getElementById('dClose') && document.getElementById('dC
 const nd = await nextDay();
 const a1 = await J(DI);
 const last = a1 && a1.log && a1.log[a1.log.length - 1];
-const dup = a1 && a1.log ? a1.log.length - new Set(a1.log.map(e => e.d)).size : -1;
+const dup = a1 && a1.log ? a1.log.length - new Set(a1.log.map(e => `${e.d}|${e.k}|${JSON.stringify(e.a)}`)).size : -1;   /* ★ 12-15 F2-b — 한 날 여러 줄(1 · 4 무리 다 적기) · 같은 날 같은 줄 두 번만 0 */
+const newRows = a1 && a1.log ? a1.log.slice(logA.length) : [];
 console.log('  [A 다음 날]', JSON.stringify({ nd, last, work: a1 && a1.work }));
-ok(nd.d1 === nd.d0 + 1 && !!a1 && a1.log.length === logA.length + 1 && last && last.d === nd.d0 && !!last.t && dup === 0, `㉱ [다음 날] — Day ${nd.d0} 한 줄 더 · 같은 날 두 줄 0`, JSON.stringify({ n: a1 && a1.log.length, last, dup }));
+ok(nd.d1 === nd.d0 + 1 && !!a1 && newRows.length >= 1 && newRows.every(e => e.d === nd.d0 && !!e.t) && dup === 0, `㉱ [다음 날] — Day ${nd.d0} 줄 ${newRows.length} 더(F2-b 1 · 4 무리 다 적기) · 같은 날 같은 줄 두 번 0`, JSON.stringify({ n: a1 && a1.log.length, newRows, dup }));
 /* ㉶ 쪽 머리 철 — 방금 적힌 Day 91 줄 머리가 그날 [나] «오늘» 줄과 같은 글 */
 await J(`(()=>{ window.__detailOpen('me'); return 1; })()`); await sleep(800); await tapFind(ME_BTN); await sleep(600);
 const v4 = await J(DI);

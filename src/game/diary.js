@@ -13,10 +13,16 @@
      밤사이 일(새 잎 · 단계 · 아침 사건 · 뒷일 배너 · 뿌리)은 다음 날 줄에 든다 — 아침에 사람이 보는 날이 그날이다.
    ★ 세이브 칸 둘(처음 쓸 때 선다 · newState 칸 아님 — save §KNOWN_STATE_KEYS 에 안 든다)
      S.diary      = [{ d, k, a }]  열쇠로 적는다(글이 아니라) · a 는 글에 넣을 값(그루 이름 · 번째 · 등급 …)
-     S.diaryWork  = { wip: { d, part, snap, notes }, once: { 'first:*': 날 | -1 }, ph: { 화분 id: 단계 id } }
+     S.diaryWork  = { wip: { d, part, snap, notes }, once: { 'first:*': 날 | -1 }, ph: { 화분 id: 단계 id }, rooms, best, full }   (rooms · best · full — F2-b)
        once — «처음»은 한 번뿐이다. 그날 더 높은 줄에 져도 지나간 것으로 적는다. -1 = 지난 일(날 모름 · 옛 세이브에서 미리 채움)
        part — 하루 중간에 연 판(옛 세이브 · 되감긴 판). 그날 앞쪽 일을 모르므로 날씨 · 빈 날 줄(9)을 안 쓴다(지어내지 않는다)
    ★ 옛 세이브는 빈 일기로 연다 — 지난 날을 지어내지 않는다. «처음»은 지금 상태로 이미 지난 것을 미리 채워 거짓 «처음»을 막는다.
+   ★ 12-15 F2-b 되풀이 거름(plan 3eb34bed · growth d05f0332 — 66판 모두 가장 잦은 글 «콩나물을 거뒀다.» 70%+ · 한 쪽 같은 글 넷+ 90%)
+     고르기(§diaryPickDay): 1 무리(이사 · 내 집 · 진로)가 있으면 1 다 + 4 무리(처음 · 고비) 다 · 없으면 나머지에서 한 줄 + 4 무리 다
+       나머지 한 줄 — 되풀이 열쇠(R: harvest:* · sell_crop · sky:* · quiet:*)는 최근 7일(d−7 … d−1)에 섰으면 쉰다 · 다 쉬면 가장 오래전에 선 줄
+       고른 줄이 R 이고 4 무리가 있으면 R 은 뺀다(날마다 하는 일로 «처음» 날을 채우지 않는다) · 조용한 날 줄은 방을 안 가린다(짝홀 걷음 · 돌려 쓴다)
+     새 열쇠 넷 — first:crop(콩나물 아닌 작물 처음) · count:harvest(작물마다 50 · 100 · 200 · 300 · 500 · 그 뒤 500마다) · room:harvest(이사 온 방에서 그 작물 처음) · best:harvest(하루 최고 · Day 0 부터 센 일기만)
+     일기 칸 더함 셋(S.diaryWork) — rooms { oneroom | home: [작물 id] } · best(하루 최고 거둔 수) · full(Day 0 부터 셌나 1 | 0)
    ★ 값 0 — 아무 수도 안 바꾼다. 화면에 안 열면 그만이다(쌓기는 늘 한다).
    ⚠ 자취 줄(who: 'jachwi')이다 — 수를 말해도 된다. 고아 캐논: 가족 낱말 0(누구에게 쓰는 글이 아니다).
 ============================================================ */
@@ -63,10 +69,12 @@ export const DIARY_KO = Object.freeze({
   'leaf:shown': '{그루} {n}번째 잎의 무늬가 드러났다. {등급}이다.',
   /* 4 첫 기록 — first:varie · first:halfmoon · first:double 은 걷음(plan 0d9e6176 B: 첫 둘은 같은 드러남의 leaf:* 에 늘 짐 · 쌍혹은 엔진 신호 없음) */
   'first:harvest': '처음으로 콩나물을 거뒀다.',
+  'first:crop': '처음으로 {작물}{을/를} 거뒀다.',   /* F2-b — 콩나물 아닌 작물(무순) 처음 · 콩나물은 first:harvest */
   'first:spear': '몬스테라에 처음 새순이 올라왔다.',
   'first:root': '삽수가 처음 뿌리를 내렸다.',
   'first:sale': '처음으로 식물이 팔렸다.',
   'count:harvest30': '콩나물을 서른 번 거뒀다.',
+  'count:harvest': '{작물}{을/를} {n}번째 거뒀다.',   /* F2-b — 작물마다 고비(50 · 100 · 200 · 300 · 500 · 그 뒤 500마다) · 콩나물 30 은 위 줄 */
   'first:delivery': '처음으로 주문을 납품했다.',
   'first:care_return': '처음으로 맡은 화분을 돌려줬다.',
   'first:breed_name': '처음으로 품종 이름을 지었다.',
@@ -80,6 +88,8 @@ export const DIARY_KO = Object.freeze({
   'phase:spear_opening': '{그루} 새순이 펴지기 시작했다.',
   'phase:leaf_mature': '{그루} 잎 하나가 다 자랐다.',
   'phase:axis_rising': '{그루}에 새 줄기가 올라오기 시작했다.',
+  'room:harvest': '{방}에서 처음 {작물}{을/를} 거뒀다.',   /* F2-b — 이사 온 방(원룸 · 내 집)에서 그 작물 처음 · 열쇠가 harvest: 로 시작하면 8 무리로 읽힌다 */
+  'best:harvest': '하루에 {n}번 거뒀다. 가장 많이 거둔 날이다.',   /* F2-b — 하루 거둔 수 ≥ 3 · 이 일기가 센 하루 최고보다 많음 · Day 0 부터 센 일기만 */
   /* 7 판매 */
   'sale:cutting': '삽수가 팔렸다.',
   'sale:pot': '몬스테라 화분이 팔렸다.',
@@ -100,7 +110,7 @@ export const DIARY_FIRST_SEEN = '처음 보는 무늬다.';
 export const DIARY_ORDER = Object.freeze(Object.keys(DIARY_KO));
 export const DIARY_GROUP = Object.freeze({
   move: 1, home: 1, career: 1, career_end: 1, ev: 2, leaf: 3, first: 4, count: 4,
-  bday: 5, day100: 5, species: 6, phase: 6, sale: 7, sell_crop: 7, harvest: 8, sky: 9, quiet: 9
+  bday: 5, day100: 5, species: 6, phase: 6, room: 6, best: 6, sale: 7, sell_crop: 7, harvest: 8, sky: 9, quiet: 9
 });
 const baseKey = k => (String(k).startsWith('harvest:') ? 'harvest' : String(k));
 export function diaryRankOf(k) { const i = DIARY_ORDER.indexOf(baseKey(k)); return i < 0 ? Infinity : i; }
@@ -109,17 +119,31 @@ const HARVEST_KEYS = new Set(CROP_KINDS.map(c => `harvest:${c.id}`));
 export function diaryKnownKey(k) { return typeof k === 'string' && (k === 'harvest' ? false : (!!DIARY_KO[k] || HARVEST_KEYS.has(k))); }
 const PHASE_IDS = Object.freeze(['spear_opening', 'leaf_mature', 'axis_rising']);
 const LEAF_KEYS = new Set(['leaf:open', 'leaf:shown']);
+/* F2-b — 되풀이 열쇠(R) · 쉬는 날 수 · 방 이름 */
+export const DIARY_REST_DAYS = 7;
+export function diaryIsRepeat(k) { const x = String(k); return x.startsWith('harvest:') || x === 'sell_crop' || x.startsWith('sky:') || x.startsWith('quiet:'); }
+const ROOM_KO = Object.freeze({ oneroom: '원룸', home: '내 집' });
+/* 지금 사는 이사 온 방 — 내 집 > 원룸 · 반지하는 null(F2-b room:harvest) */
+export function diaryRoomOf(S) { const ts = (S && S.tutorial) || {}; return ts.homeOwned ? 'home' : ts.movedOut ? 'oneroom' : null; }
+/* 작물마다 거둔 횟수 고비 — 앞머리 수 < n ≤ 지금 수 가운데 가장 큰 것(없으면 0) */
+const HARVEST_MARKS = Object.freeze([50, 100, 200, 300, 500]);
+export function diaryHarvestMarkIn(a0, a1) {
+  let m = 0;
+  for (const n of HARVEST_MARKS) if (a0 < n && n <= a1) m = n;
+  for (let n = 1000; n <= a1; n += 500) if (a0 < n) m = n;
+  return m;
+}
 
 /* ── 글 짓기 — 값이 하나라도 비면 빈 글(거짓 줄 대신 안 씀) ─────────────── */
 export function diaryTextOf(e) {
   if (!e || !diaryKnownKey(e.k)) return '';
   const t = DIARY_KO[baseKey(e.k)];
   const a = (e.a && typeof e.a === 'object') ? e.a : {};
-  const val = { '그루': a.g, 'n': a.n, '등급': a.r, '이름': a.i, '종': a.s, '작물': a.c };
+  const val = { '그루': a.g, 'n': a.n, '등급': a.r, '이름': a.i, '종': a.s, '작물': a.c, '방': a.m };
   let miss = false;
   const get = w => { const v = val[w]; if (v == null || v === '') { miss = true; return ''; } return String(v); };
   let s = t.replace(/\{(종|작물)\}\{을\/를\}/g, (_, w) => josa(get(w), '을', '를'));
-  s = s.replace(/\{(그루|n|등급|이름|종|작물)\}/g, (_, w) => get(w));
+  s = s.replace(/\{(그루|n|등급|이름|종|작물|방)\}/g, (_, w) => get(w));
   if (miss) return '';
   if (LEAF_KEYS.has(e.k) && a.f) s += ` ${DIARY_FIRST_SEEN}`;
   return s;
@@ -162,6 +186,7 @@ function seedOnce(S) {
   const s = diarySnapOf(S), ts = (S && S.tutorial) || {};
   if (s.ht > 0) past('first:harvest');
   if (s.ht >= 30) past('count:harvest30');
+  if (CROP_KINDS.some(c => c.id !== 'beansprout' && (s.hk[c.id] || 0) > 0)) past('first:crop');   /* F2-b */
   if (s.sp) past('first:spear');
   const cuts = (S && Array.isArray(S.cuttings)) ? S.cuttings : [];
   if (cuts.some(c => c && (c.rootedOnDay != null || c.status === 'rooted' || c.status === 'established')) || s.eb.cut > 0) past('first:root');
@@ -179,10 +204,15 @@ export function diaryEnsure(S) {
   if (!S) throw new TypeError('[일기] 상태가 없습니다');
   if (!Array.isArray(S.diary)) S.diary = [];
   let W = S.diaryWork;
-  if (!W || typeof W !== 'object') W = S.diaryWork = { wip: null, once: seedOnce(S), ph: {} };
+  const day = Number.isInteger(S.day) ? S.day : 0;
+  /* full — 이 일기가 Day 0(새 판)부터 셌나. 옛 세이브 · F2 세이브(칸 없음)는 0(best:harvest «가장 많이»를 지어내지 않는다) */
+  if (!W || typeof W !== 'object') W = S.diaryWork = { wip: null, once: seedOnce(S), ph: {}, full: day === 0 ? 1 : 0 };
   if (!W.once || typeof W.once !== 'object') W.once = {};
   if (!W.ph || typeof W.ph !== 'object') W.ph = {};
-  const day = Number.isInteger(S.day) ? S.day : 0;
+  if (W.full !== 1) W.full = 0;
+  if (!Number.isInteger(W.best) || W.best < 0) W.best = 0;
+  /* rooms — 칸이 그 방에 들어온 뒤 생겼으면(옛 세이브 · F2 세이브 · 하루 중간에 연 판) 그 방의 작물은 «이미 거둔 것»(전에 거뒀는지 모른다 — 거짓 «처음» 0) */
+  if (!W.rooms || typeof W.rooms !== 'object' || Array.isArray(W.rooms)) { W.rooms = {}; const r = diaryRoomOf(S); if (r) W.rooms[r] = CROP_KINDS.map(c => c.id); }
   if (!W.wip || W.wip.d !== day) W.wip = { d: day, part: day > 0 ? 1 : 0, snap: diarySnapOf(S), notes: [] };
   if (!Array.isArray(W.wip.notes)) W.wip.notes = [];
   return W;
@@ -235,9 +265,9 @@ export function diaryCandidatesOf(S, wip, once = {}, opt = {}) {
   const out = [];
   const add = (k, a) => { if (diaryKnownKey(k)) out.push(a ? { k, a } : { k }); };
   /* 처음 — 오늘 났으면 줄 후보 · 오늘이 아니어도 지난 것이 보이면 지난 것으로(-1) */
-  const first = (k, today, past) => {
+  const first = (k, today, past, a = null) => {
     if (once[k] != null) return;
-    if (today) { once[k] = d; add(k); } else if (past) once[k] = -1;
+    if (today) { once[k] = d; add(k, a); } else if (past) once[k] = -1;
   };
   /* 1 이사 · 내 집 · 진로 */
   if (st.movedInOnDay === d) add('move:oneroom');   /* plan 0d9e6176 A — 원룸에 온 날(oneroom §moveIntoOneroom) */
@@ -266,12 +296,18 @@ export function diaryCandidatesOf(S, wip, once = {}, opt = {}) {
   for (const n of leafNotes) add(n.k, { g: n.a.g, n: n.a.n, r: n.a.r, ...(n.a.f ? { f: 1 } : {}) });
   /* 4 첫 기록 */
   first('first:harvest', now.ht > prev.ht && now.ht > 0, now.ht > 0);
+  /* F2-b — 콩나물 아닌 작물을 처음 거둔 날(그 작물 수 0 → 1 이상 · 한 번) */
+  { const ph = prev.hk || {}, others = CROP_KINDS.filter(c => c.id !== 'beansprout');
+    const c = others.find(k => !(ph[k.id] || 0) && (now.hk[k.id] || 0) > 0);
+    first('first:crop', !!c, others.some(k => (now.hk[k.id] || 0) > 0), c ? { c: c.ko } : null); }
   first('first:spear', now.sp && !prev.sp, now.sp);
   const cuts = (S && Array.isArray(S.cuttings)) ? S.cuttings : [];
   first('first:root', cuts.some(c => c && c.rootedOnDay === d), cuts.some(c => c && (c.rootedOnDay != null || c.status === 'rooted' || c.status === 'established')));
   const sold = s => (s.eb.pot || 0) + (s.eb.cut || 0) + (s.eb.spc || 0);   /* 식물 = 화분 · 삽수 · 새 종(plan 0d9e6176 A) */
   first('first:sale', sold(now) > sold(prev), sold(now) > 0);
   first('count:harvest30', prev.ht < 30 && now.ht >= 30, now.ht >= 30);
+  /* F2-b — 작물마다 고비를 넘은 날(앞머리와 지금의 차로만 · 옛 세이브라도 넘은 날이 그날이면 참) */
+  for (const c of CROP_KINDS) { const n = diaryHarvestMarkIn((prev.hk && prev.hk[c.id]) || 0, now.hk[c.id] || 0); if (n) add('count:harvest', { c: c.ko, n }); }
   first('first:delivery', now.done > prev.done, now.done > 0);
   first('first:care_return', now.saved > prev.saved, now.saved > 0);
   first('first:breed_name', now.vars > prev.vars, now.vars > 0);
@@ -289,6 +325,15 @@ export function diaryCandidatesOf(S, wip, once = {}, opt = {}) {
   /* 6 새 종(상점 · 맞바꿈으로 온 것 · 맡은 그루 · 자른 윗부분은 아님) · 단계 */
   for (const q of sp) if (q && !q.care && q.gotDay === d && (q.origin === 'shop' || q.origin === 'trade') && SPECIES_KO[q.species]) add('species:arrive', { s: SPECIES_KO[q.species] });
   for (const n of notes) if (n && typeof n.k === 'string' && n.k.startsWith('phase:')) add(n.k, n.a);
+  /* F2-b — 이사 온 방에서 그 작물 처음(일기 칸 rooms) · 하루 최고(full 일기 · 하루 앞머리부터 센 날만 · ≥ 3 · 센 최고보다 많음) */
+  { const W = (S && S.diaryWork) || {}, room = diaryRoomOf(S);
+    const got = room ? ((W.rooms && Array.isArray(W.rooms[room])) ? W.rooms[room] : []) : null;
+    let dayN = 0;
+    for (const c of CROP_KINDS) {
+      const dn = Math.max(0, (now.hk[c.id] || 0) - ((prev.hk && prev.hk[c.id]) || 0)); dayN += dn;
+      if (dn > 0 && got && !got.includes(c.id)) add('room:harvest', { m: ROOM_KO[room], c: c.ko });
+    }
+    if (W.full === 1 && !wip.part && dayN >= 3 && dayN > (Number.isInteger(W.best) ? W.best : 0)) add('best:harvest', { n: dayN }); }
   /* 7 판매 */
   if (now.eb.cut > prev.eb.cut) add('sale:cutting');
   if (now.eb.pot > prev.eb.pot) add('sale:pot');
@@ -303,7 +348,9 @@ export function diaryCandidatesOf(S, wip, once = {}, opt = {}) {
       let w = null;
       try { const sky = typeof opt.skyOf === 'function' ? opt.skyOf(d) : null; w = sky && sky.weather; } catch (e) { w = null; void e; }
       if (w === 'clear' || w === 'cloudy' || w === 'rain') add(`sky:${w}`);
-    } else add(d % 2 === 0 ? 'quiet:a' : 'quiet:b');
+    }
+    /* F2-b §1-4 — 조용한 날 줄은 방을 안 가린다 · 짝홀 걷음(§diaryPickDay 가 쉬는 셈으로 돌려 쓴다) · R 밖 후보가 있으면 늘 진다 */
+    add('quiet:a'); add('quiet:b');
   }
   return out;
 }
@@ -318,23 +365,77 @@ export function diaryPick(cands) {
   return best;
 }
 
+/* ★ F2-b — 최근 쉬는 날(d−7 … d−1)에 선 열쇠 → 마지막으로 선 날 · S.diary 끝에서 거슬러 읽는다(새 세이브 칸 0) */
+function diaryRecentKeys(log, d, days = DIARY_REST_DAYS) {
+  const m = new Map();
+  const L = Array.isArray(log) ? log : [];
+  for (let i = L.length - 1; i >= 0; i--) {
+    const e = L[i];
+    if (!e || !Number.isInteger(e.d)) continue;
+    if (e.d < d - days) break;
+    if (e.d < d && !(m.get(e.k) >= e.d)) m.set(e.k, e.d);
+  }
+  return m;
+}
+/* ★ F2-b 그날 줄 고르기(plan §1) — 돌려줌: 적을 줄 목록(표 차례) · 빈 목록이면 안 적음
+   A = 1 무리 · F = 4 무리 · N = 나머지. A 가 있으면 A 다 + F 다. 없으면 N 한 줄 + F 다
+   N 한 줄: R 은 최근 7일에 섰으면 쉼 · 쉬지 않는 것 가운데 표 차례 · 다 쉬면 가장 오래전에 선 줄(같으면 표 차례) · 고른 줄이 R 이고 F 가 있으면 뺌
+   (덧 · core 12-15) 첫 판매 날 고른 줄이 sale:* 면 뺌 — 글 표 «첫 판매 날은 4가 이긴다» · 한 판(사람 g)에서 Day 178 «처음으로 식물이 팔렸다.» + «삽수가 팔렸다.»가 함께 섰다 */
+export function diaryPickDay(cands, log, d) {
+  const live = (cands || []).filter(c => c && diaryTextOf(c));
+  const byRank = (a, b) => diaryRankOf(a.k) - diaryRankOf(b.k);
+  const A = [], F = [], N = [], seenA = new Set(), seenF = new Set();
+  for (const c of live) {
+    const g = diaryGroupOf(c.k);
+    if (g === 1) { if (!seenA.has(c.k)) { seenA.add(c.k); A.push(c); } }
+    else if (g === 4) { const id = c.k + '|' + JSON.stringify(c.a || null); if (!seenF.has(id)) { seenF.add(id); F.push(c); } }
+    else N.push(c);
+  }
+  if (A.length) return [...A, ...F].sort(byRank);
+  let pick = null;
+  if (N.length) {
+    const recent = diaryRecentKeys(log, d);
+    const rested = c => diaryIsRepeat(c.k) && recent.has(c.k);
+    const awake = N.filter(c => !rested(c));
+    if (awake.length) pick = diaryPick(awake);
+    else {
+      let bl = Infinity, br = Infinity;
+      for (const c of N) { const l = recent.has(c.k) ? recent.get(c.k) : -Infinity, r = diaryRankOf(c.k); if (l < bl || (l === bl && r < br)) { pick = c; bl = l; br = r; } }
+    }
+    if (pick && diaryIsRepeat(pick.k) && F.length) pick = null;
+    /* 첫 판매 날은 4 무리가 이긴다(글 표 sale:* 줄) — «처음으로 식물이 팔렸다.» 밑에 «삽수가 팔렸다.»를 또 적지 않는다(같은 일 두 번) */
+    if (pick && String(pick.k).startsWith('sale:') && F.some(c => c.k === 'first:sale')) pick = null;
+  }
+  return [...(pick ? [pick] : []), ...F].sort(byRank);
+}
+/* F2-b — 하루를 닫을 때 일기 칸을 센다(방마다 거둔 작물 · 하루 최고) · 줄을 썼든 안 썼든(«처음»은 진 날도 지나감) */
+function diaryCountDay(S, W, prev, now) {
+  const room = diaryRoomOf(S);
+  let n = 0;
+  for (const c of CROP_KINDS) {
+    const dn = Math.max(0, (now.hk[c.id] || 0) - ((prev.hk && prev.hk[c.id]) || 0)); n += dn;
+    if (dn > 0 && room) { const L = Array.isArray(W.rooms[room]) ? W.rooms[room] : (W.rooms[room] = []); if (!L.includes(c.id)) L.push(c.id); }
+  }
+  if (n > W.best) W.best = n;   /* 하루 중간에 연 날은 아래로 잡힌 수 — 최고를 낮추지 않으니 «가장 많이»를 지어내지 않는다 */
+}
+
 /* ★ 하루 닫기 — 그날(S.day) 한 줄을 적고 다음 날 칸을 연다. loop §nextDay 가 날짜를 올리기 바로 앞에 부른다.
    돌려줌: 적은 (첫) 줄 { d, k, a? } 또는 null(그날 줄이 이미 있음 · 쓸 줄 없음) · 1 무리가 여럿이면 S.diary 에 같은 d 로 여럿 */
 export function diaryCloseDay(S, opt = {}) {
   const W = diaryEnsure(S);
   const d = W.wip.d;
+  const prev = W.wip.snap || EMPTY_SNAP, now = diarySnapOf(S);
   const cands = diaryCandidatesOf(S, W.wip, W.once, opt);
   let line = null;
   if (!S.diary.some(e => e && e.d === d)) {
-    /* 1 무리(이사 · 내 집 · 진로)는 그날 선 줄을 표 차례대로 다 적는다 — 엔딩 날은 진로를 고를 때까지 날이 잠겨 셋이 늘 한 날(plan 0d9e6176 C) · 같은 d 줄 여럿 */
-    const g1 = [];
-    for (const c of cands) if (c && diaryGroupOf(c.k) === 1 && diaryTextOf(c) && !g1.some(x => x.k === c.k)) g1.push(c);
-    g1.sort((a, b) => diaryRankOf(a.k) - diaryRankOf(b.k));
-    const picks = g1.length ? g1 : [diaryPick(cands)].filter(Boolean);
+    /* 1 무리(이사 · 내 집 · 진로)는 그날 선 줄을 표 차례대로 다 적는다 — 엔딩 날은 진로를 고를 때까지 날이 잠겨 셋이 늘 한 날(plan 0d9e6176 C) · 같은 d 줄 여럿
+       ★ F2-b — 4 무리(처음 · 고비)도 그날 다 적는다 · 나머지는 되풀이 거름으로 한 줄(§diaryPickDay) */
+    const picks = diaryPickDay(cands, S.diary, d);
     for (const c of picks) { const e = { d, k: c.k }; if (c.a) e.a = { ...c.a }; S.diary.push(e); }
     line = picks.length ? S.diary[S.diary.length - picks.length] : null;
   }
-  W.wip = { d: d + 1, part: 0, snap: diarySnapOf(S), notes: [] };
+  diaryCountDay(S, W, prev, now);
+  W.wip = { d: d + 1, part: 0, snap: now, notes: [] };
   return line;
 }
 
@@ -351,7 +452,7 @@ export function diaryPagesOf(log) {
 }
 
 /* ── 세이브 칸 — 모르는 열쇠 · 깨진 값은 버린다(지어내지 않는다) · 없으면 null ─────────────── */
-const ARG_KEYS = Object.freeze(['g', 'n', 'r', 'i', 's', 'c', 'f', 'x']);
+const ARG_KEYS = Object.freeze(['g', 'n', 'r', 'i', 's', 'c', 'f', 'x', 'm']);   /* m — 방(F2-b room:harvest) */
 function cleanArgs(a) {
   if (!a || typeof a !== 'object' || Array.isArray(a)) return null;
   const o = {};
@@ -396,7 +497,15 @@ export function packDiaryWork(W) {
   for (const [k, v] of Object.entries(W.once || {})) if (DIARY_KO[k] && Number.isInteger(v) && v >= -1) once[k] = v;
   const ph = {};
   for (const [k, v] of Object.entries(W.ph || {})) if (typeof k === 'string' && typeof v === 'string' && v.length <= 40) ph[k] = v;
-  return { wip: { d: W.wip.d, part: W.wip.part ? 1 : 0, snap: cleanSnap(W.wip.snap), notes }, once, ph };
+  /* F2-b — rooms 는 칸이 있을 때만 싣는다(없으면 다음에 diaryEnsure 가 그 방을 미리 채운다) · best · full 은 늘 */
+  const crops = new Set(CROP_KINDS.map(c => c.id));
+  let rooms = null;
+  if (W.rooms && typeof W.rooms === 'object' && !Array.isArray(W.rooms)) {
+    rooms = {};
+    for (const r of Object.keys(ROOM_KO)) if (Array.isArray(W.rooms[r])) rooms[r] = W.rooms[r].filter(id => crops.has(id));
+  }
+  return { wip: { d: W.wip.d, part: W.wip.part ? 1 : 0, snap: cleanSnap(W.wip.snap), notes }, once, ph,
+           ...(rooms ? { rooms } : {}), best: int0(W.best), full: W.full === 1 ? 1 : 0 };
 }
 /* 풀기 — 칸 없는 판(옛 세이브)은 null 을 돌려준다 → 부르는 쪽이 칸을 안 세운다(처음 쓸 때 diaryEnsure 가 «처음»을 미리 채워 세운다) */
 export function unpackDiary(log) { return Array.isArray(log) ? packDiary(log) : null; }

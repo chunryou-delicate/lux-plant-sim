@@ -1,6 +1,6 @@
 /* tools/test_diary.mjs — F2 자취 일기(src/game/diary.js · core 12-15 · plan-ui-fun §F2 «F2 글 표») · node 만
    ㉠ 글 표 — DIARY_KO 가 plan «F2 글 표» 글자 그대로(열쇠 · 글 · 차례 · 무리) — plan 문서를 읽어 대조한다
-   ㉡ 하루 닫기 — 날마다 한 줄 · 같은 날 두 번 안 적음 · 반지하 빈 날은 짝 · 홀(quiet:a · b)
+   ㉡ 하루 닫기 — 날마다 한 줄 · 같은 날 두 번 안 적음 · 빈 날 줄은 돌려 쓰기(quiet:a → b · F2-b 짝홀 걷음)
    ㉢ 고르는 차례 — 무리 1 > 2 > 3 > 4 … > 9 · 같은 무리는 표의 위 줄 · 같은 열쇠 둘이면 먼저 난 것(거둠 · 잎)
    ㉣ 참인 조건 — 단추 둘 카드를 안 고른 날 ev 줄 0 · 고른 단추대로 · 단추 하나는 뜬 날 · 뒷일 배너(김치) · 반찬가게
    ㉤ 처음은 한 번 — first:harvest 다음 거둠은 harvest:* · 첫 판매는 sale:* 를 이긴다 · 진 날도 «처음»은 지나감
@@ -9,7 +9,9 @@
    ㉧ 옛 세이브 — 일기 칸 없는 세이브는 빈 일기 · «처음»을 지금 상태로 미리 채움(거짓 «처음» 0) · 그날은 part
    ㉨ 조사 · 값 — {종}{을/를} · {작물}{을/를} · 값이 비면 글이 안 선다 · 잎 첫 꼴 덧
    ㉩ 단계 · 생일 — 밤사이 단계가 바뀐 그루만(처음 본 그루는 적기만) · 이름 붙인 그루 생일 · 백일(이름 없는 그루 0)
-   빨강 먼저: 작업 전 판(465d9d63)에는 src/game/diary.js 가 없다 — 모듈을 못 읽어 모두 빨강 */
+   ㉫ F2-b 되풀이 거름(plan 3eb34bed §1 · §7) — R 쉼 7일 · 다 쉼 → 가장 오래전 · 1 · 4 무리 다 적기 · R 은 4 무리에 짐 · 조용한 날은 R 만일 때 · 방 안 가림
+   ㉬ F2-b 새 열쇠 넷 — first:crop · count:harvest · room:harvest(이사 전 0 · 옛 세이브 0) · best:harvest(옛 세이브 0 · n ≥ 3 · 최고보다 많을 때만) · 일기 칸 왕복
+   빨강 먼저: 작업 전 판(465d9d63)에는 src/game/diary.js 가 없다 — 모듈을 못 읽어 모두 빨강 · ㉫ ㉬ 는 F2 판(67354916)에서 빨강 */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -70,7 +72,7 @@ await check('㉠ 글 표 — DIARY_KO = plan «F2 글 표» 글자 그대로 · 
 });
 
 /* ㉡ 하루 닫기 */
-await check('㉡ 하루 닫기 — 날마다 한 줄 · 같은 날 두 번 안 적음 · 반지하 빈 날 짝 a · 홀 b', () => {
+await check('㉡ 하루 닫기 — 날마다 한 줄 · 같은 날 두 번 안 적음 · 반지하 빈 날 돌려 쓰기 a → b', () => {
   const S = St(); openDay(S);
   const l40 = D.diaryCloseDay(S, {}); assert.equal(l40 && l40.k, 'quiet:a', JSON.stringify(l40));
   assert.equal(S.diaryWork.wip.d, 41, '다음 날 칸');
@@ -148,15 +150,15 @@ await check('㉥ 날씨 — 반지하 0 · 원룸 skyFor 날씨 · 하루 중간
 });
 
 /* ㉪ plan 0d9e6176 — 엔딩 날 1 무리 다 적기 · 진로 끝 = 문턱 날 · 새 종 판매도 첫 판매 · 글 고침 둘 */
-await check('㉪ 엔딩 날 셋 차례대로 · career_end 문턱 날 · 새 종 판매 = 첫 판매 · 고친 글 둘', () => {
+await check('㉪ 엔딩 날 셋 + 그날 «처음» 차례대로 · career_end 문턱 날 · 새 종 판매 = 첫 판매 · 고친 글 둘', () => {
   const S = St({ story: { ending: { doneOnDay: 40 }, homeOnDay: 40, job: { id: 'shop', since: 40 } } }); openDay(S);
-  S.shop.earnedBy.pot = 1000;   /* 같은 날 첫 판매(4)도 있어도 1 무리만 */
+  S.shop.earnedBy.pot = 1000;   /* 같은 날 첫 판매(4) — F2-b: 1 무리 다 + 4 무리 다(plan §2 ㉣ ㉯ · 예전엔 1 무리만이라 «처음»이 사라졌다) */
   const l = D.diaryCloseDay(S, {});
   assert.equal(l && l.k, 'home:buy', '돌려준 첫 줄');
-  assert.deepEqual(S.diary.map(e => [e.d, e.k]), [[40, 'home:buy'], [40, 'move:home'], [40, 'career:shop']], '셋 차례대로');
-  assert.equal(S.diary.map(e => D.diaryTextOf(e)).join(' '), '집을 계약했다. 내 집으로 이사했다. 가게를 열었다.');
-  assert.deepEqual(D.diaryPagesOf(S.diary).map(p => p.rows.length), [3], '한 쪽에 셋');
-  S.day = 41; S.tutorial.homeOwned = true; assert.equal(D.diaryCloseDay(S, {}), null, '다음 날 1 무리 0 · 내 집 빈 날(skyOf 없으면 날씨 줄도 0)');
+  assert.deepEqual(S.diary.map(e => [e.d, e.k]), [[40, 'home:buy'], [40, 'move:home'], [40, 'career:shop'], [40, 'first:sale']], '1 무리 셋 + 4 무리 차례대로');
+  assert.equal(S.diary.map(e => D.diaryTextOf(e)).join(' '), '집을 계약했다. 내 집으로 이사했다. 가게를 열었다. 처음으로 식물이 팔렸다.');
+  assert.deepEqual(D.diaryPagesOf(S.diary).map(p => p.rows.length), [4], '한 쪽에 넷');
+  S.day = 41; S.tutorial.homeOwned = true; assert.equal((D.diaryCloseDay(S, {}) || {}).k, 'quiet:a', '다음 날 1 무리 0 · 내 집 빈 날도 조용한 날 줄(F2-b §1-4 방 안 가림 · skyOf 없으면 날씨 줄 0)');
   /* 진로 끝 — milestones 문턱 날(endedOn 은 이튿날이라 안 씀) */
   const S2 = St({ story: { jobs: { shop: { endedOn: 41 } } }, extra: { jobShop: { milestones: { 10: 30, 30: 40 } }, jobCare: { milestones: { 30: 39 } }, jobBreed: { milestones: { 3: 40 } } } }); openDay(S2);
   const k2 = cand(S2, {});
@@ -258,6 +260,114 @@ await check('㉩ 단계 · 생일 — 바뀐 그루만 · 처음 본 그루는 �
   k = D.diaryCandidatesOf(S, S.diaryWork.wip, {}, {}).map(c => c.k);
   assert.ok(k.includes('day100:pot') && k.includes('day100:cut'), '백일 ' + k);
   assert.equal(D.diaryPick(D.diaryCandidatesOf(S, S.diaryWork.wip, {}, {})).k, 'day100:pot', '생일(5) > 단계(6)');
+});
+
+/* ㉫ F2-b 되풀이 거름 */
+await check('㉫ F2-b 되풀이 거름 — R 쉼 7일 · 다 쉼 → 가장 오래전 · 1 · 4 무리 다 적기 · R 은 4 무리에 짐 · 조용한 날은 R 만일 때', () => {
+  assert.equal(D.DIARY_REST_DAYS, 7, '쉬는 날 수(plan §2 ㉠ 고른 것)');
+  /* 원룸 · 날마다 콩나물 거둠 · 늘 맑음 — 후보가 모두 R(거둠 · 하늘 · 조용한 날) */
+  const pot = { id: 's1', harvestCount: 10 };   /* 고비(50)를 안 넘게 */
+  const S = St({ tutorial: { movedOut: true }, bean: [pot] }); openDay(S);
+  const sky = { skyOf: () => ({ weather: 'clear' }) };
+  const seq = [];
+  for (let d = 40; d <= 48; d++) { S.day = d; pot.harvestCount += 1; D.diaryNote(S, 'harvest:beansprout', { c: '콩나물' }); const l = D.diaryCloseDay(S, sky); seq.push(l && l.k); }
+  assert.deepEqual(seq, ['harvest:beansprout', 'sky:clear', 'quiet:a', 'quiet:b', 'harvest:beansprout', 'sky:clear', 'quiet:a', 'quiet:b', 'harvest:beansprout'],
+    '쉬지 않는 것 표 차례 → 다 쉬면 가장 오래전에 선 줄 ' + seq.join(','));
+  /* 같은 열쇠가 7일 안에 두 번 서는 날 = 그날 후보가 모두 쉰 날뿐(plan §7 ㉲) */
+  for (const e of S.diary) {
+    const again = S.diary.find(x => x !== e && x.k === e.k && x.d < e.d && x.d >= e.d - 7);
+    if (!again) continue;
+    const recentKs = new Set(S.diary.filter(x => x.d < e.d && x.d >= e.d - 7).map(x => x.k));
+    assert.ok(['harvest:beansprout', 'sky:clear', 'quiet:a', 'quiet:b'].every(k => recentKs.has(k)), `Day ${e.d} ${e.k} — 쉬지 않은 후보가 있었다`);
+  }
+  /* 조용한 날 줄은 R 밖 후보가 0 일 때만(plan §7 ㉯) — 화분 판매(7 · R 밖)가 이긴다 */
+  S.day = 49; pot.harvestCount += 1; D.diaryNote(S, 'harvest:beansprout', { c: '콩나물' }); S.shop.earnedBy.pot = 50000; S.diaryWork.once['first:sale'] = -1;
+  assert.equal(D.diaryCloseDay(S, sky).k, 'sale:pot', 'R 밖 후보가 이김');
+  /* 4 무리 날 — 고른 줄이 R 이면 뺀다(첫 뿌리 + 거둠) · R 밖(사건)이면 둘 다 */
+  const S2 = St({ tutorial: { bjEvents: bj() }, bean: [{ id: 's1', harvestCount: 5 }] }); openDay(S2);
+  S2.diaryWork.once['first:harvest'] = -1;
+  S2.firstPlay.beansprout.pots[0].harvestCount = 6; D.diaryNote(S2, 'harvest:beansprout', { c: '콩나물' });
+  S2.cuttings = [{ id: 'c1', status: 'rooted', rootedOnDay: 40 }];
+  D.diaryCloseDay(S2, {});
+  assert.deepEqual(S2.diary.map(e => [e.d, e.k]), [[40, 'first:root']], '4 무리 날 R(거둠 · 조용한 날)은 빠짐');
+  S2.day = 41; S2.tutorial.bjEvents.seen.cat3 = 41; S2.shop.earnedBy.cutting = 9000;
+  D.diaryCloseDay(S2, {});
+  assert.deepEqual(S2.diary.filter(e => e.d === 41).map(e => e.k), ['ev:cat3', 'first:sale'], '사건(2) + 첫 판매(4) — 둘 다 · 표 차례');
+  assert.deepEqual(D.diaryPagesOf(S2.diary).map(p => p.rows.map(e => e.d)), [[40, 41, 41]], '한 쪽 · 날 차례');
+  /* 첫 판매 날은 4 무리가 이긴다(글 표 sale:* 줄) — sale:* 를 또 적지 않음 */
+  const S7 = St(); openDay(S7); S7.shop.earnedBy.cutting = 9000;
+  D.diaryCloseDay(S7, {}); assert.deepEqual(S7.diary.map(e => e.k), ['first:sale'], '첫 판매 날 sale:cutting 0');
+  S7.day = 41; S7.shop.earnedBy.cutting = 18000; D.diaryCloseDay(S7, {}); assert.deepEqual(S7.diary.map(e => e.k), ['first:sale', 'sale:cutting'], '두 번째 판매');
+  /* 쉬는 셈은 S.diary 에서만(새 칸 0) — 다시 켜기 뒤 같은 고름(plan §7 ㉴) */
+  const S3 = fresh(); S3.day = 0; D.diaryEnsure(S3);
+  for (let d = 0; d < 3; d++) { S3.day = d; D.diaryCloseDay(S3, {}); }
+  S3.day = 3; const S4 = SV.deserialize(SV.serialize(S3), { firstPlayRules: H.RULES });
+  assert.equal((D.diaryCloseDay(S3, {}) || {}).k, (D.diaryCloseDay(S4, {}) || {}).k, '왕복 뒤 같은 줄');
+});
+
+/* ㉬ F2-b 새 열쇠 넷 */
+await check('㉬ F2-b 새 열쇠 넷 — first:crop · count:harvest · room:harvest · best:harvest · 일기 칸 왕복', () => {
+  const t = (k, a) => D.diaryTextOf({ d: 1, k, a });
+  assert.equal(t('first:crop', { c: '무순' }), '처음으로 무순을 거뒀다.');
+  assert.equal(t('count:harvest', { c: '콩나물', n: 1000 }), '콩나물을 1000번째 거뒀다.');
+  assert.equal(t('room:harvest', { m: '내 집', c: '콩나물' }), '내 집에서 처음 콩나물을 거뒀다.');
+  assert.equal(t('best:harvest', { n: 12 }), '하루에 12번 거뒀다. 가장 많이 거둔 날이다.');
+  assert.deepEqual([D.diaryGroupOf('first:crop'), D.diaryGroupOf('count:harvest'), D.diaryGroupOf('room:harvest'), D.diaryGroupOf('best:harvest')], [4, 4, 6, 6], '무리');
+  assert.ok(!D.diaryIsRepeat('room:harvest') && !D.diaryIsRepeat('best:harvest') && D.diaryIsRepeat('harvest:musun'), 'R 가름');
+  assert.deepEqual([D.diaryHarvestMarkIn(49, 50), D.diaryHarvestMarkIn(50, 51), D.diaryHarvestMarkIn(480, 520), D.diaryHarvestMarkIn(999, 1001), D.diaryHarvestMarkIn(1400, 1500), D.diaryHarvestMarkIn(29, 30)], [50, 0, 500, 1000, 1500, 0], '고비');
+  const fam = ['first:crop', 'count:harvest', 'room:harvest', 'best:harvest'].map(k => D.DIARY_KO[k]).filter(x => /고아|엄마|집에 전화/.test(x));
+  assert.deepEqual(fam, [], '고아 캐논');
+  /* first:crop — 무순 처음 · 한 번 · 같은 날 거둠 줄은 빠짐 */
+  const bp = { id: 's1', harvestCount: 3 }, mp = { id: 'm1', harvestCount: 0 };
+  const S = St({ bean: [bp], crops: [{ kind: 'musun', pots: [mp] }] }); openDay(S); S.diaryWork.once['first:harvest'] = -1;
+  mp.harvestCount = 1; D.diaryNote(S, 'harvest:musun', { c: '무순' });
+  D.diaryCloseDay(S, {});
+  assert.deepEqual(S.diary.map(e => [e.k, D.diaryTextOf(e)]), [['first:crop', '처음으로 무순을 거뒀다.']], 'first:crop');
+  S.day = 41; mp.harvestCount = 2; D.diaryNote(S, 'harvest:musun', { c: '무순' });
+  assert.equal(D.diaryCloseDay(S, {}).k, 'harvest:musun', '두 번째 무순');
+  /* count:harvest — 49 → 50 · 4 무리라 다 적힘 */
+  S.day = 42; bp.harvestCount = 49; S.diaryWork.wip.snap = D.diarySnapOf(S); bp.harvestCount = 50; mp.harvestCount = 100; S.diaryWork.wip.snap.hk.musun = 99;
+  D.diaryCloseDay(S, {});
+  assert.deepEqual(S.diary.filter(e => e.d === 42).map(e => D.diaryTextOf(e)), ['콩나물을 50번째 거뒀다.', '무순을 100번째 거뒀다.'], 'count:harvest 둘');
+  /* 옛 세이브 — 무순을 거둔 적 있으면 first:crop 지나감 */
+  const So = St({ crops: [{ kind: 'musun', pots: [{ id: 'm1', harvestCount: 4 }] }] }); D.diaryEnsure(So);
+  assert.equal(So.diaryWork.once['first:crop'], -1, '옛 세이브 first:crop 지나감');
+  /* room:harvest — 반지하 0 · 이사 뒤 첫 거둠 · 다음 0 · 내 집 처음 · 이사 날(1 무리)엔 짐 */
+  const p2 = { id: 's1', harvestCount: 10 };
+  const R = St({ bean: [p2] }); openDay(R); R.diaryWork.once['first:harvest'] = -1;
+  p2.harvestCount = 11; D.diaryCloseDay(R, {});
+  assert.ok(!R.diary.some(e => e.k === 'room:harvest'), '반지하 room:harvest 0');
+  R.day = 41; R.tutorial.movedOut = true; R.story.movedInOnDay = 41; p2.harvestCount = 12; D.diaryCloseDay(R, {});
+  assert.deepEqual(R.diary.filter(e => e.d === 41).map(e => e.k), ['move:oneroom'], '이사 날 1 무리');
+  assert.deepEqual(R.diaryWork.rooms.oneroom, ['beansprout'], '이사 날 거둠도 «원룸 처음» 지나감');
+  R.day = 42; p2.harvestCount = 13; assert.notEqual(D.diaryCloseDay(R, {}).k, 'room:harvest', '원룸 두 번째');
+  R.day = 43; R.tutorial.homeOwned = true; p2.harvestCount = 14; D.diaryCloseDay(R, {});
+  assert.deepEqual(R.diary.filter(e => e.d === 43).map(e => D.diaryTextOf(e)), ['내 집에서 처음 콩나물을 거뒀다.'], '내 집 처음');
+  /* 옛 세이브(원룸에서 연 판) — 그 방 작물 미리 채움 · 그날 room:harvest 0 */
+  const p3 = { id: 's1', harvestCount: 50 };
+  const Ro = St({ tutorial: { movedOut: true }, bean: [p3] }); D.diaryEnsure(Ro);
+  assert.deepEqual(Ro.diaryWork.rooms, { oneroom: ['beansprout', 'musun'] }, '미리 채움');
+  p3.harvestCount = 51; assert.ok(!cand(Ro, {}).includes('room:harvest'), '옛 세이브 room:harvest 0');
+  /* best:harvest — Day 0 부터 센 일기만 · n ≥ 3 · 최고보다 많을 때만 */
+  const pots = [0, 1, 2, 3].map(i => ({ id: `s${i}`, harvestCount: 5 }));
+  const B = St({ bean: pots }); openDay(B); B.diaryWork.once['first:harvest'] = -1;
+  assert.equal(B.diaryWork.full, 0, 'Day 40 에 처음 선 칸은 full 0');
+  pots.forEach(q => { q.harvestCount += 1; }); assert.ok(!cand(B, {}).includes('best:harvest'), '옛 세이브(full 0) best 0');
+  D.diaryCloseDay(B, {}); assert.equal(B.diaryWork.best, 4, '최고는 새로 셈');
+  B.diaryWork.full = 1; B.diaryWork.best = 2;
+  B.day = 41; pots.slice(0, 3).forEach(q => { q.harvestCount += 1; });
+  D.diaryCloseDay(B, {}); assert.deepEqual(B.diary.filter(e => e.d === 41).map(e => D.diaryTextOf(e)), ['하루에 3번 거뒀다. 가장 많이 거둔 날이다.'], 'n 3 > 최고 2');
+  B.day = 42; pots.slice(0, 3).forEach(q => { q.harvestCount += 1; });
+  assert.ok(!cand(B, {}).includes('best:harvest'), '최고와 같으면 0');
+  B.diaryWork.wip.part = 1; pots.forEach(q => { q.harvestCount += 1; });
+  assert.ok(!cand(B, {}).includes('best:harvest'), '하루 중간에 연 날 0');
+  const N0 = fresh(); N0.day = 0; D.diaryEnsure(N0); assert.equal(N0.diaryWork.full, 1, 'Day 0 새 판 full 1');
+  /* 일기 칸 왕복 — rooms · best · full */
+  const S5 = fresh(); S5.day = 0; D.diaryEnsure(S5); S5.diaryWork.rooms = { oneroom: ['musun'] }; S5.diaryWork.best = 7;
+  const S6 = SV.deserialize(SV.serialize(S5), { firstPlayRules: H.RULES });
+  assert.deepEqual([S6.diaryWork.rooms, S6.diaryWork.best, S6.diaryWork.full], [{ oneroom: ['musun'] }, 7, 1], '왕복');
+  const pk = D.packDiaryWork({ wip: { d: 3, part: 0, snap: null, notes: [] }, once: {}, ph: {} });
+  assert.ok(!('rooms' in pk) && pk.best === 0 && pk.full === 0, 'F2 칸(rooms 없음) — 안 지어냄 ' + JSON.stringify(pk));
 });
 
 let fail = 0;

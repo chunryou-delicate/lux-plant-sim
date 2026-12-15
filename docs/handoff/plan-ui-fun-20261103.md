@@ -446,10 +446,12 @@
 | 3 | `leaf:shown` | 무늬가 저절로 드러난 날(다음 날 아침 §flushUnfurl · 펼치기 끔 · 프롤로그 — 끔 · 프롤로그는 §assignPotLeafGrades 곧장 배너 길) · 무늬 등급만 | {그루} {n}번째 잎의 무늬가 드러났다. {등급}이다. |
 | 3 | (덧) `leaf:*` 의 첫 꼴 | S.album 에 처음 든 꼴(§unfurlAlbumNote 가 참 · 꼴 카드 id 로 셈) | 위 줄 뒤에 «처음 보는 무늬다.»를 붙인다 |
 | 4 | `first:harvest` | 콩나물을 처음 거둔 날(turn.cropNow.harvestTotal 이 처음 1 이상 — ts.learned.harvest 는 작물을 안 가린다) | 처음으로 콩나물을 거뒀다. |
+| 4 | `first:crop` | 콩나물 아닌 작물(무순)을 처음 거둔 날 — `diaryHarvestCounts` 의 그 작물 수가 0 → 1 이상. 콩나물은 `first:harvest` 가 맡는다. «처음»은 한 번(once) · (F2-b 12-15 · plan-f2b-diary-repeat §2 ㉡ — core 가 옮김) | 처음으로 {작물}{을/를} 거뒀다. |
 | 4 | `first:spear` | ts.learned.spear 가 선 날(tutorial.js 884 · ev.spearFurled) | 몬스테라에 처음 새순이 올라왔다. |
 | 4 | `first:root` | 삽수가 처음 뿌리를 낸 날(사건 cutting_rooted · propagation.js 2063) | 삽수가 처음 뿌리를 내렸다. |
 | 4 | `first:sale` | 식물이 처음 팔린 날 — 중고 거래 plant_sold · cutting_sold(shop.js §dealListing) · 새 종 [💰 팔기](game.html §sellSpeciesNow · 사건 id 없음) 셋 다 센다 | 처음으로 식물이 팔렸다. |
 | 4 | `count:harvest30` | 거둔 수(turn.cropNow.harvestTotal · loop.js 904 · 콩나물 시루 거둔 횟수 합)가 30 이 된 날 | 콩나물을 서른 번 거뒀다. |
+| 4 | `count:harvest` | 작물마다 거둔 횟수가 고비를 넘은 날 — 그날 앞머리 수 < n ≤ 지금 수. n = 50 · 100 · 200 · 300 · 500, 그 뒤 500마다. 콩나물 30 은 `count:harvest30` 그대로 · (F2-b 12-15 — core 가 옮김) | {작물}{을/를} {n}번째 거뒀다. |
 | 4 | `first:delivery` · `first:care_return` · `first:breed_name` | 첫 order_done(job_shop.js 593) · 첫 care_return(job_care.js 277) · 첫 breed_register(job_breed.js 274) | 처음으로 주문을 납품했다. · 처음으로 맡은 화분을 돌려줬다. · 처음으로 품종 이름을 지었다. |
 | 5 | `bday:pot` · `bday:cut` | F3 생일(이름 붙인 그루만) | 오늘은 {이름} 생일이다. 온 지 {n}년. · 오늘은 {이름} 생일이다. 자른 지 {n}년. |
 | 5 | `day100:pot` · `day100:cut` | 온 날 · 자른 날 뒤 100일(이름 붙인 그루만) | 오늘은 {이름} 백일이다. |
@@ -457,6 +459,8 @@
 | 6 | `phase:spear_opening` | 몬스테라 그루의 turn.plants[].growthPhase.phaseId(plant_grow §phaseAt · 가장 새 잎)가 spear_opening 이 된 날 | {그루} 새순이 펴지기 시작했다. |
 | 6 | `phase:leaf_mature` | leaf_mature 가 된 날 | {그루} 잎 하나가 다 자랐다. |
 | 6 | `phase:axis_rising` | axis_rising 이 된 날 | {그루}에 새 줄기가 올라오기 시작했다. |
+| 6 | `room:harvest` | 이사 온 방(원룸 · 내 집)에서 그 작물을 처음 거둔 날. 방 = `ts.homeOwned` 면 내 집 · `ts.movedOut` 면 원룸 · (F2-b 12-15 — core 가 옮김) | {방}에서 처음 {작물}{을/를} 거뒀다. |
+| 6 | `best:harvest` | 그날 거둔 수(작물 합 · 앞머리와 지금의 `hk` 차)가 3 이상이고, 이 일기가 센 하루 최고보다 많은 날 · (F2-b 12-15 — core 가 옮김) | 하루에 {n}번 거뒀다. 가장 많이 거둔 날이다. |
 | 7 | `sale:cutting` · `sale:pot` | cutting_sold · plant_sold 가 선 날(첫 판매 날은 4가 이긴다) | 삽수가 팔렸다. · 몬스테라 화분이 팔렸다. |
 | 7 | `sell_crop` | 남는 채소를 판 날(crop_surplus_sold · pantry_crop_sold — state.js §sellCropSurplus · §sellPantryCrop) | 남는 채소를 팔았다. |
 | 8 | `harvest:{작물}` | 거둔 날(작물이 여럿이면 처음 거둔 것) | {작물}{을/를} 거뒀다. |
