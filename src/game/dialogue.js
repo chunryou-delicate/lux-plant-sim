@@ -37,7 +37,7 @@ import { catalogList, stockOf, incomingOf } from './shop.js';   /* ★ 2026-10-3
 import { TUTORIAL_RULES } from './tutorial.js';
 /* ★ 콩나물이 자라는 날의 정본은 `CROP_KINDS[0].harvestDays` 다 — 대사가 거기서 읽는다(아래 §BEAN_DAYS).
    ⚠ `first_play.js` 는 `dialogue.js` 를 안 불러온다 — 고리가 안 생긴다(2026-08-23 확인). */
-import { CROP_KINDS, cropPotList } from './first_play.js';
+import { CROP_KINDS, cropPotList, cropSites } from './first_play.js';   /* ★ 2026-12-16 [plan] cropSites — 거둔 횟수(chatterContext.cropHarvestTotal) */
 import { ACT_COST } from './stamina.js';   /* ★ 2026-10-31 [plan] D96 — 사건 카드 «올려다 드린다 (체력 N)»의 N(§EVENT_CARDS · 지어내지 않는다) */
 /* 독촉 «기다림» 판정 — [core] 파일(D2 · 2026-10-07). 한 방향: dialogue → nudge_wait */
 import { nudgeWaiting, nudgeDaysOf, varieSourceCount } from './nudge_wait.js';
@@ -4107,12 +4107,15 @@ export const CHATTER = [
      조용한 날 세기와 어긋나 셋 다 못 나오는 날이 있었다). 둘 중 안 나온 쪽이 먼저 나온다. */
   /* ★ 2026-08-11 — `!firstPlayDone` 을 걸었다. 이 둘은 **처음 보는 사람의 말**인데
      조건이 `!cropHarvested` 뿐이라 다시 심을 때마다 되살아났다(§chatCropAgain 주석의 실측). */
-  { id: 'chatCrop1', when: c => !c.firstPlayDone && !c.cropHarvested && c.cropAgeDays >= 1 },
-  /* ★ 2026-12-16 [plan] 친구판 chatDiary 는 chatCrop1 · chatCrop2 «사이» — 안 나온 말끼리는 표 앞엣것이 이긴다(§pickChatter).
-       표 뒤에 두었더니 Day 2~10 잡담 자리 둘(크롬 손가락 걸음 Day 4 · 9)을 chatCrop1 · 2 가 다 가져가 한 번도 안 섰다(6588826f · 390 · 360).
-       chatCrop1 은 첫 시루 때(Day 4) 그대로 · chatDiary 가 둘째 자리(Day 9) · chatCrop2 는 그 뒤 빈 자리 */
+  /* ★ 2026-12-16 [plan] 총괄 04:15 — 둘 다 «첫 수확 전»(거둔 횟수 0)에만 선다. `!cropHarvested` 는 «이 시루를 거둔 날부터 다시 심기 전까지»라
+       첫 수확 뒤 둘째 시루가 크는 Day 9 에 chatCrop2 «뭔가 하얀 게 올라왔어.»가 섰다(처음 보는 놀람이 한 번 거둔 뒤). 정본 수 cropHarvestTotal 로 건다.
+       chatCrop2 가 앞 · 나이 ≥ 3(다음 날이 첫 수확인 Day 4 — «내일이면 먹는 건가.»가 기대가 된다) · chatCrop1 은 나이 1~2(심은 지 하루 이틀의 말).
+       ⇒ 손가락 길 잡담 자리 Day 4 chatCrop2 → Day 9 chatDiary(첫 수확 뒤라 둘은 안 섬) → 그 뒤 chatNick */
+  { id: 'chatCrop2', when: c => !c.firstPlayDone && c.cropHarvestTotal === 0 && c.cropAgeDays >= 3 },
+  { id: 'chatCrop1', when: c => !c.firstPlayDone && c.cropHarvestTotal === 0 && c.cropAgeDays >= 1 && c.cropAgeDays <= 2 },
+  /* ★ 2026-12-16 [plan] 친구판 chatDiary 는 chatCrop 둘 «뒤» · 표 끝이 아니라 여기 — 안 나온 말끼리는 표 앞엣것이 이긴다(§pickChatter).
+       표 끝에 두었더니 Day 2~10 잡담 자리 둘(크롬 손가락 걸음 Day 4 · 9)을 chatCrop1 · 2 가 다 가져가 한 번도 안 섰다(6588826f · 390 · 360) */
   { id: 'chatDiary', gap: 999, when: c => !c.movedOut && !c.seasonLight && Number.isFinite(c.day) && c.day >= 2 && c.day <= 10 && !c.diaryOpened },
-  { id: 'chatCrop2', when: c => !c.firstPlayDone && !c.cropHarvested && c.cropAgeDays >= 2 },
   /* ★ 2026-12-16 [plan] 친구판 잡담 둘(plan-friend-b §4) — 반지하(이사 전 · 빛이 철을 안 탐)에서 한 판에 한 번(gap 999 · lastDay 는 세이브 talk.lastDay).
        chatDiary: 일기 첫 줄은 하루가 넘어가야 선다(Day ≥ 2) · 일기를 연 판([core] S.diaryOpenedDay · 없으면 Day ≤ 10 으로 갈음)은 안 선다.
        chatNick: 몬스테라가 온 다음 날부터 · 이름 붙은 그루 0 일 때(nick.js nickOf 와 같은 자). 둘 다 수 0 */
@@ -4581,6 +4584,8 @@ export function chatterContext(turn = {}, S = null) {
     firstPlayDone: !!(fp && fp.completed),
     cropAgeDays: fp && fp.beansprout ? fp.beansprout.ageDays : null,
     cropHarvested: !!(fp && fp.beansprout && fp.beansprout.harvested),
+    /* ★ 2026-12-16 [plan] 거둔 횟수 — 모든 작물 자리의 화분마다 harvestCount 합(game.html §questState cropHarvestTotal · first_harvest 끝과 같은 수). fp 없으면 null */
+    cropHarvestTotal: fp ? cropSites(fp).reduce((a, site) => a + ((site && site.pots) || []).reduce((b, p) => b + ((p && p.harvestCount) || 0), 0), 0) : null,
     grew: turn.grew ?? null,
     blocked: turn.growthBlocked || null,
     /* ★★ 2026-08-15 밤(story4) — **숫자를 대사에 박지 않으려고 낸 창구.**
