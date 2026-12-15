@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>볕 진행 보고</title>
+<meta name="description" content="총괄 → 박사님 · 2026-12-15 진행 보고 — core 일곱 덩이 올림(거짓 글 · 손가락 쉼 · 일기 되풀이 거름 · 삽수 일기) · 비판 9판 · 박사님이 정하실 것">
+<style>
+:root{
+  --bg:#f6f1e7; --panel:#fffaf0; --ink:#2a2118; --muted:#6f6253; --line:#e3d7c3;
+  --accent:#c9782a; --ok:#2f7d4a; --ok-bg:#e2f2e6; --warn:#9a6a00; --warn-bg:#fbefcf;
+  --bad:#b23a2c; --bad-bg:#f8e0dc; --q:#2f5f9a; --q-bg:#e0eaf7;
+  --shadow:0 1px 2px rgba(60,40,10,.08),0 4px 14px rgba(60,40,10,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#16120e; --panel:#211b15; --ink:#efe6d8; --muted:#b0a28f; --line:#3a3026;
+    --accent:#e09243; --ok:#7fd39a; --ok-bg:#1d3324; --warn:#f0c35a; --warn-bg:#3a2f12;
+    --bad:#ff8a7a; --bad-bg:#3c1d18; --q:#8db8f0; --q-bg:#1b2a3e; --shadow:0 1px 2px rgba(0,0,0,.4);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#16120e; --panel:#211b15; --ink:#efe6d8; --muted:#b0a28f; --line:#3a3026;
+  --accent:#e09243; --ok:#7fd39a; --ok-bg:#1d3324; --warn:#f0c35a; --warn-bg:#3a2f12;
+  --bad:#ff8a7a; --bad-bg:#3c1d18; --q:#8db8f0; --q-bg:#1b2a3e; --shadow:0 1px 2px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:860px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:1.55rem;margin:.2em 0 .1em}
+h2{font-size:1.18rem;margin:2em 0 .6em;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+.sub{color:var(--muted);font-size:.92rem}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow);margin:12px 0}
+.tag{display:inline-block;font-size:.78rem;font-weight:700;padding:1px 8px;border-radius:999px;margin-right:6px;vertical-align:1px}
+.ok{background:var(--ok-bg);color:var(--ok)} .warn{background:var(--warn-bg);color:var(--warn)}
+.bad{background:var(--bad-bg);color:var(--bad)} .q{background:var(--q-bg);color:var(--q)}
+ul,ol{padding-left:1.2em;margin:.4em 0} li{margin:.25em 0}
+code{font-size:.86em;background:var(--line);padding:0 4px;border-radius:4px}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:12px 0}
+figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+figure img{display:block;width:100%;height:auto;cursor:zoom-in}
+figcaption{padding:8px 10px;font-size:.88rem;color:var(--muted)}
+figcaption b{color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600}
+.tw{overflow-x:auto}
+a{color:var(--accent)}
+#zoom{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;padding:12px;z-index:9}
+#zoom img{max-width:100%;max-height:100%}
+</style>
+</head>
+<body>
+<main>
+<h1>볕 진행 보고</h1>
+<div class="sub">총괄 → 박사님 · 2026-12-15 18:5x 적음 · 박사님 08:30 «저녁 7시까지 뭐라도 진행해» 하루치 · 값(밸런스)은 안 바꿈(D95) · 지난 보고 <a href="master-progress-20261104.html">master-progress-20261104.html</a></div>
+
+<h2>한눈에</h2>
+<div class="card"><ul>
+<li><span class="tag ok">올림</span>core 가 여덟 덩이를 올렸다. 자취 일기(F2), 손가락 튐 · 거래 창, 이사 뒤 낡은 글, 거짓 글 일곱, 읽는 창 손가락 쉼, 일기 되풀이 거름(F2-b), 삽수 일기 줄(F2-c)이다. 덩이마다 «고치기 전 빨강 → 고친 뒤 초록»을 봤다. 크롬 회귀 44자도 다 초록이고, 손가락이 화면 밖으로 나간 곳은 0 이다. 올린 코드와 데이터 103 파일은 시험한 판과 바이트가 같다. plan 이 일곱 덩이를 명세와 대조했고 어긋남은 0 이다.</li>
+<li><span class="tag ok">일기 되풀이</span>같은 글이 일기의 61~77% 를 차지하던 것이 16.6% 로 줄었다(growth 58판 · 목표 ≤25%). 원룸 하늘 줄은 0 에서 30% 로 늘었고, 거짓 줄은 0 이다. 다만 반지하는 «별일 없는 하루였다.»가 아직 20.7% 다.</li>
+<li><span class="tag warn">비판 9판</span>판정은 경고 있는 통과다(BLOCKER 0). 처음 하는 사람으로 반지하 Day 0~47, 좁은 폰으로 Day 0~11 을 걸었다. 큰 문제 둘 가운데 «울타리가 안 풀린다»는 진단해 보니 사실이 아니었다(아래). 남은 큰 것은 «일기 앞부분이 비어 보인다»이다.</li>
+<li><span class="tag q">정하실 것 6</span>원룸 · 투룸 «새 일 없는 날»(Q33)이 가장 크다. 나머지는 비판 9판에서 나온 물음과 growth 다시 재기다.</li>
+</ul></div>
+
+<h2>사진</h2>
+<div class="shots">
+<figure><img src="img/master-progress-20261215/p1_f2_diary.jpg" alt="자취 일기 창" loading="lazy"><figcaption><b>① 자취 일기(F2 · 12:46 판)</b> — [나] 📔 에서 하루 한 줄을 주마다 넘겨 본다. 이 판은 읽는 동안 손가락이 [알겠습니다]를 짚었다. 17:54 U2-g 로 읽는 창이 떠 있는 동안 손가락이 쉰다.</figcaption></figure>
+<figure><img src="img/master-progress-20261215/p2_c9_diary_quiet.jpg" alt="별일 없는 하루였다 두 줄" loading="lazy"><figcaption><b>② 비판 9 · Day 2</b> — 첫 시루를 놓은 날도, 월세가 나간 날도 «별일 없는 하루였다 / 조용히 지나간 하루였다»다. 되풀이 거름(F2-b) 전 판이다. 반지하의 «처음» 아홉에 줄을 주는 것(F2-d)을 plan 이 짓는다.</figcaption></figure>
+<figure><img src="img/master-progress-20261215/p3_c9_lamp.jpg" alt="식물등 확인 창 밝기 3.7에서 6.0" loading="lazy"><figcaption><b>③ 비판 9 · Day 46 좋았던 곳</b> — «여기에 벽부형 식물등을 달까요? · 밝기 3.7 → 6.0». Day 29 빛 분포의 «갈라짐 6부터»와 숫자가 이어져, 설명 없이도 등을 왜 다는지 알았다고 적었다.</figcaption></figure>
+<figure><img src="img/master-progress-20261215/p4_c9_toggle.jpg" alt="나 창이 닫혀 있는 화면" loading="lazy"><figcaption><b>④ «일곱 번 눌러도 안 열림»의 정체</b> — 셈은 맞았다. [나] 창은 화면 전체를 덮어 그 뒷막이 [나] 자리 위에 있다. 그래서 다시 누르면 닫힌다(열림 · 닫힘 번갈아). 이 사진은 짝수 번째 누름 뒤다. 내일 고친다.</figcaption></figure>
+<figure><img src="img/master-progress-20261215/p5_c9_n360_bag.jpg" alt="좁은 폰 가방 패널" loading="lazy"><figcaption><b>⑤ 좁은 폰(360) 가방</b> — 왼쪽 띠의 «할 일» 칸이 패널 탭 «가방» 윗부분을 13px 덮는다. 다른 화면은 글 잘림 · 단추 밖으로 나감이 없었다.</figcaption></figure>
+</div>
+
+<h2>올린 것 — 목록</h2>
+<div class="tw"><table>
+<tr><th>덩이</th><th>무엇</th><th>해시</th><th>잰 것</th></tr>
+<tr><td>F2</td><td>자취 일기 — 하루 한 줄 · [나] 📔</td><td>67354916</td><td>총괄 끝 걸음 다 통과 · plan 대조 0</td></tr>
+<tr><td>U2 나머지</td><td>손가락 튐은 위아래만(꼬리표가 화면 밖으로 안 나감) · 거래 확인 창 손가락 쉼</td><td>f19b72ad</td><td>빨강 1 → 0 · 화면 밖 1 → 0</td></tr>
+<tr><td>U12</td><td>이사 뒤 낡은 글 넷 — 월세 한 셈 · 내 집이면 «없습니다 (내 집)» · 중고 거래 카드 · «살던 방에서»</td><td>8dc60674</td><td>빨강 6 → 0</td></tr>
+<tr><td>L1-①</td><td>거짓 글 넷 — 중고 거래 칸 자리 · 파는 차례 · 판의 뜻 · «이삿짐 N개 남음» 셈(콩나물만 세던 것 → 전부)</td><td>ebbf8672</td><td>빨강 → 0</td></tr>
+<tr><td>U2-g</td><td>가계부 · 일기 · 할 일 창이 떠 있는 동안 손가락 쉼</td><td>935beb26</td><td>빨강 6 → 0</td></tr>
+<tr><td>F2-b</td><td>일기 되풀이 거름 — 같은 줄은 이레 쉼 · 처음 · 고비 줄은 그날 다 · 새 줄 넷</td><td>4d6f1423</td><td>빨강 4 → 0 · growth 58판 목표 넷 넘음</td></tr>
+<tr><td>L1-②</td><td>plan 글 셋 — «기록장은 [상점]에 있습니다» · 빈 화분 안내 · «너무 어두워도 멈춥니다»</td><td>5c5ecd98</td><td>빨강 24 → 0(390 · 360)</td></tr>
+<tr><td>F2-c</td><td>삽수 일기 줄 다섯 — 처음 분갈이 · 삽수 첫 새 잎 · 무늬 잎 · 또 뿌리 · 또 분갈이</td><td>5034c68f</td><td>빨강 2 → 0</td></tr>
+<tr><td>총괄</td><td>투룸 방향 메모를 엔진에 맞춤(«침실 남향 / 거실 동향» · 글만)</td><td>b8dcbffa</td><td>JSON 읽힘 · 읽는 코드 0</td></tr>
+</table></div>
+<p class="sub">모은 판 크롬 회귀는 다섯 덩이를 한 복사본에 얹어 한 번 돌렸다(44자 · force5 세 바퀴). 가운데 해시 935beb26 하나만 따로 시험한 판이 없다(모은 판이 덮음). 하네스 판 수와 값은 바뀌지 않았다.</p>
+
+<h2>바로잡은 것</h2>
+<div class="card"><ul>
+<li><span class="tag bad">총괄 잘못</span>15:32 보고의 «삽수 뿌리 · 첫 잎에 일기 · 대사가 하나도 없다»는 거짓이었다. 첫 뿌리에는 일기 줄과 튜토 대사가 있다. 빈 곳은 둘째 뿌리부터와 삽수 잎뿐이었고, F2-c 로 채웠다.</li>
+<li><span class="tag bad">총괄 잘못</span>17:50 보고의 «울타리가 천천히 누르면 영영 안 풀린다 · 셈이 0 으로 돈다»는 거짓이었다. core 가 누름마다 재 보니 셋째에 맞게 풀렸다. 비판이 본 것은 전면 창 뒷막 탓의 «열림 · 닫힘 번갈아»다(사진 ④). 진단 전 어림을 아뢰지 않도록 메모리에 적었다.</li>
+<li><span class="tag warn">메모리</span>18:13 plan 창의 grep 하나가 18.6GB 를 써서 growth 재기 묶음이 끊겼다. 총괄이 그 grep(읽기만 함)을 멈췄고, 빈 메모리는 21.7GB 로 돌아왔다. 통화 분석기는 건드리지 않았다.</li>
+</ul></div>
+
+<h2>총괄이 정한 것 (값 아님)</h2>
+<div class="card"><ul>
+<li>F2-b — 같은 일기 줄은 이레 쉼 · 처음 줄은 그날 다 적음. 까닭: 같은 글이 일기의 70% 였다.</li>
+<li>F2-c — 삽수 줄은 일기에만, 배너는 안 둠. 까닭: 판 처음 뿌리 날에는 이미 대사가 선다.</li>
+<li>울타리 — 내일 ① 창이 선 뒤 0.5초 안의 뒷막 누름은 버림 ② 막힌 첫 누름에 «여기 먼저 · 두 번 더 누르면 풀립니다» 한 줄. 까닭: 몰아 누르면 연 창이 바로 닫히고, 막혀도 말이 없었다.</li>
+<li>F5 볕 사진 · F4 창가 손님(반지하만) 명세 받음. 짓는 차례는 뒤.</li>
+</ul></div>
+
+<h2>다음 (내일)</h2>
+<div class="card"><ol>
+<li>core: 울타리 ① ② → U7(기한 · 할 일 글) → 거짓 글 둘(«봉지가 비었어»가 씨앗 있어도 나옴 · 씨앗 권장 수가 오는 시루를 안 셈) → 붙인 이름을 [식물] 목록에도</li>
+<li>plan: F2-d(반지하 «처음» 아홉 일기 줄) 명세 · 칩 · 손가락 · 바닥 단추를 한 출처로 · Day 44 대사 서른 줄 나눠 싣기</li>
+<li>growth: F2-b 남은 30판 · F2-c 88판(박사님 말씀 뒤)</li>
+</ol></div>
+
+<h2>박사님이 정하실 것</h2>
+<div class="card"><ol>
+<li value="33"><b>원룸 · 투룸 «새 일 없는 날»</b> — 새 일이 있는 날은 반지하 2.5일에 한 번, 원룸 10일, 투룸 25일에 한 번이다. 원룸 가장 긴 빈 날은 89일(봄 한 철)이고, 투룸은 진로를 마친 뒤 250~410일이 빈다.
+<br>추천: <b>원룸부터 사건 카드를 글만으로</b>(날씨 · 철에 맞춘 짧은 카드 · 값 0 · 반지하 카드는 원룸에 안 뜨는 규칙 그대로).
+<br>다른 길: 철 일 · 진로 끝맺음 뒤(몬이가 다른 진로 권함 / 다음 판) · 창가 손님(Q32) · 그대로 조용히.
+<br>덧(비판 9): 반지하 일기의 «아무 일 없는 날»도 같은 물음으로 묶는다 — 남길까, 접을까. 일기에 번 돈 · 이사비까지 남은 돈을 넣어도 될까.</li>
+<li value="32"><b>원룸 · 투룸 창가 손님(새만)</b> — 추천: <b>반지하 먼저</b> 짓고 원룸 · 투룸은 Q33 답을 본 뒤. 다른 길: 지금 셋 다.</li>
+<li value="34"><b>식물등이 오는 때</b> — Day 11 «더 밝아야 갈라집니다», Day 29 빛 분포 «등 0개»를 보고도 등은 Day 44(가을 첫날) 몬이 선물로 처음 온다. 그 사이 «어떻게 더 밝게?»의 답이 없다.
+<br>추천: <b>가을 선물은 그대로 두고, 빛 분포를 처음 본 날 몬이 한 줄로 «가을이 오면 방법이 있어» 같은 예고</b>(값 0). 다른 길: 등을 빛 분포 본 뒤로 당김(값이 바뀜) · 그대로.</li>
+<li value="35"><b>반지하 하루의 몸통 · 손 모자람</b> — Day 27~47 이 «거두기 → 다시 심기 → 물 → 손이 다 떨어졌습니다 → 팔기 → 다음 날»로 굳는다. 시루 16 · 재배판 5 에서 거의 날마다 빈 시루 2~3 이 노는데 할 일은 «늘려라»라고 한다.
+<br>추천: <b>지금은 그대로</b> 두고, 칩이 «늘려라» 대신 «거두는 날을 엇갈려 보세요»를 말하는 때를 plan 이 찾는다(글만). 다른 길: 중간 보상(작은 사건 · 새 작물)을 반지하에 더함(새 계통이라 따로 여쭘).</li>
+<li value="36"><b>growth 다시 재기</b> — 메모리 부족으로 끊긴 묶음(남은 30판 · F2-c 88판)을 다시 띄우는 것은 도구 안내대로 박사님 말씀 뒤에 한다. 추천: <b>내일 아침 이어서</b>(한 번에 하나 · 메모리 확인 뒤).</li>
+<li value="37"><b>투룸 방향</b> — 엔진은 침실 창 남향 · 거실 창 동향이다. 메모를 이쪽에 맞췄다. 거실 남향을 뜻하셨으면 말씀해 주시면 엔진 쪽을 바꾼다.</li>
+</ol>
+<p class="sub">«보기만 하는 단추([나] · 📔)를 울타리 밖으로 둘까»는 막힌 첫 누름 한 줄이 든 판을 다음 비판이 본 뒤 여쭙는다(박사님 원문 «터치를 막아버려»를 건드림). 그 전 물음(Q1~Q31 · 갈림 A~D · Temp 지우기 Q3)은 그대로 기다린다.</p>
+</div>
+
+<p class="sub">자세한 기록: 캠페인 <a href="master-campaign-20261007.md">master-campaign-20261007.md</a> · 비판 9 <a href="playtest-critic9-20261215.md">playtest-critic9-20261215.md</a> · 가름 <a href="plan-critic9-triage-20261215.md">plan-critic9-triage-20261215.md</a> · Q33 <a href="ask-doctor-q33-empty-days-20261215.md">ask-doctor-q33-empty-days-20261215.md</a></p>
+</main>
+<div id="zoom" role="dialog" aria-label="크게 보기"><img alt=""></div>
+<script>
+const z=document.getElementById('zoom'), zi=z.querySelector('img');
+document.querySelectorAll('figure img').forEach(i=>i.addEventListener('click',()=>{zi.src=i.src;zi.alt=i.alt;z.style.display='flex';}));
+z.addEventListener('click',()=>{z.style.display='none';zi.src='';});
+</script>
+</body>
+</html>
