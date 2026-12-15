@@ -864,6 +864,8 @@ export async function createRoomView(canvas, opts = {}) {
      안 그러면 며칠 지나 형태가 바뀔 때 방향이 저절로 되돌아간다. */
   let plantYaw = new Map();    // slotId → radian
   let chars = new Map();       // 'jachwi' | 'moni' → { id, root, update(dt), dispose() }
+  let moniIntroSide = false;   // ★ 12-16 P1 — 새 판 인트로 자리(opt.at)로 선 사람 곁: 몬이를 등 뒤 말고 옆에(§homeXZ) · 사람이 처음 걸으면 풀린다
+  let moniHideWant = false;    // ★ 12-16 P1(총괄 04:27) — 새 판 인트로 «— 뿅!» 줄 전: 몬이를 안 보이게(§setMoniShown) · 아직 몬이가 없으면 새로 세울 때 따른다
   let preview = null;          // { fromId, toId, group } — 옮기기 미리보기(반투명 복제)
   let selChar = null;          // 지금 고른 캐릭터 id. null 이면 아무도 안 골랐다
   let walkGhost = null;        // { mesh, ring, ok } — 걸어갈 자리 미리보기
@@ -8163,7 +8165,7 @@ export async function createRoomView(canvas, opts = {}) {
     return p;
   }
 
-  async function makePerson(gameId) {
+  async function makePerson(gameId, opt = {}) {
     /* ★ 2026-10-10 남녀 «추후 분기»의 길(plan-branch-job-gender §3-4) — 자취생 옛 몸(lq)도 성별로 고른다(v2_hero §heroGender 한 곳).
          남 옛 몸 char_namja_jachwi(idle · 걷기 클립)는 있다. v2 몸(hero2_m)이 없으면 v2_hero 가 'f' + 경고로 떨어진다 */
     const id = gameId === 'jachwi'
@@ -8186,7 +8188,11 @@ export async function createRoomView(canvas, opts = {}) {
 
     const root = new THREE.Group();
     root.add(model);
-    const spot = standSpot();
+    /* ★ 12-16 총괄 P1 — 새 판 인트로만 밖에서 준 첫 자리(opt.at)에 처음부터 세운다(걸어가지 않는다) · 못 서는 칸(가구 · 벽)이면 예전대로 standSpot */
+    const at = (opt && opt.at && Number.isFinite(+opt.at.x) && Number.isFinite(+opt.at.z) && !blockedAt(+opt.at.x, +opt.at.z, BODY_R)) ? { x: +opt.at.x, z: +opt.at.z } : null;
+    if (opt && opt.at && !at) console.warn('[방뷰] 인트로 첫 자리에 못 섭니다 — 예전 자리로:', JSON.stringify(opt.at));
+    const spot = at || standSpot();
+    moniIntroSide = !!at;   /* ★ 12-16 P1 — 인트로 자리면 몬이를 옆에(§homeXZ) · 방을 다시 지어 standSpot 으로 서면 풀린다 */
     root.position.set(spot.x, 0, spot.z);
     /* 처음 서는 방향도 도착했을 때와 같은 규칙을 쓴다 — 카메라(플레이어) 쪽.
        ★ 예전에는 '창 쪽을 보되 방 안으로 조금 튼' 각에 π 를 더했는데, +Z 가 앞이라
@@ -8709,6 +8715,23 @@ export async function createRoomView(canvas, opts = {}) {
     blob.position.y = -MON.floatHeight + 0.006;
     root.add(blob);
     root.userData.charKind = 'mascot';
+    /* ★ 12-16 P1(총괄 04:27) — 첫 장면은 혼자 우는 주인공 앞에 몬이가 «나타나는» 것이다(intro «— 뿅!» pop 줄).
+         game.html §introMoniSync 가 그 줄 앞에서는 숨기고(introHide) 그 줄에서 보인다(introShow · 0 → 1 로 0.25초 톡 · 움직임 줄이기면 바로).
+         ⚠ 숨김은 이 손으로 숨긴 것만 되돌린다 — 다른 까닭으로 숨긴 것(root.visible)은 안 건드린다.
+         ⚠ 안전판: 숨긴 채 사람이 걷기 시작하면(인트로가 이미 끝난 것) update 가 바로 보인다 — 몬이 없는 방이 남지 않게 */
+    const POP_S = 0.25;
+    let introHidden = false, popT = -1;
+    const introHide = () => { if (introHidden) return; introHidden = true; root.visible = false; popT = -1; root.scale.setScalar(1); needsRender = true; };
+    const introShow = (pop) => {
+      if (!introHidden) return false;
+      introHidden = false; root.visible = true;
+      let still = false;
+      try { still = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch { still = false; }
+      if (pop && !still) { popT = 0; root.scale.setScalar(0.001); } else { popT = -1; root.scale.setScalar(1); }
+      needsRender = true;
+      return true;
+    };
+    if (moniHideWant) introHide();
     houseGroup.add(root);
 
     /* 어디에 뜨나 — 사람이 있으면 그 뒤를 졸졸, 없으면 화분 옆.
@@ -8717,6 +8740,13 @@ export async function createRoomView(canvas, opts = {}) {
       const person = chars.get('jachwi');
       if (person) {
         const r = person.root;
+        /* ★ 12-16 P1 — 새 판 인트로: 사람은 카메라를 보고 서므로 등 뒤(아래 줄)는 높은 카메라에서 머리 바로 뒤라 몬이가 숨는다(첫 대사 사진 79~91% 가림).
+             사람이 처음 걷기 전까지는 사람의 왼손 쪽(카메라를 볼 때 화면 오른쪽 · 초상 반대편) 곁에 뜬다 — 걷기 시작하면 영영 예전 자리 */
+        if (moniIntroSide) {
+          if (person.walking) moniIntroSide = false;
+          else return { x: r.position.x + Math.cos(r.rotation.y) * MON.followDistance,
+                        z: r.position.z - Math.sin(r.rotation.y) * MON.followDistance };
+        }
         return { x: r.position.x - Math.sin(r.rotation.y) * MON.followDistance,
                  z: r.position.z - Math.cos(r.rotation.y) * MON.followDistance };
       }
@@ -8773,6 +8803,7 @@ export async function createRoomView(canvas, opts = {}) {
 
     return {
       kind: 'mascot', assetId: 'mascot_sprout', root, walkable: false,
+      introHide, introShow, get introHidden() { return introHidden; },   /* ★ 12-16 P1 — §setMoniShown 만 부른다 */
       get pickTarget() { return pick; },
       get selected() { return ring.visible; },
       setSelected(v) { ring.visible = !!v; needsRender = true; },
@@ -8782,6 +8813,16 @@ export async function createRoomView(canvas, opts = {}) {
       stop() { },
       update(dt) {
         t += dt;
+        /* ★ 12-16 P1 — 안전판(위 introHide): 숨긴 채 사람이 걸으면 인트로는 끝난 것이다 → 바로 보인다 */
+        if (introHidden) { const pp = chars.get('jachwi'); if (pp && pp.walking) { moniHideWant = false; introShow(false); } }
+        if (popT >= 0) {   /* «— 뿅!» — 0 → 1 로 톡(살짝 넘었다 돌아오는 easeOutBack) */
+          popT += dt;
+          const k = Math.min(1, popT / POP_S);
+          const sc = 1 + 2.2 * Math.pow(k - 1, 3) + 1.2 * Math.pow(k - 1, 2);
+          root.scale.setScalar(Math.max(0.001, sc));
+          if (k >= 1) { popT = -1; root.scale.setScalar(1); }
+          needsRender = true;
+        }
         const g2 = homeXZ();
         /* 수평 추적은 프레임레이트 무관하게(char-to-house.md) */
         pos.lerp(new THREE.Vector3(g2.x, MON.floatHeight, g2.z), 1 - Math.exp(-MON.followDamping * dt));
@@ -9987,7 +10028,8 @@ export async function createRoomView(canvas, opts = {}) {
     return selChar;
   }
 
-  /* 놓기·치우기. 자리·포즈는 안에서 정한다 — 밖에서 좌표를 주지 않는다. */
+  /* 놓기·치우기. 자리·포즈는 안에서 정한다 — 밖에서 좌표를 주지 않는다.
+     ★ 12-16 총괄 P1 — 하나만 예외: 새 판 인트로(game.html §INTRO_STAND)는 opt.at 으로 사람의 **첫 자리**를 준다. 못 서는 칸이면 무시하고 standSpot */
   /* ★★ 순번은 **자리(key)마다** 센다 — 하나로 세면 둘 중 하나가 조용히 죽는다 (2026-08-16)
      ══════════════════════════════════════════════════════════════════
      박사님: *"한번씩 캐릭이 사라져."* 사진에는 몬이만 있고 자취생이 없었다.
@@ -10025,7 +10067,7 @@ export async function createRoomView(canvas, opts = {}) {
     let c;
     progress('character:' + key, key === 'moni' ? '몬이를 부르는 중' : '캐릭터를 세우는 중');
     try {
-      c = who === 'moni' ? await makeMascot() : await makePerson(who);
+      c = who === 'moni' ? await makeMascot() : await makePerson(who, opt);
     } catch (e) {
       throw fail(new Error(`캐릭터를 못 놓았습니다 (${who}): ${e.message}`));
     }
@@ -10907,6 +10949,20 @@ export async function createRoomView(canvas, opts = {}) {
     /* ★ 2026-10-09 (char) — 주인공 낮 옷을 정한다('summer'·'spring'·'autumn'·'winter'·…). 눕기 동안은 pajama 가 이긴다. 지금 입은 옷은 heroOutfit() */
     setHeroOutfit(name) { heroDayOutfit = String(name || 'summer'); applyHeroOutfit(); return heroDayOutfit; },
     heroOutfit() { const c = chars.get('jachwi'); return c && c.outfit != null ? c.outfit : null; },
+    /* ★ 12-16 P1(총괄 04:27) — 새 판 인트로 몬이(«— 뿅!» 줄에서 나타남). game.html §introMoniSync 만 부른다.
+         몬이가 아직 없으면 바람(moniHideWant)만 적어 두고, 새로 세우는 몬이가 따른다 */
+    setMoniShown(v, opt = {}) {
+      moniHideWant = !v;
+      const c = chars.get('moni');
+      if (!c || typeof c.introHide !== 'function') return false;
+      if (v) return c.introShow(!!(opt && opt.pop));
+      c.introHide(); return true;
+    },
+    moniIntroState() {   /* 재는 손잡이(tools/probe_intro_moni_pop.mjs) */
+      const c = chars.get('moni');
+      return { want: !moniHideWant, exists: !!c, visible: !!(c && c.root && c.root.visible), hidden: !!(c && c.introHidden),
+               scale: c && c.root ? +c.root.scale.x.toFixed(3) : null, side: moniIntroSide };
+    },
     /* 하던 동작을 취소한다. 취소하면 onDone 은 안 불린다. 취소할 게 있었으면 true. */
     cancelAct(reason) { return cancelAct(reason); },
     /* 지금 무엇을 하고 있나 — { kind, key, phase, p01 } · 없으면 null */

@@ -14,7 +14,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <!-- 지금 보고 있는 판이 언제 것인지. 캐시가 의심되면 이걸 본다 -->
-<meta name="byeot-build" content="2026-12-16T0259-a5">
+<meta name="byeot-build" content="2026-12-16T0627-b10">
 <!-- ★★ 글씨 (2026-08-06 박사님: "글씨체가 이상해. 한글이 안 읽히네 뭔가. 잘 안 보여").
      Pretendard 를 **실제로 받아 온다.** 이름만 적어 두면 그 글씨가 깔린 기계에서만 보이고,
      안 깔린 기계에서는 조용히 system-ui 로 떨어진다 — 화면이 기계마다 달라진다.
@@ -14885,6 +14885,10 @@ async function resumeSave() {
    앱을 열자마자 첫 그림이 그려지면서 Day 0 세이브가 생긴다. 그걸 이어하기로 치면
    **한 번 열었다 닫은 사람은 오프닝을 영영 못 본다** — 실제로 그랬다.
    그래서 상태에서 직접 묻는다. 새 칸을 만들지 않아 세이브 규약도 안 건드린다. */
+/* ★ 12-16 총괄 P1 — 새 판 첫 대사 때 주인공이 처음 서는 자리(방 좌표 m). 문 앞 예전 자리는 첫 대사 내내 초상 뒤에 가려졌다(390 · 360).
+   §endingStandRule 같은 자(화면 안 · 초상 · 대사 창 밖)에 할 일 칩 · 손가락 · 코치 밖까지 390 · 360 둘 다 맞는 한 점을 tools/probe_intro_stand.mjs PICK=1 로 골라 값으로 둔다(켤 때마다 셈하지 않는다).
+   ⚠ 옛 자리(문 앞)에서 2.9m 안 — 첫 시루까지 걸음이 2초 넘게 늘지 않는다 · 카메라 · 초상 · 대사 · 이어하기 판은 그대로 */
+const INTRO_STAND = Object.freeze({ banjiha: Object.freeze({ x: 0.24, z: -0.41 }) });
 function storyStarted() {
   const b = S.firstPlay && S.firstPlay.beansprout;
   return S.day > 0 || S.pots.length > 0 || !!(b && (b.at || b.slotId));
@@ -16782,8 +16786,33 @@ window.__sceneArt = () => { const b = $('sceneArt'), i = $('sceneArtImg'); retur
 /* ★ 2026-10-30 총괄 D90 버그 3 — 대사가 닫힌 때(§next 가 그 직후 누름을 거른다) · var — 부팅 차례가 바뀌어도 «초기화 전» 오류가 안 나게 */
 var dlgClosedAt = -1e9;
 const NEXT_AFTER_TALK_MS = 700;
+/* ★ 12-16 P1(총괄 04:27) — 새 판 인트로: 방 안 몬이는 «— 뿅!»(pop) 줄이 설 때 주인공 곁에 나타난다.
+     첫 장면은 혼자 우는 주인공 앞에 몬이가 나타나는 것이다. 첫 자리(INTRO_STAND)로 몬이가 보이게 되자 첫 줄부터 옆에 서 있었다.
+     (없음) → 인트로 첫 줄(pop 앞) 'hidden' → pop 줄 · [건너뛰기] · 인트로 끝 · 다른 대사 'done'. 한 번 'done' 이면 다시 숨기지 않는다.
+     안 숨기는 판: 이어하기(intro 안 섬) · 새로 고침(본 대사 intro 라 안 섬) · INTRO_STAND 없는 방 · pop 줄 없는 intro.
+     방뷰도 숨긴 채 사람이 걸으면 스스로 보인다(§setMoniShown). 재기: tools/probe_intro_moni_pop.mjs
+     ⚠ var · 값 없이 — 부팅 차례가 바뀌어 dlgPaint 가 이 줄보다 먼저 돌아도 «초기화 전» 오류도, 'done' 을 되돌리는 일도 없게 */
+var introMoniPhase;
+function introMoniSync(line) {
+  if (introMoniPhase === 'done') return;
+  const inIntro = !!(line && line.scriptId === 'intro');
+  if (introMoniPhase !== 'hidden') {
+    if (!inIntro) return;
+    let ok = false;
+    try { ok = !line.pop && !storyStarted() && !!INTRO_STAND[(S.home && S.home.room) || 'banjiha'] && (DIALOGUE_ALL.SCRIPTS.intro || []).some(l => l && l.pop); } catch { ok = false; }
+    if (!ok) { introMoniPhase = 'done'; return; }
+    introMoniPhase = 'hidden';
+    try { if (roomView && roomView.setMoniShown) roomView.setMoniShown(false); } catch (e) { console.warn('[인트로 몬이]', e && e.message); }
+    return;
+  }
+  if (inIntro && !line.pop) return;   /* 아직 «뿅» 앞 */
+  introMoniPhase = 'done';
+  try { if (roomView && roomView.setMoniShown) roomView.setMoniShown(true, { pop: !!(inIntro && line.pop) }); } catch (e) { console.warn('[인트로 몬이]', e && e.message); }
+}
+window.__byeotIntroMoni = () => { let rv = null; try { rv = roomView && roomView.moniIntroState ? roomView.moniIntroState() : null; } catch { rv = null; } return { phase: introMoniPhase || 'idle', rv }; };   /* 재는 손잡이 */
 function dlgPaint() {
   const line = dlg.current();
+  try { introMoniSync(line); } catch (e) { console.warn('[인트로 몬이]', e && e.message); }
   try { paintSceneArt(line); } catch (e) { console.warn('[원화]', e && e.message); }
   if (!line) {
     if ($('stage').classList.contains('talking')) dlgClosedAt = performance.now();
@@ -17452,10 +17481,14 @@ async function bootRoomView() {
        직업 선택은 초보 엔딩 뒤), 몬이는 오프닝부터 곁에 있어야 대사가 붕 뜨지 않는다.
        ⚠ 캐릭터가 있으면 idle 을 돌려야 해서 "놀 때 0장"이 깨진다 — 워커가 30fps 로 잘라 뒀다. */
     /* ★순차로 세운다. 동시에 부르면 둘이 자리를 겹쳐 잡아 하나만 남는다(실측으로 확인). */
+    /* ★ 12-16 총괄 P1 — 새 판(인트로가 서는 판)만 주인공 첫 자리를 INTRO_STAND 로 준다(몬이는 사람 뒤를 따른다 · 이어하기 판 · 방 다시 짓기는 예전 자리) */
+    const introAt = (() => { try { return !storyStarted() ? (INTRO_STAND[(S.home && S.home.room) || 'banjiha'] || null) : null; } catch (e) { return null; } })();
+    window.__byeotIntroStand = introAt;   /* 재는 손잡이(tools/probe_intro_stand.mjs) — 게임은 안 읽는다 */
     if (roomView.setCharacter) {
+      try { if (introMoniPhase === 'hidden' && roomView.setMoniShown) roomView.setMoniShown(false); } catch { }   /* ★ 12-16 P1 — 인트로가 방보다 먼저 섰으면 몬이를 숨긴 채 세운다(§introMoniSync) */
       (async () => {
         for (const who of ['jachwi', 'moni']) {
-          try { await roomView.setCharacter(who); }
+          try { await roomView.setCharacter(who, who === 'jachwi' && introAt ? { at: introAt } : undefined); }
           catch (e) { console.warn('[방] ' + who + ' 배치 실패 —', (e && e.message) || e); }
         }
         bootSettle('hero');           /* ★ 12-16 A2 — 방과 주인공이 섰다(못 세웠어도 시도는 끝났다) → 덮개를 걷고 대사 */
