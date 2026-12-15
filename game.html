@@ -12206,6 +12206,8 @@ function questSnapshotNow(turn) {
                                                  이 칸이 없으면 심고 물 주기 사이에 할 일 줄이 한 번 깜빡인다 */
                                               sown: !!(p && p.sown && !p.harvested),
                                               ready: !!((rows.find(x => x.id === (p && p.id)) || {}).ready),
+                                              /* ★ 12-16 friend 칩 — 익기까지 남은 날(코어 줄 그 칸 · first_harvest 기다림 글) */
+                                              daysLeft: (() => { const r = rows.find(x => x.id === (p && p.id)); return r && Number.isInteger(r.daysLeft) ? r.daysLeft : null; })(),
                                               watered: !!(p && p.startedOnDay != null) })));
   } catch { cropPots = []; }
   /* ★ 오늘 밥상에 오른 작물 — **턴이 낸 것**이 정본이다(loop.js §밥 · eatFromPantry).
@@ -12350,6 +12352,9 @@ function questSnapshotNow(turn) {
       try { return (shopStatus(S).stock || {})[cropKindOf('beansprout').seedItemId] || 0; }
       catch { return 0; }
     })(),
+    /* ★ 12-16 friend 칩(plan-friend-b §8-3 ②) — 가방의 빈 시루(상점 재고 + 안 놓은 개체) · 오는 시루. 잡담 맥락(dialogue §siruBag)과 같은 셈 · 모르면 null */
+    siruBag: (() => { try { return stockOf(S, 'siru') + (cropPotList(fp, S.day) || []).filter(r => r && r.kind === 'beansprout' && r.inBag).length; } catch { return null; } })(),
+    siruIncoming: (() => { try { return (shopStatus(S).orders || []).reduce((n, o) => n + (o.itemId === 'siru' && o.daysLeft >= 0 ? (o.qty || 1) : 0), 0); } catch { return null; } })(),
     /* ★ 2026-10-09 D45 — 새 두 종 곁줄 셋(plan SPECIES_QUESTS)이 읽는 칸 — 코어 §speciesSnapshot 그대로(harness 와 같은 자) */
     ...(() => { try { return speciesSnapshot(S); } catch { return {}; } })(),
     /* ★ 2026-10-10 D59 — 가게 칸(plan SHOP_QUESTS) — harness 와 같은 함수 */

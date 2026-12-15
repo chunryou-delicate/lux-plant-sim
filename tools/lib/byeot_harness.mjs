@@ -19,7 +19,7 @@ import { storyOf, tutorialRulesFromHomes } from '../../src/game/oneroom.js';
 import { PROLOGUE_VARIE_LEAVES } from '../../src/game/growth_adapter.js';
 import { speciesSnapshot, speciesPotsOf, speciesPlaced } from '../../src/game/species.js';   /* ★ D94 — bagGrowers 의 새 종 */   /* D45 — 새 두 종 곁줄 칸 */
 import { jobShopSnapshot } from '../../src/game/job_shop.js';   /* D59 — 가게 칸 */
-import { stockOf, POT_KINDS } from '../../src/game/shop.js';   /* ★ D100 ③ — 씨앗 길 칸(가방 씨앗 · 화분 품목) */
+import { stockOf, incomingOf, POT_KINDS } from '../../src/game/shop.js';   /* ★ D100 ③ — 씨앗 길 칸(가방 씨앗 · 화분 품목) */
 import { jobCareSnapshot } from '../../src/game/job_care.js';   /* B — 돌봄 칸 */
 import { jobBreedSnapshot } from '../../src/game/job_breed.js';   /* C — 육종 칸 */
 
@@ -234,7 +234,8 @@ export function questSnapshotOf(S, io, opt = {}) {
   try { cropPots = (cropPotList(fp, S.day) || []).map(r => ({ kind: r.kind || 'beansprout', harvestCount: r.harvestCount || 0,
                                                                placed: !!r.placed, watered: r.startedOnDay != null || !!r.growing || !!r.ready || !!r.harvested,
                                                                /* ★ 2026-10-31 plan — game.html §questSnapshotNow 와 같은 자(돌던 것 · 놓였나와 무관 — oneroom_unpack 채소 갈래) */
-                                                               growing: !!(r.started && !r.harvested) })); } catch { cropPots = []; }
+                                                               growing: !!(r.started && !r.harvested),
+                                                               daysLeft: Number.isInteger(r.daysLeft) ? r.daysLeft : null })); } catch { cropPots = []; }   /* ★ 12-16 friend 칩 — game §questSnapshotNow 와 같은 칸 */
   let motherLeaves = 0, motherVarieLeaves = 0, motherVarieMatured = 0;
   if (hasPlant(S)) {
     try { const st = io.growth.leafStats(); motherLeaves = (st && st.leaves) || 0; motherVarieLeaves = (st && st.variegatedLeaves) || 0; } catch { }
@@ -291,6 +292,9 @@ export function questSnapshotOf(S, io, opt = {}) {
     varieSalesSinceMove: (movedOut && story && Number.isInteger(story.varieSaleAtMove)) ? Math.max(0, ((ts.varieSale && ts.varieSale.count) || 0) - story.varieSaleAtMove) : (movedOut ? null : 0),
     cashWon: Number.isFinite(ts.cashWon) ? ts.cashWon : null,
     targetWon: Number.isFinite(opt.targetWon) ? opt.targetWon : null,
+    /* ★ 12-16 friend 칩 — game.html §questSnapshotNow 와 같은 칸(가방의 빈 시루 · 오는 시루) */
+    siruBag: (() => { try { return stockOf(S, 'siru') + (cropPotList(fp, S.day) || []).filter(r => r && r.kind === 'beansprout' && r.inBag).length; } catch { return null; } })(),
+    siruIncoming: (() => { try { return incomingOf(S, 'siru'); } catch { return null; } })(),
     /* ★ 2026-10-09 D45 — game.html §questSnapshotNow 와 같게(새 두 종 곁줄 칸) */
     ...speciesSnapshot(S),
     ...jobShopSnapshot(S),   /* D59 */

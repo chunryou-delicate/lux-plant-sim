@@ -437,6 +437,14 @@ const FIRST_PLAY_CHAIN = Object.freeze([
     todo: (d, s) => (arr(s && s.cropPots).some(p => yes(p && p.ready))
       ? '다 자란 콩나물을 거두세요'
       : '콩나물이 자라는 중 — [다음 날]로 넘기세요'),
+    /* ★ 12-16 friend 칩(plan-friend-b §8-3 ①) — 기다림 글에 남은 날: 놓이고 물 받아 자라는 · 안 익은 콩나물 시루 가운데 가장 이른 것
+         (daysLeft = core cropPotList 의 그 칸 · 할 일 칸이 옮겨 준다) · 그런 시루가 없으면 표 글(«시루가 익기를») 그대로 */
+    waitWhatOf: (q, s) => {
+      const ds = potsOfKind(s, 'beansprout').filter(p => yes(p.placed) && yes(p.growing) && Number.isInteger(p.daysLeft) && p.daysLeft >= 1).map(p => p.daysLeft);
+      if (!ds.length) return null;
+      const d = Math.min(...ds);
+      return `${QUEST_WAIT_WHAT.cropGrowing} · ${d === 1 ? '내일' : d + '일 남음'}`;
+    },
     done:  s => num(s.cropHarvestTotal) >= 1
   }),
 
@@ -582,7 +590,14 @@ const MAIN_QUESTS = Object.freeze([
     /* ★ 2026-09-02 — 문안 ㉯([plan]): 「바퀴」를 뗐다. 다섯이면 «개수»만으로 체력 천장에 닿는다(ⓕ) —
        「엇갈리게」는 그때 막힌 «순간»에 몬이가 말한다(§crop_hands_short). 여기서는 수만 말한다. */
     /* ★ 2026-09-06 아침 — 박사님이 걸어 보시고 직접 내신 문안([plan] 정본): 어디서·어떻게가 있고 수는 칸(need.sirus)에서 */
-    todo: q => `상점에서 시루를 더 주문해 ${q.need.sirus}개 이상 배치하세요`,   /* [plan] ⓑ — 박사님 낱말(상점·더·주문·N개 이상·배치) 살리고 28자 계약 안(26자) */
+    /* ★ 12-16 friend 칩(plan-friend-b §8-3 ②) — 시킨 뒤 · 온 뒤는 셈을 보인다(n = 끝 규칙과 같은 수 · 5/5 가 되는 날 줄이 끝난다).
+         처음 보는 상태(가방 0 · 오는 것 0)와 칸이 없는 부름(questTodo(q))은 박사님 문안 그대로 */
+    todo: (q, s) => {
+      const n = s ? potsOfKind(s, 'beansprout').length : null, need = q.need.sirus;
+      if (s && num(s.siruBag) > 0) return `가방의 시루를 방에 놓으세요 · 지금 ${n}/${need}`;
+      if (s && num(s.siruIncoming) > 0) return `시킨 시루가 오는 중 · 지금 ${n}/${need}`;
+      return `상점에서 시루를 더 주문해 ${need}개 이상 배치하세요`;
+    },   /* [plan] ⓑ — 박사님 낱말(상점·더·주문·N개 이상·배치) 살리고 28자 계약 안(26자) */
     /* ★ ①을 끝낸 뒤에 연다. 둘을 같이 열면 첫날에 할 일이 둘이 되어 어느 쪽도 안 읽힌다 */
     /* ★ ㉱ ⓒ — 「crop_mix 끝」을 뗀다. 그 열쇠가 141일 파산의 자물쇠였다(무순을 안 사면 뒤가 영영 안 열렸다).
        「세팅 끝」은 무순 없이 열린다 = 박사님 「5개 사기로 «바로»」. */
