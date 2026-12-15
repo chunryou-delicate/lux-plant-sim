@@ -1484,6 +1484,8 @@ for (const name of NAMES) {
   const rs = results.filter(r => r.name === name);
   const N = rs.length, P = PERSONAS[name];
   const crash = rs.filter(r => r.crash);
+  /* ★ 12-15 growth — 깨진 자식 판({...t, crash})엔 cuts 칸이 없다 · 0 으로 세고 요약을 끝까지(예전엔 «자르기» 줄에서 TypeError 로 멎어 branches.json 을 못 씀 · 깨진 판 수는 위 ⚠ 줄) */
+  const cutsOf = r => ({ banjiha: ((r.cuts || {}).banjiha || 0), oneroom: ((r.cuts || {}).oneroom || 0) });
   const stuckBy = {}; for (const r of rs) for (const s of (r.stuck || [])) { const k = `${s.id}(${s.room === 'oneroom' ? '원룸' : '반지하'})`; stuckBy[k] = (stuckBy[k] || 0) + 1; }
   const why = room => { const t = {}; for (const r of rs) for (const [k, v] of Object.entries((r.cutWhy || {})[room] || {})) t[k] = (t[k] || 0) + v;
                         const tot = Object.values(t).reduce((a, b) => a + b, 0) || 1;
@@ -1697,8 +1699,8 @@ for (const name of NAMES) {
   if (stay.length) console.log(`  이사 못 한 판 ${stay.length} — 무늬 잎을 낸 적 없음 ${stay.filter(r => r.varieDay == null).length} · 이사 자금 모자람 ${stay.filter(r => r.moneyDay == null).length}` +
                                ` · (이사한 판의 무늬 첫날 중앙 ${med(rs.filter(r => r.moveDay != null).map(r => r.varieDay))}일)`);
   console.log(`  ★막힘 — ${Object.keys(stuckBy).length ? Object.entries(stuckBy).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}판`).join(' · ') : '없음'}`);
-  console.log(`  ⚠ 이미 자른 잎을 싣고 나간 자르기 — ${rs.reduce((a, r) => a + (r.ghostCuts || 0), 0)}번(잎 ${rs.reduce((a, r) => a + (r.ghostLeaves || 0), 0)}장) · 모주 자르기 ${rs.reduce((a, r) => a + r.cuts.banjiha + r.cuts.oneroom, 0)}번 중`);
-  console.log(`  자르기 — 반지하 ${rs.reduce((a, r) => a + r.cuts.banjiha, 0)} · 원룸 ${rs.reduce((a, r) => a + r.cuts.oneroom, 0)} · 삽수에서 ${recut.ok}/${recut.tried}` +
+  console.log(`  ⚠ 이미 자른 잎을 싣고 나간 자르기 — ${rs.reduce((a, r) => a + (r.ghostCuts || 0), 0)}번(잎 ${rs.reduce((a, r) => a + (r.ghostLeaves || 0), 0)}장) · 모주 자르기 ${rs.reduce((a, r) => a + cutsOf(r).banjiha + cutsOf(r).oneroom, 0)}번 중`);
+  console.log(`  자르기 — 반지하 ${rs.reduce((a, r) => a + cutsOf(r).banjiha, 0)} · 원룸 ${rs.reduce((a, r) => a + cutsOf(r).oneroom, 0)} · 삽수에서 ${recut.ok}/${recut.tried}` +
               (Object.keys(recutWhy).length ? `(막힘: ${Object.entries(recutWhy).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([k, v]) => `${k} ${v}`).join(' · ')})` : ''));
   { const t = {}; for (const r of rs) for (const [k, v] of Object.entries(r.cutThrow || {})) t[k] = (t[k] || 0) + v;
     const top = Object.entries(t).sort((a, b) => b[1] - a[1]);
