@@ -4119,7 +4119,11 @@ export const CHATTER = [
   /* ★ 2026-12-16 [plan] 친구판 잡담 둘(plan-friend-b §4) — 반지하(이사 전 · 빛이 철을 안 탐)에서 한 판에 한 번(gap 999 · lastDay 는 세이브 talk.lastDay).
        chatDiary: 일기 첫 줄은 하루가 넘어가야 선다(Day ≥ 2) · 일기를 연 판([core] S.diaryOpenedDay · 없으면 Day ≤ 10 으로 갈음)은 안 선다.
        chatNick: 몬스테라가 온 다음 날부터 · 이름 붙은 그루 0 일 때(nick.js nickOf 와 같은 자). 둘 다 수 0 */
-  { id: 'chatNick', gap: 999, when: c => !c.movedOut && !c.seasonLight && c.hasMonstera && c.namedPlants === 0
+  /* ★ 2026-12-16 [plan] 총괄 04:32 가) — chatNick 은 «상태 줄 층»(status: true · §pickStatus · 독촉 뒤 · 잡담 앞 · 조용한 날 셈 밖).
+       잡담 층에선 조용한 날이 셋 이어져야 서는데 몬스테라가 온 뒤엔 독촉 · 상태 줄 · 사건이 날마다 끊어 한 번도 안 섰다
+       (크롬 걸음 Day 16 까지 · 하네스 guide g Day 40 까지 0). 상태 층에선 독촉도 사건도 없는 첫 날(걸음 Day 13 · 하네스 Day 16)에 한 번 선다.
+       상태 줄 표(아래 status 묶음)보다 앞이라 그날 서려던 상태 줄은 다음 빈 날로 밀린다(걸음 statusSill Day 13 → 16 · 하네스 16 → 20) — 상태 줄은 «지금 어떤가»라 늦어도 거짓이 아니다 */
+  { id: 'chatNick', status: true, gap: 999, when: c => !c.movedOut && !c.seasonLight && c.hasMonstera && c.namedPlants === 0
                                  && Number.isFinite(c.monsteraArrivedOn) && Number.isFinite(c.day) && c.day > c.monsteraArrivedOn },
   /* 첫 플레이가 끝난 뒤의 같은 자리 — 회전이 도는 동안 */
   { id: 'chatCropAgain', when: c => c.firstPlayDone && !c.cropHarvested && c.cropAgeDays >= 2 },
