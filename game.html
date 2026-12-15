@@ -2414,7 +2414,9 @@
 <div id="pantryPanel" class="pop" aria-hidden="true">
   <div class="popcard" role="dialog" aria-modal="true" aria-labelledby="pantryTitle">
     <div class="ptitle" id="pantryTitle">몇 판을 팔까요</div>
-    <div class="psub">먼저 거둔 것부터 나갑니다</div>
+    <div class="psub" id="pantrySub">남는 채소부터, 먼저 거둔 것부터 나갑니다</div>
+    <!-- ★ 12-15 L1 7P5(plan-to-core-critic7 §9) — 파는 차례(§pantrySaleOrder: 남는 몫 먼저 · 그 안에서 거둔 차례) · 판의 뜻 한 줄(판 = 그릇 하나를 한 번 거둔 몫 · first_play lots.push 한 곳) -->
+    <div class="psub" id="pantryLotNote">한 판 = 시루 · 재배판 하나를 한 번 거둔 몫 · 무게는 판마다 다릅니다</div>
     <div id="pantryList" class="plots"></div>
     <div class="prow">
       <button id="pantryMinus" class="ghost" type="button">−</button>
@@ -3553,6 +3555,7 @@ import {
   cropQualityOf,
   pantryKeepStatus, pantrySoldCountOf,   /* ★ 2026-10-30 D90 ④⑤ 이레치 밥상 몫 · 남는 몫 · 곳간 판 횟수 */
   setPantryLegacyRule, eatFromPantry,    /* ★ 2026-10-31 D93 ⑤ M3 견줄 깃발(?m3=0) · 밥상 판 «먹은 뒤» 남는 몫 셈(복사본에만) */
+  pantryLegacyRule,                      /* ★ 12-15 L1 7P5 — 옛 차례 깃발이면 팔기 창 차례 글도 옛 글 */
   cropCycleGrams,                        /* ★ 2026-10-31 D93 ⑥ m6 방 칸 «한 번 거두면» — 정본 수확 g(반지하 배수 포함 · growth 문서 §1) */
   pantrySaleQuote,                       /* ★ 2026-10-31 D90 ③ 가계부 «남는 채소를 팔면» */
   monsteraArrivalLeft,
@@ -7449,16 +7452,17 @@ function updateHint() {
       if (boxN > 0 && onScreen(boxCell) && !sheetCovers(boxCell)) return hintAt(boxCell, boxAllBtn ? '빛이 맞는 빈 자리에 바로 놓습니다'
         : (S.home && S.home.room === 'oneroom') ? '들고 온 채소를 가구 위에 올리세요' : '들고 온 채소를 놓으세요');
       if ((siruN + trayN) > 0) seeBag(siruCell);   /* ★ 7C3 */
-      if ((siruN + trayN) > 0 && onScreen(siruCell) && !sheetCovers(siruCell)) return hintAt(siruCell, '시루를 놓고 씨앗을 심으세요 — 처음처럼');
+      /* ★ 12-15 L1 7P3 ①(plan-to-core-critic7 §7 ①) — 짚는 칸이 재배판(#musunThumb)이면 «재배판을» · 시루 칸이면 그대로(글은 «시루»만 말했다) */
+      if ((siruN + trayN) > 0 && onScreen(siruCell) && !sheetCovers(siruCell)) return hintAt(siruCell, siruCell.id === 'musunThumb' ? '재배판을 놓고 씨앗을 심으세요 — 처음처럼' : '시루를 놓고 씨앗을 심으세요 — 처음처럼');
       /* ★ MINOR ② — 남은 것을 그대로 말한다(삽수는 위 갈래가 맡음) · 섞였을 때만 예전 말 */
       const growN = potN, contN = Math.max(0, siruN) + Math.max(0, trayN);
       /* ★ 11-03 plan §17-2(33062fea) — 새 식물(spN)도 센다 · 몬스테라와 새 식물만 남은 판에 «… 시루»가 서면 거짓 */
       const doorSay = (boxN > 0 && !growN && !contN && !spN) ? '들고 온 채소를 놓으세요'
                     : (growN > 0 && !boxN && !contN && !spN) ? '몬스테라를 놓으세요'
-                    : (contN > 0 && !boxN && !growN && !spN) ? '시루를 놓으세요'
+                    : (contN > 0 && !boxN && !growN && !spN) ? (siruN > 0 && trayN > 0 ? '시루 · 재배판을 놓으세요' : trayN > 0 ? '재배판을 놓으세요' : '시루를 놓으세요')   /* ★ 12-15 L1 7P3 ① — 남은 용기 이름대로 */
                     : (spN > 0 && !boxN && !growN && !contN) ? '새 식물을 놓으세요'
                     : (growN > 0 && spN > 0 && !boxN && !contN) ? '몬스테라와 새 식물을 놓으세요'
-                    : '이제 식물과 시루를 놓으세요';
+                    : '가방에 남은 것을 마저 놓으세요';   /* ★ 12-15 L1 7P3 ① — 섞임(그루 · 용기 · 이삿짐 · 새 식물 가운데 둘 이상) · 옛 글 «이제 식물과 시루를»은 시루가 없어도 «시루»라 했다 · 이 갈래는 plantsLeft > 0 안 */
       const door = bagDoor(); if (door) return hintAt(door, doorSay);
       return hintAt(null);
     }
@@ -9679,7 +9683,7 @@ function boxedCountOf(kind) { return boxedPotsOf(kind).length; }
 const isBoxedPot = (kind, id) => boxedPotsOf(kind).some(p => p && p.id === id);
 /* ★ 2026-10-31 총괄 D92 — 이삿짐을 놓았을 때 말(제목 · 몸). 상태는 코어가 낸다(state §placeSiru fromBox · started · sown) */
 function boxPlacedBanner(r, ko) {
-  const left = boxedCountOf(r.kind);
+  const left = boxedCountOf('beansprout') + boxedCountOf('musun');   /* ★ 12-15 L1 8C12 — 가방 이삿짐 전부(§unpackCountsNow boxN 과 같은 셈) · 예전엔 놓은 작물(r.kind)만 세어 콩 · 무순이 섞이면 모자랐다 */
   const tail = left > 0 ? ` · 가방에 이삿짐 ${left}개 남음` : '';
   if (r.started) return banner('이삿짐을 풀었습니다', `${josa(ko, '이', '가')} 자라던 그대로 이어서 자랍니다${tail}`);   /* ★ 11-03 8C6 — «재배판이» */
   /* 이사 때 심어 두고 물을 안 준 것 — 이삿짐 수엔 안 들고(빈 용기 칸에서 나온다) 씨앗은 그대로다(first_play §boxCropPot ⚠) */
@@ -10554,8 +10558,8 @@ function drawShop() {
     sell.disabled = true;
     sell.textContent = '몬스테라 내놓는 중';
     hint.textContent = `이미 중고 거래에 올렸습니다 — ${listed.won.toLocaleString()}원 · ` +
-      (listed.status === 'contacted' ? '연락이 왔습니다. 아래에서 거래하세요'
-                                     : marketWaitKo() + ' (아래에서 내릴 수 있습니다)');
+      (listed.status === 'contacted' ? '연락이 왔습니다. 위 중고 거래 칸에서 거래하세요'   /* ★ 12-15 L1 7P2 — 중고 거래 칸(#marketBox)은 이 줄(#shopBox)보다 위 · 칸 차례를 바꾸면 이 글도 */
+                                     : marketWaitKo() + ' (위 중고 거래 칸에서 내릴 수 있습니다)');
     return;
   }
   if (!gate.open) {
@@ -22818,6 +22822,12 @@ function drawPantrySale() {
   $('pantryTitle').textContent = kindKo
     ? `${josa(kindKo, '을', '를')} 몇 판 팔까요 — ${formatGram(ps.pantryGrams)} · ${max}판`
     : `몇 판을 팔까요 — 보유 채소 ${formatGram(ps.pantryGrams)} · ${max}판`;
+  /* ★ 12-15 L1 7P5(plan-to-core-critic7 §9) — 차례 글 · 판의 뜻. 옛 «먼저 거둔 것부터»는 섞인 곳간에서 거짓이었다(나중 거둔 남는 몫이 먼저 거둔 남길 몫보다 먼저 나감 · §pantrySaleOrder)
+       {box}: 고른 갈래가 콩나물이면 시루 · 무순이면 재배판 · 갈래 없음이면 둘 다 */
+  { let legacy = false; try { legacy = !!pantryLegacyRule(); } catch { legacy = false; }
+    $('pantrySub').textContent = legacy ? '먼저 거둔 것부터 나갑니다' : '남는 채소부터, 먼저 거둔 것부터 나갑니다';
+    const box = pantrySellKind === 'musun' ? '재배판' : pantrySellKind ? '시루' : '시루 · 재배판';   /* 글은 plan 낱말(«재배판» — containerKo 는 «새싹 재배판») */
+    $('pantryLotNote').textContent = `한 판 = ${box} 하나를 한 번 거둔 몫 · 무게는 판마다 다릅니다`; }
   $('pantryCount').textContent = `${ps.lots}판`;
   $('pantryMinus').disabled = ps.lots <= 1;
   $('pantryPlus').disabled = ps.lots >= max;

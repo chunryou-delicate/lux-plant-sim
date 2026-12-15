@@ -178,7 +178,7 @@ await J(`(()=>{ window.__byeotSheet.close(); return 1; })()`); await sleep(1500)
 const n2 = await J(LOOK);
 if (OUT) await page.shot(`${OUT}/390_c8h_T2_nextday.png`);
 console.log('  ㉱ 이튿날', JSON.stringify({ nd, bagOpen: n1, bagClosed: n2 }));
-const doorUnpack = s => /^(들고 온 채소를 놓으세요|이제 식물과 시루를 놓으세요|시루를 놓으세요)$/.test(s || '');
+const doorUnpack = s => /^(들고 온 채소를 놓으세요|이제 식물과 시루를 놓으세요|가방에 남은 것을 마저 놓으세요|시루를 놓으세요|재배판을 놓으세요|시루 · 재배판을 놓으세요)$/.test(s || '');   /* ★ 12-15 L1 7P3 ① 새 문 말도 짐 풀기 갈래 */
 ok(!n1.탈 && !n2.탈 && one.after === one.before - 1 && nd.d0 === 445 && nd.d1 === 446 && n1.boxes > 0 && !isUnpackBox(n1) && !(n2.target === 'openBag' && doorUnpack(n2.say)),
    `㉱ 이삿짐을 하나만 놓고(${one.before} → ${one.after}) [다음 날](누름 ${nd.presses}번 · ${nd.d0} → ${nd.d1}) — 이튿날 손가락이 짐 풀기 갈래(이삿짐 칸 · [한꺼번에 놓기] · [가방] 문 말)에 안 묶임`, JSON.stringify({ nd, n1: [n1.target, n1.say, n1.boxes], n2: [n2.target, n2.say] }));
 

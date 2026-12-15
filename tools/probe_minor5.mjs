@@ -215,7 +215,7 @@ if (!ONLY || ONLY === 'B') {
   /* (11-03 총괄) 대사를 닫은 뒤 돌아온 손가락 글 = HEAD(대사 없이 그대로 선) 글 — «쉬었다 돌아왔다» */
   const back = both.length ? both[0].hint : null;
   console.log('  대사 닫은 뒤 첫 손가락 글', JSON.stringify(back));
-  ok(!!potCell && !potCell.탈 && both.length > 0 && back === '이제 식물과 시루를 놓으세요', '판 — 원룸 빈 화분 배너가 뜬 동안 손가락이 서 있다(대사를 닫은 뒤 · 손가락 글 = HEAD «이제 식물과 시루를 놓으세요»)', JSON.stringify({ potCell, confOn, back, s: samples.slice(0, 4) }));
+  ok(!!potCell && !potCell.탈 && both.length > 0 && back === '가방에 남은 것을 마저 놓으세요', '판 — 원룸 빈 화분 배너가 뜬 동안 손가락이 서 있다(대사를 닫은 뒤 · 손가락 글 = HEAD 섞임 문 말 «가방에 남은 것을 마저 놓으세요» · 12-15 L1 7P3 ①)', JSON.stringify({ potCell, confOn, back, s: samples.slice(0, 4) }));
   ok(samples.every(x => x && !x.탈 && !x.over), '㉳ 배너 «🪴 빈 화분을 놓았습니다»와 말풍선 글이 겹치지 않는다(겹치면 글이 접힌다)', JSON.stringify(samples.filter(x => !x || x.탈 || x.over).slice(0, 3)));
 }
 ok(exc.length === 0, '처리 안 된 예외 0', exc.slice(0, 3).join(' / '));
