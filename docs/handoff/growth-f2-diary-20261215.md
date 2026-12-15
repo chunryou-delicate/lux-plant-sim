@@ -151,13 +151,33 @@ first:care_return · first:breed_name —      18 · 12
 - 생일 · 백일 — 이름 붙이는 손이 없다.
 - 화면(일기 창을 연 횟수 · 쪽 넘김) — 크롬 판 · core probe_f2_diary 몫.
 
-## 다시 재기
+## 다시 재기 (F2-b 뒤 같은 판 · 총괄 12-15 13:34 청)
+
+도구는 Temp 밖 `C:/Users/pc/byeot-growth-keep/f2-diary-20261215/` 에 있다(Temp 는 쓸린다). 아래 `K` 가 그 폴더, `H` 가 잴 해시다.
+판은 이번과 같다: 사람 22 · 진로 44(게임 손) + 사람 22(하네스 손) · --one 하나씩 · 병렬 0.
 
 ```
-1  git archive <해시> 고정 복사본 · 저장소 하네스(341d57cf 뒤)는 --diary 만 주면 out.diary 가 나온다
-2  (게임 손) 고정 복사본에 장비 깃발 — growth 메모장 patch_equip.cjs 의 probe_branches 몫
-3  node tools/probe_branches.mjs --one '{"name":"humanQ","seed":"g","targets":[5000000],"days":700,"noprologue":false,"nodoor":false,"diary":true}'
-   (여러 판은 --persona humanQ,guide --seeds g,1-10 --days 700 --targets 5000000 --diary --jobs 1 → branches.json 의 results[].diary
-    ⚠ 기본 판(사람 32)은 probe_branches 요약 1687 탈(r.cuts · 깨진 자식 판)로 멈춘다 — growth 가 따로 고침 중)
-4  셈: growth 메모장 cmp_f2b.mjs · page_kinds.mjs → growth-f2-diary.json
+K=C:/Users/pc/byeot-growth-keep/f2-diary-20261215 ; T=C:/Users/pc/AppData/Local/Temp ; P=$T/byeot-pin-f2b-<H>     # 새 이름(있으면 다른 이름 · 지우지 않음)
+
+# 1 고정 복사본(⚠ docs 두 파일도 — 빠지면 doctor 같은 판이 ENOENT 로 깨진다)
+mkdir $P && git archive <H> -- src tools data vendor '*.html' docs/handoff/house-d90-banjiha-rows.json docs/handoff/growth-tworoom-shop.json | tar -x -C $P
+
+# 2 게임 손 장비 깃발(EQ_GAMEWATER · EQ_GAMEHAND — 시루마다 harvestCrop(potIds:[id]) · 고정 복사본에만)
+node $K/patch_equip_pb.cjs $P && node --check $P/tools/probe_branches.mjs
+#   341d57cf 뒤 하네스에 붙이면 이번 판(-dq)과 바이트 같음(12-15 확인) · 닻이 안 맞으면 «patched … 7 · appended» 가 안 나온다 → 멈추고 닻부터
+
+# 3 목록(88판) → 지킴이(빈 커밋 ≥ 5.0GB 일 때만 뜸 · 판마다 시작·끝 시각 · 다 된 판은 건너뜀)
+node $K/mk_list_f2.mjs $P $T/byeot-f2b-runs-<H>/list.tsv          # 폴더는 먼저 mkdir · --no-harness 면 66판
+powershell -NoProfile -ExecutionPolicy Bypass -File $K/guard_batch2.ps1 -List $T/byeot-f2b-runs-<H>/list.tsv -OutDir $T/byeot-f2b-runs-<H> -Status $T/byeot-f2b-runs-<H>/status.txt
+#   판 하나 = node tools/probe_branches.mjs --one '{"name":"humanQ","seed":"g","targets":[5000000],"days":700,"noprologue":false,"nodoor":false,"diary":true}'
+#   (cwd = $P · 게임 손 판만 env EQ_GAMEWATER=1 EQ_GAMEHAND=1 · 진로는 shop71·careR·breedR·switchW 에 days 1300) → 결과 JSON 의 .diary
+
+# 4 셈(글 · 무리는 복사본의 src/game/diary.js 를 읽음)
+R=$T/byeot-f2b-runs-<H>
+node $K/cmp_f2b.mjs $R "B_g_humanQ_,B_g_guide_" $P --json $R/f2b_human_game.json     # 사람 22 게임 손
+node $K/cmp_f2b.mjs $R "B_gc_" $P --json $R/f2b_career_game.json                     # 진로 44
+node $K/cmp_f2b.mjs $R "B_h_" $P                                                     # 사람 22 하네스 손
+node $K/page_kinds.mjs $R "B_g_" $P                                                  # 쪽마다 다른 글 수 · 사진 주(Day 77~90)
 ```
+- plan §6 목표(3eb34bed): 판마다 가장 잦은 글 ≤ 25% → «★ 가장 잦은 한 글» 폭 · 한 쪽 다른 글 가운데 ≥ 4 → page_kinds · 원룸 하늘 줄 > 0 → «(라)» · first:delivery 가게 판 22/22 · first:sale 사람 판 22/22 → «열쇠별 줄 수».
+- 저장소 하네스만으로도 된다(하네스 손 · 장비 깃발 없이): `node tools/probe_branches.mjs --persona humanQ,guide --seeds g,1-10 --days 700 --targets 5000000 --diary --jobs 1` → `tools/_out/branches.json` 의 `results[].diary`. ⚠ 저장소 안에서 돌리면 `tools/_out/branches.json` 을 덮는다 — 고정 복사본에서.
