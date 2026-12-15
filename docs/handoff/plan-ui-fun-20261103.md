@@ -470,7 +470,7 @@
 | 7 | `sell_crop` | 남는 채소를 판 날(crop_surplus_sold · pantry_crop_sold — state.js §sellCropSurplus · §sellPantryCrop) | 남는 채소를 팔았다. |
 | 8 | `harvest:{작물}` | 거둔 날(작물이 여럿이면 처음 거둔 것) | {작물}{을/를} 거뒀다. |
 | 9 | `sky:clear` · `sky:cloudy` · `sky:rain` | **원룸부터만** · io.light.skyFor(S.day, S.sim) 의 그날 날씨 | 하루 종일 맑았다. · 하루 종일 흐렸다. · 비가 왔다. |
-| 9 | `quiet:a` · `quiet:b` | 반지하에서 위 아무것도 없는 날(짝수 날 a · 홀수 날 b) | 별일 없는 하루였다. · 조용히 지나간 하루였다. |
+| 9 | `quiet:a` · `quiet:b` | 그날 후보가 모두 되풀이 열쇠(거둠 · 남는 채소 팔기 · 하늘 · 조용한 날)인 날 · 방을 안 가림 · 둘을 돌려 씀(F2-b 12-15 · plan-f2b-diary-repeat §1-4 · §4 — 옛 «반지하 · 짝수 날 a · 홀수 날 b»는 걷음) | 별일 없는 하루였다. · 조용히 지나간 하루였다. |
 
 - [12-15 엔진 대조 · HEAD 959d92f5 코드 · 총괄 청 ②] 표의 «그날 일어난 일(엔진)» 칸을 지금 코드와 줄마다 댔다. 고친 줄은 위 표에 넣었다. core 몫 정리는 plan-to-core-f2-20261215.md 다.
   - 있음 · 이름 같음: BJ_KEYS 아홉(cat1 · parcel · truck · grandma · kids1 · chuseok · cat2 · cat3 · kids2) · 단추 수(bjChoicesOf — 둘: cat1 · cat2 · parcel · truck · kids1 · chuseok / 하나: cat3 · grandma · kids2) · story.homeOnDay · story.ending.doneOnDay · ts.learned.spear · S.album · harvestTotal · 단계 열쇠 셋 · skyFor · potNameKo · josa.js.
