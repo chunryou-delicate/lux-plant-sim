@@ -102,7 +102,7 @@
 | U5 | 확인 없이 놓이고 무르는 길이 안 보인다 | 1 · 2 · 5 · 6 · 8 (5) | 놓은 뒤 무르려면 [옮기기] · [📦 가방으로] 두세 번 | Cities: Skylines — 방금 지은 것을 바로 허물면 값을 다 돌려준다 · The Sims — 짓기 화면 되돌리기 | 놓은 뒤 배너 아래 줄에 [되돌리기](약 60px) 5초. 누르면 가방으로 돌아간다(값 0 — 산 값은 이미 냈고 놓기는 값이 없다) | 8C10(📮 — 내놓기는 [내리기]로 무를 수 있음) | 중간 | **10** |
 | U7 | 회색 단추를 눌러도 말이 없다 | 3 · 4 · 8 (3) | 회색 [원룸으로 이사] · [납품] · [돌려준다] · [분갈이] 누름에 반응 0 | Animal Crossing: New Horizons — 돈이 모자라면 가게 주인이 모자라다고 말해 준다 | 회색 단추를 누르면 배너 한 줄로 까닭을 말한다(§repotNoPotKo 꼴 · 놀이 중 배너 폭 201px) | 8C9(🛒 까닭) · 7C4(회색 + 까닭) | 작음(단추마다) | **9** |
 | U8 | 새 일이 조용히 온다 — 거래 연락 · 새 주문 · 나음 · 기한 | 5 · 7 · 8 (3) | 상점을 열어야 «연락 1건»이 보임(5판 · 6판에서 사라짐) · 연락 알림이 손일 뒤 사라짐(7판) · 나음 손가락이 3일 늦음 · 기한 넘긴 주문이 말없이 사라짐(8판) | Stardew Valley — 새 편지가 오면 우편함에 깃발 · Animal Crossing: New Horizons — 폰 앱에 «!» 점 | 왼쪽 기둥 [상점] 칸(x 9~55 · 칸 높이 약 45) 오른쪽 위에 점. [가방] · [할 일] 점과 같은 것이다(지름 약 9px) | 8C5(아침 배너 · 판 맨 위) · 7C8(연락 칩) | 작음 | **9** |
-| U4 | 씨앗이 떨어지는 날을 미리 모른다 | 2 · 3 · 4 · 7 (4) | 시루가 다섯 번 비고 한날에 몰림(4판) | Planta — 물 줄 날을 «오늘 · 내일» 목록으로 미리 알린다 | 가방 씨앗 칸 아래 줄(.boxline 꼴 · 칸 폭 약 72px · 6자 안)에 «2일 치 남음». 하루 치는 지금 심긴 시루가 한 회전에 쓰는 수로 센다 | 7C7(🛒 손가락 차례) | 중간(셈 하나) | **8** |
+| U4 | 씨앗이 떨어지는 날을 미리 모른다 | 2 · 3 · 4 · 7 (4) | 시루가 다섯 번 비고 한날에 몰림(4판) | Planta — 물 줄 날을 «오늘 · 내일» 목록으로 미리 알린다 | 가방 씨앗 칸 아래 줄(.boxline 꼴 · 칸 폭 약 72px)에 «{n}번 심을 만큼»(n = 가진 씨앗 ÷ 그 작물 놓인 시루 수 · 한 번 심기 = 시루마다 한 봉지). 12-15 고침: 옛 «2일 치 · 하루 치 = 한 회전 몫»은 단위가 틀렸다(한 회전은 콩나물 5일 · 무순 7일 · plan-to-core-next-20261215.md §4) | 7C7(🛒 손가락 차례) | 중간(셈 하나) | **8** |
 | U10 | 같은 말을 또 읽는다 | 1 · 4 · 5 · 8 (4) | 같은 줄이 5판 다섯 날 · 8판 하루 세 번 | 비주얼 노벨(Ren'Py 꼴) — 읽은 글 건너뛰기 · 지난 대사 다시 보기 | 8C12(같은 날 같은 대사 한 번)가 먼저다. 덧 후보: [나] 창 «지난 대사» 다시 보기 | 8C12 · 8C14 | 중간 | 큐 |
 | U2 | 말풍선 · 확인 창 · 시트 · 알림이 글과 자리를 가린다 · 잘린다 | 1~8 (8) | — | — | 화면마다 다르다. 7C6(fc6211e4) · cbd0c7c3 뒤 남은 것만 비판 9판에서 다시 센다 | 7C6 · 8C13 | 중간 | 큐 |
 | U9 | 문턱 · 목표 · 진척 수가 화면마다 다르거나 안 보인다 | 5 · 6 · 7 · 8 (4) | — | — | — | 7P1 · 7P4 · 8C8 · 8P4 | 중간 | 큐 |
@@ -116,6 +116,10 @@
 
 - 사라진 것(뒤 판이 «사라짐»이라 적음 · 표에 안 넣음): 주문마다 상점이 닫힘(5판 #14 뒤 손가락이 상점 안을 짚으면 열어 둠 · game.html 10598~) · 확인 없는 이사(4판) · 거래 확인 창(6판) · 잃는 쪽 주 단추 색(7판) · [전부] 소지금 전부(7C1) 등.
 - 재미 쪽 불평 41줄(같은 하루 되풀이 · 기다림의 끝이 안 보임 · 사건 카드가 적음 · 첫 열흘 [다음 날]만)은 U 가 아니라 F 줄 근거다. F1 · F2 · F4 가 이 셋을 겨눈다.
+- [12-15 미리 대조 · 총괄 청 · HEAD 0d9e6176] U2 나머지 · U7 · U8 · U4 · U16 · U17 의 글 · 엔진 칸은 plan-to-core-next-20261215.md §1~§6 이 core 몫 정본이다.
+  - U7: [원룸으로 이사](§moveOut 배너) · [분갈이](cutWhy 줄)는 이미 까닭을 말한다. 새 글은 [납품] · [돌려준다] 둘이다.
+  - U8: [상점] 점(§syncNavDots)이 이미 잉여 · 중고 거래 연락을 말한다. 까닭 셋(낼 수 있는 주문 · 돌려줄 화분 · 새 주문)과 기한 배너를 더한다.
+  - U4: 위 표 줄 단위를 고쳤다. U16 · U17: 글은 서 있고 줄 번호만 밀렸다. U17 ㉣ 은 총괄 가름 밖이라 청했다.
 
 #### U5 단서 — [되돌리기]보다 [옮기기]부터 (총괄 11-03 · 맨 뒤로 뺌)
 
@@ -769,6 +773,8 @@
 
 ### C 첫 묶음 명세 (11-03 · 총괄 청 · core 짓기 차례는 U7 · U8 · U4 뒤)
 
+- [12-15 미리 대조 · HEAD 0d9e6176] 아래 열쇠 표의 엔진 칸 여섯을 고쳤다. 업적 열쇠 ↔ F2 일기 열쇠 대조와 총괄 가름 청(㉮ 무늬 셋 배너 아래 줄 · ㉯ first:double 빼기) · 세이브 묶음(packAlbum 이 'unknown' 을 버림)은 plan-to-core-next-20261215.md §7 이다.
+
 #### 세이브 칸 둘
 
 - `S.records = { 열쇠: 날 | 'unknown' }` — 업적. 열쇠는 F2 일기 열쇠와 같다(`first:*` · `move:*` · `home:buy` …). 그래서 업적이 찍힌 날 일기 줄도 같은 열쇠로 선다.
@@ -781,21 +787,21 @@
 |---|---|---|---|
 | `first:harvest` | 첫 거둠 | 처음 거둔 날(first_play.js §harvestBeansprout 2428 · turn.cropNow.harvestTotal 이 0 → 1 · loop.js 904) | 거둔 수 ≥ 1 이면 'unknown' |
 | `first:spear` | 첫 새순 | ts.learned.spear 가 선 날(tutorial.js 884) | learned.spear 면 'unknown' |
-| `first:varie` | 첫 무늬 잎 | 무늬 잎이 처음 드러난 날(F1 펼침 · 저절로 드러남 · §notePotLeafGrades 의 `assigned`) | leafGradesSeen 에 무늬 잎이 있으면 'unknown' |
+| `first:varie` | 첫 무늬 잎 | 무늬 잎이 처음 드러난 날(F2 leaf:* 와 같은 자리 — §revealUnfurl tap · §flushUnfurl · 펼치기 끔 · 프롤로그 곧장 배너 길. §notePotLeafGrades 의 `assigned` 는 잎이 난 날이라 안 쓴다 · 12-15) | leafGradesSeen 에 무늬 잎이 있으면 'unknown' |
 | `first:halfmoon` | 첫 하프문 | 하프문이 처음 드러난 날(위와 같은 자리 · grade === 'halfmoon') | 같은 꼴 |
 | `first:fullmoon` | 첫 풀문 | 풀문이 처음 드러난 날 | 같은 꼴 |
-| `first:root` | 첫 뿌리 | 삽수 사건 `cutting_rooted`(propagation.js 2056) 첫 날 | 뿌리 낸 삽수가 있으면 'unknown' |
-| `first:sale` | 첫 판매 | 사건 `plant_sold` · `cutting_sold`(shop.js 2680) 첫 날 | 팔린 게시글(status)이 있으면 그 contactedOnDay · 없으면 'unknown' |
-| `first:double` | 첫 쌍혹 | growth leafState 에 같은 leafBirth 줄이 처음 둘이 된 날(쌍혹 · plant_grow.html 3393 주석) | 지금 그루에 그런 줄이 있으면 'unknown' |
-| `move:oneroom` | 원룸 이사 | 사건 `moved_out`(tutorial.js 1233) | story.movedInOnDay(oneroom.js 252) |
+| `first:root` | 첫 뿌리 | 삽수 사건 `cutting_rooted`(propagation.js 2063) 첫 날 | 뿌리 낸 삽수가 있으면 'unknown' |
+| `first:sale` | 첫 판매 | 사건 `plant_sold` · `cutting_sold`(shop.js §dealListing 2692) · 새 종 [💰 팔기](game.html §sellSpeciesNow) 첫 날 — F2 first:sale 과 같은 셈 | shop.earnedBy 의 pot · cutting · species 합 > 0 이거나 tutorial.varieSale.count > 0 이면 'unknown'(팔린 게시글은 걷혀 남지 않는다 · shop.js 2668 · 12-15) |
+| `first:double` | 첫 쌍혹 | growth leafState 에 같은 leafBirth 줄이 처음 둘이 된 날(쌍혹 · plant_grow.html 3393 주석) — 12-15: 엔진 신호가 없어 첫 묶음에서 빼자는 안(총괄 가름 청 · plan-to-core-next §7 ㉯) | 지금 그루에 그런 줄이 있으면 'unknown' |
+| `move:oneroom` | 원룸 이사 | story.movedInOnDay(F2 와 같음 · 사건 `moved_out` tutorial.js 1237 과 같은 이사 손) | story.movedInOnDay(oneroom.js 252) |
 | `home:buy` | 내 집 | story.ending.doneOnDay 가 선 날(ending.js 202) | story.ending.doneOnDay |
 | `first:delivery` | 첫 납품 | job_shop.js §deliverOrder(577) 첫 날 | 'unknown'(진로 판에 납품이 있으면) |
-| `first:care_return` | 첫 돌려줌 | job_care.js §returnCare(292) 첫 날 | 'unknown' |
+| `first:care_return` | 첫 돌려줌 | 사건 `care_return`(job_care.js §settle 277 — 손으로 돌려줌 · 기한 날 저절로 둘 다 · 사건에 first 가 실림) 첫 날 | S.jobCare.saved ≥ 1 이면 'unknown' |
 | `first:breed_name` | 첫 품종 | job_breed.js 품종 이름(272 · J.varieties) 첫 날 | J.varieties[0].day |
 | `count:harvest30` | 거둠 서른 번 | harvestTotal 이 30 이 된 날(dialogue statusHarvest30 과 같은 문턱) | harvestTotal ≥ 30 이면 'unknown' |
 
 - 진로 끝맺음(`career_end:*`)은 첫 묶음에서 뺐다. 끝맺음 카드 · 엔딩 대사가 이미 그날을 크게 말한다(game.html shopEndSub). 둘째 묶음에서 넣는다.
-- 옛 세이브: 날을 아는 것(이사 · 내 집 · 품종 · 판매)은 그 날을 쓰고, 모르는 것은 'unknown' 으로 둔다. 화면에는 «날 모름»으로 쓴다. 지어내지 않는다.
+- 옛 세이브: 날을 아는 것(이사 · 내 집 · 품종)은 그 날을 쓰고, 모르는 것은 'unknown' 으로 둔다(판매는 날을 모른다 · 12-15). 화면에는 «날 모름»으로 쓴다. 지어내지 않는다.
 
 #### 화면
 
