@@ -140,6 +140,13 @@
      10초를 검은 화면으로 두면 고장으로 읽힌다. 같은 10초도 진행이 보이면 다르게 느껴진다 —
      실제로 폰에서 "안 열린다"는 말이 먼저 나왔다. */
   #stage.room-loading #roomFallback{display:grid}
+  /* ★ 12-16 A2(친구 시험판) — **방과 주인공이 서기 전에는 대사를 안 보인다.** 큐는 그대로라 차례는 안 바뀐다(§bootSettle).
+       ⛔ 작업 전(20Mbps · 빈 캐시): 10초에 방 없이 «…불도 잘 안 드는 방이네.»가 덮개 위에 먼저 떴다(총괄 12-15 사진 8초 · core 재기 10.0초). */
+  #stage.boot-wait #dlg{display:none !important}
+  /* [다시 받기] — 받는 것이 멈췄을 때만(§bootMeter · 모듈 밖 감시 25초). 누르면 새로고침 — 받아 둔 것은 캐시에서 온다 */
+  #bootRetry{display:none;margin:16px auto 0;padding:9px 20px;border-radius:10px;border:1px solid rgba(223,248,212,.45);
+    background:rgba(223,248,212,.10);color:#dff8d4;font-size:14px;font-weight:700}
+  #stage.boot-stalled #bootRetry{display:inline-block}
   /* 로딩 화면 한 벌 — 그림 · 제목 · 지금 무엇을 기다리나 · 막대.
      ★ 20~40초를 기다리게 하는 화면이라 "멈춘 것"이 아니라 "오는 중"으로 읽혀야 한다. */
   #bootArt{display:block;width:84px;margin:0 auto 14px;opacity:.5;filter:grayscale(.4);
@@ -2057,7 +2064,7 @@
   <div id="chapterEnd" role="dialog" aria-hidden="true">
     <div class="card">
       <!-- ★ 2026-10-10 [Char] ev_first_story_end(1024²) — #homeArt 처럼 그림 하나 · 없으면 숨김 -->
-      <img id="chapterEndArt" src="./assets/illust/ev_first_story_end.png" alt="" onerror="this.style.display='none'">
+      <img id="chapterEndArt" data-late-src="./assets/illust/ev_first_story_end.jpg" alt="" onerror="this.style.display='none'">
       <h2 id="chapterEndTitle">여기까지 — 첫 이야기</h2>
       <p id="chapterEndSub"></p>
       <p id="chapterEndAsk" style="display:none">처음부터 다시 할까요? 지금 판은 지워집니다.</p>
@@ -2071,7 +2078,7 @@
   </div>
   <div id="gameOver" role="alertdialog" aria-hidden="true">
     <div class="card">
-      <img id="gameOverArt" src="./assets/ui/gameover/gameover_starved.png" alt="">
+      <img id="gameOverArt" data-late-src="./assets/ui/gameover/gameover_starved.jpg" alt="">
       <h2>굶어 쓰러졌습니다</h2>
       <p id="gameOverWhy"></p>
       <p>지갑이 <b>0원</b>인 채로 열흘이 지났습니다.<br>
@@ -2082,7 +2089,7 @@
   <header id="topbar">
     <div class="resourcebar">
       <!-- 나 — 누르면 내가 누구고 지금 어디까지 왔는지 -->
-      <button id="meChip" aria-label="나"><img id="meFace" src="./assets/characters/portraits/portrait_jachwi_neutral.png" alt=""></button>
+      <button id="meChip" aria-label="나"><img id="meFace" src="./assets/characters/portraits/portrait_jachwi_neutral.webp" alt=""></button>
       <div class="resource r-day"><span id="resWhen">아침</span><b id="resDay">Day 0</b></div>
       <!-- ★★ 소지금·체력을 위로 올렸다 (2026-08-06 박사님: "체력이랑 보유 돈이 메인화면 위에 보이면 좋겠다").
            ⚠ 같이 정리한 것 — 예전에는 칸이 넷인데 그리드가 **3열**이라 폰 세로에서 두 줄로 접혔다
@@ -2108,7 +2115,7 @@
        ⇒ 첫 페인트부터 켜 두고, 방이 뜨면 `bootProgress(null)` 이 걷는다.
        ⚠ 모듈이 아예 못 실려도(문법 오류·네트워크) 이 화면은 그대로 남는다 —
          그게 맞다. "안 열린다"보다 "준비 중"이 사실에 가깝고, 아래 감시 타이머가 말을 바꾼다. -->
-  <main id="stage" class="no-plant room-loading">
+  <main id="stage" class="no-plant room-loading boot-wait">
     <canvas id="roomCanvas"></canvas>
     <!-- ★ 2026-10-10 벽 걸이 v1 — 걸이 자리 고르기(§hangPick) -->
     <div id="hangPick" aria-hidden="true"><div class="hphead"><span id="hangPickMsg">벽에 걸 자리를 골라 주세요</span>
@@ -2118,6 +2125,7 @@
       <b id="bootTitle">볕</b>
       <span id="bootMsg">게임을 불러오는 중…</span>
       <div id="bootBar"><i style="width:6%"></i></div>
+      <button id="bootRetry" type="button" onclick="location.reload()">다시 받기</button>
     </div></div>
     <div id="placeHint"></div>
     <!-- ★ 할 일 쪽지 — 늘 보인다. 누르면 [할 일] 탭이 열린다(§questChip) -->
@@ -2154,7 +2162,7 @@
     <!-- ★ 2026-10-08 ④ 내 집 마련 장면(plan-ending-home ①-4·5) — 그림 위로 대사(#dlg z34)가 흐르고, 끝나면 마무리 카드.
          그림 ev_home_ending.png 는 [char] 몫 · 아직 없으면 바탕만 밝아진다(빈 그림 칸을 안 띄운다) -->
     <div id="homeScene" aria-hidden="true">
-      <img id="homeArt" src="./assets/illust/ev_home_ending.png" alt="" onerror="this.style.display='none'">
+      <img id="homeArt" data-late-src="./assets/illust/ev_home_ending.jpg" alt="" onerror="this.style.display='none'">
       <div id="homeCard" class="popcard" style="display:none">
         <div class="ptitle">내 집</div>
         <div id="homeCardRows" class="plots"></div>
@@ -2252,7 +2260,7 @@
       <!-- ★ D95 ③ 빛 낱말 한 줄은 «맨 밑» — 제목 밑에 두면 첫 판 손가락(«여기에 둘까요? — [확인]» · [확인] 위)이 그 줄을 덮었다(core 사진 390_b_confirm) -->
       <span class="fit" id="placeConfirmFit" style="display:none"></span>
     </div>
-    <iframe id="growth" src="./plant_grow.html?embed=game" title="식물 확대"></iframe>
+    <iframe id="growth" data-src="./plant_grow.html?embed=game" title="식물 확대"></iframe>
     <!-- ★★ 다음 단계까지 얼마나 왔나 (2026-08-06 박사님 · 베타테스터 "크는 게 안 보여 재미없다").
          ★ 확대 창 **위에 얹는다** — plant_grow.html 은 다른 창 소유라 안 건드린다.
          ★ 초보 모드에서만 뜬다. 게이지는 "얼마나 남았나"를 숫자로 말해 주는 것이라
@@ -3219,6 +3227,7 @@
       window.__byeotSlowSaid = true;
       var t = document.getElementById('bootTitle');
       if (t) t.textContent = '잘 안 불러와집니다';
+      var stg = document.getElementById('stage'); if (stg) stg.classList.add('boot-stalled');   /* ★ 12-16 A2 — [다시 받기] 단추 */
       el.textContent = '한 번 새로고침 해 주세요 — 파일 하나를 못 받으면 여기서 멈춥니다 · ' + s + '초째';
     }
   }, 3000);
@@ -4071,7 +4080,7 @@ function notePotLeafGrades(t, pot, isLead) {
         const first = !cardShown.has(a.grade) && !Object.entries(ledC).some(([lb, g]) => g === a.grade && !todayB.has(String(lb)));
         const mat = a.matSkin || ((skinsC[a.leafBirth] || skinsC[String(a.leafBirth)] || {}).matSkin) || null;   /* 알림 항목이 그 잎의 성숙잎 그림을 들고 온다(shop §assignPotLeafGrades) */
         { const c0 = leafCardOf({ grade: a.grade, matSkin: mat }); card = c0 && c0 !== 'card_mon_plain' ? c0 : null; }
-        if (first) { const c = card; if (c) { b.img = `./assets/illust/cards/${c}.png`; cardShown.add(a.grade); } }
+        if (first) { const c = card; if (c) { b.img = `./assets/illust/cards/${c}.webp`; cardShown.add(a.grade); } }
       } catch (e) { console.warn('[잎 카드]', e && e.message); }
       /* ★ 11-04 F1 — 프롤로그 잎(첫 판 · 장면)이 아니고 설정이 켜져 있으면 배너 대신 펼침 줄(💠) · 끄면 지금처럼 바로 */
       if (a.why !== 'prologue' && unfurlOn()) {
@@ -5664,7 +5673,7 @@ const detail = {
   },
   moni() {
     return {
-      art: './assets/characters/portraits/portrait_moni_neutral.png',
+      art: './assets/characters/portraits/portrait_moni_neutral.webp',
       title: '몬이', sub: '식물신이 보낸 마스코트',
       body: '<p>어느 날 뿅 나타나서는 식물신이 보냈다고 했다. 무엇을 어떻게 해야 하는지 알려 준다.</p>'
           + '<p>따라다니기만 하고 대신 해 주지는 않는다 — 자리를 고르는 건 내 몫이다.</p>'
@@ -12543,7 +12552,7 @@ let homeCardPending = false;
 function doFinishHome() {
   /* ★ 2026-10-09 (char · plan 답) — 엔딩 그림은 «계약 단추를 누른 순간» 가진 몬스테라(그루 + 자리 잡은 삽수 그루)로 고른다(마무리 카드와 같은 셈) */
   try { const plantsNow = (S.pots || []).length + (cuttingsOf(S) || []).filter(c => c && (c.potted || c.status === 'established')).length;
-        const art = $('homeArt'); if (art) { art.style.display = ''; art.src = './assets/illust/' + (plantsNow > 0 ? 'ev_home_ending' : 'ev_home_ending_noplant') + '.png'; } } catch { }
+        const art = $('homeArt'); if (art) { art.style.display = ''; art.src = './assets/illust/' + (plantsNow > 0 ? 'ev_home_ending' : 'ev_home_ending_noplant') + '.jpg'; } } catch { }
   const f = finishEnding(S, io, endingOptNow());
   /* ★ 2026-11-01 ③ — 집값(paidWon)은 cashWon 에서 바로 빠진다 → 그 달 «나간 돈 · 내 집 마련»(덩이 · 이사비와 같은 갈래) */
   try { const paid = f && f.done ? Math.round(f.paidWon || 0) : 0;
@@ -12653,7 +12662,7 @@ function rentNowWon() {
 /* ★ 2026-10-10 [Char] 손님 얼굴 — portrait_npc_<group>.png(600×800 · 투명 · group = shop_customers.json groups 이름) · 없으면 뺀다 */
 function npcFaceHTML(c, cls) {
   const g = c && c.group ? String(c.group).replace(/[^a-z_]/g, '') : '';
-  return g ? `<img class="${cls}" src="./assets/characters/portraits/portrait_npc_${g}.png" alt="" onerror="this.remove()">` : '';
+  return g ? `<img class="${cls}" src="./assets/characters/portraits/portrait_npc_${g}.webp" alt="" onerror="this.remove()">` : '';
 }
 function drawOrderBoard() {
   const box = $('orderBoard'); if (!box) return;
@@ -13050,7 +13059,7 @@ function openFinalCover() {
   if (!r.events.length) return false;
   resetChapterEnd();
   const F = SWITCH.careerSwitchText().finalCover || {};
-  const art = $('chapterEndArt'); if (art && F.art) art.src = './assets/illust/' + String(F.art).replace(/[^a-z0-9_]/gi, '') + '.png';
+  const art = $('chapterEndArt'); if (art && F.art) art.src = './assets/illust/' + String(F.art).replace(/[^a-z0-9_]/gi, '') + '.jpg';
   $('chapterEndAsk').style.display = 'none';
   $('chapterEndTitle').textContent = F.title || '여기까지 — 이 집 이야기';
   $('chapterEndSub').textContent = F.sub || '';
@@ -15422,6 +15431,7 @@ function isRecoverable(e) {
 /* 자리를 고쳤을 때 다시 열어 주는 창구 — 잠긴 채로 방치하지 않는다. */
 function unlockAfterFix() {
   if (document.body.dataset.hardLock === '1') return;   // 어긋남 잠금은 안 푼다
+  if (!growthOk) return;                                 // ★ 12-16 A2 — 생장 계약이 서기 전에는 안 연다(§gatedOpen 이 연다)
   GATED.forEach(id => { $(id).disabled = false; });
   if (S.firstPlay && S.firstPlay.enabled) $('run30').disabled = !S.firstPlay.completed;
 }
@@ -16456,7 +16466,7 @@ const APRON_FACES = new Set(['beam', 'think', 'surprise', 'happy']);
      'm' 그림이 없으면 hero_branch 가 경고 한 줄을 내고 떨어진다(초상은 같은 성별 neutral · 몸·옷은 'f') */
 const HERO_FLAG = (() => { try { const v = new URLSearchParams(location.search).get('hero'); return v === 'm' || v === 'f' ? v : null; } catch { return null; } })();
 function heroGenderNow() { try { return heroGenderOf(S, { override: HERO_FLAG }); } catch { return 'f'; } }
-const heroFaceSrc = (file = 'neutral') => `./assets/characters/portraits/portrait_${portraitNameOf('jachwi', file, heroGenderNow())}.png`;
+const heroFaceSrc = (file = 'neutral') => `./assets/characters/portraits/portrait_${portraitNameOf('jachwi', file, heroGenderNow())}.webp`;
 /* ★ 표정 자가검사 — 없는 표정 키는 **오류 없이** 기본 얼굴로 떨어져서 아무도 모른다.
    그래서 소리를 내게 한다. 키 검사는 순수라 `tools/test_*.mjs` 도 부를 수 있다(§dialogue.js). */
 try {
@@ -16467,8 +16477,7 @@ try {
     console.warn('[표정] 대사가 표에 없는 표정을 부른다 — ' + badFaces.length + '건');
     for (const b of badFaces) console.warn('  ' + b.script + ': ' + b.who + '.' + b.face + ' — ' + b.why);
   }
-  auditFacePortraits(FACE_FILE);          /* 파일이 실제로 있나 — 결과는 조금 늦게 찍힌다 */
-  auditFacePortraits({ jachwi: Object.fromEntries([...APRON_FACES].map(f => [f + '_apron', f + '_apron'])) });   /* 앞치마 판도 같은 자로 */
+  /* ★ 12-16 A2 — 파일 검사(초상 32장 · 7.3MB 를 받는다)는 방과 주인공이 선 뒤로 미뤘다(§faceAuditNow · bootLate). 키 검사(위)는 그대로 */
 } catch (e) { console.warn('[표정] 자가검사를 못 돌렸다 —', e && e.message); }
 /* ══ ★★ 2026-10-09 사건 원화 (char · docs/handoff/char-illust-plan-20261008.md) ══════════════════════════════
    큰 장면 대사가 떠 있는 동안 대사 상자 위에 그림 카드. 고르는 값은 plan 갈래 지도·char 계획 그대로:
@@ -16479,6 +16488,9 @@ try {
    ★ 대사 줄에 `art` 칸이 있으면 그것이 먼저다(plan 이 줄마다 못박을 수 있게 · 위 «바깥» 글 맞추기보다 굳다).
    ⚠ 대사는 갈래를 안 읽는다 — 그림만 갈래를 탄다(char 계획 §83·86). 그림이 없으면 카드가 안 뜬다(onerror). */
 const SCENE_ART_DIR = './assets/illust/';
+/* ★ 12-16 A2 — 사건 그림은 .jpg · 초상은 .webp 로 부른다(Asset e10c2d23 · 사건 42.2→6.2MB · 초상 14.3→2.2MB · 같은 크기로 눈 대조).
+     옛 .png 는 그 자리에 남아 있다 — 어느 한 곳을 빠뜨려도 옛 그림이 뜬다(무겁기만).
+     Asset b34d0ce4 — 굶음 그림 gameover_starved .jpg · 잎 카드 illust/cards/card_*.webp(알파 그대로 · 무늬 등급 표 이름 27 다 짝) */
 let sceneArtStick = null;   /* 한 대본 안에서 «여기부터 다른 그림»을 붙잡는다 { scriptId, art } */
 function firstSeenGradeOf() {
   try {
@@ -16524,7 +16536,7 @@ function paintSceneArt(line) {
   if (!box || !img) return;
   const name = sceneArtOf(line);
   if (!name) { box.classList.remove('on'); return; }
-  const src = SCENE_ART_DIR + name + '.png';
+  const src = SCENE_ART_DIR + name + '.jpg';
   if (img.dataset.src !== src) { img.dataset.src = src; img.dataset.bad = ''; img.src = src; }
   if (img.dataset.bad === '1') { box.classList.remove('on'); return; }
   box.classList.add('on');
@@ -16576,8 +16588,8 @@ function dlgPaint() {
     try { apron = line.who === 'jachwi' && gender === 'f' && APRON_FACES.has(file) && JOB.hasJob(S); } catch { apron = false; }   /* 앞치마 낯은 'f' 판만 있다 */
     const name = portraitNameOf(line.who, file, gender), base = portraitNameOf(line.who, 'neutral', gender);   /* 'f' 면 예전과 같은 이름 */
     $('dlgFace').style.backgroundImage = apron
-      ? `url(${dir}/portrait_jachwi_${file}_apron.png)`     /* 한 겹 — 앞치마 몸 밑에 다른 옷 몸이 비치지 않게 */
-      : `url(${dir}/portrait_${name}.png), url(${dir}/portrait_${base}.png)`;
+      ? `url(${dir}/portrait_jachwi_${file}_apron.webp)`     /* 한 겹 — 앞치마 몸 밑에 다른 옷 몸이 비치지 않게 */
+      : `url(${dir}/portrait_${name}.webp), url(${dir}/portrait_${base}.webp)`;
   } else $('dlgFace').style.backgroundImage = '';   /* ★식물신 — CSS 의 빛이 드러나야 한다 */
   try { const ev0 = $('event'); if (ev0 && ev0.classList.contains('on')) bannerSawTalk = true; } catch (e) { void e; }   /* ★ #9 — 떠 있는 배너는 대사가 닫힌 뒤 더 둔다(§bannerArm) */
   $('stage').classList.add('talking');
@@ -16815,20 +16827,135 @@ function applyPointerMode(m) {
 applyPointerMode(pointerModeWanted());          /* 고르개 값을 먼저 맞춘다(방은 아직 없다) */
 /* 부팅 진행 표시. 단계 이름은 room_view 가 내는 것을 그대로 쓴다 —
    여기서 새 이름을 지으면 실제 단계와 어긋나 거짓 진행률이 된다. */
-const BOOT_STEP = { start: 4, data: 18, room: 46, ready: 72, character: 90 };
+/* ══ ★ 12-16 A2 친구 시험판 — **첫 실행 차례** (총괄 friend-test-20261216 §2 A2) ══════════════════════════════
+   작업 전(fm209 = 7161d100 · 390×844 · 20Mbps · 빈 캐시 · Pages 흉내 서버 · 자 byeot-core-keep/load/load_measure_core.mjs):
+     306파일 43.9MB · **첫 대사 10.0초(방 없음)** · 방 16.8초(그때까지 31.3MB) · 주인공 22.5초. 막대는 6% 에 10초 서 있다가 4% 로 **줄었다**.
+     방 앞에 받던 것 — 확대 iframe 의 몬스테라 GLB 14.4MB(새 판엔 Day 9 에 온다) · 표정 자가검사 초상 28장 5.1MB ·
+     엔딩·굶음 그림 3.5MB. 게임 부팅은 그 iframe 의 생장 계약(io.growth.ready)을 기다려서 14MB 를 다 받아야 방을 짓기 시작했다.
+   ⇒ ① 대사·덮개는 **방과 주인공이 선 뒤**(§bootSettle · CSS #stage.boot-wait)
+     ② 첫날 안 쓰는 것은 그 뒤(§bootLate — 생장 창 · 엔딩 그림 · 표정 검사 · 방의 몬스테라 조립기)
+     ③ **화분이 있는 이어하기 판은 예전 그대로** 생장 창을 먼저 싣는다(§growthNeededAtBoot — 그 판은 방에 서는 식물의 형태가
+        생장 창에서 온다 · save.loadFrom 이 화분 있을 때만 growth 를 부른다). ?growEarly=1 이면 늘 예전 차례(같은 빌드 견주기)
+     ④ 막대는 **실제 단계 + 실제로 받은 바이트**로만 움직인다 — 줄지 않는다. 15초 넘게 받은 것이 없으면 [다시 받기]
+   ⚠ 생장 창이 늦게 오는 판은 [다음 날]이 계약이 선 뒤 열린다(§gatedOpen). 그 전에 열던 자리(unlockAfterFix)도 계약을 기다린다. */
+const BOOT_BAND = { growth: [8, 24], start: [24, 34], data: [34, 44], room: [44, 66], ready: [66, 74], character: [74, 90], character_done: [88, 97] };
+const BOOT_SETTLE_CAP_MS = 15000;    /* 방이 선 뒤 주인공이 이만큼 안 서도 덮개를 걷는다 — 파일 하나에 화면이 묶이지 않게 */
+const BOOT_STALL_MS = 15000;         /* 이만큼 새로 받은 것도 단계 바뀜도 없으면 [다시 받기] */
 let bootDone = false;
+let bootSettled = false, growthEarly = true, growthOk = false, bootLateAt = 0;
+const bootTimes = { t0: 0 };
+window.__bootInfo = () => ({ settled: bootSettled, growthEarly, growthOk, done: bootDone, ...bootTimes, meter: bootMeter.peek() });   /* 재는 손잡이 — 읽기용 */
+const bootMeter = (() => {
+  const res = { n: 0, bytes: 0 };
+  /* ★ 버퍼(250개)가 아니라 관찰자로 센다 — 이 판은 300개가 넘게 받는다. 버퍼가 차면 바이트가 멈춘 것처럼 보여 «멈춤»을 거짓으로 띄운다 */
+  try { new PerformanceObserver(l => { for (const e of l.getEntries()) { res.n++; res.bytes += e.transferSize || 0; } }).observe({ type: 'resource', buffered: true }); } catch { }
+  let ko = '', band = [6, 8], b0 = 0, tPhase = performance.now(), pct = 6, lastN = -1, tMove = performance.now(), timer = null;
+  function paint() {
+    if (bootDone) { stop(); return; }
+    const msg = $('bootMsg'), bar = $('bootBar'); if (!msg || !bar) return;
+    const now = performance.now();
+    if (res.n !== lastN) { lastN = res.n; tMove = now; }
+    /* 단계 안에서는 **받은 바이트만큼만** 다음 단계 쪽으로 간다(3MB 에 63%) — 안 받으면 안 간다 */
+    const k = 1 - Math.exp(-Math.max(0, res.bytes - b0) / 3e6);
+    pct = Math.max(pct, band[0] + (band[1] - band[0]) * k);
+    bar.firstElementChild.style.width = pct.toFixed(1) + '%';
+    const still = now - Math.max(tMove, tPhase);
+    const stalled = still > BOOT_STALL_MS;
+    $('stage').classList.toggle('boot-stalled', stalled);
+    msg.textContent = stalled
+      ? `${Math.round(still / 1000)}초째 새로 받은 것이 없습니다 — 조금 더 기다리거나 [다시 받기]를 눌러 주세요`
+      : `${ko} · ${(res.bytes / 1e6).toFixed(1)}MB`;
+  }
+  function stop() { if (timer) { clearInterval(timer); timer = null; } }
+  return {
+    phase(key, k) {
+      band = BOOT_BAND[key] || band; ko = k; b0 = res.bytes; tPhase = performance.now();
+      pct = Math.max(pct, band[0]);
+      if (!timer && !bootDone) timer = setInterval(paint, 400);
+      paint();
+    },
+    stop,
+    peek: () => ({ pct: +pct.toFixed(1), ko, bytes: res.bytes, n: res.n })
+  };
+})();
 function bootProgress(p) {
+  if (p === null) { bootDone = true; bootMeter.stop(); $('stage').classList.remove('room-loading', 'boot-stalled'); return; }
   const msg = $('bootMsg'), bar = $('bootBar');
   if (!msg || !bar) return;
-  if (p === null) { bootDone = true; $('stage').classList.remove('room-loading'); return; }
   /* ★방이 뜬 뒤에 오는 신호는 무시한다. 캐릭터는 방보다 늦게 실리므로,
      안 막으면 다 그려진 화면 위에 "준비하는 중"이 다시 덮인다(실제로 그랬다). */
   if (bootDone) return;
   $('stage').classList.add('room-loading');
   const key = String(p.phase || '').split(':')[0];
-  msg.textContent = p.ko || '준비하는 중…';
-  bar.firstElementChild.style.width = (BOOT_STEP[key] || 10) + '%';
+  bootMeter.phase(key, p.ko || '준비하는 중…');
 }
+/* ★ 12-16 A2 — 방과 주인공이 섰다(또는 방을 못 그렸다 · 너무 오래 걸렸다) → 덮개를 걷고 대사를 보인다 · 늦은 짐을 받기 시작한다 */
+function bootSettle(why) {
+  if (bootSettled) return;
+  bootSettled = true;
+  bootTimes.settle = { why, ms: Math.round(performance.now()) };
+  $('stage').classList.remove('boot-wait');
+  bootProgress(null);
+  setTimeout(bootLate, 0);
+}
+/* 생장 창(확대 iframe) — 정한 때에 한 번 싣는다. 돌려주는 값: 이번에 실었나 */
+function growthFrameStart() {
+  const f = $('growth'); if (!f || f.getAttribute('src')) return false;
+  f.setAttribute('src', f.dataset.src || './plant_grow.html?embed=game');
+  bootTimes.growthStart = Math.round(performance.now());
+  return true;
+}
+/* 화분이 있는 이어하기 판만 «지금» 싣는다 — 그 판은 방에 서는 식물의 형태를 생장 창이 되세운다(save.loadFrom §growth) */
+function growthNeededAtBoot() {
+  try { if (/[?&]growEarly=1(&|$)/.test(location.search)) return true; } catch { }
+  let h = null; try { h = save.peek(localStorage, save.SAVE_KEY); } catch { }
+  return !!(h && h.ok && h.hasPlant);
+}
+/* 진행 단추를 연다 — 생장 계약이 선 뒤에만. 어긋남 잠금(hardLock)은 안 푼다(§unlockAfterFix 와 같은 문) */
+function gatedOpen() {
+  growthOk = true; window.__byeotGrowthReady = true;
+  bootTimes.growthReady = Math.round(performance.now());
+  if (document.body.dataset.hardLock === '1') return;
+  GATED.forEach(id => { $(id).disabled = false; });
+}
+function gatedFail(err) {
+  GATED.forEach(id => { $(id).disabled = true; });
+  ($('bottom') || document.body).insertAdjacentHTML('afterbegin',
+    `<div class="err" style="margin-bottom:8px">⚠ 진행 버튼을 잠갔습니다<br>${String((err && err.message) || err).split('\n').join('<br>')}</div>`);
+  console.error(err);
+}
+/* 첫날 안 쓰는 그림 — data-late-src 를 src 로. 덮개가 먼저 열리면(엔딩을 낸 판 · 굶음) 그 자리에서도 부른다 */
+function lateImgsNow() {
+  for (const im of document.querySelectorAll('img[data-late-src]'))
+    if (!im.getAttribute('src')) im.setAttribute('src', im.dataset.lateSrc);
+}
+try {
+  const mo = new MutationObserver(() => { if (['chapterEnd', 'gameOver'].some(id => { const el = $(id); return el && el.classList.contains('on'); })) lateImgsNow(); });
+  for (const id of ['chapterEnd', 'gameOver']) { const el = $(id); if (el) mo.observe(el, { attributes: true, attributeFilter: ['class'] }); }
+} catch (e) { console.warn('[늦은 그림]', e && e.message); }
+let faceAudited = false;
+function faceAuditNow() {
+  if (faceAudited) return; faceAudited = true;
+  try {
+    auditFacePortraits(FACE_FILE);          /* 파일이 실제로 있나 — 결과는 조금 늦게 찍힌다 */
+    auditFacePortraits({ jachwi: Object.fromEntries([...APRON_FACES].map(f => [f + '_apron', f + '_apron'])) });   /* 앞치마 판도 같은 자로 */
+  } catch (e) { console.warn('[표정] 자가검사를 못 돌렸다 —', e && e.message); }
+}
+/* 늦은 짐 — 생장 창(늦게 싣는 판) → 계약이 서면 진행 단추 · 방의 몬스테라 조립기 데우기 → 그림 · 표정 검사 */
+function bootLate() {
+  if (bootLateAt) return;
+  bootLateAt = Math.round(performance.now()); bootTimes.late = bootLateAt;
+  const rest = () => { lateImgsNow(); faceAuditNow(); };
+  if (growthEarly) { rest(); return; }
+  growthFrameStart();
+  io.growth.ready()
+    .then(() => { gatedOpen(); try { if (roomView && roomView.warmPlantAssets) roomView.warmPlantAssets().catch(() => { }); } catch { } })
+    .catch(gatedFail)
+    .finally(rest);
+}
+/* 방을 못 그렸을 때(모듈 밖 §__byeotRoomFallback · 30초 감시)도 정착한다 — 가방으로 노는 판도 대사·진행이 서야 한다 */
+{ const fb0 = window.__byeotRoomFallback;
+  if (typeof fb0 === 'function') window.__byeotRoomFallback = (m) => { fb0(m); try { bootSettle('fallback'); } catch (e) { console.warn('[부팅 정착]', e && e.message); } }; }
 /* ★★ 2026-08-14 — **방이 안 뜨면 가방으로라도 놀게 한다** (박사님: *"방전경이 계속안나온다.
    폰으로하는중"*).
    ------------------------------------------------------------
@@ -16875,6 +17002,8 @@ async function bootRoomView() {
   try {
     roomView = await mod.createRoomView($('roomCanvas'), {
       roomId: S.home.room, lightEngine: io.light,   /* ★S.room 이 아니다 — state.js 는 home.room 에 둔다 */
+      warmHero: true,                              /* ★ 12-16 A2 — 주인공 GLB 를 방 짓는 동안 받기 시작(room_view §warmHero) */
+      deferPlantAssets: growthEarly ? false : 'host',   /* ★ 12-16 A2 — 화분 없는 판은 몬스테라 조립(plant_grow.html + GLB 14MB)을 §bootLate 가 부른다 */
       onProgress: bootProgress,                     /* 무엇을 기다리는지 화면에 */
       /* ★ 첫 인자는 **누른 결과 골라진 것**이다(해제됐으면 null · room_view §onUp).
          ⇒ 골라졌을 때만 쪽지를 낸다 — 푸는 손짓에 「이제 걸어갑니다」가 뜨면 거짓말이다(§A-1) */
@@ -17075,7 +17204,10 @@ async function bootRoomView() {
        (tools/test_nextday_gate.mjs). 게임은 이 손잡이를 안 쓴다. */
     window.__errBox = errBox;
     $('stage').classList.add('room-ok');     /* 방이 떴다 — 빈 무대 안내를 걷는다 */
-    bootProgress(null);                      /* 진행 표시를 걷는다 */
+    /* ★ 12-16 A2 — 덮개는 **주인공이 선 뒤** 걷는다(§bootSettle). 방이 막 섰을 때는 해 시각·소품·사람이 아직이라
+         너무 밝고 빈 방이 보였다(총괄 12-15 사진 15초). 이사로 다시 지을 때는 이미 정착했으므로 예전처럼 바로 걷는다 */
+    if (bootSettled) bootProgress(null);
+    else { bootTimes.room = Math.round(performance.now()); bootProgress({ phase: 'ready', ko: '방이 섰습니다 — 사람을 부르는 중' }); setTimeout(() => bootSettle('cap'), BOOT_SETTLE_CAP_MS); }
     showGpuInfo();
     try { paintWhen(roomView.setDaylight(dayPhase)); } catch { }   /* 시작 시각을 적는다 */
     idleClockStart();                      /* 방이 떴으니 해가 돌기 시작한다(위 §IDLE_SWEEP_MULT) */
@@ -17089,8 +17221,9 @@ async function bootRoomView() {
           try { await roomView.setCharacter(who); }
           catch (e) { console.warn('[방] ' + who + ' 배치 실패 —', (e && e.message) || e); }
         }
+        bootSettle('hero');           /* ★ 12-16 A2 — 방과 주인공이 섰다(못 세웠어도 시도는 끝났다) → 덮개를 걷고 대사 */
       })();
-    }
+    } else bootSettle('nochar');
     syncRoom();
     syncShopRoomView();                 /* ★ 10-10 가게 진로 — 첫 화면 = 가게 방 · 간판 단 판이면 입간판 */
     bindPicked();                       /* onclick 대입이라 다시 불러도 안 겹친다 */
@@ -23174,7 +23307,7 @@ function drawMarket() {
       : `올린 지 ${l.sinceDays}일 · ${marketWaitKo()}`;
     /* ★ 10-10 잎 카드(plan 6d7665e0 ②) — 그 물건의 가장 높은 등급 잎 카드를 값 옆에 작게(무늬가 없으면 없음) */
     let card = null; try { card = bestLeafCardOf(S, l.kind, l.refId); } catch { card = null; }
-    const cardImg = card ? `<img class="lcard" src="./assets/illust/cards/${card.card}.png" alt="${card.gradeKo}" title="${card.gradeKo}" onerror="this.remove()">` : '';
+    const cardImg = card ? `<img class="lcard" src="./assets/illust/cards/${card.card}.webp" alt="${card.gradeKo}" title="${card.gradeKo}" onerror="this.remove()">` : '';
     return '<div class="cutRow' + (l.contacted ? ' warn' : '') + '"><div class="nm">' + head +
       '<small>' + sub + '</small></div>' + cardImg +
       '<div class="won">' + l.won.toLocaleString() + '원</div>' +
@@ -23587,14 +23720,14 @@ $('reset').onclick = () => {
   restoreTalk(null);   /* ★ 10-31 새 판 — 본 대사도 처음부터 */
   noteTurn(null);
   arrivalSlotId = null;
-  io.growth.reset();
+  if (growthOk) io.growth.reset();     /* ★ 12-16 A2 — 생장 창이 아직 안 실렸으면 새로 실릴 것이라 되돌릴 것이 없다 */
   $('report').innerHTML = '<div class="ph">30일을 돌리면 나옵니다</div>';
   $('spark').innerHTML = '';
   $('firstResult').className = 'simresult';
   $('firstResult').textContent = '';
   delete $('firstResult').dataset.status;
   delete document.body.dataset.hardLock;      // 새 판이므로 잠금도 푼다
-  GATED.forEach(id => { $(id).disabled = false; });
+  if (growthOk) GATED.forEach(id => { $(id).disabled = false; });
   /* ★저장된 진행도 같이 지운다. 안 지우면 새로 시작해도 새로고침하면 옛 판이 돌아온다 —
      "초기화를 눌렀는데 안 됐다"로 보인다. 가구 자리표도 기본값으로 되돌린다. */
   try { save.clear(localStorage, save.SAVE_KEY); } catch { }
@@ -23976,7 +24109,10 @@ try {
   $('room').value = S.home.room;
   $('mode').value = S.sim.mode;
   buildRoom(S.home.room);
-  await io.growth.ready();
+  /* ★ 12-16 A2 — 생장 창은 **화분이 있는 이어하기 판만** 여기서 기다린다(§growthNeededAtBoot). 아니면 §bootLate 가 방·주인공 뒤에 싣는다 */
+  bootTimes.t0 = Math.round(performance.now());
+  growthEarly = growthNeededAtBoot();
+  if (growthEarly) { growthFrameStart(); bootProgress({ phase: 'growth', ko: '식물을 깨우는 중…' }); await io.growth.ready(); growthOk = true; }
   /* ★이어하기 — 있으면 말없이 이어 붙인다. 폰 게임이라 시작 메뉴를 두지 않는다.
      ⚠ growth 를 되세우는 건 **빛 이력을 다시 거는 것**이라 날짜만큼 시간이 든다.
        그래서 growth 가 준비된 **뒤에** 부르고, 도는 동안 무엇을 하는지 화면에 적는다. */
@@ -23984,7 +24120,7 @@ try {
   if (resumed && endingLockedNow()) { try { openChapterEnd(); } catch { } }   /* ★ 2026-10-08 D28 — 엔딩을 낸 판이면 다시 켜도 그 덮개 */
   /* ★ 2026-10-08 — 불러온 판은 하루를 안 넘겼으니 무늬 그림을 여기서 한 번 넘긴다(§pushLeafSkins). 생장 창이 아직이면 조금 뒤 한 번 더 */
   if (resumed && SKIN_PUSH_ON && !pushLeafSkinsAll()) setTimeout(() => { try { pushLeafSkinsAll(); } catch (e) { console.warn('[무늬 그림]', e && e.message); } }, 1500);   /* 10-24 D82 ④ — 화분마다 */
-  GATED.forEach(id => { $(id).disabled = false; });
+  if (growthEarly) gatedOpen();     /* ★ 12-16 A2 — 늦게 싣는 판은 §bootLate 가 계약이 선 뒤 연다 */
   /* 첫 플레이는 고정 지역·novice·식물등 없음. 개발 검수 시나리오에서는 재설정할 수 있다. */
   $('room').disabled = true; $('mode').disabled = true; $('lamps').disabled = true; $('lit').disabled = true;
   if (!storyStarted()) pushLog(S, '첫 플레이 준비 완료 — 열린 시루를 놓고 [다음 날]을 눌러 보세요');

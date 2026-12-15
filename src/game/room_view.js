@@ -574,6 +574,9 @@ function loadGLB(url) {
                   대신 첫 화분이 그만큼 늦게 나오므로 기본으로 켜지 않는다.
                   ★ 호스트가 확대 iframe(plant_grow.html)을 **늦게 싣도록** 바꾸면
                     그때는 켜는 게 맞다 — 그 경우 27MB 가 첫 화면의 유일한 짐이 된다
+                  ★ 12-16 A2 — 'host' 면 방이 뜬 뒤에도 저절로 안 싣는다. 호스트가 warmPlantAssets() 로
+                    부르거나 첫 setPlant(몬스테라)가 부른다. game.html 은 화분 없는 판에서 주인공이 선 뒤 부른다
+                    (그 전에 받으면 주인공 GLB 와 회선을 다툰다)
 ============================================================ */
 /* ★방 재질을 한 단계 어둡게 (박사님 2026-08-03, 세 번째 요청 — "여전히 밝아").
    노출·채움광·배경을 다 낮췄는데도 방 안이 흰 이유는 **재질 자체가 거의 흰색**이라서다.
@@ -717,7 +720,7 @@ export async function createRoomView(canvas, opts = {}) {
     /* ★ 2026-08-17 — 참이면 등을 눌러도 **안 켜고** 호스트에게만 알린다(§onLampTap) */
     lampTapMenu: false,
     onProgress: null, onReady: null, onError: null,
-    orbit: true, maxPixelRatio: 1.75, deferPlantAssets: false, ...opts
+    orbit: true, maxPixelRatio: 1.75, deferPlantAssets: false, warmHero: false, ...opts
   };
   const fail = (e) => {
     const err = e instanceof Error ? e : new Error(String(e));
@@ -1086,6 +1089,7 @@ export async function createRoomView(canvas, opts = {}) {
   /* opt.prebuilt = { built, def, wins } — 이미 조립된 결과를 그대로 쓴다.
      ★ 가구를 옮기면 light_adapter.moveFurniture 가 이미 방을 다시 지었다. 그걸 안 받으면
        여기서 buildHouse 를 **한 번 더** 돌게 된다(재조립은 비싸다 — 손 뗄 때 한 번뿐이어야 한다). */
+  let heroWarmed = false;          // 12-16 A2 — warmHero 를 한 번만(이사로 다시 지을 때는 이미 받았다)
   async function assemble(id, opt = {}) {
     /* 이전 방 정리 */
     disposePreview();
@@ -1122,6 +1126,10 @@ export async function createRoomView(canvas, opts = {}) {
     progress('room', '방을 짓는 중');
     /* v2: 가구 옷을 처음 한 번만 기다린다(최대 4초) — 받은 뒤로는 안 기다린다 */
     if (furnDress.enabled && !furnDress.furnReady()) await furnDress.preload(4000);
+    /* ★ 12-16 A2(core) — warmHero: 주인공 원본 GLB 를 **지금** 받기 시작한다. 이 뒤 방 짓기는 CPU 라 회선이 빈다.
+         예전에는 방이 선 뒤(setCharacter)에야 받기 시작해 소품 GLB 와 회선을 나눴다(20Mbps 에서 방 9.7초 → 주인공 15.4초).
+         만든 한 벌은 버린다 — 나중 setCharacter 가 같은 원본(v2_hero §loadSource 캐시)으로 새로 짓는다. 못 받아도 조용히(그때 setCharacter 가 다시 묻는다) */
+    if (O.warmHero && !heroWarmed) { heroWarmed = true; try { if (v2Hero.heroOn()) v2Hero.makeHero().catch(() => { }); } catch (e) { void e; } }
     let wins;
     if (opt.prebuilt && opt.prebuilt.built) {
       /* 이미 지어진 것을 받았다 — 두 번 짓지 않는다 */
@@ -11038,7 +11046,7 @@ export async function createRoomView(canvas, opts = {}) {
     progress('ready', '방이 떴습니다');
     try { O.onReady && O.onReady(view); } catch (e) { fail(e); }
     /* 방이 뜬 다음 프레임부터 식물 에셋을 받는다. 실패해도 방은 그대로 있다. */
-    if (O.deferPlantAssets) setTimeout(() => {
+    if (O.deferPlantAssets && O.deferPlantAssets !== 'host') setTimeout(() => {   // 12-16 A2 — 'host' 는 호스트가 부른다
       if (disposed) return;
       progress('plant', '식물 에셋을 받는 중');
       assembler().then(a => progress('plant_done', a ? '식물 에셋 준비 완료' : '식물 에셋 없이 갑니다'));

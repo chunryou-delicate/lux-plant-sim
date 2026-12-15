@@ -4822,8 +4822,8 @@ export function auditFacePortraits(FACE_FILE, dir = './assets/characters/portrai
   for (const [who, map] of Object.entries(FACE_FILE || {}))
     for (const [key, file] of Object.entries(map || {})) {
       const img = new Image();
-      img.onerror = () => console.warn(`[표정] 파일 없음 — ${who}.${key} → portrait_${who}_${file}.png`);
-      img.src = `${dir}/portrait_${who}_${file}.png`;
+      img.onerror = () => console.warn(`[표정] 파일 없음 — ${who}.${key} → portrait_${who}_${file}.webp`);   /* 12-16 A2 — 초상은 .webp(Asset e10c2d23) */
+      img.src = `${dir}/portrait_${who}_${file}.webp`;
     }
   return true;
 }
