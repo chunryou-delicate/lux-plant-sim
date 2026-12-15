@@ -14,7 +14,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <!-- 지금 보고 있는 판이 언제 것인지. 캐시가 의심되면 이걸 본다 -->
-<meta name="byeot-build" content="2026-08-21T-gift">
+<meta name="byeot-build" content="2026-12-16T0259-a5">
 <!-- ★★ 글씨 (2026-08-06 박사님: "글씨체가 이상해. 한글이 안 읽히네 뭔가. 잘 안 보여").
      Pretendard 를 **실제로 받아 온다.** 이름만 적어 두면 그 글씨가 깔린 기계에서만 보이고,
      안 깔린 기계에서는 조용히 system-ui 로 떨어진다 — 화면이 기계마다 달라진다.
@@ -588,6 +588,19 @@
   #monthClose,#questClose{position:absolute;right:9px;top:9px;width:44px;height:44px;border-radius:50%;
     background:rgba(255,255,255,.07);border:0;color:var(--dim);font-size:15px;line-height:1}
   /* ★ 12-15 F2 자취 일기 — 가계부 창과 같은 틀(✕ · 바닥 단추 줄) · 머리 «Day {n} · {철}»은 묶음 머리(.lhead)와 같은 금빛 작은 글 */
+  /* ★ 12-16 A5 [의견 보내기](plan 45c35fa1 §3) — 미리 보기는 보낼 글자 그대로(pre-wrap) · 고를 수 있게(복사가 안 되면 길게 눌러 복사) */
+  #feedbackPanel .popcard{position:relative}
+  #feedbackPanel .ptitle{padding-right:46px}
+  #fbClose{position:absolute;right:9px;top:9px;width:44px;height:44px;border-radius:50%;
+    background:rgba(255,255,255,.07);border:0;color:var(--dim);font-size:15px;line-height:1}
+  #feedbackPanel .fbNote{margin:2px 0;font-size:12.5px;line-height:1.45;color:var(--dim)}
+  #feedbackPanel label{display:block;margin:10px 0 4px;font-size:12.5px;font-weight:700}
+  #fbMemo{width:100%;box-sizing:border-box;min-height:58px;resize:vertical;padding:8px 10px;border-radius:10px;
+    border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:inherit;font:inherit;font-size:16px}
+  #feedbackPanel .fbHead{margin:10px 0 4px;font-size:11.5px;font-weight:700;color:var(--gold)}
+  #fbText{margin:0;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.28);white-space:pre-wrap;word-break:break-all;
+    font-size:12px;line-height:1.5;max-height:32vh;overflow:auto;-webkit-user-select:text;user-select:text}
+  #fbSay{min-height:1.4em;margin:8px 2px 0;font-size:12.5px;font-weight:700;color:var(--gold)}
   #diaryPanel .popcard{position:relative}
   #diaryPanel .ptitle{padding-right:46px}
   #diaryPanel .mfoot{position:sticky;bottom:-15px;margin:10px -14px -15px;padding:8px 14px 12px;
@@ -2618,6 +2631,27 @@
     <div class="pbtns">
       <button id="diaryGo" class="go" type="button">알겠습니다</button>
     </div>
+    </div>
+  </div>
+</div>
+
+<!-- ★ 12-16 A5 [의견 보내기](plan 45c35fa1 §3 · friend-test A5) — 보낼 글은 §feedbackTextOf 하나가 짓는다(미리 보기 = 나가는 글).
+     [공유]는 navigator.share 가 있을 때만 · [복사]는 늘. 저절로 나가는 것 0 · 이름 · 위치 0 -->
+<div id="feedbackPanel" class="pop" aria-hidden="true" data-read="1">
+  <div class="popcard" role="dialog" aria-modal="true" aria-labelledby="fbTitle">
+    <button id="fbClose" type="button" aria-label="닫기">✕</button>
+    <div class="ptitle" id="fbTitle">의견 보내기</div>
+    <p class="fbNote">아래 글이 그대로 담깁니다. 이름 · 위치는 담지 않습니다.</p>
+    <p class="fbNote">[공유]나 [복사]를 누르기 전에는 아무것도 나가지 않습니다.</p>
+    <label for="fbMemo">하고 싶은 말 (안 적어도 됩니다)</label>
+    <textarea id="fbMemo" maxlength="200" placeholder="막힌 곳 · 재밌던 곳 한 줄"></textarea>
+    <div class="fbHead">보낼 글</div>
+    <pre id="fbText"></pre>
+    <p id="fbSay" aria-live="polite"></p>
+    <div class="pbtns">
+      <button id="fbShare" class="go" type="button" style="display:none">공유</button>
+      <button id="fbCopy" class="go" type="button">복사</button>
+      <button id="fbDone" class="ghost" type="button">닫기</button>
     </div>
   </div>
 </div>
@@ -5694,7 +5728,8 @@ const detail = {
       /* ★ 12-15 F2 — [📔 일기](아직 한 줄도 없으면 회색 + 단추 아래 한 줄 · 하루가 넘어가야 첫 줄이 선다) */
       note: diaryPages().length ? '' : DIARY_UI.empty,
       btns: [{ ko: DIARY_UI.open, off: !diaryPages().length, why: diaryPages().length ? undefined : DIARY_UI.empty, go: () => openDiary() },
-             { ko: '몬이는 누구?', go: () => detail.open('moni') }]
+             { ko: '몬이는 누구?', go: () => detail.open('moni') },
+             { ko: FEEDBACK_KO.btn, go: () => openFeedback() }]   /* ★ 12-16 A5 — 셋째 단추 [💬 의견 보내기] */
     };
   },
   moni() {
@@ -8957,6 +8992,86 @@ $('diaryPrev').onclick = guard(() => { diaryAt -= 1; drawDiaryPanel(); });
 $('diaryNext').onclick = guard(() => { diaryAt += 1; drawDiaryPanel(); });
 $('diaryGo').onclick = guard(() => { closeDiaryPanel(); });
 $('diaryClose').onclick = guard(() => { closeDiaryPanel(); });
+/* ══ ★ 12-16 A5 [의견 보내기] (core · friend-test §2 A5 · 글 plan 45c35fa1 plan-friend-a6-a5-20261216 §3) ══════════════
+   친구가 막힌 곳을 카톡으로 보내게 — 판 번호 · Day · 방 · 철 · 기기 · 할 일 · 최근 걸음 다섯 · 마지막 오류 · 하고 싶은 말.
+   ★ 보낼 글은 §feedbackTextOf 한 함수가 짓는다 — 미리 보기(#fbText)와 공유 · 복사로 나가는 글이 같은 문자열이다(«아래 글이 그대로 담깁니다»가 참).
+   ★ 안 담는 것: 식물 이름(F3) · 위치 · 세이브 · 기기 이름(UA 그대로). 걸음 이름은 아래 고정 낱말만 — 단추 글을 그대로 안 옮긴다(이름이 섞일 수 있다).
+   ★ 저절로 나가는 것 0 — 서버 · 주소 · 키 없음. «보냈습니다»라 안 한다(받는 앱에서 정말 보냈는지 게임은 모른다). 공유 창을 닫으면(AbortError) 말 없음.
+   ⚠ 걸음 고리는 저장 안 한다(새로 고치면 빔 · 세이브 0). 울타리가 막은 누름(defaultPrevented)은 안 센다 */
+const FEEDBACK_KO = Object.freeze({ btn: '💬 의견 보내기', copied: '복사했습니다 — 카톡 창에 붙여 넣어 주세요',
+  copyFail: '복사가 안 됩니다 — 위 글을 길게 눌러 복사해 주세요', noMemo: '(안 적음)', unknown: '알 수 없음' });
+const FB_STEP_BY_ID = Object.freeze({ harvestCrop: '거두기', waterCrop: '물 주기', waterPot: '물 주기', resow: '심기', sellSurplusBtn: '팔기',
+  navPlants: '식물 탭', navShop: '상점', navRoom: '방', openBag: '가방', meChip: '나', questChip: '할 일' });
+const FB_STEP_WORDS = Object.freeze(['다음 날', '거두기', '심기', '물 주기', '주문', '놓기', '팔기', '자르기', '옮기기', '분갈이', '사기']);
+const fbSteps = [];
+let fbLastErr = null, fbOpen = false, fbStepAt = 0;
+window.addEventListener('error', e => { try { const m = String((e && (e.message || (e.error && e.error.message))) || '').trim(); if (m) fbLastErr = m.slice(0, 60); } catch (er) { void er; } });
+window.addEventListener('unhandledrejection', e => { try { const r = e && e.reason; const m = String((r && r.message) || r || '').trim(); if (m) fbLastErr = m.slice(0, 60); } catch (er) { void er; } });
+document.addEventListener('click', e => {
+  if (!e.isTrusted || e.defaultPrevented) return;
+  try {
+    const b = e.target && e.target.closest && e.target.closest('button, [role="tab"], #meChip, #questChip');
+    if (!b || b.closest('#feedbackPanel')) return;
+    let w = FB_STEP_BY_ID[b.id] || ((b.dataset && b.dataset.buy) ? '주문' : null);
+    if (!w) { const t = String(b.textContent || ''); w = FB_STEP_WORDS.find(x => t.includes(x)) || null; }
+    if (!w) return;
+    const now = performance.now();
+    if (fbSteps.length && fbSteps[fbSteps.length - 1] === w && now - fbStepAt < 3000) return;   /* [다음 날] → [이대로 다음 날] 같은 두 번 누름은 한 걸음 */
+    fbSteps.push(w); fbStepAt = now;
+    if (fbSteps.length > 5) fbSteps.shift();
+  } catch (er) { void er; }
+}, true);
+function fbDeviceOf() {
+  const ua = navigator.userAgent || '';
+  const os = (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) ? '아이폰'
+           : /Android/.test(ua) ? '안드로이드' : /Windows|Macintosh|Linux|CrOS/.test(ua) ? 'PC' : '기타';
+  const br = /KAKAOTALK/i.test(ua) ? '카톡' : /SamsungBrowser/.test(ua) ? '삼성'
+           : (/CriOS|Chrome\//.test(ua) && !/Edg\/|OPR\//.test(ua)) ? '크롬' : (/Safari\//.test(ua) && /Version\//.test(ua)) ? '사파리' : '기타';
+  return `${os} · ${br} · ${innerWidth}×${innerHeight}`;
+}
+/* 보낼 글 — 한 함수(미리 보기 · 공유 · 복사가 다 이것을 부른다) */
+function feedbackTextOf(memo) {
+  const m = document.querySelector('meta[name="byeot-build"]');
+  const ts = S.tutorial;
+  /* 방 · 철 — §detail.me 와 같은 셈 */
+  const homeNow = !!(ts && (ts.homeOwned || (S.home && S.home.room === 'tworoom')));
+  const roomKey = homeNow ? 'home' : (ts && ts.movedOut) ? 'oneroom' : 'banjiha';
+  const seasonKo = SEASON_KO[seasonAt(ts, S.day)] || '여름';
+  let quest = null;
+  try { const qv = questView(S, questSnapshotNow(lastTurn)); const id = qv && qv.open && qv.open[0]; const a = id && (qv.all || []).find(x => x && x.id === id); quest = (a && a.ko) || null; } catch (er) { quest = null; }
+  const L = [`[볕 의견] 판 ${(m && m.content) || FEEDBACK_KO.unknown}`, `Day ${S.day} · ${ME_KO.room[roomKey]} · ${seasonKo}`, `기기 ${fbDeviceOf()}`];
+  if (quest) L.push(`할 일: ${quest}`);
+  if (fbSteps.length) L.push(`최근: ${fbSteps.join(' → ')}`);
+  if (fbLastErr) L.push(`오류: ${fbLastErr}`);
+  const t = String(memo == null ? '' : memo).trim().slice(0, 200);
+  L.push(`하고 싶은 말: ${t || FEEDBACK_KO.noMemo}`);
+  return L.join('\n');
+}
+function fbDraw() { const t = feedbackTextOf($('fbMemo').value); $('fbText').textContent = t; return t; }
+function openFeedback() {
+  fbOpen = true; $('fbMemo').value = ''; $('fbSay').textContent = '';
+  $('fbShare').style.display = (typeof navigator.share === 'function') ? '' : 'none';
+  fbDraw();
+  const p = $('feedbackPanel'); p.classList.add('on'); p.setAttribute('aria-hidden', 'false');
+  hintAt(null);
+}
+function closeFeedback() { fbOpen = false; const p = $('feedbackPanel'); p.classList.remove('on'); p.setAttribute('aria-hidden', 'true'); updateHint(); }
+function fbSelect() { try { const r = document.createRange(); r.selectNodeContents($('fbText')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); } catch (er) { void er; } }
+async function fbCopy() {
+  const text = fbDraw();
+  try { await navigator.clipboard.writeText(text); $('fbSay').textContent = FEEDBACK_KO.copied; }   /* writeText 가 풀린 뒤에만 «복사했습니다» */
+  catch (er) { fbSelect(); $('fbSay').textContent = FEEDBACK_KO.copyFail; }
+}
+$('fbMemo').addEventListener('input', () => { fbDraw(); $('fbSay').textContent = ''; });
+$('fbCopy').onclick = () => { fbCopy(); };
+$('fbShare').onclick = async () => {
+  const text = fbDraw();
+  try { await navigator.share({ text }); }
+  catch (er) { if (er && er.name === 'AbortError') return; fbCopy(); }   /* 닫음은 말 없음 · 그 밖 실패는 복사 길로 */
+};
+$('fbDone').onclick = guard(() => { closeFeedback(); });
+$('fbClose').onclick = guard(() => { closeFeedback(); });
+window.__byeotFeedback = { textOf: m => feedbackTextOf(m), steps: () => fbSteps.slice(), open: () => openFeedback(), isOpen: () => fbOpen };   /* 재는 손잡이(읽기) */
 /* 재는 손잡이(읽기) — 줄 · 글 · 그날 칸 · 창 상태 */
 window.__byeotDiary = () => {
   const W = S && S.diaryWork;
@@ -23127,7 +23242,8 @@ $('pantryCancel').onclick = guard(() => { closePantryPanel(); });
 function closePantryPanel() { pantrySellOpen = false; pantrySellFromBtn = false; pantrySellN = 1; pantrySellKind = null; drawPantrySale(); }   /* ★ C12 */
 for (const [id, close] of [['pantryPanel', closePantryPanel], ['mealPanel', closeMealPanel],
                            ['buyPanel', closeBuyPanel], ['monthPanel', closeMonthPanel],
-                           ['questPanel', closeQuestPanel], ['diaryPanel', closeDiaryPanel]]) {   /* ★ 12-15 F2 일기 */
+                           ['questPanel', closeQuestPanel], ['diaryPanel', closeDiaryPanel],   /* ★ 12-15 F2 일기 */
+                           ['feedbackPanel', closeFeedback]]) {   /* ★ 12-16 A5 의견 보내기 */
   const el = $(id);
   if (el) el.addEventListener('click', e => { if (e.target === el) guard(close)(); });
 }
@@ -23162,6 +23278,7 @@ window.__byeotPopClose = () => {
      제일 늦게 떴으므로 제일 먼저 닫힌다. */
   if (monthOpen)      { closeMonthPanel();  return true; }
   if (diaryOpen)      { closeDiaryPanel();  return true; }   /* ★ 12-15 F2 — 일기도 읽는 창 */
+  if (fbOpen)         { closeFeedback();    return true; }   /* ★ 12-16 A5 — 의견 보내기(아무것도 안 나감) */
   /* ★ 2026-08-18 — 할 일 창도 **읽는 창**이라 닫아도 아무것도 안 바뀐다 */
   if (questOpen)      { closeQuestPanel();  return true; }
   /* ★ 2026-08-18 — 주문 개수 창. 셋 다 **돈이 안 나간다** */
