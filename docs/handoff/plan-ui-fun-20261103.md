@@ -797,11 +797,14 @@
 - `S.album = { 카드 id: 날 | 'unknown' }` — 도감 «무늬 잎». F1 이 쓰는 칸과 같다. 카드 id 는 §leafCardOf 가 내는 이름(`card_mon_halfmoon_greenwhite` 꼴)이다.
 - 한 번 적히면 안 지운다. 그루를 팔거나 잎을 잘라도 남는다.
 
-#### 업적 열쇠 (첫 묶음 · 열셋 — 총괄 12-15 가름 first:double 뺌)
+#### 업적 열쇠 (첫 묶음 · 열여섯 — 총괄 12-15 가름 first:double 뺌 · 12-16 가름 셋 더함)
 
 | 열쇠 | 화면 이름 | 찍히는 때(엔진이 아는 자리) | 옛 세이브 채움 |
 |---|---|---|---|
+| `first:order` | 첫 주문 | 상점 주문 번호 shop.seq 가 0 → 1 이 된 날(shop.js §orderItem 970 · 12-16 더함) | shop.seq ≥ 1 이면 'unknown' |
 | `first:harvest` | 첫 거둠 | 처음 거둔 날(first_play.js §harvestBeansprout 2428 · turn.cropNow.harvestTotal 이 0 → 1 · loop.js 904) | 거둔 수 ≥ 1 이면 'unknown' |
+| `first:monstera` | 몬스테라가 옴 | fp.monstera.arrived 가 false → true 가 된 날(first_play.js §markMonsteraArrived 3493 · loop.js 1833 · 12-16 더함) | arrived 면 'unknown' |
+| `first:nick` | 첫 이름 | 그루 · 삽수에 처음 이름을 붙인 날(nick.js §setNick 51 이 changed · 새 이름 있음 · 12-16 더함) | 이름 붙은 그루 · 삽수가 있으면 'unknown' |
 | `first:spear` | 첫 새순 | ts.learned.spear 가 선 날(tutorial.js 884) | learned.spear 면 'unknown' |
 | `first:varie` | 첫 무늬 잎 | 무늬 잎이 처음 드러난 날(F2 leaf:* 와 같은 자리 — §revealUnfurl tap · §flushUnfurl · 펼치기 끔 · 프롤로그 곧장 배너 길. §notePotLeafGrades 의 `assigned` 는 잎이 난 날이라 안 쓴다 · 12-15) | leafGradesSeen 에 무늬 잎이 있으면 'unknown' |
 | `first:halfmoon` | 첫 하프문 | 하프문이 처음 드러난 날(위와 같은 자리 · grade === 'halfmoon') | 같은 꼴 |
@@ -816,19 +819,20 @@
 | `first:breed_name` | 첫 품종 | job_breed.js 품종 이름(272 · J.varieties) 첫 날 | J.varieties[0].day |
 | `count:harvest30` | 거둠 서른 번 | harvestTotal 이 30 이 된 날(dialogue statusHarvest30 과 같은 문턱) | harvestTotal ≥ 30 이면 'unknown' |
 
+- [12-16 총괄 가름 ㉣ · plan-friend-b-20261216 §5 · §8-2] 첫 주문 · 몬스테라가 옴 · 첫 이름을 더했다. 친구 시험판 첫 30분(Day 0~15)에 찍히는 것이 첫 거둠 하나여서다. 셋 다 엔진이 이미 아는 자리다. 배너 아래 줄은 같은 열쇠의 F2-d 일기 글이다 — `처음으로 상점에 주문했다.`(14자) · `몬스테라가 왔다.`(9자) · 첫 이름만 이름을 뺀 `처음으로 식물에 이름을 붙였다.`(17자 · F3 «대사 · 배너에는 첫 판에 안 넣는다»). 일기 줄은 `처음으로 이름을 붙였다 — {이름}.`이다.
 - 진로 끝맺음(`career_end:*`)은 첫 묶음에서 뺐다. 끝맺음 카드 · 엔딩 대사가 이미 그날을 크게 말한다(game.html shopEndSub). 둘째 묶음에서 넣는다.
 - 옛 세이브: 날을 아는 것(이사 · 내 집 · 품종)은 그 날을 쓰고, 모르는 것은 'unknown' 으로 둔다(판매는 날을 모른다 · 12-15). 화면에는 «날 모름»으로 쓴다. 지어내지 않는다.
 
 #### 화면
 
-- 자리: [나] 창(§detail.me) 아래 단추 [🏅 업적 n/13](12-15 first:double 뺌). 누르면 같은 창 안 목록이다(가계부 다시 보기와 같은 창 꼴).
+- 자리: [나] 창(§detail.me) 아래 단추 [🏅 업적 n/16](12-15 first:double 뺌 · 12-16 셋 더함). 누르면 같은 창 안 목록이다(가계부 다시 보기와 같은 창 꼴).
 - 찍힌 줄: 할 일 창 끝낸 줄과 같은 꼴(도장 ✓ · `.qrow.done` 모양 · game.html 743)로 «✓ {화면 이름} · Day {n}»(날 모름이면 «· 날 모름»).
 - 안 찍힌 줄: «?» 한 줄로만 둔다. 이름을 안 보인다. 업적은 «해낸 것»이라 목표 목록이 되지 않게 한다(할 일 창과의 경계).
 - 찍히는 날 배너: 제목 «🏅 {화면 이름}» · 아래 줄은 같은 열쇠의 F2 일기 글(예: «처음으로 콩나물을 거뒀다.»). 새 글을 안 만든다.
   - 예외(총괄 12-15 가름): `first:varie` · `first:halfmoon` · `first:fullmoon` 은 F2 일기 표에 줄이 없다(F2 0d9e6176 걷음 · 풀문은 처음부터 없음). 업적 표가 아래 줄을 갖는다 — `처음으로 무늬 잎을 봤다.`(14자) · `처음으로 하프문 잎이 나왔다.`(16자) · `처음으로 풀문 잎이 나왔다.`(15자 · 새). 이 셋은 업적 배너에만 서고 일기에는 안 선다. «풀문» · «하프문»은 등급 이름(varie_grades.json ko · job_shop.js 59 GRADE_KO)과 같다. 날을 안 말해 배너가 다음 날로 밀려도 참이다.
   - 하루 하나다. 같은 날 둘이면 나머지는 다음 날 아침 배너로 민다(banner-delay-not-requeue).
   - 그날 아침 사건 대사 · 이사 · 월세 대사 · 엔딩 장면과 겹치면 다음 날로 민다(§deferBjCard 와 같은 막는 날).
-  - 옛 세이브 채움은 배너를 안 띄운다(한꺼번에 열셋이 서지 않게).
+  - 옛 세이브 채움은 배너를 안 띄운다(한꺼번에 여럿이 서지 않게).
 - 상자: 배너 제목 가장 긴 «🏅 거둠 서른 번»(9자)은 놀이 중 배너 폭 201px 안 한 줄이다. 아래 줄 가장 긴 «처음으로 맡은 화분을 돌려줬다.»(17자 · 약 150px)도 한 줄이다.
 
 #### 도감 «무늬 잎» 칸
