@@ -893,6 +893,11 @@
        border-radius:16px;overflow:hidden;opacity:0;transition:opacity .35s ease;pointer-events:none;
        box-shadow:0 10px 40px rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.14);background:#120f1a}
   #sceneArt.on{opacity:1}
+  /* ★ 12-16 총괄(비판 10 · 몬스테라 도착 사진) — 그림이 켜진 동안 큰 초상을 감춘다. ⛔ 초상(뒤 형제라 위에 그려짐)이 그림의 주인공
+       몬스테라와 가방을 정통으로 가렸다(390 겹침 26,772px² · probe_scene_monstera ㉱). 누가 말하는지는 이름표(#dlgWho)가 말한다.
+     · 형제 고르개(~)라 그림이 꺼지면(다음 대본 · onerror 가 .on 을 뗌) 초상이 그 자리에서 돌아온다 — 손으로 켜고 끄는 깃발이 없다
+     · 식물신(.noface)의 빛은 상자 안이라 그림을 안 가린다 — 그대로 둔다 */
+  #sceneArt.on ~ #dlgBox:not(.noface) #dlgFace{visibility:hidden}
   #sceneArt img{width:100%;height:100%;object-fit:cover;display:block}
   @media (min-width:1000px) and (min-aspect-ratio:13/10){ #sceneArt{--artS:min(46vh, 520px)} }
   #stage.talking #dlg{display:block}
@@ -954,7 +959,8 @@
   @keyframes dlgBob{0%,100%{transform:translateY(0);opacity:.55}50%{transform:translateY(3px);opacity:1}}
   #dlgSkip{position:absolute;right:12px;top:-30px;min-height:30px;padding:0 12px;font-size:11.5px;
        border-radius:999px;background:rgba(16,13,24,.86);border:1px solid rgba(255,255,255,.14);
-       color:var(--dim);background-image:none}
+       color:var(--dim);background-image:none;
+       z-index:3}   /* ★ 12-16 총괄 — 뒤 형제인 그림 카드(#sceneArt)가 [건너뛰기] 위에 그려져 «기» 한 자만 보였다(390 · 360 은 거의 다 덮임). 자리는 그대로 · 층만 올림(㉲) */
   /* 대화 중에는 하단 액션이 눌리면 안 된다 — 대사를 넘기려다 하루가 지나간다 */
   #stage.talking ~ #bottom{opacity:.35;pointer-events:none}
   /* ★★★ 2026-08-19 — **모서리로 뺀 단추 넷도 같은 규칙을 받는다**
