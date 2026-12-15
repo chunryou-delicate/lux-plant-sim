@@ -24,6 +24,11 @@ import { pickByGender } from './hero_branch.js';
    12-16 (char · 친구 시험판 A1): 기본 = hero2_hair.glb — hero2 와 같은 몸인데 머리만 고쳤다(tools/char/hair_rig.py).
      박사님 «머리 조각모양» — Meshy 자동 UV 의 작은 머리 섬 가장자리에 피부·셔츠 색이 번져, 게임 거리(밉맵)에서 머리가 밝은 줄로 쪼개져 보였다
      ⇒ 머리 섬 면의 UV 를 텍스처 안 단색 머리 자리 한 점으로 옮겼다(옷 여섯 벌 그림도 그 점이 같은 머리색).
+     12-16 둘째 덩이(같은 파일 이름): ① 가닥 사이로 셔츠가 비치던 흰 틈 — 늘어진 옆·뒷머리 안쪽에 머리색 받침막(둘째 프리미티브 ·
+     한쪽 면 · 안에서 올려다보면 안 보인다) ② 머리뼈 14개(7가닥 × 2마디) — 14 클립에 중력 처짐을 구워 넣었다(숙이면 뒷머리가 등 위로 ·
+     누우면 얼굴 옆으로) ③ 앞 옆머리 두 가닥의 안으로 굽은 끝(뿔 꼴)을 어깨 줄로 폈다(바인드 자리) ④ 앉기 클립 끝에서 등을 12° 기대고
+     목을 같은 각 되돌렸다(의자 등받이 윗단이 뒷머리를 뚫던 것 · 얼굴 방향 그대로). 바뀐 것은 이 파일뿐 — 코드는 그대로 돈다
+     (스킨 메시가 둘이 되어 fixBackHair · installEmoteSkin · setOutfit 이 둘 다에 걸린다).
      고치기 전 머리는 ?hair=0 · localStorage 'hair'='0' 으로 남긴다(앞뒤를 같은 판에서 나란히 보게). */
 function heroFile() {
   try {
@@ -365,7 +370,18 @@ function breakClipFrom(src, name) {
    그림은 tools/char/apply_outfit_tex.py 가 만든다: Meshy retexture 의 «옷 자리»만 쓰고 얼굴·눈·머리카락·맨살은 hero2 그대로(정본 · D24).
    UV 가 리그 전 3D 와 같아(차 0) 그림을 그대로 입힌다. 'summer' 는 파일에 든 원래 그림(크림 티).
    어떤 옷을 언제 입힐지(계절 · 잘 때 · 비 오는 날)는 core 가 정해 setOutfit 을 부른다. */
-const OUTFIT_FILES = { spring: 'spring.jpg', autumn: 'autumn.jpg', winter: 'winter.jpg', pajama: 'pajama.jpg', rain: 'rain.jpg',
+/* 12-16 (char · 친구 시험판 A1 뒤 · 총괄): 잠옷 = pajama_sleep.jpg — 감은 눈 + 크림빛 양말(tools/char/pajama_sleep_tex.py · 손으로 칠함).
+     잠옷은 «침대에 누워 자리를 잡은 동안»에만 입힌다(room_view applyHeroOutfit) ⇒ 잘 때만 눈을 감고 신발이 없다.
+     ⚠ 깨어 있는 장면에 잠옷을 입히게 되면 눈이 감긴 채다 — 그때는 pajama.jpg(눈 뜸·슬리퍼)를 따로 쓴다.
+     옛 그림은 ?pj=0 · localStorage 'pj'='0'. */
+const PAJAMA_FILE = (() => {
+  try {
+    const q = new URLSearchParams(location.search);
+    const off = q.get('pj') === '0' || (q.get('pj') !== '1' && localStorage.getItem('pj') === '0');
+    return off ? 'pajama.jpg' : 'pajama_sleep.jpg';
+  } catch (e) { return 'pajama_sleep.jpg'; }
+})();
+const OUTFIT_FILES = { spring: 'spring.jpg', autumn: 'autumn.jpg', winter: 'winter.jpg', pajama: PAJAMA_FILE, rain: 'rain.jpg',
   apron: 'apron.jpg' };   // 10-09 식물 가게(D59) 앞치마 — 가게에 있을 때 입히기는 core
 /* 성별 → 옷 표 — 'm' 옷(hero2_m UV · outfit/m/…)은 아직 없다 → 'f' + 경고(몸이 'f' 로 떨어지니 옷도 같이) */
 /* ★ 짝(총괄 10-10 · char 계획서) — 남 몸이 없으면(HERO_M_BODY null) 옷도 'f' 로 같이 떨어진다(여 몸에 여 옷).

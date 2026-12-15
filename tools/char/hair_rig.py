@@ -55,8 +55,8 @@ Y_END = 0.53          # 머리 끝
 BLEND_TOP = 0.06      # 뿌리 위로 이만큼 Head 와 섞는다
 CHAINS = [('FL', 30.0), ('FR', -30.0), ('SL', 100.0), ('SR', -100.0), ('BL', 145.0), ('BR', -145.0), ('B', 180.0)]
 FRONT_MAX = 68.0      # |각| 이 이보다 작으면 앞 가닥(그쪽 것만)
-GRAV = 0.85           # 중력 세기(1 = 완전히 아래로)
-MAX_SWING = 80.0      # 도
+GRAV = 0.95           # 중력 세기(1 = 완전히 아래로) — 12-16 0.85 → 0.95(숙일 때 뒷머리 «판자»가 등 위로 처지게)
+MAX_SWING = 150.0     # 도 — 12-16 80 → 150(crouch·inspect 는 머리가 80° 넘게 숙는다 · 80 에 걸려 판자로 남았다)
 BACK_LIM = 0.25       # 등 법선 쪽 성분 상한(≈14°)
 HEAD_LIM = 0.05       # 머리 안쪽 성분 상한 — 가닥 자리의 «머리 밖» 법선 반대쪽으로 거의 못 간다
 SPLIT = 0.6           # 1마디 몫
@@ -134,6 +134,50 @@ def rot_of(M):
 
 def trs_m(t, q, s):
     M = np.eye(4); M[:3, :3] = quat_to_mat(q) * np.asarray(s)[None, :]; M[:3, 3] = t; return M
+
+
+SIT_LEAN = 12.0       # 도 — 앉기 클립에서 등을 뒤로 기댄다(Spine02) · 목이 SIT_NECK 몫만큼 되돌려 눈높이는 그대로
+SIT_NECK = 1.0
+
+
+def lean_clip(js, bn, rig, name, deg, counter):
+    """총괄 12-16 «앉으면 의자 등받이 끝이 뒷머리를 뚫는다» — 게임에서 잰 반지하 의자(등받이 윗단 y 0.78~0.87 · 뒤끝 −0.24~−0.30)는
+    머리 뿌리(Y_PIV · 앉으면 세계 0.76) «위»에 있어 머리뼈로는 못 민다. 등을 조금 뒤로 기대 머리 덩이를 뒤로 보내고(뒷면이 등받이를 덮게),
+    목을 같은 각만큼 되돌려 얼굴 방향은 그대로 둔다. 클립 시작 0° → 끝 deg°(smoothstep) — 일어날 때 튀지 않게."""
+    an = next((a for a in js['animations'] if a['name'] == name), None)
+    if an is None or not deg:
+        return
+    rot = {c['target']['node']: c for c in an['channels'] if c['target']['path'] == 'rotation'}
+    nS2, nN, nHip = rig.byname['Spine02'], rig.byname['neck'], rig.byname['Hips']
+    for nd_ in (nS2, nN):
+        if nd_ not in rot:
+            raise SystemExit('⛔ %s 클립에 %s 회전 트랙이 없다' % (name, js['nodes'][nd_]['name']))
+    dur = max(float(acc_array(js, bn, an['samplers'][c['sampler']]['input']).max()) for c in an['channels'])
+
+    def redo(node, sgn):
+        s = an['samplers'][rot[node]['sampler']]
+        T = acc_array(js, bn, s['input']).ravel().astype(np.float64)
+        Q = acc_array(js, bn, s['output']).astype(np.float64)
+        out = []
+        for t, q in zip(T, Q):
+            W = rig.world(rig.clip_locals(an, t))
+            Rp = rot_of(W[rig.parent[node]])
+            ax = rot_of(W[nHip]) @ np.array([1.0, 0.0, 0.0]); ax[1] = 0.0; ax = norm(ax)   # 엉덩이 좌우 축(수평) — +x = 왼쪽
+            D = rot_aa(ax, np.radians(deg) * smooth(0.0, dur, t) * sgn)
+            out.append(mat_to_quat(Rp.T @ D @ Rp @ quat_to_mat(q)))
+        q = np.array(out)
+        for k in range(1, len(q)):
+            if np.dot(q[k], q[k - 1]) < 0:
+                q[k] = -q[k]
+        s['output'] = add_acc(js, bn, q.astype(np.float32), 'VEC4')
+        rig._ch = {}                                   # 클립 캐시 비움 — 다음 뼈는 바뀐 부모로 잰다
+    W0 = rig.world(rig.clip_locals(an, dur)); h0 = W0[rig.byname['Head']][:3, 3].copy()
+    redo(nS2, -1.0)                                    # +x 축 둘레 음의 각 = 위가 뒤(−z)로
+    redo(nN, +counter)
+    W1 = rig.world(rig.clip_locals(an, dur)); h1 = W1[rig.byname['Head']][:3, 3]
+    f0 = rot_of(W0[rig.byname['Head']]) @ np.array([0, 0, 1.0]); f1 = rot_of(W1[rig.byname['Head']]) @ np.array([0, 0, 1.0])
+    print('■ %s 기대기 %.1f° · 목 되돌림 %.2f — 끝 자세 Head 뼈 옮김 (%+.3f, %+.3f, %+.3f) m · 얼굴 방향 차 %.1f°' % (
+        name, deg, counter, *(h1 - h0), np.degrees(np.arccos(np.clip(f0 @ f1, -1, 1)))))
 
 
 class Rig:
@@ -225,8 +269,10 @@ def sampler(tex):
     return f
 
 
-def hair_faces(P, UV, F, tex):
-    """머리색 «식구»(밝은 번짐 줄 포함) 면 · 머리 섬(UV 섬 중 식구 면이 ISLAND_FR 넘는 섬) 면."""
+def hair_faces(P, UV, F, tex, headw=None):
+    """머리색 «식구»(밝은 번짐 줄 포함) 면 · 머리 섬(UV 섬 중 식구 면이 ISLAND_FR 넘는 섬) 면.
+    headw(정점마다 머리뼈 무게)를 주면 섬 평균이 0.5 아래인 섬은 머리가 아니다 — 12-16 첫 덩이(888f2627)가
+    팔·손·다리·발의 작은 갈색 섬 79 정점까지 머리색 단색으로 옮겼다(옷 그림의 그 자리 색이 사라진다)."""
     c = sampler(tex)(UV[F].mean(1)); rg = c[:, 0] - c[:, 1]; bg = c[:, 2] - c[:, 1]; br = c.mean(1)
     fam = (rg >= 6) & (rg <= 32) & (bg >= -8) & (bg <= 14) & (br < 175)
     par = np.arange(len(P))
@@ -243,8 +289,17 @@ def hair_faces(P, UV, F, tex):
                 par[r] = r0
     root = np.array([find(i) for i in range(len(P))])
     isl, inv = np.unique(root[F[:, 0]], return_inverse=True)
-    frac = np.bincount(inv, weights=fam.astype(float), minlength=len(isl)) / np.bincount(inv, minlength=len(isl))
-    return fam, frac[inv] >= ISLAND_FR
+    cnt = np.bincount(inv, minlength=len(isl))
+    frac = np.bincount(inv, weights=fam.astype(float), minlength=len(isl)) / cnt
+    island = frac[inv] >= ISLAND_FR
+    if headw is not None:
+        hw = np.bincount(inv, weights=headw[F].mean(1), minlength=len(isl)) / cnt
+        body = island & (hw[inv] < 0.5)
+        if body.any():
+            print('■ 머리색 섬이지만 몸에 붙은 섬 %d(면 %d · 정점 %d) — 머리로 안 친다' % (
+                len(np.unique(inv[body])), body.sum(), len(np.unique(F[body].ravel()))))
+        island &= hw[inv] >= 0.5
+    return fam, island
 
 
 def flat_hair_uv(tex, others, want):
@@ -298,6 +353,152 @@ def uv_fix(tex, UV, F, P, island):
     return UVn, uv0
 
 
+BACK_PHI = 60.0       # 받침막: |각| 이 이 위(옆·뒤)만 — 앞 가닥(가슴 앞)은 안 막는다
+BACK_TOP = 0.86       # 받침막 윗단(바인드 m) — 그 위는 두피라 막을 틈이 없다
+BACK_DPHI, BACK_DY = 5.0, 0.015
+BACK_IN = 0.004       # 안쪽 머리 면(5 백분위 반지름)에서 이만큼 더 안으로
+BACK_BOT = 0.004      # 그 각의 머리 끝(3 백분위 y)에서 이만큼 위까지 — 10 백분위 +1.5cm 로는 아랫단 2~8cm 가 비어 흰 줄이 남았다(u3)
+
+
+LOCK_PHI, LOCK_TOP = 80.0, 0.84   # 앞 옆머리 = |각| < 80° · y < 0.84 의 머리 정점(70~90° 가 모든 높이에서 비어 있어 깔끔히 갈린다)
+LOCK_A, LOCK_B = 0.78, 0.70       # 펴기 섞임: 0.78 위는 그대로 · 0.70 아래는 다 편다
+LOCK_Y0, LOCK_TIP_Y = 0.76, 0.56  # 곧은 선: 0.76 의 중심에서 끝(0.56) 목표점까지
+LOCK_TIP = (0.185, 0.165)         # 끝 목표 (|x|, z) — 팔·가슴 앞 겉면(z 0.05~0.09)에서 7cm 앞 · 어깨 줄
+
+
+def straighten_locks(P, hv):
+    """친구 시험판 지시서 §1·§4: «앞 옆머리 두 가닥이 서 있을 때도 가슴 앞에서 안으로 굽어 떠 있다(뿔 꼴)» → 굽은 끝을 편다.
+    재 보니 중심선이 y 0.80 x 0.21 → 끝 y 0.59 x 0.08(안으로 13cm) · z 0.21 → 0.275(앞으로 6cm).
+    높이 조각마다 중심선을 재서 곧은 선(어깨 줄로 곧장 아래 · 조금 몸 쪽)까지 옮긴다 — 조각마다 평행 이동이라 가닥 굵기는 그대로.
+    바인드 자리(POSITION)만 바꾼다. 무게는 그대로(Head)."""
+    Pn = P.copy()
+    ang = np.degrees(np.arctan2(P[:, 0], P[:, 2]))
+    sel = hv & (np.abs(ang) < LOCK_PHI) & (P[:, 1] < LOCK_TOP)
+    rep = []
+    for sgn in (1.0, -1.0):
+        L = np.where(sel & (np.sign(P[:, 0]) == sgn))[0]
+        if len(L) < 50:
+            raise SystemExit('⛔ 앞 가닥 정점이 너무 적다(%d)' % len(L))
+        y = P[L, 1]
+        ys = np.arange(y.min() + 0.0075, LOCK_TOP, 0.015)
+        cx, cz, yy = [], [], []
+        for yc in ys:
+            m = np.abs(y - yc) < 0.0075
+            if m.sum() >= 3:
+                cx.append(P[L[m], 0].mean()); cz.append(P[L[m], 2].mean()); yy.append(yc)
+        cx, cz, yy = np.array(cx), np.array(cz), np.array(yy)
+        k = np.array([1.0, 2.0, 1.0]) / 4
+        cxs = np.convolve(np.pad(cx, 1, mode='edge'), k, 'valid'); czs = np.convolve(np.pad(cz, 1, mode='edge'), k, 'valid')
+        Cx = np.interp(y, yy, cxs); Cz = np.interp(y, yy, czs)
+        S = np.array([np.interp(LOCK_Y0, yy, cxs), np.interp(LOCK_Y0, yy, czs)])
+        E = np.array([sgn * LOCK_TIP[0], LOCK_TIP[1]])
+        t = np.clip((LOCK_Y0 - y) / (LOCK_Y0 - LOCK_TIP_Y), 0, None)
+        Tx = S[0] + (E[0] - S[0]) * t; Tz = S[1] + (E[1] - S[1]) * t
+        w = smooth(LOCK_A, LOCK_B, y)     # 0.78 → 0 · 0.70 → 1
+        Pn[L, 0] += w * (Tx - Cx); Pn[L, 2] += w * (Tz - Cz)
+        d = np.hypot(w * (Tx - Cx), w * (Tz - Cz))
+        tip = L[y < y.min() + 0.02]
+        rep.append('%s 정점 %d · 가장 크게 옮김 %.1fcm · 끝 중심 전 (%+.3f, %+.3f) → 뒤 (%+.3f, %+.3f)' % (
+            '왼' if sgn > 0 else '오른', len(L), d.max() * 100, P[tip, 0].mean(), P[tip, 2].mean(), Pn[tip, 0].mean(), Pn[tip, 2].mean()))
+    for r in rep:
+        print('■ 앞 가닥 펴기 ' + r)
+    return Pn
+
+
+def add_backing(P, F, island, J, W, JE, WE, uv0):
+    """12-16 총괄 «등 뒤 세로 흰 줄 = 가닥 사이로 셔츠가 비치는 진짜 틈».
+    늘어진 옆·뒷머리 안쪽에 머리색 받침막(격자)을 댄다 — 틈으로 보이는 것이 셔츠 대신 머리색이 된다.
+    막 정점의 무게는 가장 가까운 머리 정점 것을 그대로(같이 움직인다). 바인드 자리에서 잰다."""
+    vh = np.unique(F[island].ravel())
+    Q = P[vh]
+    ang = np.degrees(np.arctan2(Q[:, 0], Q[:, 2])); rad = np.hypot(Q[:, 0], Q[:, 2])
+    keep = (np.abs(ang) >= BACK_PHI - BACK_DPHI) & (Q[:, 1] < BACK_TOP + BACK_DY)
+    vh, Q, ang, rad = vh[keep], Q[keep], ang[keep], rad[keep]
+    # 각을 0..360 으로 이어 놓는다(뒤 180 을 지나 감) — 60 … 180 … 300
+    phis = np.arange(BACK_PHI, 360.0 - BACK_PHI + 1e-6, BACK_DPHI)
+    angu = (ang + 360.0) % 360.0
+    nr = int(np.ceil((BACK_TOP - 0.40) / BACK_DY)) + 1
+    grid = -np.ones((len(phis), nr), np.int64)
+    pos, src = [], []
+    for ci, ph in enumerate(phis):
+        dc = np.abs((angu - ph + 180.0) % 360.0 - 180.0)
+        col = dc <= BACK_DPHI * 0.75
+        if col.sum() < 12:
+            continue
+        ybot = float(np.percentile(Q[col, 1], 3)) + BACK_BOT
+        ys = [BACK_TOP - k * BACK_DY for k in range(nr) if BACK_TOP - k * BACK_DY > ybot]
+        ys.append(ybot)
+        pr_ = np.radians(ph)
+        for ri, y in enumerate(ys[:nr]):
+            cell = col & (np.abs(Q[:, 1] - y) <= BACK_DY * 0.8)
+            if cell.sum() < 4:
+                continue
+            r = float(np.percentile(rad[cell], 5)) - BACK_IN
+            p = np.array([r * np.sin(pr_), y, r * np.cos(pr_)])
+            grid[ci, ri] = len(pos); pos.append(p)
+            k = np.argmin(np.sum((Q - p) ** 2, 1)); src.append(vh[k])
+    pos = np.array(pos); src = np.array(src, np.int64)
+    tris = []
+    for ci in range(len(phis) - 1):
+        for ri in range(nr - 1):
+            a, b_, c, d = grid[ci, ri], grid[ci + 1, ri], grid[ci, ri + 1], grid[ci + 1, ri + 1]
+            if min(a, b_, c, d) < 0:
+                continue
+            tris += [(a, c, b_), (b_, c, d)]
+    tris = np.array(tris, np.int64)
+    ph = np.arctan2(pos[:, 0], pos[:, 2])
+    nrm = np.stack([np.sin(ph), np.zeros_like(ph), np.cos(ph)], 1)
+    print('■ 받침막 정점 %d · 면 %d · 각 %d줄 · y %.3f~%.3f · 반지름 %.3f~%.3f' % (
+        len(pos), len(tris), len(phis), pos[:, 1].min(), pos[:, 1].max(),
+        np.hypot(pos[:, 0], pos[:, 2]).min(), np.hypot(pos[:, 0], pos[:, 2]).max()))
+    return dict(P=pos, N=nrm, UV=np.tile(uv0, (len(pos), 1)), J=J[src], W=W[src], JE=JE[src], WE=WE[src], F=tris)
+
+
+def append_mesh(js, bn, pr, base, add):
+    """한 프리미티브 끝에 정점·면을 붙인다(속성 일곱 · uint16 색인 유지)."""
+    A = pr['attributes']; n0 = len(base['P'])
+    if set(A) != {'POSITION', 'NORMAL', 'TEXCOORD_0', 'JOINTS_0', 'WEIGHTS_0', '_JOINTS_EMOTE', '_WEIGHTS_EMOTE'}:
+        raise SystemExit('⛔ 모르는 속성이 있다: %s' % sorted(A))
+    cat = {k: np.concatenate([base[k], add[k]]) for k in ('P', 'N', 'UV', 'J', 'W', 'JE', 'WE')}
+    Fi = np.concatenate([base['F'], add['F'] + n0]).ravel()
+    if Fi.max() >= 65535:
+        raise SystemExit('⛔ 정점이 uint16 을 넘는다')
+    A['POSITION'] = add_acc(js, bn, cat['P'].astype(np.float32), 'VEC3', minmax=True)
+    A['NORMAL'] = add_acc(js, bn, cat['N'].astype(np.float32), 'VEC3')
+    A['TEXCOORD_0'] = add_acc(js, bn, cat['UV'].astype(np.float32), 'VEC2')
+    A['JOINTS_0'] = add_acc(js, bn, cat['J'].astype(np.uint8), 'VEC4', comp=5121)
+    A['WEIGHTS_0'] = add_acc(js, bn, cat['W'].astype(np.float32), 'VEC4')
+    A['_JOINTS_EMOTE'] = add_acc(js, bn, cat['JE'].astype(np.uint8), 'VEC4', comp=5121)
+    A['_WEIGHTS_EMOTE'] = add_acc(js, bn, cat['WE'].astype(np.float32), 'VEC4')
+    pr['indices'] = add_acc(js, bn, Fi.astype(np.uint16), 'SCALAR', comp=5123)
+
+
+def add_backing_prim(js, bn, mesh, add):
+    """받침막을 «따로 된 프리미티브»로 — 재질은 원래 것을 베끼되 한쪽 면만(doubleSided false).
+    바깥에서 볼 때만 그려 틈을 메우고, 안쪽(아래·앞에서 올려다봄)에서는 안 그려 가닥 안쪽이 예전 그대로 보인다.
+    면 감김은 바깥(반지름 쪽)이 앞면이 되게 맞춘다."""
+    Pp, Fp = add['P'], add['F'].copy()
+    n = np.cross(Pp[Fp[:, 1]] - Pp[Fp[:, 0]], Pp[Fp[:, 2]] - Pp[Fp[:, 0]])
+    c = Pp[Fp].mean(1); out = c * np.array([1.0, 0.0, 1.0])
+    flip = np.sum(n * out, 1) < 0
+    Fp[flip] = Fp[flip][:, [0, 2, 1]]
+    pr0 = mesh['primitives'][0]
+    mat = dict(js['materials'][pr0['material']]); mat['name'] = 'hair_backing'; mat['doubleSided'] = False
+    js['materials'].append(mat)
+    A = {
+        'POSITION': add_acc(js, bn, Pp.astype(np.float32), 'VEC3', minmax=True),
+        'NORMAL': add_acc(js, bn, add['N'].astype(np.float32), 'VEC3'),
+        'TEXCOORD_0': add_acc(js, bn, add['UV'].astype(np.float32), 'VEC2'),
+        'JOINTS_0': add_acc(js, bn, add['J'].astype(np.uint8), 'VEC4', comp=5121),
+        'WEIGHTS_0': add_acc(js, bn, add['W'].astype(np.float32), 'VEC4'),
+        '_JOINTS_EMOTE': add_acc(js, bn, add['JE'].astype(np.uint8), 'VEC4', comp=5121),
+        '_WEIGHTS_EMOTE': add_acc(js, bn, add['WE'].astype(np.float32), 'VEC4'),
+    }
+    mesh['primitives'].append({'attributes': A, 'indices': add_acc(js, bn, Fp.ravel().astype(np.uint16), 'SCALAR', comp=5123),
+                               'material': len(js['materials']) - 1, 'mode': pr0.get('mode', 4)})
+    print('■ 받침막 프리미티브 · 감김 뒤집은 면 %d/%d' % (flip.sum(), len(Fp)))
+
+
 def weld_groups(P):
     q = np.round(P / 1e-5).astype(np.int64)
     _, inv = np.unique(q, axis=0, return_inverse=True)
@@ -311,8 +512,13 @@ def main():
     report = 'report' in o
     if not report and os.path.exists(dst):
         raise SystemExit('⛔ 나갈 파일이 이미 있다(덮지 않는다): ' + dst)
+    global GRAV, MAX_SWING, HEAD_LIM, BACK_LIM, SIT_LEAN, SIT_NECK
+    GRAV = float(o.get('grav', GRAV)); MAX_SWING = float(o.get('max-swing', MAX_SWING))
+    HEAD_LIM = float(o.get('head-lim', HEAD_LIM)); BACK_LIM = float(o.get('back-lim', BACK_LIM))
+    SIT_LEAN = float(o.get('sit-lean', SIT_LEAN)); SIT_NECK = float(o.get('sit-neck', SIT_NECK))
     js, bn = read_glb(src)
     rig = Rig(js, bn)
+    lean_clip(js, bn, rig, 'sit', SIT_LEAN, SIT_NECK)
     pr = js['meshes'][0]['primitives'][0]; A = pr['attributes']
     P = acc_array(js, bn, A['POSITION']).astype(np.float64)
     UV = acc_array(js, bn, A['TEXCOORD_0']).astype(np.float64)
@@ -325,26 +531,40 @@ def main():
     tex = tex_of(js, bn)
 
     # ── 1) 머리 면 · 늘어진 머리 정점 ──
-    fam, island = hair_faces(P, UV, F, tex)
-    hair_f = fam | island
-    hv = np.zeros(len(P), bool); hv[F[hair_f].ravel()] = True
     headw = np.zeros(len(P))
     for k in range(4):
         headw += np.where(J0[:, k] == iH, W0[:, k], 0)
+    hlike = [k for k, n in enumerate(jn) if n in ('Head', 'head_end', 'headfront')]
+    headlike = sum(np.where(np.isin(J0[:, k], hlike), W0[:, k], 0) for k in range(4))
+    fam, island = hair_faces(P, UV, F, tex, headlike)
+    hair_f = fam | island
+    straight = 'no-straighten' not in o
+    if straight:          # 앞 옆머리 뿔 꼴 펴기(바인드 자리) — 뼈 길 · UV 길 둘 다
+        hvi = np.zeros(len(P), bool); hvi[F[island].ravel()] = True
+        P = straighten_locks(P, hvi)
+    hv = np.zeros(len(P), bool); hv[F[hair_f].ravel()] = True
     sel = hv & (headw >= 0.6) & (P[:, 1] < Y_PIV + BLEND_TOP + 0.02)
     g = weld_groups(P)
     grp_on = np.zeros(g.max() + 1, bool); grp_on[g[sel]] = True
     sel = grp_on[g] & (P[:, 1] < Y_PIV + BLEND_TOP + 0.02)
     print('■ 머리 면 %d(식구 %d · 섬 %d) · 늘어진 머리 정점 %d' % (hair_f.sum(), fam.sum(), island.sum(), sel.sum()))
     if 'uv-only' in o:
-        # 첫 덩이(총괄 12-16 «줄무늬 먼저») — 뼈·무게·클립은 그대로, UV 만
+        # 첫 덩이(총괄 12-16 «줄무늬 먼저») — 뼈·무게·클립은 그대로. UV · 받침막 · 앞 가닥 펴기(바인드 자리)
+        if straight:
+            A['POSITION'] = add_acc(js, bn, P.astype(np.float32), 'VEC3', minmax=True)
         UVn, uv0 = uv_fix(tex, UV, F, P, island)
         if report:
             print('(--report: 쓰지 않음)')
             return
-        A['TEXCOORD_0'] = add_acc(js, bn, UVn.astype(np.float32), 'VEC2')
         ex = js['scenes'][js.get('scene', 0)].setdefault('extras', {})
         ex['hairFlat'] = {'flatHairUV': [float(uv0[0]), float(uv0[1])], 'src': os.path.basename(src), 'islandFr': ISLAND_FR}
+        if 'no-backing' in o:
+            A['TEXCOORD_0'] = add_acc(js, bn, UVn.astype(np.float32), 'VEC2')
+        else:
+            A['TEXCOORD_0'] = add_acc(js, bn, UVn.astype(np.float32), 'VEC2')
+            add = add_backing(P, F, island, J0, W0, JE, WE, uv0)
+            add_backing_prim(js, bn, js['meshes'][0], add)
+            ex['hairFlat']['backing'] = {'verts': int(len(add['P'])), 'faces': int(len(add['F'])), 'phi': BACK_PHI, 'top': BACK_TOP}
         finish(js, bn, dst, 0)
         return
 
@@ -500,6 +720,8 @@ def main():
         print('(--report: 쓰지 않음)')
         return
     # ── 쓰기 ──
+    if straight:
+        A['POSITION'] = add_acc(js, bn, P.astype(np.float32), 'VEC3', minmax=True)
     A['TEXCOORD_0'] = add_acc(js, bn, UVn.astype(np.float32), 'VEC2')
     A['JOINTS_0'] = add_acc(js, bn, J0n.astype(np.uint8), 'VEC4', comp=5121)
     A['WEIGHTS_0'] = add_acc(js, bn, W0n.astype(np.float32), 'VEC4')
@@ -511,7 +733,11 @@ def main():
     ex = js['scenes'][js.get('scene', 0)].setdefault('extras', {})
     ex['hairRig'] = {'chains': [c[0] for c in CHAINS], 'yPiv': Y_PIV, 'grav': GRAV, 'maxSwing': MAX_SWING,
                      'backLim': BACK_LIM, 'headLim': HEAD_LIM, 'split': SPLIT, 'flatHairUV': [float(uv0[0]), float(uv0[1])],
-                     'src': os.path.basename(src)}
+                     'src': os.path.basename(src), 'straight': straight, 'sitLean': SIT_LEAN, 'sitNeck': SIT_NECK}
+    if 'no-backing' not in o:   # 받침막 — 무게는 새 무게(머리 뼈 섞임)에서 가장 가까운 머리 정점 것
+        add = add_backing(P, F, island, J0n, W0n, JEn, WEn, uv0)
+        add_backing_prim(js, bn, js['meshes'][0], add)
+        ex['hairRig']['backing'] = {'verts': int(len(add['P'])), 'faces': int(len(add['F']))}
     finish(js, bn, dst, added)
 
 
