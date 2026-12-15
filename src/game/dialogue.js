@@ -149,9 +149,9 @@ export const SCRIPTS = {
     { who: 'jachwi', face: 'curious', text: '식물신…? 그런 게 있어?' },
     { who: 'moni',   face: 'calm', text: '있어. 얼굴은 못 봤지만.' },
     { who: 'moni',   text: '내가 도와줄게. 대단한 건 못 해도, 굶지는 않게.' },
-    { who: 'moni',   face: 'teach', text: '가방에 콩나물 시루가 있어. **어두운 데** 놓아 봐.' },
-    { who: 'jachwi', face: 'think', text: '…어두운 데?' },
-    { who: 'moni',   text: '응. 어두운 자리도 쓸모가 있거든.' }
+    /* ★ 2026-12-16 [plan] 친구판 처음 눈 ③(plan-friend-day0-read §1 · 총괄 12-16) — 끝 두 줄(«…어두운 데?» · «응. 어두운 자리도 쓸모가 있거든.»)을 뺐다.
+         물음은 남기고 답은 첫 수확 learnCropDark «하얗지? 어두운 자리도 자리야.»가 한다. 식물신 두 줄은 남김(총괄 · 웃음 · 몬이 성격) */
+    { who: 'moni',   face: 'teach', text: '가방에 콩나물 시루가 있어. **어두운 데** 놓아 봐.' }
   ],
 
   /* 시루를 놓은 직후 — 왜 어두운 곳이어야 하는지는 여기서 말하지 않는다.
@@ -169,9 +169,16 @@ export const SCRIPTS = {
   harvest: [
     /* ★ 2026-08-29 [Char]·[Plan] — happy(활짝) 가 아니라 **proud**(입 다문 잔잔한 미소).
        처음 거둔 것에 「해냈다」가 붙는 자리다. 그림은 2026-08-23 부터 있었는데 쓰는 줄이 없었다. */
+    { who: 'jachwi', face: 'proud', text: '…이게 되네.' }
+    /* ★ 2026-12-16 [plan] 친구판 ⑨ — 둘째 줄 «하얗지? 어두운 데 둬서 그래.»는 바로 뒤 learnCropDark 와 같은 말이라 learnCropDark 한 줄로 합쳤다
+         (learnCropDark 는 test_dialogue_coverage ⑵ «박사님 지시 목록»이라 그쪽을 남김 · 차례는 EVENT_ORDER 에서 learn_harvest 앞).
+         ⚠ 첫 시루를 밝은 자리에 둔 판(quality ≠ crisp_white)은 «하얗지?»가 거짓이라 harvestGreen(§scriptOf ⑪) */
+  ],
+  /* ★ 2026-12-16 [plan] 친구판 ⑪ — 첫 수확 «초록»(slightly_green · green_bitter) 판. 참: 사건 beansprout_harvest 의 quality(first_play 3647 · 품질 표 206~208) ·
+       learn_cropDark 는 같은 0.3 문턱이라 이 판엔 안 선다 · 할머니 카드 «볕을 보면 파래지고 써»와 같은 낱말 */
+  harvestGreen: [
     { who: 'jachwi', face: 'proud', text: '…이게 되네.' },
-    /* ★ 2026-09-25 — 25자 안으로 줄였다(폰 한 줄). 「빛을 봤으면 초록」은 무순(questRadish5)이 한다 */
-    { who: 'moni',   face: 'teach', text: '하얗지? 어두운 데 둬서 그래.' }
+    { who: 'moni',   face: 'teach', text: '파랗지? 빛을 봐서 그래.' }
   ],
 
   /* ★식물신 — 대사 한 줄. 외형 없음.
@@ -219,7 +226,7 @@ export const SCRIPTS = {
     { who: 'moni',   face: 'cheer',    text: '몬스테라야. 나도 오랜만에 보네.' },
     { who: 'jachwi', face: 'curious',  text: '줄기 하나뿐인데… 네 머리 잎이랑 닮았다.' },   /* ★ 2026-08-23 — curious 가 생겼다(§FACE_FILE: jachwi.curious → think 그림) */
     { who: 'moni',   face: 'teach',  text: '닮았지. 대신 얘는 콩나물이랑 **반대**야.' },
-    { who: 'moni',   text: '콩나물은 어두울수록 하얗게 잘 됐잖아.' },
+    /* ★ 2026-12-16 [plan] 친구판 ㉯ — «콩나물은 어두울수록 하얗게 잘 됐잖아.» 뺌(앞뒤 «반대» · «어두운 데 두면 아무 일도» 와 같은 뜻 · Day 5 되풀이) */
     { who: 'moni',   text: '얘는 어두운 데 두면 **아무 일도 안 일어나.**' },
     { who: 'jachwi', face: 'worry',    text: '먹지도 못하는 걸 왜…' },
     /* ★★ 2026-08-29 [Plan] — **「잘 키우면」을 「정해져 있다」로.**
@@ -230,14 +237,14 @@ export const SCRIPTS = {
        ★ 그래서 사람이 **둘째 잎을 센다** — 어색함이 «기다림»이 된다.
        ⚠ 「두 번째랑 세 번째」는 `PROLOGUE_VARIE_LEAVES` 의 값이다 —
          그 상수 옆에 «이 줄을 같이 고쳐라»를 적어 둔다(㉶). */
-    { who: 'moni',   text: '얘는 정해져 있어. **두 번째랑 세 번째** 잎.' },
-    { who: 'moni',   text: '거기 무늬가 나. 그게 값이 돼.' },
-    { who: 'jachwi', face: 'curious',  text: '…값이 된다고?' },
+    /* ★ 2026-12-16 [plan] 친구판 ㉰ — 설명은 하루에 하나(총괄). «둘째 셋째 잎 → 무늬 → 값» 틀은 다음 날 questLeafTwo 로 옮겼다(할 일 «잎 두 장»과 같은 자리).
+         ⚠ PROLOGUE_VARIE_LEAVES(=[2,3]) 옆 «이 줄을 같이 고쳐라»는 이제 questLeafTwo 를 가리킨다 */
     /* ★ 2026-10-31 [plan] 총괄 D95 ② 이사비 길 한 목소리 — 옛 «응. **이 방을 나가는 돈**, 거기서 나와.»는 Day 25 «채소 판 돈이 이 방을 나가는 돈이야»와
          서로 «그것만»으로 읽혀 갈렸다(비판 둘째 판 ④ · Q2). 한 목소리: 채소는 이사비를 «꾸준히 모으는 쪽» · 무늬 삽수는 «크게 버는 쪽» · 둘 다 이사비로 간다.
        참: 무늬 삽수 한 그루 값은 무늬 잎 하나(제일 낮은 등급 산반)만으로 350,000원부터(varie_grades.json · shop §priceOf) — 콩나물 1kg 7,000원의 쉰 배.
          «쪽»이라 다른 쪽(채소)이 있음을 남긴다. «제일 크게» · «큰 몫»은 안 썼다 — 반지하 들어온 돈의 98%는 채소다(growth 83b1e728) · 한 그루 값이 큰 것만 참. 수 없음. */
-    { who: 'moni',   face: 'teach',    text: '응. 이사비에서 **크게 버는 쪽**이야.' },
+    /* ★ 2026-12-16 [plan] 친구판 ㉱ — «…값이 된다고?»가 빠져 «응»이 받을 말이 없다 ⇒ 바로 앞 «먹지도 못하는 걸 왜…»의 답으로. «크게 버는 쪽»(D95 ② 한 목소리)은 그대로 */
+    { who: 'moni',   face: 'teach',    text: '이사비에서 **크게 버는 쪽**이 얘야.' },
     { who: 'moni',   text: '가방에서 꺼내서 **밝은 데** 놓아 봐.' }
   ],
 
@@ -325,12 +332,18 @@ export const SCRIPTS = {
     { who: 'moni', face: 'proud', text: '그리고 오늘, 밥값을 네가 아니라 얘가 냈어.' }
   ],
   learnCropDark: [
-    { who: 'moni', face: 'teach', text: '**어두운 자리도 자리야.** 이제 알겠지?' }
+    /* ★ 2026-12-16 [plan] 친구판 ⑨ — harvest 둘째 줄 «하얗지?»를 여기로 합침. 참: 첫 거둠 평균 빛 ≤ 0.3(tutorial 878) = 하얗고 아삭(crisp_white ≤ 0.3) */
+    { who: 'moni', face: 'teach', text: '하얗지? **어두운 자리도 자리야.**' }
   ],
+  /* ★ 2026-12-16 [plan] 친구판 ㉴ — 3줄 → 칭찬 한 줄(다음 날 questLeafTwo 가 «빛이 쌓인 만큼»을 맡는다). 참: tutorial 881 plantDli7 ≥ plantMinDli = 자라는 문턱.
+       B5(plan-friend-b §4 · Q34 · 총괄) — 등은 가을에 풀린다(tutorial 760). 아직 안 풀렸고 이사 전일 때만 둘째 줄(가을 lampUnlocked «식물등.»의 약속) ·
+       아니면 learnPlantWindowLate(§scriptOf). [나] 창 목표 «밝은 자리라야 자란다»와 같은 말 */
   learnPlantWindow: [
-    { who: 'moni', face: 'teach', text: '얘가 지금 받는 빛, 자라기 시작하는 선을 넘었어.' },
-    { who: 'jachwi', face: 'curious', text: '창턱이라서?' },
-    { who: 'moni', text: '창턱이라서가 아니라 **밝아서**. 다음 집에 가면 창턱부터 찾아.' }
+    { who: 'moni', face: 'proud', text: '거기 잘 놨어. 얘는 **밝은 자리**라야 자라.' },
+    { who: 'moni', face: 'teach', text: '이 방에서 더 밝게 하는 법은 가을에 알려 줄게.' }
+  ],
+  learnPlantWindowLate: [
+    { who: 'moni', face: 'proud', text: '거기 잘 놨어. 얘는 **밝은 자리**라야 자라.' }
   ],
   learnSpear: [
     { who: 'moni', face: 'proud', text: '말린 새순은 밝은 자리에서만 나와. 봤다는 게 곧 배운 거야.' }
@@ -383,12 +396,12 @@ export const SCRIPTS = {
   ],
   rentFirst: [
     { who: 'jachwi', face: 'tired', text: '이십만 원. 들어오자마자 한 번에 빠져나갔다.' },
-    { who: 'moni',   face: 'calm', text: '오늘이 딱 그 날이었구나. 밥값도 나갔고.' },
+    /* ★ 2026-12-16 [plan] 친구판 ⑧-1 — «오늘이 딱 그 날이었구나. 밥값도 나갔고.»를 뺐다(바로 뒤 첫 달 가계부가 월세 · 식비를 줄로 보인다). 박사님 원문의 석 달 · 넉 달 · 빠듯은 그대로 */
     { who: 'jachwi', face: 'think', text: '…남은 걸로 넉 달은 될까.' },
     { who: 'moni',   face: 'worry', text: '아니. 이대로면 석 달이야.' },
     { who: 'moni',   text: '밥값을 얘들이 대신 내 주면 그때 넉 달. 그것도 빠듯하고.' },
-    { who: 'jachwi', face: 'worry', text: '…석 달 안에 뭘 해야 한다는 소리네.' },
-    { who: 'moni',   face: 'calm', text: '나는 세는 것만 할게. 뭘 할지는 네가 정해.' }
+    /* ★ 2026-12-16 [plan] 친구판 ⑧-2 — «나는 세는 것만 할게. 뭘 할지는 네가 정해.»를 뺐다(바로 뒤 shortBothCrop «밥부터 돌리자»와 부딪힘) */
+    { who: 'jachwi', face: 'worry', text: '…석 달 안에 뭘 해야 한다는 소리네.' }
   ],
   /* 두 번째 달부터. ★반복 대사라 짧다 — 같은 무게를 두 번 주면 첫 달이 가벼워진다. */
   rentAgain: [
@@ -827,8 +840,8 @@ export const SCRIPTS = {
   questWaterSiru: [
     { who: 'jachwi', face: 'think', text: '놨으니까 이제 기다리면 되나.' },
     /* ★ 2026-09-25 — 「물을 안 줬잖아」만 하면 심기(🌱) 걸음을 건너뛴다(박사님 순서: 놓기 → 심기 → 물) */
-    { who: 'moni',   face: 'teach', text: '아직. 씨앗 심고 물까지 줘야 해.' },
-    { who: 'moni',   text: '놓기만 하면 날짜만 가. 물을 준 날부터 세는 거야.' }
+    /* ★ 2026-12-16 [plan] 친구판 ⑤ — «놓기만 하면 날짜만 가. 물을 준 날부터 세는 거야.»를 뺐다. 물 배너 «오늘부터 셉니다» · questDoneWaterSiru «오늘이 첫날» · 손가락이 같은 말 */
+    { who: 'moni',   face: 'teach', text: '아직. 씨앗 심고 물까지 줘야 해.' }
   ],
   /* ★ 2026-09-25 [plan] #2 — 「어제가 아니고?」·「어제는 그냥 놓여 있던 날」을 뺐다. 이제 물 준 «그 순간»에 뜨므로
      (화면이 물 주자마자 checkQuests 를 부른다 · W2) 「어제」가 없는 판(같은 날 놓고 물 준 판)에서 거짓이 된다. */
@@ -843,9 +856,8 @@ export const SCRIPTS = {
      그날 콩나물은 막 시작했다. 그래서 «앞으로»의 물음으로 바꿨다(자라면 → 거둬야 먹는다). */
   questFirstHarvest: [
     { who: 'jachwi', face: 'curious', text: '다 자라면 그냥 먹으면 돼?' },
-    { who: 'moni',   face: 'teach', text: '거둬야 먹지. 거둬야 다음 바퀴도 돌고.' },
-    { who: 'jachwi', face: 'curious', text: '안 거두면?' },
-    { who: 'moni',   text: '그 자리에 그대로 있어. 아무 일도 안 나고.' }
+    /* ★ 2026-12-16 [plan] 친구판 ⑥ «바퀴»(처음 온 사람이 모름) → «또 심고» · ⑦ «안 거두면?» 두 줄 뺌 */
+    { who: 'moni',   face: 'teach', text: '거둬야 먹지. 거둬야 또 심고.' }
   ],
   questDoneFirstHarvest: [
     { who: 'moni', face: 'teach', text: '거뒀으니까 다음 바퀴가 돌 수 있어. 거두는 것도 일이야.' }
@@ -891,9 +903,23 @@ export const SCRIPTS = {
        「씨앗값을 안 읊는다 — 상점 화면이 숫자로 말한다」와 맞춘다. 끝 줄 「시루를 늘리면 그만큼 더」도 뺐다
        (시루를 늘리는 법은 아직 못 배운 때다 · siru_two 가 그 줄이다). `BEAN_WON_KO` 는 이제 안 쓴다. */
     { who: 'moni',   text: '한 봉지가 시루 하나 몫이야.' },
-    { who: 'jachwi', face: 'curious', text: '시키면 바로 와?' },
-    { who: 'moni',   text: `안 와. 시킨 건 ${BEAN_LEAD_KO} 도착해.` },
+    /* ★ 2026-12-16 [plan] 친구판 ⑫ — «시키면 바로 와?» · «안 와. …»를 한 줄로(A6 ㉰ 와 같은 꼴) */
+    { who: 'moni',   text: `시킨 건 ${BEAN_LEAD_KO} 와.` },
     { who: 'moni',   face: 'teach', text: '그러니까 거두기 전에 미리 시켜 둬.' }
+  ],
+  /* ★ 2026-12-16 [plan] 친구판 A6(plan-friend-a6-a5 ㉯ ㉰) — 첫 수확 때 씨앗이 이미 있거나 오는 중이면 «봉지가 비었어»가 거짓이었다(비판 9).
+       [core] 가 order_seed 열림 사건에 ev.seed('have' | 'coming')를 싣고 §scriptOf 가 고른다. 없으면 questOrderSeed 그대로 */
+  questOrderSeedHave: [
+    { who: 'jachwi', text: '씨앗이 아직 남았어.' },
+    { who: 'moni',   face: 'teach', text: '다 떨어지기 전에 **[상점]**에서 **콩 씨앗**을 시켜 둬.' },
+    { who: 'moni',   text: `시킨 건 ${BEAN_LEAD_KO} 오거든.` },
+    { who: 'moni',   text: '한 봉지가 시루 하나 몫이야.' }
+  ],
+  questOrderSeedComing: [
+    { who: 'jachwi', text: '시킨 씨앗이 오고 있어.' },
+    { who: 'moni',   face: 'teach', text: `잘했어. 시킨 건 ${BEAN_LEAD_KO} 와.` },
+    { who: 'moni',   text: '한 봉지가 시루 하나 몫이야.' },
+    { who: 'moni',   face: 'teach', text: '다음에도 떨어지기 전에 미리 시켜 둬.' }
   ],
   /* ⚠ 완료는 **두 줄**이다. 이 자리는 몬스테라 도착(총 3회전)과 붙어 있어서 붐빈다 */
   questDoneOrderSeed: [
@@ -940,7 +966,9 @@ export const SCRIPTS = {
   questLeafTwo: [
     { who: 'jachwi', face: 'curious', text: '잎은 언제 나.' },
     { who: 'moni',   face: 'teach', text: '날짜로는 못 세. 빛이 쌓인 만큼 나는 거라서.' },
-    { who: 'moni',   text: '같은 한 달이어도 어디 뒀느냐로 갈려.' }
+    /* ★ 2026-12-16 [plan] 친구판 ㉸ — «같은 한 달이어도 어디 뒀느냐로 갈려.»(앞 줄과 같은 뜻) 대신 Day 9 도착 대사에서 옮긴 무늬 틀.
+         참: PROLOGUE_VARIE_LEAVES = [2,3](둘째 · 셋째 잎은 «정해져» 있다) · 이 줄은 늘 몬스테라를 놓은 뒤(leaf_two after monstera_home) */
+    { who: 'moni',   text: '둘째 셋째 잎엔 **무늬**가 나. 그게 값이야.' }
   ],
   questDoneLeafTwo: [
     { who: 'moni', face: 'proud', text: '한 장 더 났네. 자리를 잘 골라 놨다는 뜻이야.' }
@@ -991,7 +1019,7 @@ export const SCRIPTS = {
      ⚠ 그 반값을 **숫자로 안 말한다** — 「반값밖에 안 쳐 줘」로 족하다. 값이 움직여도
        그 문장은 참이다(위끝·아래끝을 지키는 것이 그 표의 전부라서 · `crop-balance §3 ★`). */
   questCropMix: [
-    { who: 'jachwi', face: 'think', text: '이제 뭘 하지.' },
+    /* ★ 2026-12-16 [plan] 친구판 ㉶ — «이제 뭘 하지.» 뺌(설명은 하루 하나 · 반값 하나만) */
     { who: 'moni',   face: 'teach', text: '콩나물만 먹고 있잖아. 매일.' },
     { who: 'jachwi', text: '나오는 게 그거니까.' },
     /* ★ 2026-10-31 [plan] D97 — 몬이 수(«두 번» · «둘째») 뺌. 참: 같은 작물을 또 먹으면 그 몫은 반값(crop-balance §3 · 2,500 → 1,200원) */
@@ -1001,8 +1029,8 @@ export const SCRIPTS = {
          참: 무순 green_crisp ≥ 0.35(first_play 품질 표) — 낱말 표로 «그늘»(0.3 < d < 2.7)부터 알맞음 · «어둠»(≤ 0.3)은 덜 파랗거나 웃자란다.
          «밝음»도 알맞지만 창턱은 몬스테라 자리라 «그늘»로 이끈다(놓으라는 권함 · «그늘만»이라 하지 않는다).
          ⚠ 몬이 수 — 옛 «하나 더»를 «다른 것도»로 바꿨다. */
-    { who: 'moni',   face: 'teach', text: '다른 것도 길러 봐. **무순.**' },
-    { who: 'moni',   face: 'teach', text: '걔는 어둠 말고 **그늘**에 둬.' }
+    /* ★ 2026-12-16 [plan] 친구판 ㉷ — 두 줄을 한 줄로(D97 ④ «그늘»은 남김 · test_dialogue_coverage D97 ④ · 확인 바 «그늘 — 무순에 알맞음»과 같은 낱말) */
+    { who: 'moni',   face: 'teach', text: '다른 것도 길러 봐. **무순.** 걔는 **그늘**에 둬.' }
   ],
   /* ★ 마지막 줄이 **체력이 오른 것**을 짚는다. 배너만 말하면 조용히 오른 것이 된다 */
   questDoneCropMix: [
@@ -1017,11 +1045,12 @@ export const SCRIPTS = {
      ★ 「체력이 천장이다」를 여기서 처음이자 유일하게 말한다 — 실측으로 `dialogue.js` 안에
        「체력」이라는 말이 **한 번도 없었다**(0건). */
   questSiru5: [
+    /* ★ 2026-12-16 [plan] 친구판 ㉳ — 6줄 → 5줄. «하루에 물 줄 수 있는 횟수.»는 반만 참이었다(체력은 물 · 다시 심기 · 거두기에 다 하나씩 · stamina.js ACT_COST).
+         몬이 «손»과 화면 «체력»을 여기서 처음 잇는다. «손?»(웃음) · «이 방에서 제일 모자란 거.»(감정)는 남김 */
     { who: 'moni',   face: 'teach', text: '이제 늘려 볼 때야. 시루 하나로는 하루가 안 메꿔져.' },
-    { who: 'jachwi', face: 'curious', text: '늘리면 되는 거야?' },
-    { who: 'moni',   text: '되는데, 손이 모자랄걸.' },
+    { who: 'moni',   text: '대신 손이 모자랄걸.' },
     { who: 'jachwi', face: 'curious', text: '손?' },
-    { who: 'moni',   face: 'teach', text: '하루에 물 줄 수 있는 횟수.' },
+    { who: 'moni',   face: 'teach', text: '**체력.** 심고, 물 주고, 거두는 데 다 들어.' },
     { who: 'moni',   text: '**이 방에서 제일 모자란 거.**' }
   ],
   /* ★ 2026-10-30 [plan] 종합 5 · 비판 판 — 있던 줄 「다섯 개가 다섯 바퀴. 이제 이 방이 밥값은 내네.」/「손이 모자라던데.」는 셋 다 틀렸다:
@@ -1379,18 +1408,18 @@ export const SCRIPTS = {
        (상점에서 시루를 사는 법은 한참 뒤 siru_two 가 가르친다). 둘 다 뺐다.
      ★ 「돈을 먼저 말한다」는 «밥값»으로 지킨다. 그리고 주인공의 바람(「해 드는 방」)을 **처음 말하는 자리**로 쓴다. */
   shortBothCrop: [
-    { who: 'jachwi', face: 'tired',   text: '…해 드는 방은 한참 멀었겠지.' },
-    { who: 'moni',   face: 'teach', text: '멀어. 그러니까 밥부터 돌리자.' },
-    { who: 'moni',   text: '밥값이 덜 나가야 나머지도 모여.' }
+    /* ★ 2026-12-16 [plan] 친구판 ⑧-3 — 가계부 맨 위 «이사비까지 N원 모자랍니다» 앞에 «이사»를 한 번 세운다(대사의 이사비는 Day 9 가 처음이었다) · ⑧-4 «밥값이 덜 나가야 나머지도 모여.» 뺌(이 묶음 «밥값» 셋째) */
+    { who: 'jachwi', face: 'tired',   text: '…해 드는 방으로 이사 가긴 한참 멀었겠지.' },
+    { who: 'moni',   face: 'teach', text: '멀어. 그러니까 밥부터 돌리자.' }
   ],
   /* ★ 2026-09-25 — d22 무렵에 뜬다. 등·무늬 낱말을 안 쓴다(그 둘은 아직 저마다의 장면이 먼저 말할 몫이다) */
   /* ★ 2026-10-30 [plan] 종합 5 · 비판 판 D17 — 「밥은 이제 좀 돈다.」/「응. 밥은 됐어.」는 그날 밥값 1만 원을 다 낸 판에서도 떴다.
        이 사건(loop.js move_short_both_light)의 조건은 «시루가 넉넉하다»(cropEnough · siru5 의 수)뿐이다 ⇒ 그것만 말한다. */
   shortBothLight: [
-    { who: 'jachwi', text: '시루는 이제 꽤 늘었어.' },
+    /* ★ 2026-12-16 [plan] 친구판 ㉹ — «시루는 이제 꽤 늘었어.» 뺌(전날 questDoneSiru5 «시루가 꽤 늘었네.» · 같은 아침 questSiru8 «다섯 개로는 티가 잘 안 나네.»와 부딪힘) · ㉺ «응» 뗌 */
     /* ★ 2026-11-01 [plan] 총괄 D100 ⑤(비판 다섯째 판 Day 16) — 옛 «시루는 됐어. 이제 남은 건 볕이야» 바로 뒤에 할 일 «시루를 8개까지»(siru8)가 열렸다 —
          이 사건의 조건은 «시루가 넉넉하다»(cropEnough · siru5 의 수)뿐이고 시루 줄은 아직 남는다. 참: 시루가 돈다 · 볕도 «같이» 챙긴다(끝났다고 안 함) */
-    { who: 'moni',   face: 'proud', text: '응. 시루는 잘 돌아. 이제 볕도 챙기자.' },
+    { who: 'moni',   face: 'proud', text: '시루는 잘 돌아. 이제 볕도 챙기자.' },
     { who: 'jachwi', face: 'think', text: '…해 드는 방.' },
     { who: 'moni',   face: 'calm',  text: '저 화분이 거기까지 데려다줄 거야.' }
   ],
@@ -1741,6 +1770,13 @@ export const SCRIPTS = {
          뜨는데 콩나물은 닷새(CROP_KINDS[0].harvestDays) — Day 8 화면은 «수확까지 3일»이었다. 날을 장담하지 않는다.
          참: 다 자라면 독촉 nudgeHarvestReady 「다 자랐어! 거두자.」와 손가락이 [거두기]를 짚는다 */
     { who: 'moni',   text: '다 자라면 내가 말해 줄게.' }
+  ],
+  /* ★ 2026-12-16 [plan] 친구판 잡담 둘(plan-friend-b §4) — 빈 Day 6~10 에 «스스로 찾기 어려운» 두 길을 몬이가 한 번씩 짚는다(비판 9 ③ 일기 · ④ 이름). 한 판에 한 번(CHATTER gap) */
+  chatDiary: [
+    { who: 'moni', face: 'teach', text: '**[나]**를 열면 **일기**가 있어. 지나간 날이 적혀 있어.' }
+  ],
+  chatNick: [
+    { who: 'moni', text: '얘 이름 붙여 줘도 돼. **[식물]**에서 **자세히**를 열고 **✎** 눌러 봐.' }
   ],
   /* ★★ 2026-08-11 추가 — **회전이 도는 구간의 같은 자리**를 채운다.
      위 둘(chatCrop1·chatCrop2)은 「처음 보는 사람」의 말이라 첫 플레이 전용이다. 그런데 조건이
@@ -3417,6 +3453,14 @@ export const MILESTONE_QUEST_PAIRS = Object.freeze([
   /* ★ 2026-10-24 [plan] D85 ③ — 간판 한 자리 갈래도 같은 짝 */
   ['shopSignKept', 'questDoneShopSignKept'], ['careMilestone10Kept', 'questDoneCareSignKept']
 ].map(p => Object.freeze(p)));
+/* ★ 2026-12-16 [plan] 친구판 처음 눈 ④ ⑩ ㉲ — «앞 장면과 같은 말»인 할 일 줄은 같은 묶음 · 같은 날이면 안 낸다([조용한 줄, [앞 장면 대본…]]).
+     ⚠ 지도(QUEST_OPEN_SCRIPT · QUEST_DONE_SCRIPT)는 그대로 둔다 — test_quest ⑴ ⑹ 계약(speaks 인 줄은 열림 · 끝 대사가 있고 실제로 난다).
+       묶음 안은 §scriptsForEvents · 묶음을 건너면 §createStoryteller pairDropToday(lastDay)가 거른다. 날을 모르면(S 없음) 안 거른다.
+     questDoneFirstHarvest «거뒀으니까 다음 바퀴가…» = Day 0 «거둬야 먹지. 거둬야 또 심고.» · questMonsteraHome «볕이 제일 오래…» = 도착 끝 줄 «밝은 데 놓아 봐» */
+export const SAME_DAY_QUIET = Object.freeze([
+  ['questDoneFirstHarvest', ['harvest', 'harvestGreen']],
+  ['questMonsteraHome', ['monsteraArrived']]
+].map(p => Object.freeze(p)));
 export const CARE_SCRIPT = Object.freeze({
   ca_bright: Object.freeze({ new: 'careNewCaBright', stuck: 'careStuckCaBright', saved: 'careSavedCaBright' }),
   ca_dark: Object.freeze({ new: 'careNewCaDark', stuck: 'careStuckCaDark', saved: 'careSavedCaDark' }),
@@ -3741,7 +3785,8 @@ export const QUEST_DONE_KEPT_SCRIPT = Object.freeze({ shop_sign: 'questDoneShopS
    ★ 2026-10-08 — `ending_ready` · `ending_home`(④ 내 집 마련)은 [core] 2a6dbcfb 로 화면에 붙었고 대사도 들어갔다(§endingReady·§endingHome).
      목표 금액은 아직 null(D9)이라 실제 판에서는 «목표가 정해진 판»에서만 난다. 예전 이 자리의 «아직 대사가 없다»는 낡은 말이라 걷었다. */
 const EVENT_ORDER = [
-  'beansprout_harvest', 'learn_harvest', 'learn_cropDark',
+  /* ★ 2026-12-16 [plan] 친구판 ⑨ — learn_cropDark 를 learn_harvest 앞으로(«…이게 되네.» → «하얗지? 어두운 자리도 자리야.» → «그리고 오늘, 밥값을…») */
+  'beansprout_harvest', 'learn_cropDark', 'learn_harvest',
   'monstera_arrived',
   'spear_furled', 'learn_spear', 'learn_plantWindow',
   /* ★ 유도 두 걸음은 **일반 멈춤 대사보다 앞**이다 (2026-08-09).
@@ -3925,6 +3970,18 @@ function scriptOf(ev, S = null) {
   if (id === 'order_done') return ev && ev.newRegular === true ? 'shopNewRegular' : null;
   if (id === 'regulars_milestone') return ev && ev.n === 3 ? 'shopRegulars3' : ev && ev.n === 10 ? (ev.signKept === true ? 'shopSignKept' : 'shopSign') : ev && ev.n === 30 ? 'shopTown' : null;
   /* ★ 2026-10-24 [plan] D85 ③ — 간판 한 자리면(ev.kept · quest §keptOf) «몫도 한다» 대사 */
+  /* ★ 2026-12-16 [plan] 친구판 처음 눈 ④ — Day 0 시루 놓기 열림 «가방 안은 자리가 아니야…»는 인트로 끝 줄 · 손가락 · 칩과 같은 말이라 그날은 안 낸다(지도는 그대로 · §SAME_DAY_QUIET 머리말) */
+  if (id === 'quest_opened' && ev && ev.questId === 'place_siru' && S && S.day === 0) return null;
+  /* ★ 2026-12-16 [plan] 친구판 A6 — 씨앗이 있거나(have) 오는 중(coming)이면 «봉지가 비었어» 대신([core] ev.seed · 없으면 그대로) */
+  if (id === 'quest_opened' && ev && ev.questId === 'order_seed' && (ev.seed === 'have' || ev.seed === 'coming'))
+    return ev.seed === 'have' ? 'questOrderSeedHave' : 'questOrderSeedComing';
+  /* ★ 2026-12-16 [plan] 친구판 ⑪ — 첫 수확이 하얗지 않은 판(quality ≠ crisp_white · 모르면 그대로) */
+  if (id === 'beansprout_harvest' && ev && typeof ev === 'object' && typeof ev.quality === 'string' && ev.quality !== 'crisp_white') return 'harvestGreen';
+  /* ★ 2026-12-16 [plan] 친구판 B5 — 등이 이미 풀렸거나 이사한 뒤면 «가을에 알려 줄게»가 거짓 ⇒ 한 줄 벌(모르면 두 줄 벌 · 반지하 Day 9~10 이 거의 다다) */
+  if (id === 'learn_plantWindow') {
+    const ts = S && S.tutorial;
+    return ts && ((ts.lamp && ts.lamp.unlocked) || ts.movedOut) ? 'learnPlantWindowLate' : 'learnPlantWindow';
+  }
   if (id === 'quest_opened') return (ev && ev.kept === true && QUEST_OPEN_KEPT_SCRIPT[ev.questId]) || QUEST_OPEN_SCRIPT[ev && ev.questId] || null;
   if (id === 'quest_done')   return (ev && ev.kept === true && QUEST_DONE_KEPT_SCRIPT[ev.questId]) || QUEST_DONE_SCRIPT[ev && ev.questId] || null;
   return EVENT_SCRIPT[id] || null;
@@ -3977,6 +4034,8 @@ export function scriptsForEvents(events = [], S = null) {
      ⚠ 도착보다 **앞**이라야 한다 — first_play.md §2 가 금지한 것이 "식물신이 도착 뒤에 말하는" 회차다. */
   const arr = out.indexOf('monsteraArrived');
   if (arr >= 0 && !out.includes('god1')) out.splice(arr, 0, 'god1');
+  /* ★ 2026-12-16 [plan] 친구판 — 같은 묶음 «앞 장면과 같은 말»(§SAME_DAY_QUIET) */
+  for (const [q, after] of SAME_DAY_QUIET) if (out.includes(q) && after.some(a => out.includes(a))) out.splice(out.indexOf(q), 1);
   /* ★ 2026-10-08 [plan] ④ — 집 자금 퀘스트 끝과 «닿음»은 같은 순간이다(둘 다 «현금 ≥ 목표»). 같은 턴이면 닿음 한 벌만 말한다(§endingReady) */
   if (out.includes('endingReady') || out.includes('endingReadyAgain')) { const q = out.indexOf('questDoneOneroomHomeFund'); if (q >= 0) out.splice(q, 1); }
   /* ★ 2026-10-08 [plan] 혹 난 날은 경고(w_node)도 같이 난다 — 같은 순간이라 «혹이 났어» 한 벌만 */
@@ -4049,7 +4108,16 @@ export const CHATTER = [
   /* ★ 2026-08-11 — `!firstPlayDone` 을 걸었다. 이 둘은 **처음 보는 사람의 말**인데
      조건이 `!cropHarvested` 뿐이라 다시 심을 때마다 되살아났다(§chatCropAgain 주석의 실측). */
   { id: 'chatCrop1', when: c => !c.firstPlayDone && !c.cropHarvested && c.cropAgeDays >= 1 },
+  /* ★ 2026-12-16 [plan] 친구판 chatDiary 는 chatCrop1 · chatCrop2 «사이» — 안 나온 말끼리는 표 앞엣것이 이긴다(§pickChatter).
+       표 뒤에 두었더니 Day 2~10 잡담 자리 둘(크롬 손가락 걸음 Day 4 · 9)을 chatCrop1 · 2 가 다 가져가 한 번도 안 섰다(6588826f · 390 · 360).
+       chatCrop1 은 첫 시루 때(Day 4) 그대로 · chatDiary 가 둘째 자리(Day 9) · chatCrop2 는 그 뒤 빈 자리 */
+  { id: 'chatDiary', gap: 999, when: c => !c.movedOut && !c.seasonLight && Number.isFinite(c.day) && c.day >= 2 && c.day <= 10 && !c.diaryOpened },
   { id: 'chatCrop2', when: c => !c.firstPlayDone && !c.cropHarvested && c.cropAgeDays >= 2 },
+  /* ★ 2026-12-16 [plan] 친구판 잡담 둘(plan-friend-b §4) — 반지하(이사 전 · 빛이 철을 안 탐)에서 한 판에 한 번(gap 999 · lastDay 는 세이브 talk.lastDay).
+       chatDiary: 일기 첫 줄은 하루가 넘어가야 선다(Day ≥ 2) · 일기를 연 판([core] S.diaryOpenedDay · 없으면 Day ≤ 10 으로 갈음)은 안 선다.
+       chatNick: 몬스테라가 온 다음 날부터 · 이름 붙은 그루 0 일 때(nick.js nickOf 와 같은 자). 둘 다 수 0 */
+  { id: 'chatNick', gap: 999, when: c => !c.movedOut && !c.seasonLight && c.hasMonstera && c.namedPlants === 0
+                                 && Number.isFinite(c.monsteraArrivedOn) && Number.isFinite(c.day) && c.day > c.monsteraArrivedOn },
   /* 첫 플레이가 끝난 뒤의 같은 자리 — 회전이 도는 동안 */
   { id: 'chatCropAgain', when: c => c.firstPlayDone && !c.cropHarvested && c.cropAgeDays >= 2 },
 
@@ -4536,6 +4604,12 @@ export function chatterContext(turn = {}, S = null) {
        hasMonstera  몬스테라가 왔나(fp.monstera.arrived) — 화분·잎 얘기의 조건
        seasonLight  계절·날씨가 빛에 걸리나(S.sim.mode ≠ novice — D1: 원룸 이사 때 real 로 바뀐다). 모르면 false — 빛이 «바뀌었다»는 말을 안 한다 */
     hasMonstera: !!(fp && fp.monstera && fp.monstera.arrived),
+    /* ★ 2026-12-16 [plan] 친구판 잡담 둘의 칸 — 이름 붙은 그루 수(화분 · 삽수 · nick.js nickOf 와 같은 자) · 몬스테라 온 날(화분 arrivedOnDay · diary.js 와 같은 자) · 일기를 연 적([core] 칸 · 없으면 false). S 가 없으면 null */
+    namedPlants: (() => { try { if (!S) return null; const named = o => !!(o && typeof o.nick === 'string' && o.nick);
+      return [...(Array.isArray(S.pots) ? S.pots : []), ...(Array.isArray(S.cuttings) ? S.cuttings : [])].filter(named).length; } catch { return null; } })(),
+    monsteraArrivedOn: (() => { try { const p = S && Array.isArray(S.pots) ? S.pots.find(x => x && Number.isInteger(x.arrivedOnDay)) : null;
+      return p ? p.arrivedOnDay : null; } catch { return null; } })(),
+    diaryOpened: !!(S && Number.isFinite(S.diaryOpenedDay)),
     seasonLight: !!(S && S.sim && S.sim.mode && S.sim.mode !== 'novice'),
     /* ★ 2026-10-08 [plan] 상태 줄(§STATUS)의 칸 — [core] 가 turn.leafWait 에 싣는다(plan-leafwait ③). 없으면 전부 null(= 모른다 → 안 뜬다).
        leaves 펴진 잎 수 · newLeafToday 어제보다 늘었나 · leafWaitDays 잎 수가 마지막으로 는 뒤 지난 날 · youngestLeafM 가장 어린 펴진 잎의 leafM
@@ -4716,6 +4790,7 @@ export function createStoryteller(opt = {}) {
         if (id === ms && lastDay[qd] === day) return false;                       /* (ㄴ) 할 일 끝 뒤 이정표 */
         if (id === qd && lastDay[ms] === day && sameText(ms, qd)) return false;   /* (ㄱ) 같은 글 */
       }
+      for (const [q, after] of SAME_DAY_QUIET) if (id === q && after.some(a => lastDay[a] === day)) return false;   /* ★ 2026-12-16 [plan] 친구판 §SAME_DAY_QUIET */
       return true;
     });
   };

@@ -654,6 +654,8 @@ check('데이터 — 대사마다 «부르는 자리»가 있다 («불린다»�
     'movedInBagCuttings',
     /* ★ 2026-10-31 [plan] D92 — 같은 자리에 이삿짐(들고 온 채소)이 가방에 있으면 그 뒤에 */
     'movedInBagCrops',
+    /* ★ 2026-12-16 [plan] 친구판 — §scriptOf 가 첫 수확 quality(harvestGreen) · 등 풀림(learnPlantWindowLate) · ev.seed(A6 둘)로 가른다 */
+    'harvestGreen', 'learnPlantWindowLate', 'questOrderSeedHave', 'questOrderSeedComing',
     /* ★ 2026-10-09 [plan] D45 — 새 종 사건 갈림(scriptOf): 교환 두 번째 물음·두 번째 거절 · 구근 싹 무늬/민무늬 */
     'ppTradeOfferAgain', 'ppTradeDeclinedLast', 'alSproutVarie', 'alSproutPlain',
     /* ★ 2026-10-09 [plan] D52 — 잠드는 날 구근(al_asleep corms > 0) · 두 번째 깸(al_wake first false) */
