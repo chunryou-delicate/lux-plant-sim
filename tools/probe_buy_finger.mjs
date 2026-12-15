@@ -4,7 +4,7 @@
        → 바깥 손가락이 짚은 [무 씨앗] 줄의 주문 창을 연다 → 창 머리 글 · 창 안 손가락 · 기본 개수를 읽는다 → [주문] → 바깥 손가락을 다시 읽는다
    ㉮ (앞 조건) 재배판을 시킨 뒤 바깥 손가락이 [무 씨앗] 주문을 짚는다(비판 A Day 15 r3)
    ㉯ 그 창 안 손가락은 [그만두기 · 닫아도 됩니다]가 아니라 [n개 주문]을 짚는다 · 기본 개수 = n ≥ 1
-   ㉰ 창 머리 글이 오는 재배판을 말한다(«재배판 {k}개가 오는 중 — 무 씨앗 {n}개면 됩니다» · plan §3 (가))
+   ㉰ 창 머리 글이 오는 재배판을 말한다(«재배판 {k}개가 오는 중 — 무 씨앗 {n}개를 사면 됩니다» · plan §3 (가) · 08:15 «사면»)
    ㉱ 무 씨앗을 시킨 뒤 바깥 손가락이 다시 [무 씨앗] 주문을 짚지 않는다(돌고 돌기 0)
    ㉲ (셈 · 같은 자) 콩 씨앗 · 시루 · 화분 · 재배판 주문 창 — 바깥 손가락이 그 줄을 짚는데 창 안 손가락이 [그만두기]면 빨강(반대 0)
    예외 0 */
@@ -70,7 +70,7 @@ const nOf = (s) => { const m = /(\d+)\s*개/.exec(s || ''); return m ? Number(m[
 ok(rp.on && rf.id !== 'buyCancel' && rf.id === 'buyGo', `㉯ 무 씨앗 창 안 손가락이 [n개 주문]을 짚는다([그만두기] 아님)`, JSON.stringify({ finger: rf, go: rp.go, enough: rp.enough }));
 const nGo = nOf(rp.go), nCount = nOf(rp.count);
 ok(rp.on && nGo != null && nGo >= 1 && nGo === nCount, `㉯ 기본 개수 n ≥ 1 이고 [n개 주문]과 같다`, JSON.stringify({ go: rp.go, count: rp.count }));
-ok(rp.on && /재배판 \d+개가 오는 중 — 무 씨앗 \d+개면 됩니다/.test(rp.need || '') && nOf((rp.need || '').split('—')[1]) === nCount, `㉰ 창 머리 글이 오는 재배판을 말한다(plan §3 (가))`, JSON.stringify(rp.need));
+ok(rp.on && /재배판 \d+개가 오는 중 — 무 씨앗 \d+개를 사면 됩니다/.test(rp.need || '') && nOf((rp.need || '').split('—')[1]) === nCount, `㉰ 창 머리 글이 오는 재배판을 말한다(plan §3 (가))`, JSON.stringify(rp.need));
 /* 무 씨앗 주문 → 돌고 돌기 0 */
 if (rp.on) await order();
 await sleep(1200);
