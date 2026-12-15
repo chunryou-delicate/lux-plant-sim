@@ -30,7 +30,7 @@
    ★ 값 0 — 아무 수도 안 바꾼다. 화면에 안 열면 그만이다(쌓기는 늘 한다).
    ⚠ 자취 줄(who: 'jachwi')이다 — 수를 말해도 된다. 고아 캐논: 가족 낱말 0(누구에게 쓰는 글이 아니다).
 ============================================================ */
-import { cropSites, CROP_KINDS } from './first_play.js';
+import { cropSites, CROP_KINDS, cropPotPlaced } from './first_play.js';
 import { josa } from './josa.js';
 import { potNameOf, nickOf } from './nick.js';
 import { SPECIES_KO } from './species.js';
@@ -73,7 +73,19 @@ export const DIARY_KO = Object.freeze({
   'leaf:shown': '{그루} {n}번째 잎의 무늬가 드러났다. {등급}이다.',
   'cutleaf:varie': '삽수에 무늬 잎이 났다. {등급}이다.',   /* F2-c — 그 밤 무늬 등급 잎(첫 하나) · 3 무리(R 밖) */
   /* 4 첫 기록 — first:varie · first:halfmoon · first:double 은 걷음(plan 0d9e6176 B: 첫 둘은 같은 드러남의 leaf:* 에 늘 짐 · 쌍혹은 엔진 신호 없음) */
+  /* ★ 12-16 F2-d 반지하 «처음»(plan-friend-b §3 · 4 무리 · 판에 한 번) — first:harvest 앞뒤(서는 날 차례 · 같은 날 여럿이면 이 차례로 다 적힘) */
+  'first:moni': '몬이를 처음 만났다.',
+  'first:siru': '처음으로 시루를 방에 놓았다.',
+  'first:sow:beansprout': '처음으로 콩 씨앗을 심었다.',
+  'first:rent': '처음으로 월세가 나갔다.',
+  'first:order': '처음으로 상점에 주문했다.',
+  'first:siru2': '시루가 둘이 됐다.',
   'first:harvest': '처음으로 콩나물을 거뒀다.',
+  'first:monstera': '몬스테라가 왔다.',
+  'first:nick': '처음으로 이름을 붙였다 — {이름}.',   /* 이름은 붙인 그대로(조사 없음) · 화면 §commitNick 쪽지 */
+  'first:sow:musun': '처음으로 무 씨앗을 심었다.',
+  'first:mix': '처음으로 한 상에 두 가지를 올렸다.',
+  'first:lamp': '처음으로 식물등을 달았다.',
   'first:crop': '처음으로 {작물}{을/를} 거뒀다.',   /* F2-b — 콩나물 아닌 작물(무순) 처음 · 콩나물은 first:harvest */
   'first:spear': '몬스테라에 처음 새순이 올라왔다.',
   'first:root': '삽수가 처음 뿌리를 내렸다.',
@@ -184,8 +196,36 @@ export function diarySnapOf(S) {
     pend: (B && Array.isArray(B.pending) ? B.pending : []).filter(p => p && typeof p.key === 'string' && Number.isInteger(p.day)).map(p => [p.key, p.day]),
     done: (S && S.jobShop && +S.jobShop.done) || 0,
     saved: (S && S.jobCare && +S.jobCare.saved) || 0,
-    vars: (S && S.jobBreed && Array.isArray(S.jobBreed.varieties)) ? S.jobBreed.varieties.length : 0
+    vars: (S && S.jobBreed && Array.isArray(S.jobBreed.varieties)) ? S.jobBreed.varieties.length : 0,
+    f: diaryFirstSnapOf(S)   /* ★ 12-16 F2-d */
   };
+}
+/* ★ 12-16 F2-d — 반지하 «처음» 칸. 하루 앞머리 사진(f)과 지금의 차로 «오늘»을 센다 · 앞머리에 f 가 없는 옛 사진은 오늘로 안 센다(흔적이 보이면 지난 것 · 거짓 «처음» 0)
+     ps place_siru 끝 · pb 놓인 콩나물 시루 · sb/sm 지금 심겼거나 도는 콩나물 시루/무순 판(거둔 흔적 ht · hk 는 «전에 했나»에만) · rent 월세 낸 횟수 · seq 상점 주문 번호 · ma 몬스테라 옴 · mix crop_mix 끝 · lp 단 등 */
+function diaryFirstSnapOf(S) {
+  const ts = (S && S.tutorial) || {}, fp = (S && S.firstPlay) || null;
+  const taken = (S && S.stamina && Array.isArray(S.stamina.questsTaken)) ? S.stamina.questsTaken : [];
+  let pb = 0, sb = 0, sm = 0;
+  for (const site of cropSites(fp)) {
+    const k = (site && site.kind) || 'beansprout';
+    for (const p of (site && Array.isArray(site.pots)) ? site.pots : []) {
+      if (!p) continue;
+      /* 심음 · 물 신호만(거둔 흔적은 «전에 했나» 쪽 — 거둔 날이 «처음 심은 날»로 잡히지 않게)
+         ★ 12-16 총괄 03:03 — **놓였고**(cropPotPlaced · placedCropPots 와 같은 자) 심은 것만 센다. 가방 속 빈 시루는 makeCropPot 기본값으로 sown:true 이고
+           놓는 순간 sown:false 가 된다(state.js §placeSiru) — 안 놓은 것까지 세면 첫 판 앞머리가 «이미 심음»이 되어 그날 [심기] 줄이 안 서고, 덮으면 안 놓은 판에 거짓 줄이 선다 */
+      const live = cropPotPlaced(p) && (p.sown === true || p.startedOnDay != null);
+      if (k === 'beansprout') { if (cropPotPlaced(p)) pb++; if (live) sb++; }
+      else if (k === 'musun' && live) sm++;
+    }
+  }
+  const n0 = v => (Number.isInteger(v) && v >= 0 ? v : 0);
+  return { ps: taken.includes('place_siru') ? 1 : 0, pb, sb, sm, rent: n0(ts.rent && ts.rent.paidCount), seq: n0(S && S.shop && S.shop.seq),
+           ma: (fp && fp.monstera && fp.monstera.arrived) ? 1 : 0, mix: taken.includes('crop_mix') ? 1 : 0, lp: n0(ts.lamp && ts.lamp.placed) };
+}
+/* 이름 붙은 그루 · 새 종 · 삽수 수(F2-d first:nick · 옛 판 «지난 것») */
+function diaryNamedCountOf(S) {
+  const sp = (S && S.species && Array.isArray(S.species.pots)) ? S.species.pots : [];
+  return [...((S && Array.isArray(S.pots)) ? S.pots : []), ...sp, ...((S && Array.isArray(S.cuttings)) ? S.cuttings : [])].filter(o => o && nickOf(o)).length;
 }
 const EMPTY_SNAP = Object.freeze({ mo: false, sp: false, ht: 0, hk: {}, eb: { pot: 0, cut: 0, spc: 0, crop: 0 }, pend: [], done: 0, saved: 0, vars: 0 });
 
@@ -209,6 +249,19 @@ function seedOnce(S) {
   if (s.saved > 0) past('first:care_return');
   if (s.vars > 0) past('first:breed_name');
   if (((ts.varieSale && ts.varieSale.count) || 0) > 0) past('first:sale');
+  /* ★ 12-16 F2-d — 흔적이 있으면 지난 것(plan-friend-b §3 «옛 세이브» 칸) */
+  const f = s.f;
+  if ((Number.isInteger(S && S.day) ? S.day : 0) > 0) past('first:moni');
+  if (f.ps || f.pb > 0) past('first:siru');
+  if (f.sb > 0 || s.ht > 0) past('first:sow:beansprout');
+  if (f.rent >= 1) past('first:rent');
+  if (f.seq >= 1) past('first:order');
+  if (f.pb >= 2) past('first:siru2');
+  if (f.ma) past('first:monstera');
+  if (diaryNamedCountOf(S) > 0) past('first:nick');
+  if (f.sm > 0 || (s.hk.musun || 0) > 0) past('first:sow:musun');
+  if (f.mix) past('first:mix');
+  if (f.lp >= 1) past('first:lamp');
   return o;
 }
 
@@ -318,6 +371,24 @@ export function diaryCandidatesOf(S, wip, once = {}, opt = {}) {
   /* F2-c — 삽수 무늬 잎(그 밤 첫 하나) */
   { const cv = notes.find(n => n && n.k === 'cutleaf:varie' && n.a && n.a.r); if (cv) add('cutleaf:varie', { r: cv.a.r }); }
   /* 4 첫 기록 */
+  /* ★ 12-16 F2-d 반지하 «처음»(plan-friend-b §3) — 오늘 = 앞머리 f 와 지금 f 의 차(앞머리에 f 가 없으면 오늘 아님) · 지난 것 = 지금 흔적 */
+  { const pf = prev.f || null, nf = now.f;
+    const up = (was, is) => !!pf && !was(pf) && is(nf);
+    const sowedB = (x, sn) => x.sb > 0 || ((sn && sn.ht) || 0) > 0, sowedM = (x, sn) => x.sm > 0 || ((sn && sn.hk && sn.hk.musun) || 0) > 0;
+    first('first:moni', d === 0 && !wip.part, d > 0);
+    first('first:siru', up(x => !!x.ps, x => !!x.ps), !!(nf.ps || nf.pb > 0));
+    first('first:sow:beansprout', !!pf && !sowedB(pf, prev) && nf.sb > 0, sowedB(nf, now));
+    first('first:rent', up(x => x.rent >= 1, x => x.rent >= 1), nf.rent >= 1);
+    first('first:order', up(x => x.seq >= 1, x => x.seq >= 1), nf.seq >= 1);
+    first('first:siru2', up(x => x.pb >= 2, x => x.pb >= 2), nf.pb >= 2);
+    first('first:monstera', up(x => !!x.ma, x => !!x.ma), !!nf.ma);
+    /* 첫 이름 — 화면(§commitNick)이 이름 없던 것에 새 이름을 붙인 그 순간 쪽지 · 오늘 붙인 것 말고 이름 붙은 것이 없을 때만(옛 판의 «처음» 거짓 0) · 지운 뒤 다시 붙인 것은 once 가 막는다 */
+    const nn = notes.filter(n => n && n.k === 'first:nick' && n.a && typeof n.a.i === 'string' && n.a.i);
+    const named = diaryNamedCountOf(S);
+    first('first:nick', nn.length > 0 && named <= nn.length, named > 0 || nn.length > 0, nn.length ? { i: nn[0].a.i } : null);
+    first('first:sow:musun', !!pf && !sowedM(pf, prev) && nf.sm > 0, sowedM(nf, now));
+    first('first:mix', up(x => !!x.mix, x => !!x.mix), !!nf.mix);
+    first('first:lamp', up(x => x.lp >= 1, x => x.lp >= 1), nf.lp >= 1); }
   first('first:harvest', now.ht > prev.ht && now.ht > 0, now.ht > 0);
   /* F2-b — 콩나물 아닌 작물을 처음 거둔 날(그 작물 수 0 → 1 이상 · 한 번) */
   { const ph = prev.hk || {}, others = CROP_KINDS.filter(c => c.id !== 'beansprout');
@@ -519,7 +590,10 @@ function cleanSnap(s) {
     mo: !!s.mo, sp: !!s.sp, ht: int0(s.ht), hk,
     eb: { pot: Math.max(0, +eb.pot || 0), cut: Math.max(0, +eb.cut || 0), spc: Math.max(0, +eb.spc || 0), crop: Math.max(0, +eb.crop || 0) },
     pend: (Array.isArray(s.pend) ? s.pend : []).filter(p => Array.isArray(p) && typeof p[0] === 'string' && Number.isInteger(p[1])).map(p => [p[0], p[1]]).slice(0, 8),
-    done: int0(s.done), saved: int0(s.saved), vars: int0(s.vars)
+    done: int0(s.done), saved: int0(s.saved), vars: int0(s.vars),
+    /* ★ 12-16 F2-d — f 가 있는 사진만(없으면 안 싣는다 → 그날은 «오늘»로 안 셈) */
+    ...((s.f && typeof s.f === 'object') ? { f: { ps: s.f.ps ? 1 : 0, pb: int0(s.f.pb), sb: int0(s.f.sb), sm: int0(s.f.sm), rent: int0(s.f.rent), seq: int0(s.f.seq),
+                                                ma: s.f.ma ? 1 : 0, mix: s.f.mix ? 1 : 0, lp: int0(s.f.lp) } } : {})
   };
 }
 export function packDiaryWork(W) {

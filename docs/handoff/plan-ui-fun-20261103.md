@@ -446,7 +446,18 @@
 | 3 | `leaf:shown` | 무늬가 저절로 드러난 날(다음 날 아침 §flushUnfurl · 펼치기 끔 · 프롤로그 — 끔 · 프롤로그는 §assignPotLeafGrades 곧장 배너 길) · 무늬 등급만 | {그루} {n}번째 잎의 무늬가 드러났다. {등급}이다. |
 | 3 | `cutleaf:varie` | 그 밤 삽수 새 잎(사건 `cutting_leaf`) 가운데 `variegated` 이고 `GRADE_KO[grade]`(산반 · 하프문 · 풀문)가 있는 것 · 여럿이면 먼저 난 것 하나 · (F2-c 12-15 — core 가 옮김) | 삽수에 무늬 잎이 났다. {등급}이다. |
 | 3 | (덧) `leaf:*` 의 첫 꼴 | S.album 에 처음 든 꼴(§unfurlAlbumNote 가 참 · 꼴 카드 id 로 셈) | 위 줄 뒤에 «처음 보는 무늬다.»를 붙인다 |
+| 4 | `first:moni` | 새 판 Day 0 — 프롤로그가 몬이를 만나는 장면으로 연다(건너뛴 판도 몬이는 Day 0 에 있다) · (F2-d 12-16 · plan-friend-b §3) | 몬이를 처음 만났다. |
+| 4 | `first:siru` | 할 일 place_siru 끝(quest_done) · (F2-d 12-16 · plan-friend-b §3) | 처음으로 시루를 방에 놓았다. |
+| 4 | `first:sow:beansprout` | 콩나물 그릇이 처음 sown 이 된 날 · (F2-d 12-16 · plan-friend-b §3) | 처음으로 콩 씨앗을 심었다. |
+| 4 | `first:rent` | 사건 rent 의 first(tutorial.js 749 paidCount 0 → 1 · 754 first) · (F2-d 12-16 · plan-friend-b §3) | 처음으로 월세가 나갔다. |
+| 4 | `first:order` | shop.seq 0 → 1(shop.js 970 · 주문 번호) · (F2-d 12-16 · plan-friend-b §3) | 처음으로 상점에 주문했다. |
+| 4 | `first:siru2` | 방에 놓인 콩나물 시루가 처음 둘이 된 날(가방에 든 시루는 안 셈) · (F2-d 12-16 · plan-friend-b §3) | 시루가 둘이 됐다. |
 | 4 | `first:harvest` | 콩나물을 처음 거둔 날(turn.cropNow.harvestTotal 이 처음 1 이상 — ts.learned.harvest 는 작물을 안 가린다) | 처음으로 콩나물을 거뒀다. |
+| 4 | `first:monstera` | fp.monstera.arrived false → true(first_play.js 3493 · loop.js 1833) · (F2-d 12-16 · plan-friend-b §3) | 몬스테라가 왔다. |
+| 4 | `first:nick` | setNick 이 changed · 새 이름 있음(nick.js 51) 첫 번 — 화면이 diaryNote 로 그날 쪽지 · 지운 뒤 다시 붙인 것은 안 적음 · (F2-d 12-16 · plan-friend-b §3) | 처음으로 이름을 붙였다 — {이름}. |
+| 4 | `first:sow:musun` | 무순 그릇이 처음 sown 이 된 날 · (F2-d 12-16 · plan-friend-b §3) | 처음으로 무 씨앗을 심었다. |
+| 4 | `first:mix` | 할 일 crop_mix 끝(mealKinds 둘 이상 · quest.js crop_mix done) — 할 일 이름 «한 상에 두 가지»와 같은 말 · (F2-d 12-16 · plan-friend-b §3) | 처음으로 한 상에 두 가지를 올렸다. |
+| 4 | `first:lamp` | ts.lamp.placed 0 → 1(단 날 · 받은 날 lamp_unlocked 아님) · (F2-d 12-16 · plan-friend-b §3) | 처음으로 식물등을 달았다. |
 | 4 | `first:crop` | 콩나물 아닌 작물(무순)을 처음 거둔 날 — `diaryHarvestCounts` 의 그 작물 수가 0 → 1 이상. 콩나물은 `first:harvest` 가 맡는다. «처음»은 한 번(once) · (F2-b 12-15 · plan-f2b-diary-repeat §2 ㉡ — core 가 옮김) | 처음으로 {작물}{을/를} 거뒀다. |
 | 4 | `first:spear` | ts.learned.spear 가 선 날(tutorial.js 884 · ev.spearFurled) | 몬스테라에 처음 새순이 올라왔다. |
 | 4 | `first:root` | 삽수가 처음 뿌리를 낸 날(사건 cutting_rooted · propagation.js 2063) | 삽수가 처음 뿌리를 내렸다. |

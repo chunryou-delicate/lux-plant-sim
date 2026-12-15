@@ -182,7 +182,9 @@ await check('㉦ 세이브 왕복 — serialize · deserialize 뒤 일기 · 그
   S.diary.push({ d: 5, k: 'nope:key' });   /* 모르는 열쇠는 버린다 */
   const raw = SV.serialize(S);
   const S2 = SV.deserialize(raw, { firstPlayRules: H.RULES });
-  assert.deepEqual(S2.diary, [{ d: 0, k: 'quiet:a' }, { d: 1, k: 'quiet:b' }], JSON.stringify(S2.diary));
+  /* ★ 12-16 F2-d — 새 판 Day 0 은 «몬이를 처음 만났다.»(4 무리)가 빈 날 줄을 이긴다(plan-friend-b §3) · Day 1 이 첫 빈 날 */
+  /* ★ 12-16 총괄 03:03 — 시루를 안 놓은 Day 0 은 «처음 심음» 0(가방 속 빈 시루의 sown:true 는 안 센다) */
+  assert.deepEqual(S2.diary, [{ d: 0, k: 'first:moni' }, { d: 1, k: 'quiet:a' }], JSON.stringify(S2.diary));
   assert.equal(S2.diaryWork.wip.d, 2); assert.equal(S2.diaryWork.wip.part, 0);
   assert.deepEqual(S2.diaryWork.wip.notes, [{ k: 'leaf:open', a: { g: '콩이', n: 2, r: '산반', f: 1, x: 'sanban' } }]);
   assert.deepEqual(S2.diaryWork.wip.snap, S.diaryWork.wip.snap);
@@ -461,6 +463,102 @@ await check('A4 cut_leaf 문 — 삽수 판 판은 «처음 새 잎» 0 · 안 �
   assert.deepEqual(day(T, 41), ['first:cut_leaf'], '안 판 판 — 첫 잎 «처음» 그대로');
 });
 
+/* ★ 12-16 F2-d 반지하 «처음» 열하나(plan-friend-b §3 · §6 ㉮ ㉯) */
+await check('㉰ F2-d 새 판 — Day 0 몬이 · 시루 · 심음 · 1 월세 · 2 주문 · 4 시루 둘 · 9 몬스테라 · 11 이름 · 13 무 씨앗 · 20 한 상 · 44 등 · 그날 빈 날 줄 0', () => {
+  const S = St({ bean: [{ id: 'b1', sown: false }] });
+  S.day = 0; S.stamina = { questsTaken: [] }; S.tutorial.rent = { paidCount: 0 }; S.tutorial.lamp = { placed: 0 }; S.shop.seq = 0; S.firstPlay.monstera = { arrived: false };
+  S.firstPlay.crops = [{ kind: 'musun', pots: [{ id: 'm1', sown: false }] }];
+  D.diaryEnsure(S);
+  const day = (n, act) => { S.day = n; if (S.diaryWork.wip.d !== n) { S.diaryWork.wip.d = n; } act(); D.diaryCloseDay(S, {}); return S.diary.filter(e => e.d === n).map(e => D.diaryTextOf(e)); };
+  const L = {};
+  L[0] = day(0, () => { S.firstPlay.beansprout.pots[0].slotId = 'banjiha-floor:0'; S.stamina.questsTaken.push('place_siru'); S.firstPlay.beansprout.pots[0].sown = true; });
+  L[1] = day(1, () => { S.tutorial.rent.paidCount = 1; });
+  L[2] = day(2, () => { S.shop.seq = 1; });
+  L[3] = day(3, () => { });
+  L[4] = day(4, () => { S.firstPlay.beansprout.pots.push({ id: 'b2', slotId: 'banjiha-floor:1', sown: false }); });
+  for (const n of [5, 6, 7, 8]) day(n, () => { });
+  L[9] = day(9, () => { S.firstPlay.monstera.arrived = true; });
+  L[10] = day(10, () => { });
+  L[11] = day(11, () => { S.pots = [{ id: 'pot_01', nick: '초록이' }]; D.diaryNote(S, 'first:nick', { i: '초록이' }); });
+  L[12] = day(12, () => { });
+  L[13] = day(13, () => { const m = S.firstPlay.crops[0].pots[0]; m.slotId = 'banjiha-floor:2'; m.sown = true; });   /* 놓였고 심은 무순 판(총괄 03:03 자) */
+  L[20] = day(20, () => { S.stamina.questsTaken.push('crop_mix'); });
+  L[44] = day(44, () => { S.tutorial.lamp.placed = 1; });
+  const want = { 0: ['몬이를 처음 만났다.', '처음으로 시루를 방에 놓았다.', '처음으로 콩 씨앗을 심었다.'], 1: ['처음으로 월세가 나갔다.'], 2: ['처음으로 상점에 주문했다.'],
+                 4: ['시루가 둘이 됐다.'], 9: ['몬스테라가 왔다.'], 11: ['처음으로 이름을 붙였다 — 초록이.'], 13: ['처음으로 무 씨앗을 심었다.'],
+                 20: ['처음으로 한 상에 두 가지를 올렸다.'], 44: ['처음으로 식물등을 달았다.'] };
+  for (const [n, w] of Object.entries(want)) assert.deepEqual(L[n], w, `Day ${n}: ${JSON.stringify(L[n])}`);
+  assert.ok(/^(별일 없는|조용히)/.test((L[3] || [])[0] || ''), 'Day 3 빈 날 줄 ' + JSON.stringify(L[3]));
+  const firsts = S.diary.filter(e => /^first:/.test(e.k)).map(e => e.k);
+  assert.equal(new Set(firsts).size, firsts.length, '«처음»이 두 번 ' + firsts.join(','));
+});
+await check('㉱ F2-d 옛 세이브 — 칸 선 판(f 없는 사진 · Day 30 · 흔적 다 있음)은 새 열쇠 «처음» 0 · 칸 없는 판은 지난 것으로 채움', () => {
+  const mk = () => { const S = St({ bean: [{ id: 'b1', slotId: 'a', harvestCount: 3 }, { id: 'b2', slotId: 'b', sown: true }] }); S.day = 30;
+    S.stamina = { questsTaken: ['place_siru', 'crop_mix'] }; S.tutorial.rent = { paidCount: 1 }; S.tutorial.lamp = { placed: 1 }; S.shop.seq = 4; S.firstPlay.monstera = { arrived: true };
+    S.firstPlay.crops = [{ kind: 'musun', pots: [{ id: 'm1', slotId: 'c', sown: true }] }]; S.pots = [{ id: 'pot_01', nick: '초록이' }]; return S; };   /* 심긴 무순 판은 놓여 있다(총괄 03:03 자 · 가방 속 sown:true 는 빈 판) */
+  const NEW = ['first:moni', 'first:siru', 'first:sow:beansprout', 'first:rent', 'first:order', 'first:siru2', 'first:monstera', 'first:nick', 'first:sow:musun', 'first:mix', 'first:lamp'];
+  const A = mk(); const W = D.diaryEnsure(A); W.once = { 'first:harvest': -1 }; W.wip.part = 0; const snap = D.diarySnapOf(A); delete snap.f; W.wip.snap = snap;
+  A.pots.push({ id: 'pot_02', nick: '새이름' }); D.diaryNote(A, 'first:nick', { i: '새이름' });   /* 오늘 둘째 그루에 이름(화면은 이름 없던 것에만 쪽지) */
+  D.diaryCloseDay(A, {});
+  const got = A.diary.filter(e => NEW.includes(e.k)).map(e => e.k);
+  assert.deepEqual(got, [], '칸 선 판에 새 «처음» ' + got.join(','));
+  assert.ok(NEW.every(k => A.diaryWork.once[k] === -1), '지난 것으로 안 찬 열쇠 ' + NEW.filter(k => A.diaryWork.once[k] !== -1).join(','));
+  const B = mk(); const W2 = D.diaryEnsure(B);
+  assert.ok(NEW.every(k => W2.once[k] === -1), '칸 없는 판 seedOnce 가 안 채운 열쇠 ' + NEW.filter(k => W2.once[k] !== -1).join(','));
+});
+await check('㉲ F2-d 첫 이름 — 이미 이름 붙은 그루가 있으면 둘째 이름은 «처음» 아님 · 지운 뒤 다시 붙여도 한 번', () => {
+  const S = St(); S.day = 20; S.pots = [{ id: 'p1', nick: '하나' }, { id: 'p2' }];
+  const W = D.diaryEnsure(S); W.once = {}; W.wip.part = 0; W.wip.snap = D.diarySnapOf(S);
+  S.pots[1].nick = '둘'; D.diaryNote(S, 'first:nick', { i: '둘' });
+  D.diaryCloseDay(S, {});
+  assert.ok(!S.diary.some(e => e.k === 'first:nick'), '둘째 이름이 «처음» ' + JSON.stringify(S.diary));
+  const T = St(); T.day = 20; T.pots = [{ id: 'p1' }]; const W3 = D.diaryEnsure(T); W3.once = {}; W3.wip.part = 0; W3.wip.snap = D.diarySnapOf(T);
+  T.pots[0].nick = '하나'; D.diaryNote(T, 'first:nick', { i: '하나' }); D.diaryCloseDay(T, {});
+  T.day = 21; delete T.pots[0].nick; T.pots[0].nick = '다시'; D.diaryNote(T, 'first:nick', { i: '다시' }); D.diaryCloseDay(T, {});
+  assert.deepEqual(T.diary.filter(e => e.k === 'first:nick').map(e => [e.d, D.diaryTextOf(e)]), [[20, '처음으로 이름을 붙였다 — 하나.']]);
+});
+await check('㉳ F2-d 세이브 왕복 — 앞머리 사진 f 가 packDiaryWork · unpack 을 지나도 같다', () => {
+  const S = St({ bean: [{ id: 'b1', slotId: 'a', sown: true }] }); S.day = 3; S.stamina = { questsTaken: ['place_siru'] }; S.shop.seq = 1;
+  const W = D.diaryEnsure(S); W.wip.snap = D.diarySnapOf(S);
+  const back = D.unpackDiaryWork(JSON.parse(JSON.stringify(D.packDiaryWork(W))));
+  assert.deepEqual(back.wip.snap.f, W.wip.snap.f);
+  assert.equal(back.wip.snap.f.seq, 1);
+});
+
+await check('㉰-2 F2-d 새 판 실제 첫 판(총괄 03:03) — 게임의 놓기(placeSiru sow:false) · 심기(sowCrop)로 · ① 안 놓은 Day 0 → 0 ② 놓고 안 심은 Day 0 → 0 ③ 놓고 심은 Day 0 → 선다 ④ Day 1 에 심으면 Day 1 · ⑤ 무순도 같은 자', () => {
+  const FLOOR = { x: 0.6, y: 0, z: 0.6, onUid: null }, FLOOR2 = { x: 1.4, y: 0, z: 0.6, onUid: null }, SIZE = { w: 4, d: 3, h: 2.4 };
+  const sowOf = (S, d) => S.diary.filter(e => e.k === 'first:sow:beansprout').map(e => e.d).concat(d === undefined ? [] : []);
+  const close = (S, n) => { S.day = n; D.diaryCloseDay(S, {}); };
+  /* 게임 새 판과 같은 꼴 — game.html 은 startSeeds:1(첫 시루에 넣을 콩 씨앗 한 봉지 · state.js §startSeeds) */
+  const boot = () => { const S = ST.newState({ room: 'banjiha', mode: 'novice', firstPlay: true, firstPlayRules: H.RULES, tutorialRules: H.TUT_RULES, startSeeds: 1 }); S.day = 0; D.diaryEnsure(S); return S; };
+  const firstPot = S => S.firstPlay.beansprout.pots[0];
+  /* ① 안 놓은 Day 0 */
+  const A = boot(); assert.equal(firstPot(A).sown, true, '가방 속 빈 시루는 makeCropPot 기본값 sown:true(이 판을 재는 까닭)');
+  close(A, 0); assert.deepEqual(sowOf(A), [], '① 안 놓은 Day 0 ' + JSON.stringify(A.diary));
+  /* ② 놓고 안 심은 Day 0 */
+  const B = boot(); const rb = ST.placeSiru(B, FLOOR, { size: SIZE, kind: 'beansprout', sow: false });
+  assert.equal(firstPot(B).sown, false, '놓는 순간 sown:false'); close(B, 0);
+  assert.deepEqual(sowOf(B), [], '② 놓고 안 심은 Day 0 ' + JSON.stringify(B.diary));
+  /* ③ 놓고 심은 Day 0 */
+  const C = boot(); ST.placeSiru(C, FLOOR, { size: SIZE, kind: 'beansprout', sow: false }); ST.sowCrop(C, firstPot(C).id);
+  assert.equal(firstPot(C).sown, true); close(C, 0);
+  assert.deepEqual(sowOf(C), [0], '③ 놓고 심은 Day 0 ' + JSON.stringify(C.diary));
+  /* ④ Day 0 놓고 · Day 1 심음 */
+  const E = boot(); ST.placeSiru(E, FLOOR, { size: SIZE, kind: 'beansprout', sow: false }); close(E, 0);
+  ST.sowCrop(E, firstPot(E).id); close(E, 1);
+  assert.deepEqual(sowOf(E), [1], '④ Day 1 에 심으면 Day 1 ' + JSON.stringify(E.diary));
+  /* ⑤ 무순 — 같은 자(놓기만 하면 0 · 심은 날 선다) */
+  const M = boot(); ST.placeSiru(M, FLOOR, { size: SIZE, kind: 'beansprout', sow: false }); ST.sowCrop(M, firstPot(M).id); close(M, 0);
+  M.shop.stock.sprout_tray = (M.shop.stock.sprout_tray || 0) + 1; M.shop.stock.radish_seed = (M.shop.stock.radish_seed || 0) + 1;   /* 산 것처럼(상점 재고) */
+  let placedMusun = null;
+  try { placedMusun = ST.placeSiru(M, FLOOR2, { size: SIZE, kind: 'musun', sow: false }); } catch (e) { placedMusun = { 탈: e.message }; }
+  assert.ok(placedMusun && !placedMusun.탈, '무순 판 놓기 ' + JSON.stringify(placedMusun));
+  close(M, 1);
+  assert.ok(!M.diary.some(e => e.k === 'first:sow:musun'), '⑤ 무순 놓기만 한 날 0 ' + JSON.stringify(M.diary));
+  const site = M.firstPlay.crops.find(c => c.kind === 'musun'); const mp = site.pots.find(p => p.slotId || p.at);
+  ST.sowCrop(M, mp.id); close(M, 2);
+  assert.deepEqual(M.diary.filter(e => e.k === 'first:sow:musun').map(e => e.d), [2], '⑤ 무순 심은 날 ' + JSON.stringify(M.diary));
+});
 let fail = 0;
 for (const [st, name, msg] of results) { if (st === 'FAIL') fail++; console.log(`${st}  ${name}${msg ? '\n      → ' + msg : ''}`); }
 console.log(fail ? `\ntest_diary: 빨강 ${fail}` : '\ntest_diary: 다 통과');

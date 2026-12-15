@@ -599,7 +599,7 @@
     border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:inherit;font:inherit;font-size:16px}
   #feedbackPanel .fbHead{margin:10px 0 4px;font-size:11.5px;font-weight:700;color:var(--gold)}
   #fbText{margin:0;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.28);white-space:pre-wrap;word-break:break-all;
-    font-size:12px;line-height:1.5;max-height:32vh;overflow:auto;-webkit-user-select:text;user-select:text}
+    font-family:inherit;font-size:12px;line-height:1.5;max-height:32vh;overflow:auto;-webkit-user-select:text;user-select:text}   /* ★ 12-16 총괄 — <pre> 기본 고정폭 글꼴 말고 게임 글꼴 */
   #fbSay{min-height:1.4em;margin:8px 2px 0;font-size:12.5px;font-weight:700;color:var(--gold)}
   #diaryPanel .popcard{position:relative}
   #diaryPanel .ptitle{padding-right:46px}
@@ -15789,6 +15789,8 @@ function commitNick() {
   catch (e) { paintNick(); return; }
   closeNick();
   if (r && r.changed && r.log) pushLog(S, r.log);
+  /* ★ 12-16 F2-d — 이름 없던 것에 새 이름(첫 이름 후보) · 그날 일기 쪽지(«처음»인지는 하루를 닫을 때 diary 가 가린다) */
+  if (r && r.changed && r.nick && !r.old) { try { DIARY.diaryNote(S, 'first:nick', { i: r.nick }); } catch (e) { console.warn('[일기 이름]', e && e.message); } }
   if (r && r.changed) { try { saveNow(); } catch (e) { console.warn('[이름 저장]', e && e.message); } }   /* 사람 손 한 번 — 다시 켜도 그 이름(㉯) */
   const view = t.kind === 'pot' ? 'monstera' : t.kind === 'cut' ? 'cutting' : 'species';
   try { if ($('detail').classList.contains('on')) detail.open(view, { id: t.id }); } catch (e) { console.warn('[이름 카드]', e && e.message); }
