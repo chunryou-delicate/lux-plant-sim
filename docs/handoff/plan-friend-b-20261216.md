@@ -191,6 +191,7 @@
   - 맞춤: 지금 규칙으로 돌리면 22판 모두 기록(bjEvents)과 카드 차례 전체가 똑같다(22/22).
   - 막는 날 = 그날 사건에 대사 표(dialogue EVENT_SCRIPT) · BLOCK_IDS 가 있음. 미룸 = 그날 할 일 끝(quest_done) 또는 nudgeSiruPush(D98 ㉮).
   - 하네스 날이다. 첫 시루를 Day 1 에 놓아 첫 수확이 Day 6 이다(사람은 Day 5). 하네스 손은 늘 첫 단추(a)다.
+  - ⚠ 12-16 바로잡음(plan): 이 자는 loop.js 의 몬스테라 화분 전 이른 길(if (!p))이 사건 칸(stepBanjihaEvents)을 안 부르는 것을 못 봤다. 그 길 그대로였다면 cat1 은 Day 13 에야 섰다(Core force5). Core 06faa0c3 이 그 길에도 사건 칸을 붙인 뒤 잰 날은 force5 걸음(390 · 360) cat1 Day 6 · 트럭 Day 13, Growth 하네스 22판 cat1 Day 7 · 트럭 Day 14 · cat2 Day 20~21 · cat3 Day 28~34 · 마지막 카드 Day 73 이다. 아래 표의 하네스 날과 같다.
 - 문(core 짓기 · 새 세이브 칸 0)
   - cat1: 첫 수확이 끝난 뒤(fp.beansprout.harvestCount ≥ 1) 첫 아침. 막힌 날 · 미룬 날은 하루씩 민다(사흘 막힘 건너뛰기 없음).
   - truck: monstera_home 이 끝났고 · 창턱에 그루나 시루(onSill)가 있고 · cat1 에서 6일(MIN_GAP) 지난 첫 아침. 막힘 · 미룸은 같은 꼴.
