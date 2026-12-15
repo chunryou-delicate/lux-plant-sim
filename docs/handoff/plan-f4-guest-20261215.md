@@ -4,7 +4,7 @@
 - 기준 커밋: 8b04c188. `src/game/events_banjiha.js` · `src/game/dialogue.js` 는 c5e99900 과 같고, `game.html` · `room_view.js` 는 a32d08e0 과 같다(git diff --stat 빈 줄). 줄 번호는 모두 이 커밋 기준이다.
 - 계획 줄: plan-ui-fun-20261103.md F4(617~625) · D 꾸밈 가구(701~741 · 732 «F4 창가 손님(바닥 쿠션 → 고양이 같은 짝)») · C 도감 «손님» 칸(756).
 - 글 폭은 F5 와 같은 꼴로 쟀다(맑은 고딕 PIL · len 은 python len()). 화면 사진은 안 봤다.
-- core 짓기 차례(총괄 12-15 12:12): F2 → U2 나머지 → U7 · U8 · U4 · U16 · U17 → C 첫 묶음 → F5 → F4.
+- core 짓기 차례(총괄 12-15 12:28 · 거짓 글이 편의보다 먼저): F2 → U2 나머지 → U12 → U7 · U8 · U4 · U16 · U17 → U3 · U5 → C 첫 묶음 → F5 → F4.
 
 ## 0. 한눈에
 
