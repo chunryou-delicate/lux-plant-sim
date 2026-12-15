@@ -134,10 +134,18 @@ for (let i = 0; i < DAYS; i++) {
   console.log(`  d${d0}→d${d1} · 밥상 ${popped ? '팝업' : '—'} · 배너 「${afterTap.banner}」`);
 }
 const meals = rows.filter(r => r.popped || /오늘 밥상/.test(r.banner));
-const skipped = rows.filter(r => !r.popped && /어제와 같습니다/.test(r.banner));
+/* ★ 12-16 core(회귀 b10all217) — 다른 창(사건 카드 evPanel · 06faa0c3 부터 첫 수확 뒤)이 먹은 누름은 뺀다 — 아래 «날이 매번 하루씩 간다»와 같은 자.
+     안 빼면 카드가 선 날(d7→d7 · 배너는 전날 것이 남음)을 «넘긴 날»로 세어 빨강이 났다 */
+const skipped = rows.filter(r => !r.popped && !r.other && /어제와 같습니다/.test(r.banner));
 ok('D13 처음 밥상 날은 팝업이다', meals.length > 0 && meals[0].popped === true, JSON.stringify(meals[0] || null));
 ok('D13 어제와 같은 날은 팝업 없이 배너 한 줄로 넘어간다(한 번 이상)', skipped.length >= 1 && skipped.every(r => r.d1 === r.d0 + 1),
    `넘긴 날 ${skipped.length} · ${JSON.stringify(skipped.slice(0, 3))}`);
+/* ★ 12-16 총괄 04:55 — 거르기만 하면 «창이 안 닫혀 날이 영영 안 넘어가는» 진짜 고장도 같이 걸러진다.
+     다른 창이 먹은 누름 바로 다음 줄은 다른 창 없이 하루가 가야 한다(연달아 두 번 먹히면 빨강). 마지막 줄이 r.other 면 빼고 센다 */
+{ const eaten = rows.map((r, i) => [r, rows[i + 1]]).filter(([r, nx]) => r.other && nx);
+  const stuck = eaten.filter(([, nx]) => nx.other || nx.d1 !== nx.d0 + 1);
+  ok('D13 다른 창이 먹은 누름 다음에는 날이 넘어간다(연달아 두 번 먹히지 않는다)', stuck.length === 0,
+     `먹힌 누름 ${eaten.length} · 막힘 ${JSON.stringify(stuck.map(([r, nx]) => ({ at: [r.d0, r.d1, r.other], next: [nx.d0, nx.d1, nx.other] })))}`); }
 ok('D13 날이 매번 하루씩 간다(팝업 날·한 줄 날 모두 · 다른 창이 먹은 누름은 뺌)', rows.filter(r => !r.other).every(r => r.d1 === r.d0 + 1), JSON.stringify(rows.filter(r => r.d1 !== r.d0 + 1)));
 console.log(`\n${fail === 0 ? '✅' : '❌'} 통과 ${pass} · 실패 ${fail}`);
 await page.close(); clearTimeout(wd);
