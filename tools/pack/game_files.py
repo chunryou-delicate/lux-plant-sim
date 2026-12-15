@@ -21,10 +21,14 @@
 
 쓰기:
   python tools/pack/game_files.py                     → _out/friend_pack/game_files-<때>.json · .md (새 이름으로만 쓴다)
+  python tools/pack/game_files.py --rev <커밋>        → 그 커밋의 나무 · 블롭에서 읽는다(작업 트리 안 봄) · game_files-<때>-<해시8>.json
+       친구 꾸러미(pack_copy.py)는 --rev 목록만 받는다(총괄 12-16 — 미완료 · 줄끝 섞임 금지)
   python tools/pack/game_files.py --out <폴더>
   python tools/pack/game_files.py --why assets/illust/cards/card_mon_green.webp   (그 파일이 왜 들었나)
 """
 import json, os, re, subprocess, sys, time, posixpath, argparse
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gitrev
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')).replace('\\', '/')
 STARTS = ['play/index.html', 'game.html']
@@ -220,9 +224,12 @@ def consts_of(toks):
 
 
 # ───────────────────────── 저장소 ─────────────────────────
-def tracked():
-    out = subprocess.run(['git', '-C', ROOT, 'ls-files', '-z'], capture_output=True, check=True).stdout
-    files = set(p for p in out.decode('utf8').split('\0') if p)
+def tracked(T=None):
+    """T(gitrev.tree) 를 주면 그 커밋 나무, 아니면 지금 색인(ls-files)"""
+    if T is not None: files = set(T)
+    else:
+        out = subprocess.run(['git', '-C', ROOT, 'ls-files', '-z'], capture_output=True, check=True).stdout
+        files = set(p for p in out.decode('utf8').split('\0') if p)
     dirs = set()
     for f in files:
         d = posixpath.dirname(f)
@@ -285,9 +292,18 @@ def split_html(text):
 
 
 # ───────────────────────── 본체 ─────────────────────────
-def run():
-    files, dirs = tracked()
-    exists = lambda p: p is not None and p in files and os.path.isfile(os.path.join(ROOT, p))
+def run(T=None, blobs=None):
+    """T · blobs 를 주면 그 커밋에서 읽는다(작업 트리 안 봄)"""
+    files, dirs = tracked(T)
+    if T is not None: exists = lambda p: p is not None and p in files
+    else: exists = lambda p: p is not None and p in files and os.path.isfile(os.path.join(ROOT, p))
+
+    def read_text(f):
+        """작업 트리 open(텍스트 모드)과 같은 줄끝으로 맞춘다 — \\r\\n · \\r → \\n"""
+        if T is None:
+            return open(os.path.join(ROOT, f), encoding='utf8', errors='replace').read()
+        if f not in T: raise OSError(f'커밋에 없음: {f}')
+        return blobs.get(T[f][1]).decode('utf8', 'replace').replace('\r\n', '\n').replace('\r', '\n')
     reasons = {}
     def add(p, why):
         r = reasons.setdefault(p, [])
@@ -468,11 +484,11 @@ def run():
           if f in NOSCAN:
               add(f, f'(통째로는 안 읽음: {NOSCAN[f]["why"]})')
               try:
-                  for nm in NOSCAN[f]['pick'](json.load(open(os.path.join(ROOT, f), encoding='utf8'))): take_string(f, nm, from_json=True)
+                  for nm in NOSCAN[f]['pick'](json.loads(read_text(f))): take_string(f, nm, from_json=True)
               except Exception as e: unresolved[(f'(고르기 실패 {e})', f)] = True
               resolve_all()
               continue
-          try: text = open(os.path.join(ROOT, f), encoding='utf8', errors='replace').read()
+          try: text = read_text(f)
           except OSError: continue
           ext = f.rsplit('.', 1)[-1].lower()
           if ext == 'html':
@@ -532,40 +548,57 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', default=os.path.join(ROOT, '_out', 'friend_pack'))
     ap.add_argument('--why', default=None)
+    ap.add_argument('--rev', default=None, help='이 커밋의 나무 · 블롭에서 읽는다(작업 트리 안 봄)')
     a = ap.parse_args()
-    t0 = time.time(); R = run()
+    t0 = time.time()
+    if a.rev:
+        try: revh = gitrev.resolve(a.rev)
+        except ValueError as e: print('⛔', e); sys.exit(2)
+        T = gitrev.tree(revh)
+        with gitrev.Blobs() as B:
+            R = run(T, B); build = gitrev.build_at(revh, T, B)
+        size_of = lambda p: T[p][2]
+        head = revh[:8]
+    else:
+        revh = None; T = None
+        R = run()
+        size_of = lambda p: os.path.getsize(os.path.join(ROOT, p))
+        try: head = subprocess.run(['git', '-C', ROOT, 'rev-parse', '--short=8', 'HEAD'], capture_output=True, text=True).stdout.strip()
+        except Exception: head = '?'
+        try: build = gitrev.build_of_bytes(open(os.path.join(ROOT, 'game.html'), 'rb').read())
+        except OSError: build = None
     if a.why:
         print(a.why, '→', json.dumps(R['files'].get(a.why, '목록에 없음'), ensure_ascii=False, indent=1)); return
-    rows = [(p, os.path.getsize(os.path.join(ROOT, p))) for p in R['files']]
+    rows = [(p, size_of(p)) for p in R['files']]
     total = sum(b for _, b in rows)
     groups = {}
     for p, b in rows:
         g = groups.setdefault(group_of(p), [0, 0]); g[0] += 1; g[1] += b
-    try: head = subprocess.run(['git', '-C', ROOT, 'rev-parse', '--short=8', 'HEAD'], capture_output=True, text=True).stdout.strip()
-    except Exception: head = '?'
     stamp = time.strftime('%Y%m%d-%H%M%S')
     os.makedirs(a.out, exist_ok=True)
-    base = os.path.join(a.out, f'game_files-{stamp}')
-    doc = dict(tool='tools/pack/game_files.py', made=time.strftime('%Y-%m-%d %H:%M:%S'), head=head, starts=STARTS,
+    base = os.path.join(a.out, f'game_files-{stamp}' + (f'-{revh[:8]}' if revh else ''))
+    doc = dict(tool='tools/pack/game_files.py', made=time.strftime('%Y-%m-%d %H:%M:%S'), head=head,
+               rev=revh, source=('commit' if revh else 'worktree'), build=build, starts=STARTS,
                count=len(rows), bytes=total,
-               files=[dict(path=p, bytes=b, why=R['files'][p]) for p, b in rows],
+               files=[dict(path=p, bytes=b, why=R['files'][p]) | (dict(oid=T[p][1]) if T is not None else {}) for p, b in rows],
                groups={g: dict(count=v[0], bytes=v[1]) for g, v in sorted(groups.items(), key=lambda x: -x[1][1])},
-               dropped=[dict(path=p, bytes=os.path.getsize(os.path.join(ROOT, p)), why=w) for p, w in R['dropped'].items()],
+               dropped=[dict(path=p, bytes=size_of(p), why=w) for p, w in R['dropped'].items()],
                bases=R['bases'], unresolved=[dict(name=s, src=src) for s, src in R['unresolved']],
                empty_patterns=[dict(pattern=s, src=src) for s, src in R['empty_patterns']],
                broad_patterns=[dict(pattern=s, src=src, why=w) for s, src, w in R['broad_patterns']],
                externals=R['externals'], scanned=R['scanned'], noscan={k: v['why'] for k, v in NOSCAN.items()})
     with open(base + '.json', 'x', encoding='utf8', newline='\n') as fh: json.dump(doc, fh, ensure_ascii=False, indent=1)
-    L = [f'# 게임이 부를 수 있는 파일 — {doc["made"]} · HEAD {head}', '',
+    src_lab = f'커밋 {revh[:8]}(나무 · 블롭에서 읽음)' if revh else f'작업 트리(HEAD {head})'
+    L = [f'# 게임이 부를 수 있는 파일 — {doc["made"]} · {src_lab} · 판 번호 {build or "없음"}', '',
          f'출발점 {", ".join(STARTS)} · 파일 {len(rows)} · 합 {total/1e6:.1f}MB · 읽은 코드·data {len(R["scanned"])} · 걸린 {time.time()-t0:.1f}초', '',
          '| 갈래 | 파일 | MB |', '|---|---:|---:|']
     for g, v in sorted(groups.items(), key=lambda x: -x[1][1]): L.append(f'| {g} | {v[0]} | {v[1]/1e6:.2f} |')
-    dsz = sum(os.path.getsize(os.path.join(ROOT, p)) for p in R['dropped'])
+    dsz = sum(size_of(p) for p in R['dropped'])
     L += ['', f'넓은 틀에만 맞고 이름이 안 보여 뺀 것 {len(R["dropped"])} · {dsz/1e6:.1f}MB (game_files_net.mjs 가 켜서 받은 것과 맞대 본다)']
     L += ['', f'못 푼 이름 {len(R["unresolved"])} · 맞는 파일 없는 틀 {len(R["empty_patterns"])} · 넓어서 건너뛴 틀 {len(R["broad_patterns"])} · 바깥 주소 {len(R["externals"])}', '']
     if R['dropped']:
         L.append('뺀 것(넓은 틀에만 맞음 · 앞 80):')
-        L += [f'- `{p}` {os.path.getsize(os.path.join(ROOT, p))/1e6:.2f}MB' for p in list(R['dropped'])[:80]]
+        L += [f'- `{p}` {size_of(p)/1e6:.2f}MB' for p in list(R['dropped'])[:80]]
         L.append('')
     if R['unresolved']:
         L.append('못 푼 이름(앞 40):'); L += [f'- `{s}` ← {src}' for s, src in R['unresolved'][:40]]
