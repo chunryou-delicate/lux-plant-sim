@@ -2564,7 +2564,7 @@
        그대로 입는다 — 한 게임에 장부가 두 모양이면 그게 더 나쁘다.
      ★ **막는 창이 아니다.** 하루는 이미 갔고 월세도 이미 나갔다 — 닫아도 아무것도 안 되돌아간다.
        그래서 단추가 하나뿐이고, 뒤 누르기·Esc 로도 닫힌다. -->
-<div id="monthPanel" class="pop" aria-hidden="true">
+<div id="monthPanel" class="pop" aria-hidden="true" data-read="1">
   <div class="popcard" role="dialog" aria-modal="true" aria-labelledby="monthTitle">
     <!-- ★ 2026-08-18 — **[✕] 로도 닫는다**(박사님: *"x 눌러서 끄게"*).
          ⚠ 닫는 길을 **줄인 것이 아니라 늘린 것**이다 — [알겠습니다]·뒤 누르기·`Esc` 는 그대로다.
@@ -2596,7 +2596,7 @@
      ★ 읽는 창이다(가계부 #monthPanel 꼴 그대로) — 닫아도 아무것도 안 바뀐다. 닫는 길 넷: [알겠습니다] · ✕ · 뒤 누르기 · Esc
      ★ 한 쪽 = 한 주(Day 7k ~ 7k+6) · ‹ › 로 넘긴다(쪽이 둘 이상일 때만 · §monthNav 꼴) · 줄마다 머리 «Day {n} · {철}» + 그날 한 줄(<p> 라 꺾여도 된다)
      ★ 줄은 src/game/diary.js 가 하루가 넘어갈 때 고른다(열쇠로 적고 글은 표에서) — 여기는 보이기만 -->
-<div id="diaryPanel" class="pop" aria-hidden="true">
+<div id="diaryPanel" class="pop" aria-hidden="true" data-read="1">
   <div class="popcard" role="dialog" aria-modal="true" aria-labelledby="diaryTitle">
     <button id="diaryClose" type="button" aria-label="닫기">✕</button>
     <div class="ptitle" id="diaryTitle">일기</div>
@@ -2683,7 +2683,7 @@
      ★ 틀을 새로 안 지었다 — 위 넷과 **같은 `.pop`/`.popcard`** 다(여섯째 팝업이다).
      ★ **읽는 창**이다(가계부와 같은 결). 고를 것이 없어 단추가 하나이고 [✕]도 있다.
      ⚠ 접기·탭이 없다. 다섯뿐이라 접는 손짓이 목록을 읽는 것보다 비싸다. -->
-<div id="questPanel" class="pop" aria-hidden="true">
+<div id="questPanel" class="pop" aria-hidden="true" data-read="1">
   <div class="popcard" role="dialog" aria-modal="true" aria-labelledby="questTitle">
     <button id="questClose" type="button" aria-label="닫기">✕</button>
     <div class="ptitle" id="questTitle">할 일</div>
@@ -7237,6 +7237,9 @@ function updateHint() {
       const hb = homeReadyNow() && $('questHome') && [...$('questHome').querySelectorAll('[data-act="homeAsk"]')].find(b => !b.disabled && b.offsetParent);
       return hb ? hintAt(hb, HOME_READY_KO.btn) : hintAt(null, null);
     }
+    /* ★ 12-15 U2-g(총괄 13:02 가름) — «읽는 창»(고를 것 없이 닫기 · 쪽 넘김만 · 표 data-read: 가계부 · 일기 · 할 일)은 손가락이 닫기 단추를 짚지 않는다.
+         읽는 동안 «여기를 눌러 보세요»가 [알겠습니다]를 짚으면 재촉이 된다 · 할 일 창은 위 갈래가 먼저(살아 있는 [내 집 마련하기]만 짚음) · 새 읽는 창은 표만 단다 */
+    if (pop && pop.dataset && pop.dataset.read === '1') return hintAt(null, null);
     /* ★ 11-04 F3(총괄) — 그루 이름 창(#nickPanel)은 «쓰는 창»이다. [이 이름으로]가 꺼진 동안(까닭 줄이 선 동안 · 같은 이름)은 «살아 있는 마지막 단추»가 [그만두기]라
          손가락이 «여기를 눌러 보세요»로 그것을 짚고 꼬리표가 입력 칸을 덮었다(probe_f3_nick 사진) ⇒ 그동안은 짚지 않는다(할 말은 까닭 줄이 한다) · 켜지면 [이 이름으로](예전 그대로) */
     if (pop && pop.id === 'nickPanel' && $('nickGo') && $('nickGo').disabled) return hintAt(null, null);
