@@ -24,7 +24,7 @@
         다른 손(남은 삽수 누름 = afterPlace → checkQuests)이 돌아도 home_unpack 이 안 끝남 · 할 일 셈 bagPots · bagPlants · bagGrowers 가 그 화분을 가방 몫 ·
         [취소] 뒤 칩 · questsTaken 그대로 · 다시 눌러 [확인]한 뒤에만 home_unpack 끝
      ㉺ (총괄) 구근 · 산 것에서 곧장 선 확인 바 — 둘째 단추 글 «가방에 넣기»(390 · 360 한 줄) · 누르면 기록 «🌿 알로카시아를 가방에 넣었습니다» · 가방 칸에서 선 확인 바는 «취소» 그대로(㉮)
-     ㉸ plan §17-2 새 두 줄 — T 에서 삽수 · 이삿짐을 놓고 가방을 닫으면 [가방] 문 말 «몬스테라와 새 식물을 놓으세요» · 몬스테라까지 놓으면 «새 식물을 놓으세요»(390 · 360 한 줄)
+     ㉸ plan §17-2 새 두 줄 — T 에서 삽수 · 이삿짐을 놓고 가방을 닫으면 [가방] 문 말 «몬스테라와 새 식물을 놓으세요» · 몬스테라까지 놓으면 «새 식물을 놓으세요»(390 한 줄 · 360 은 12-15 총괄 가름으로 «두 줄 이하 · 화면 안 · 🔆 · ? · 손가락과 안 겹침» · C8I_BREAK=long|wide 면 빨강이 서야 한다)
      예외 0 · J 단언엔 !탈 */
 import fs from 'node:fs';
 import { launch, sleep } from './test_cdp.mjs';
@@ -419,10 +419,30 @@ ok(!sAfter.탈 && sAfter.confirming === false && (sAfter.log || []).includes('�
    '㉺ [가방에 넣기] → 기록 «🌿 알로카시아를 가방에 넣었습니다» · 심은 구근 그루는 가방에(놓이지 않음)', JSON.stringify(sAfter));
 
 /* ═══ ㉸ plan §17-2 새 두 줄 — [가방] 문 말(가방 닫힘) ═══ */
-const DOOR = `(()=>{ const h=document.getElementById('hint'); const t=document.querySelector('.hintTarget'); const s=h.querySelector('.say');
-  return { on: h.classList.contains('on'), say: h.classList.contains('on') ? ((s||{}).textContent||null) : null, target: t ? (t.id || t.getAttribute('data-act') || String(t.className).slice(0,30)) : null, lines: ${LINES}(s) }; })()`;
-const doorNow = async (w) => { await J(`(()=>{ window.__byeotSheet.close(); return 1; })()`); await sleep(1500); await settle();
-  try { await J(`(()=>{ window.__byeotHint && window.__byeotHint(); return 1; })()`); } catch (e) { void e; } await sleep(700); await settle(); return J(DOOR); };
+/* ★ 12-15 총괄 가름(core f2r1 회귀 · fm200 도 같음) — 360 은 «한 줄»이 아니라 «말풍선 상자가 🔆(#lightHeatOff) · ?(#guideOpen) · 손가락(.hand)과 안 겹침 + 화면 안 + 두 줄 이하».
+     U11 🔆 가 «?» 왼쪽에 선 뒤(d80ac361) 360 말풍선은 손가락과 🔆 사이 약 170px 에 반듯이 두 줄로 든다(겹침 · 잘림 0 · 11:21 ③ 배너 두 줄과 같은 결) · 390 «한 줄»은 그대로.
+     C8I_BREAK=long(글 세 번 이어 붙임 → 셋째 줄) · wide(글 두 번 + nowrap · max-width 없앰 → 상자 밖으로 넘쳐 🔆 · ? 겹침 · 화면 밖) · a/b 면 두 판에 따로 — 360 잴 때만 그 자리에서 꽂고 재고 되돌린다 · 바꾼 단언이 빨강을 낼 수 있나 보이는 판 */
+const BRK = process.env.C8I_BREAK || '', [BRK1, BRK2 = BRK1] = BRK.split('/');   /* «wide/long» 이면 첫 판(몬스테라 + 새 식물) wide · 둘째 판(새 식물) long */
+const DOOR = (brk = '') => `(()=>{ const h=document.getElementById('hint'); const t=document.querySelector('.hintTarget'); const s=h.querySelector('.say'); const hd=h.querySelector('.hand');
+  const on = h.classList.contains('on'), say0 = (s||{}).textContent||null, st0 = s ? s.getAttribute('style') : null;
+  if (s && ${JSON.stringify(brk)} === 'long') s.textContent = say0 + ' ' + say0 + ' ' + say0;
+  if (s && ${JSON.stringify(brk)} === 'wide') { s.textContent = say0 + ' ' + say0; s.style.whiteSpace = 'nowrap'; s.style.maxWidth = 'none'; s.style.width = 'auto'; }   /* 글 하나만 nowrap 이면 149px 라 상자(171) 안에 들어가 안 깨진다(12-15 c8i2 · c8i3) — 두 번 이어 한 줄로 넘친다 */
+  const R = el => { if (!el) return null; const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden') return null; const r = el.getBoundingClientRect(); return r.width && r.height ? { l: r.left, t: r.top, r: r.right, b: r.bottom } : null; };
+  /* 글자가 실제로 앉은 자리(Range)도 합친다 — 상자 폭이 고정이면 넘친 글이 상자 밖에 그려져도 상자 좌표엔 안 잡힌다(12-15 C8I_BREAK=wide 첫 판에서 겹침을 놓침) */
+  const TR = el => { if (!el || !el.firstChild) return null; const rg = document.createRange(); rg.selectNodeContents(el); const r = rg.getBoundingClientRect(); return r.width && r.height ? { l: r.left, t: r.top, r: r.right, b: r.bottom } : null; };
+  const U = (a, b) => !a ? b : !b ? a : { l: Math.min(a.l, b.l), t: Math.min(a.t, b.t), r: Math.max(a.r, b.r), b: Math.max(a.b, b.b) };
+  const sb = R(s), st = TR(s), sr = U(sb, st), hr = R(hd), lb = R(document.getElementById('lightHeatOff')), qb = R(document.getElementById('guideOpen'));
+  const ov = (a, b) => !!(a && b && a.l < b.r - 0.5 && b.l < a.r - 0.5 && a.t < b.b - 0.5 && b.t < a.b - 0.5);
+  const rd = q => q ? [Math.round(q.l), Math.round(q.t), Math.round(q.r), Math.round(q.b)] : null;
+  const out = { on, say: on ? say0 : null, target: t ? (t.id || t.getAttribute('data-act') || String(t.className).slice(0,30)) : null, lines: ${LINES}(s),
+    box: { say: rd(sr), sayBox: rd(sb), sayText: rd(st), hand: rd(hr), light: rd(lb), help: rd(qb), W: innerWidth, H: innerHeight },
+    ovLight: ov(sr, lb), ovHelp: ov(sr, qb), ovHand: ov(sr, hr), inScreen: !!sr && sr.l >= -0.5 && sr.t >= -0.5 && sr.r <= innerWidth + 0.5 && sr.b <= innerHeight + 0.5 };
+  if (s && ${JSON.stringify(brk)}) { s.textContent = say0; if (st0 == null) s.removeAttribute('style'); else s.setAttribute('style', st0); }
+  return out; })()`;
+const doorNow = async (w, brk = '') => { await J(`(()=>{ window.__byeotSheet.close(); return 1; })()`); await sleep(1500); await settle();
+  try { await J(`(()=>{ window.__byeotHint && window.__byeotHint(); return 1; })()`); } catch (e) { void e; } await sleep(700); await settle(); return J(DOOR(brk)); };
+/* 360 판 — 두 줄 이하 · 화면 안 · 🔆 · ? · 손가락과 안 겹침 */
+const fit360 = q => !!q && q.lines >= 1 && q.lines <= 2 && q.inScreen === true && !q.ovLight && !q.ovHelp && !q.ovHand;
 await boot(SAVE_T);
 for (let k = 0; k < 4; k++) {   /* 삽수를 누름 길로(확인 바 없음) */
   const c = await J(`(()=>{ window.__byeotSheet.open('bag'); const c=document.querySelector('#pageBag .bagslot[data-place^="cutting:"]'); if (!c) return null; c.click(); return c.getAttribute('data-place'); })()`);
@@ -435,18 +455,18 @@ for (let k = 0; k < 4; k++) {   /* 삽수를 누름 길로(확인 바 없음) */
   await sleep(1500); await dlg(); await bannerOff(); }
 const left1 = await J(`(()=>{ const S0=window.__S(); return { pots: (S0.pots||[]).filter(p=>p && !p.slotId && !p.at).length, cuts: (S0.cuttings||[]).filter(c=>c && c.status!=='dead' && !c.slotId && !c.at).length, sp: ((S0.species||{}).pots||[]).filter(q=>q && !q.slotId && !q.at).length }; })()`);
 const d1 = await doorNow(390); if (OUT) await page.shot(`${OUT}/390_c8i_door_mon_sp.png`);
-await W(360); const d1n = await doorNow(360); if (OUT) await page.shot(`${OUT}/360_c8i_door_mon_sp.png`); await W(390);
+await W(360); const d1n = await doorNow(360, BRK1); if (OUT) await page.shot(`${OUT}/360_c8i_door_mon_sp.png`); await W(390);
 /* 몬스테라도 놓는다(가방 화분 칸 · 확인 바 [확인]) */
 { const c = await J(`(()=>{ window.__byeotSheet.open('bag'); const c=document.querySelector('#pageBag [data-potbag]'); if (!c) return null; c.click(); return c.getAttribute('data-potbag'); })()`);
   await sleep(1800); await J(`(()=>{ const b=document.getElementById('placeOk'); if (b && b.offsetParent) b.click(); return 1; })()`); await sleep(1200); await dlg(); await bannerOff(); }
 const left2 = await J(`(()=>{ const S0=window.__S(); return { pots: (S0.pots||[]).filter(p=>p && !p.slotId && !p.at).length, sp: ((S0.species||{}).pots||[]).filter(q=>q && !q.slotId && !q.at).length }; })()`);
 const d2 = await doorNow(390); if (OUT) await page.shot(`${OUT}/390_c8i_door_sp.png`);
-await W(360); const d2n = await doorNow(360); if (OUT) await page.shot(`${OUT}/360_c8i_door_sp.png`); await W(390);
+await W(360); const d2n = await doorNow(360, BRK2); if (OUT) await page.shot(`${OUT}/360_c8i_door_sp.png`); await W(390);
 console.log('  ㉸ 문 말', JSON.stringify({ left1, d1, d1n, left2, d2, d2n }));
-ok(!d1.탈 && left1.pots > 0 && left1.sp > 0 && left1.cuts === 0 && d1.say === '몬스테라와 새 식물을 놓으세요' && d1.target === 'openBag' && d1.lines === 1 && d1n.say === d1.say && d1n.lines === 1,
-   '㉸ 몬스테라 + 새 식물만 남음(가방 닫힘) → [가방] «몬스테라와 새 식물을 놓으세요» · 390 · 360 한 줄', JSON.stringify({ left1, d1, d1n }));
-ok(!d2.탈 && left2.pots === 0 && left2.sp > 0 && d2.say === '새 식물을 놓으세요' && d2.target === 'openBag' && d2.lines === 1 && d2n.say === d2.say && d2n.lines === 1,
-   '㉸ 새 식물만 남음(가방 닫힘) → [가방] «새 식물을 놓으세요» · 390 · 360 한 줄', JSON.stringify({ left2, d2, d2n }));
+ok(!d1.탈 && left1.pots > 0 && left1.sp > 0 && left1.cuts === 0 && d1.say === '몬스테라와 새 식물을 놓으세요' && d1.target === 'openBag' && d1.lines === 1 && !d1n.탈 && d1n.say === d1.say && fit360(d1n),
+   `㉸ 몬스테라 + 새 식물만 남음(가방 닫힘) → [가방] «몬스테라와 새 식물을 놓으세요» · 390 한 줄 · 360 두 줄 이하 · 화면 안 · 🔆 · ? · 손가락과 안 겹침${BRK ? ' (C8I_BREAK=' + BRK + ')' : ''}`, JSON.stringify({ left1, d1, d1n }));
+ok(!d2.탈 && left2.pots === 0 && left2.sp > 0 && d2.say === '새 식물을 놓으세요' && d2.target === 'openBag' && d2.lines === 1 && !d2n.탈 && d2n.say === d2.say && fit360(d2n),
+   `㉸ 새 식물만 남음(가방 닫힘) → [가방] «새 식물을 놓으세요» · 390 한 줄 · 360 두 줄 이하 · 화면 안 · 🔆 · ? · 손가락과 안 겹침${BRK ? ' (C8I_BREAK=' + BRK + ')' : ''}`, JSON.stringify({ left2, d2, d2n }));
 
 ok(exc.length === 0, '처리 안 된 예외 0', exc.slice(0, 3).join(' / '));
 try { await page.close(); } catch (e) { console.log('  (탭 닫기 탈)', e.message); }

@@ -1368,11 +1368,13 @@
   #hint.knock{animation:hintKnock .3s ease}   /* ★ 11-03 U6 — 0.42 → 0.3초 · 말풍선 한 번 깜빡(아래) */
   #hint.knock .say{animation:hintSayBlink .3s ease}
   @keyframes hintSayBlink{0%{opacity:1}45%{opacity:.25}100%{opacity:1}}
+  /* ★ 12-15 U2 나머지 ① — 튐은 위아래만(개별 속성 translate · 꼴마다 transform 은 그대로 둔 채 겹쳐 쌓임).
+       예전 scale(1.12) 는 상자를 양옆 6% 넓혀 화면 끝 꼬리표가 밖으로 나갔고(HINT_OOB L −11~−22) · transform 틀이 #hint.side 의 translate(0,-50%) 를 덮었다 */
   @keyframes hintKnock{
-    0%{transform:translate(-50%,0) scale(1)}
-    30%{transform:translate(-50%,-10px) scale(1.12)}
-    60%{transform:translate(-50%,2px) scale(.98)}
-    100%{transform:translate(-50%,0) scale(1)} }
+    0%{translate:0 0}
+    30%{translate:0 -10px}
+    60%{translate:0 2px}
+    100%{translate:0 0} }
   #hint{position:fixed;z-index:70;pointer-events:none;display:none;transform:translate(-50%,0)}
   /* ★ 2026-10-08 (총괄 튜토 검토 #9) — 창(.pop · z84)이 떠 있으면 손가락이 그 «안»을 짚는데(§updateHint 창 갈래) 손가락은 z70 이라
        창 밑에 깔려 안 보였다(Day 1 첫 달 가계부). 창이 떠 있는 동안만 손가락을 창 위로 올린다 — 손가락은 손짓을 안 받는다(pointer-events:none) */
@@ -23101,6 +23103,7 @@ function dealTap(listingId) {
   const cutOpen = gone0 ? varieCutOpenNow() > 0 : false;
   showVarieAsk({ title: SELL_ASK_KO.deal.replace('{ko}', l.ko || '').replace('{won}', Math.round(l.won || 0).toLocaleString('ko-KR')),
                  lines: gone0 ? sellSourceLines(s, cutOpen) : [], warn: gone0,
+                 noFinger: true,   /* ★ 12-15 U2 나머지 ②(총괄 09:21 가름) — «되돌릴 수 없습니다» 창에 «여기를 눌러 보세요»는 창 뜻과 엇갈림 · 거래로 데려오는 손가락은 창 밖 [거래하기]에서 끝 */
                  goKo: gone0 ? SELL_ASK_KO.goDealAnyway : SELL_ASK_KO.goDeal, onGo: () => doDeal(listingId) });
 }
 
