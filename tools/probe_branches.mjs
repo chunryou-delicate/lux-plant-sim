@@ -47,6 +47,8 @@ import { setBanjihaEventsOn, applyBjChoice, deferBjCard } from '../src/game/even
 import { orderItem, stockOf, incomingOf, listCutting, listPot, dealListing, marketStatus, marketGate, listingFor,
          SELLABLE_CUTTING_STATUS, assignPotLeafGrades, installVarieGrades } from '../src/game/shop.js';
 import { useStock, creditSpeciesSale, furnitureItemIdOf } from '../src/game/shop.js';
+import { leafCardOf } from '../src/game/shop.js';
+import { diaryNoteLeaf } from '../src/game/diary.js';   /* ★ 12-15 F2 일기 잎 줄 — 게임 §notePotLeafGrades · §revealUnfurl 과 같은 함수(값 0) */
 import * as SPM from '../src/game/species.js';   /* ★ D45 — 새 두 종(guide45)이 쓰는 손 */
 import { canMoveOut, varieView, buyLamp } from '../src/game/tutorial.js';
 import { takeCutting, repotCutting, cuttableNow, cutBudgetOf, motherStatsNow, cuttingsOf, cutBlockedReason,
@@ -346,7 +348,16 @@ export async function play(name, seed, opt = {}) {
     /* ★ 2026-10-09 (D30 «먼저 확인») — 모주 무늬 잎 등급(game.html §noteTurn → noteLeafGrades 와 같게: 이 턴의 밴드로 · 한 번 정하면 안 바뀜).
          ⚠ 예전엔 이 줄이 없어 장부가 비었고 무늬 삽수는 모두 legacy 산반(35만)으로 값이 매겨졌다 — lightGrade 를 바꿔도 이 판은 안 움직였다 */
     if (pot0(S)) { try { const gr = assignPotLeafGrades(S, { leafState: io.growth.leafState(), band: (turn && turn.growthSpeed && turn.growthSpeed.band) || null });
-                         for (const g of (gr && gr.graded) || []) dayGrades.push({ who: 'mother', leafBirth: g.leafBirth, grade: g.grade }); } catch { } }
+                         for (const g of (gr && gr.graded) || []) dayGrades.push({ who: 'mother', leafBirth: g.leafBirth, grade: g.grade });
+                         /* ★ 12-15 F2 일기 — 드러난 잎마다 game.html 과 같은 쪽지(diary §diaryNoteLeaf · 무지는 함수가 안 적음 · 값 0).
+                              프롤로그 = 'leaf:shown'(그 자리 배너) · 그 밖 = 'leaf:open'(게임 기본 «펼치기 켬»에서 그날 💠 를 누른 꼴 · 안 누르면 이튿날 아침 'leaf:shown').
+                              «처음 보는 무늬»는 그 잎 카드 꼴(shop §leafCardOf)이 이 판에서 처음인가 — 하네스 몫 칸(out._album)에만 적는다(S.album 은 안 건드림) */
+                         for (const a of (gr && gr.assigned) || []) {
+                           try { const c0 = leafCardOf({ grade: a.grade, matSkin: a.matSkin || null }), card = c0 && c0 !== 'card_mon_plain' ? c0 : null;
+                                 const al = out._album = out._album || {}, first = !!card && al[card] == null; if (card && al[card] == null) al[card] = S.day;
+                                 diaryNoteLeaf(S, a.why === 'prologue' ? 'leaf:shown' : 'leaf:open', pot0(S), a.leafNo, a.grade, first); }
+                           catch (e) { out.diaryErr = (out.diaryErr || 0) + 1; }
+                         } } catch { } }
     for (const e of ((turn && turn.cuttings && turn.cuttings.events) || [])) if (e && e.id === 'cutting_leaf' && e.grade) dayGrades.push({ who: e.cuttingId, grade: e.grade });
     /* 결산 수입(구호금 · 반찬가게 결산 길) — 장부 밖에서도 그날 들어온 돈으로 센다 */
     for (const e of ((turn && turn.tutorial && turn.tutorial.events) || [])) if (e && (e.id === 'relief' || e.id === 'neighbor_order') && !LG) dayIn[e.id] = (dayIn[e.id] || 0) + (e.won || 0);
@@ -1404,7 +1415,8 @@ export async function play(name, seed, opt = {}) {
     fs.writeFileSync(f, JSON.stringify({ name, seed, moveDay: out.moveDay, days: out._trace }));
     out.traceFile = path.relative(ROOT, f);
   }
-  delete out._trace; delete out._qDone; delete out._qEv; delete out._chip;
+  if (opt.diary) out.diary = Array.isArray(S.diary) ? S.diary : [];   /* ★ 12-15 F2 — --diary 일 때만(기본 판 결과 · 출력은 그대로) */
+  delete out._trace; delete out._qDone; delete out._qEv; delete out._chip; delete out._album;
   out.neighborOrderDay = ts.neighborOrderDay ?? null;   /* D35 반찬가게 주문이 난 날 */
   return out;
 }
@@ -1432,13 +1444,14 @@ const BOOST = arg('boost', null) == null ? null : Number(arg('boost'));
 const MOVECOST = arg('movecost', null) == null ? null : Number(arg('movecost'));
 const CROPMULT = arg('cropmult', null) == null ? null : Number(arg('cropmult'));
 const TRACE = !!arg('trace', false);
+const DIARY = !!arg('diary', false);   /* ★ 12-15 F2 — 판 끝 S.diary 를 결과(branches.json · --one)에 싣는다 */
 const LEGACY_SEAT = !!arg('legacy-seat', false);   /* ★ D92 ㉯ — 이사 뒤 작물을 옛 손(sill:0 한 점)으로 · 옛 숫자와 견주기 */
 const LEGACY_PANTRY = !!arg('legacy-pantry', false);   /* ★ D93 ⑤ — 곳간을 옛 규칙(14끼 · 앞에서 n판)으로 · 옛 숫자와 견주기 */
 const EV_OFF = process.argv.includes('--ev=0') || String(arg('ev', '1')) === '0';   /* ★ D96 — --ev=0 이면 반지하 사건 끔 */
 const EV_CHOICE = (process.argv.includes('--ev-choice=b') || String(arg('ev-choice', 'a')) === 'b') ? 'b' : 'a';   /* ★ D96 — --ev-choice=b 면 사건 카드 둘째 단추 */
 const tasks = NAMES.flatMap(name => SEEDS.map(seed => ({ name, seed, targets: TARGETS, days: DAYS, noprologue: !!arg('noprologue', false), nodoor: !!arg('nodoor', false),
                                                          ...(Number.isFinite(RENT) ? { rent: RENT } : {}), ...(GRADES ? { grades: GRADES } : {}),
-                                                         ...(Number.isFinite(BOOST) ? { boost: BOOST } : {}), ...(TRACE ? { trace: true } : {}),
+                                                         ...(Number.isFinite(BOOST) ? { boost: BOOST } : {}), ...(TRACE ? { trace: true } : {}), ...(DIARY ? { diary: true } : {}),
                                                          ...(Number.isFinite(MOVECOST) ? { movecost: MOVECOST } : {}),
                                                          ...(Number.isFinite(CROPMULT) ? { cropmult: CROPMULT } : {}),
                                                          ...(LEGACY_SEAT ? { legacySeat: true } : {}),
