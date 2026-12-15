@@ -31,7 +31,7 @@
 - **GLB 는 이름이 안 바뀐다** — 고칠 것 없음. (`plant_grow.html` ASSET_FILES · `room_view.js` CUT_LEAF_URL · `shop.js` 화분 그대로)
 - 사건 그림: `assets/illust/ev_<이름>.png` → `assets/illust/ev_<이름>.jpg` (29장 전부 · 표는 json `kind:"illust"`)
   - `game.html:2060` `#chapterEndArt` src · `:2157` `#homeArt` src · `:12546` homeArt `+ '.png'` · `:13053` chapterEndArt `+ '.png'` · `:16527` `SCENE_ART_DIR + name + '.png'`
-  - 잎 카드 `assets/illust/cards/card_*.png`(`:4074` · `:23177`)는 손대지 않았다(쓰는 것이 장당 0.2MB 안팎).
+  - 잎 카드 `assets/illust/cards/card_*.png`(`:4074` · `:23177`)는 처음엔 두었다가 §7 에서 `.webp` 로 줄였다.
 - 초상: `assets/characters/portraits/portrait_<이름>.png` → `.webp` (폴더의 53장 **전부** — 그래서 «.png 를 .webp 로» 한 번에 바꿔도 빠지는 얼굴이 없다)
   - `game.html:2085` `#meFace` · `:5667` 몬이 art · `:12656` 손님 `portrait_npc_${g}.png` · `:16459` heroFaceSrc · `:16579~16580` 배경 url 두 겹
   - `src/game/dialogue.js:4823~4826` 표정 파일 자가검사(auditFacePortraits) — 부팅 때 초상을 다 물어 받는 자리라 A2 와 같이 볼 곳.
@@ -58,6 +58,36 @@
 ## 6. 손대지 않은 것 · 다음 후보
 
 - `assets/monstera/skins/`(무늬 잎 · 쓸 때만 받는다) · `leaf_sheath.glb` · `stem_knob.glb`(작다).
-- 잎 카드 `assets/illust/cards/card_*.png`(장당 0.2MB 안팎).
-- 굶음 그림 `assets/ui/gameover/gameover_starved.png` 0.74MB · `gameover_home.png` 1.35MB — 지시서 §1 이 «첫 실행에 같이 온다»고 적은 것. 맡은 범위 밖이라 두었다. 같은 길(`img_slim.py jpg` 또는 `webp`)로 바로 된다.
+- ~~잎 카드~~ · ~~굶음 그림~~ → §7 에서 했다.
 - `assets/manifest.json` 의 `bytes` 칸은 고치지 않았다(성숙잎 줄은 이미 옛 값 1562128 이었다 · 아무도 안 읽는 칸).
+
+## 7. 덧붙임 (총괄 12-16 00:05 «이어서»)
+
+| 묶음 | 개수 | 앞 | 뒤 | 이름 | 원본은 |
+|---|---|---|---|---|---|
+| 게임오버 그림(굶음 · 집) | 2 | 2.09MB | 0.26MB | `.png` → `.jpg` | 옛 `.png` 그대로 |
+| 잎 카드 `card_<이름>.png`(`_a` · `_b` 후보 뺀 27장 전부) | 27 | 6.47MB | 1.45MB | `.png` → `.webp`(q90 · 알파 그대로) | 옛 `.png` 그대로 |
+| 줄기 결 `assets/textures/stem_surface_tile.png` | 1 | 0.21MB | 0.14MB | **그대로**(회색조 PNG · 픽셀 같음 · 셈으로 확인) | `assets/textures/_src/` |
+
+- 게임오버: 둘 다 투명 없는 그림이라 JPEG q88. 99% 11 · 2배 확대 같다. ⚠ `gameover_home.png` 는 게임 코드가 부르지 않는다(grep 0) — 만들어만 두었다.
+- 잎 카드: 상점 «내놓은 것» 목록(`game.html:23177` · `.lcard` 34px)에 줄마다 한 장씩 **여러 장이 한 번에** 뜬다 → 줄였다. 💠 펼침(`:4074`)은 한 장. 2배 확대 같다(사진 `_out/slim_cmp/zoom2x_cards_webp.png`).
+- 원본 그림 186장 모두 색 프로필 · gamma 칸이 없다 → 형식을 바꿔도 브라우저 색 관리 차이가 없다.
+- ✗ 몬스테라 텍스처 512: 12개 합 3.31 → 1.93MB 가 되지만 1:1 가까이에서 **혹 줄기 잘린 면 테두리가 뭉개지고 봉오리 겉에 줄무늬가 보였다** → 안 썼다(1024 그대로). 사진 `_out/slim_cmp512/`.
+- 안 고친 것: `assets/manifest.json` 0.76MB 는 글이라 Pages 에서 gzip 57K · 부팅에 읽는 곳은 `game.html:3805`(첫 플레이) 하나라 bytes 칸은 안 읽는다 → 그대로.
+
+Core 가 더 고칠 곳(§3 에 덧붙임):
+- `game.html:2074` `#gameOverArt` src `gameover_starved.png` → `.jpg`
+- 잎 카드 `game.html:4074` · `:23177` 의 `cards/${…}.png` → `.webp`
+
+첫 실행 앞뒤(12-16 00:20 · 로컬 `tools/serve.py` 127.0.0.1 · 총괄 `load_measure.mjs` 사본 · 20Mbps · 390×844 dpr2 · 40초 · 새 프로필 · d3d11).
+⚠ serve.py 는 캐시를 막아(no-store) 몬스테라 GLB · three.js 를 두 번 받는다 — «같은 주소 한 번만» 칸이 Pages 에 가깝다. 글(js · html · json)은 gzip 이 안 걸린 크기다.
+앞 · 뒤 판은 작업 트리를 안 바꾸고 크롬 요청 가로채기로 흉내 냈다(앞 = GLB · 줄기 결을 `_src2k/` · `_src/` 원본으로 · 뒤 = 표의 `rename:true` 35건을 새 이름으로).
+
+| 판 | 전체 | 같은 주소 한 번만 | 마지막 파일 |
+|---|---|---|---|
+| 첫 커밋 전(원본) | 65.3MB · 220건 | 49.4MB · 194개 | 27.9초 |
+| e10c2d23 뒤(GLB 만) | 43.1MB | 38.3MB | 21.5초 |
+| Core 가 이름을 바꾼 뒤(흉내) | 34.0MB | 29.3MB | 18.0초 |
+
+- 뒤 판에서 Asset 몫(crops · items · ui · textures · monstera · illust · portraits)으로 0.15MB 넘는 것은 몬스테라 GLB 12개(0.23~0.37MB · 1024 · 512 는 위에서 버림)와 `ev_first_story_end.jpg` 0.21 · `ev_home_ending.jpg` 0.20 뿐이다. GLB 는 A2(첫날 안 쓰는 것은 방이 선 뒤)로 미룰 것.
+- 남은 큰 것은 다른 창 몫: `assets/v2/char/hero2_hair.glb` 3.19MB(Char) · `assets/v2/props/heater.glb` 3.02 · `drying_rack` 1.77 · `plush_clock` 1.18 …(House).

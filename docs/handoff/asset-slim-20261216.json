@@ -865,6 +865,307 @@
    "bytes_old": 445974,
    "bytes_new": 50098,
    "rename": true
+  },
+  {
+   "kind": "ui",
+   "old": "assets/ui/gameover/gameover_starved.png",
+   "new": "assets/ui/gameover/gameover_starved.jpg",
+   "original": "assets/ui/gameover/gameover_starved.png",
+   "bytes_old": 735268,
+   "bytes_new": 102477,
+   "rename": true,
+   "added": "12-16 00:1x"
+  },
+  {
+   "kind": "ui",
+   "old": "assets/ui/gameover/gameover_home.png",
+   "new": "assets/ui/gameover/gameover_home.jpg",
+   "original": "assets/ui/gameover/gameover_home.png",
+   "bytes_old": 1350728,
+   "bytes_new": 160297,
+   "rename": true,
+   "added": "12-16 00:1x"
+  },
+  {
+   "kind": "card",
+   "old": "assets/illust/cards/card_al_marble.png",
+   "new": "assets/illust/cards/card_al_marble.webp",
+   "original": "assets/illust/cards/card_al_marble.png",
+   "bytes_old": 217358,
+   "bytes_new": 45794,
+   "rename": true,
+   "added": "12-16 00:1x"
+  },
+  {
+   "kind": "card",
+   "old": "assets/illust/cards/card_al_plain.png",
+   "new": "assets/illust/cards/card_al_plain.webp",
+   "original": "assets/illust/cards/card_al_plain.png",
+   "bytes_old": 184148,
+   "bytes_new": 34702,
+   "rename": true,
+   "added": "12-16 00:1x"
+  },
+  {
+   "kind": "card",
+   "old": "assets/illust/cards/card_al_sector.png",
+   "new": "assets/illust/cards/card_al_sector.webp",
+   "original": "assets/illust/cards/card_al_sector.png",
+   "bytes_old": 190060,
+   "bytes_new": 37928,
+   "rename": true,
+   "added": "12-16 00:1x"
+  },
+  {
+   "kind": "card",
+   "old": "assets/illust/cards/card_mon_charcoal.png",
+   "new": "assets/illust/cards/card_mon_charcoal.webp",
+   "original": "assets/illust/cards/card_mon_charcoal.png",
+   "bytes_old": 239246,
+   "bytes_new": 49630,
+   "rename": true,
+   "added": "12-16 00:1x"
+  },
+  {
+   "kind": "card",
+   "old": "assets/illust/cards/card_mon_fullalbo.png",
+   "new": "assets/illust/cards/card_mon_fullalbo.webp",
+   "original": "assets/illust/cards/card_mon_fullalbo.png",
+   "bytes_old": 232281,
+   "bytes_new": 53884,
+   "rename": true,
+   "added": "12-16 00:1x"
+  },
+  {
+   "kind": "card",
+   "old": "assets/illust/cards/card_mon_galaxy_darkteal.png",
+   "new": "assets/illust/cards/card_mon_galaxy_darkteal.webp",
+   "original": "assets/illust/cards/card_mon_galaxy_darkteal.png",
+   "bytes_old": 255577,
+   "bytes_new": 55600,
+   "rename": true,
+   "added": "12-16 00:1x"
+  },
+  {
+   "kind": "card",
+   "old": "assets/illust/cards/card_mon_galaxy_tealgold.png",
+   "new": "assets/illust/cards/card_mon_galaxy_tealgold.webp",
+   "original": "assets/illust/cards/card_mon_galaxy_tealgold.png",
+   "bytes_old": 281110,
+   "bytes_new": 65642,
+   "rename": true,
+   "added": "12-16 00:1x"
+  },
+  {
+   "kind": "card",
+   "old": "assets/illust/cards/card_mon_green_lemonpatch.png",
+   "new": "assets/illust/cards/card_mon_green_lemonpatch.webp",
+   "original": "assets/illust/cards/card_mon_green_lemonpatch.png",
+   "bytes_old": 224310,
+   "bytes_new": 49508,
+   "rename": true,
+   "added": "12-16 00:1x"
+  },
+  {
+   "kind": "card",
+   "old": "assets/illust/cards/card_mon_green_yellow.png",
+   "new": "assets/illust/cards/card_mon_green_yellow.webp",
+   "original": "assets/illust/cards/card_mon_green_yellow.png",
+   "bytes_old": 257346,
+   "bytes_new": 60702,
+   "rename": true,
+   "added": "12-16 00:1x"
+  },
+  {
+   "kind": "card",
+   "old": "assets/illust/cards/card_mon_halfmoon_greencream.png",
+   "new": "assets/illust/cards/card_mon_halfmoon_greencream.webp",
+   "original": "assets/illust/cards/card_mon_halfmoon_greencream.png",
+   "bytes_old": 260391,
+   "bytes_new": 62930,
+   "rename": true,
+   "added": "12-16 00:1x"
+  },
+  {
+   "kind": "card",
+   "old": "assets/illust/cards/card_mon_halfmoon_greenwhite.png",
+   "new": "assets/illust/cards/card_mon_halfmoon_greenwhite.webp",
+   "original": "assets/illust/cards/card_mon_halfmoon_greenwhite.png",
+   "bytes_old": 233304,
+   "bytes_new": 55558,
+   "rename": true,
+   "added": "12-16 00:1x"
+  },
+  {
+   "kind": "card",
+   "old": "assets/illust/cards/card_mon_mauve.png",
+   "new": "assets/illust/cards/card_mon_mauve.webp",
+   "original": "assets/illust/cards/card_mon_mauve.png",
+   "bytes_old": 246752,
+   "bytes_new": 53376,
+   "rename": true,
+   "added": "12-16 00:1x"
+  },
+  {
+   "kind": "card",
+   "old": "assets/illust/cards/card_mon_neon_lime.png",
+   "new": "assets/illust/cards/card_mon_neon_lime.webp",
+   "original": "assets/illust/cards/card_mon_neon_lime.png",
+   "bytes_old": 238573,
+   "bytes_new": 58340,
+   "rename": true,
+   "added": "12-16 00:1x"
+  },
+  {
+   "kind": "card",
+   "old": "assets/illust/cards/card_mon_plain.png",
+   "new": "assets/illust/cards/card_mon_plain.webp",
+   "original": "assets/illust/cards/card_mon_plain.png",
+   "bytes_old": 204565,
+   "bytes_new": 41402,
+   "rename": true,
+   "added": "12-16 00:1x"
+  },
+  {
+   "kind": "card",
+   "old": "assets/illust/cards/card_mon_rose_pink.png",
+   "new": "assets/illust/cards/card_mon_rose_pink.webp",
+   "original": "assets/illust/cards/card_mon_rose_pink.png",
+   "bytes_old": 225033,
+   "bytes_new": 54782,
+   "rename": true,
+   "added": "12-16 00:1x"
+  },
+  {
+   "kind": "card",
+   "old": "assets/illust/cards/card_mon_speckle_greencream.png",
+   "new": "assets/illust/cards/card_mon_speckle_greencream.webp",
+   "original": "assets/illust/cards/card_mon_speckle_greencream.png",
+   "bytes_old": 280244,
+   "bytes_new": 71510,
+   "rename": true,
+   "added": "12-16 00:1x"
+  },
+  {
+   "kind": "card",
+   "old": "assets/illust/cards/card_mon_star_greenwhite.png",
+   "new": "assets/illust/cards/card_mon_star_greenwhite.webp",
+   "original": "assets/illust/cards/card_mon_star_greenwhite.png",
+   "bytes_old": 262478,
+   "bytes_new": 65462,
+   "rename": true,
+   "added": "12-16 00:1x"
+  },
+  {
+   "kind": "card",
+   "old": "assets/illust/cards/card_mon_star_greenyellow.png",
+   "new": "assets/illust/cards/card_mon_star_greenyellow.webp",
+   "original": "assets/illust/cards/card_mon_star_greenyellow.png",
+   "bytes_old": 289804,
+   "bytes_new": 72008,
+   "rename": true,
+   "added": "12-16 00:1x"
+  },
+  {
+   "kind": "card",
+   "old": "assets/illust/cards/card_mon_star_palegreen.png",
+   "new": "assets/illust/cards/card_mon_star_palegreen.webp",
+   "original": "assets/illust/cards/card_mon_star_palegreen.png",
+   "bytes_old": 248084,
+   "bytes_new": 57734,
+   "rename": true,
+   "added": "12-16 00:1x"
+  },
+  {
+   "kind": "card",
+   "old": "assets/illust/cards/card_mon_star_pinkmint.png",
+   "new": "assets/illust/cards/card_mon_star_pinkmint.webp",
+   "original": "assets/illust/cards/card_mon_star_pinkmint.png",
+   "bytes_old": 269231,
+   "bytes_new": 65920,
+   "rename": true,
+   "added": "12-16 00:1x"
+  },
+  {
+   "kind": "card",
+   "old": "assets/illust/cards/card_mon_variegata_gold.png",
+   "new": "assets/illust/cards/card_mon_variegata_gold.webp",
+   "original": "assets/illust/cards/card_mon_variegata_gold.png",
+   "bytes_old": 255484,
+   "bytes_new": 62270,
+   "rename": true,
+   "added": "12-16 00:1x"
+  },
+  {
+   "kind": "card",
+   "old": "assets/illust/cards/card_mon_variegata_pink.png",
+   "new": "assets/illust/cards/card_mon_variegata_pink.webp",
+   "original": "assets/illust/cards/card_mon_variegata_pink.png",
+   "bytes_old": 266783,
+   "bytes_new": 61094,
+   "rename": true,
+   "added": "12-16 00:1x"
+  },
+  {
+   "kind": "card",
+   "old": "assets/illust/cards/card_mon_zebra.png",
+   "new": "assets/illust/cards/card_mon_zebra.webp",
+   "original": "assets/illust/cards/card_mon_zebra.png",
+   "bytes_old": 260493,
+   "bytes_new": 61606,
+   "rename": true,
+   "added": "12-16 00:1x"
+  },
+  {
+   "kind": "card",
+   "old": "assets/illust/cards/card_pp_green.png",
+   "new": "assets/illust/cards/card_pp_green.webp",
+   "original": "assets/illust/cards/card_pp_green.png",
+   "bytes_old": 174423,
+   "bytes_new": 23592,
+   "rename": true,
+   "added": "12-16 00:1x"
+  },
+  {
+   "kind": "card",
+   "old": "assets/illust/cards/card_pp_heavy.png",
+   "new": "assets/illust/cards/card_pp_heavy.webp",
+   "original": "assets/illust/cards/card_pp_heavy.png",
+   "bytes_old": 255174,
+   "bytes_new": 52506,
+   "rename": true,
+   "added": "12-16 00:1x"
+  },
+  {
+   "kind": "card",
+   "old": "assets/illust/cards/card_pp_marble.png",
+   "new": "assets/illust/cards/card_pp_marble.webp",
+   "original": "assets/illust/cards/card_pp_marble.png",
+   "bytes_old": 214711,
+   "bytes_new": 37548,
+   "rename": true,
+   "added": "12-16 00:1x"
+  },
+  {
+   "kind": "card",
+   "old": "assets/illust/cards/card_pp_pink.png",
+   "new": "assets/illust/cards/card_pp_pink.webp",
+   "original": "assets/illust/cards/card_pp_pink.png",
+   "bytes_old": 205705,
+   "bytes_new": 39232,
+   "rename": true,
+   "added": "12-16 00:1x"
+  },
+  {
+   "kind": "texture",
+   "old": "assets/textures/stem_surface_tile.png",
+   "new": "assets/textures/stem_surface_tile.png",
+   "original": "assets/textures/_src/stem_surface_tile.png",
+   "bytes_old": 210202,
+   "bytes_new": 135385,
+   "rename": false,
+   "added": "12-16 00:1x"
   }
- ]
+ ],
+ "note2": "12-16 00:1x 덧붙임: ui(게임오버 둘) · card(잎 카드 27) · texture(줄기 결 · 같은 이름 회색조 · 픽셀 같음)"
 }
