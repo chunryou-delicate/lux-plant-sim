@@ -383,8 +383,22 @@ const PAJAMA_FILE = (() => {
     return off || heroFile() !== 'hero2_hair.glb' ? 'pajama.jpg' : 'pajama_sleep.jpg';
   } catch (e) { return 'pajama_sleep.jpg'; }
 })();
-const OUTFIT_FILES = { spring: 'spring.jpg', autumn: 'autumn.jpg', winter: 'winter.jpg', pajama: PAJAMA_FILE, rain: 'rain.jpg',
-  apron: 'apron.jpg' };   // 10-09 식물 가게(D59) 앞치마 — 가게에 있을 때 입히기는 core
+/* 12-16 셋째 판 (char · 총괄): 낮 옷도 섬 밖 빈칸 · 죽은 머리 섬을 가까운 섬 색으로 채운 그림(outfit/h2hair/ · tools/char/outfit_fill.py).
+     멀리서 얼굴 · 목 · 팔 섬 테에 머리색 갈색이 밉맵으로 번져 검은 점이 되던 것을 막는다. 잠옷과 같이 hero2_hair.glb 짝이다
+     ⇒ 옛 머리(?hair=0)는 옛 그림. 옛 그림만 보려면 ?ofill=0 · localStorage 'ofill'='0'.
+     ⚠ 이름은 글자 그대로 둔다 — tools/pack/game_files.py(친구 꾸러미 목록)가 v2_hero.js 의 글자열로 파일을 찾는다. */
+const OUTFIT_FILL = (() => {
+  try {
+    const q = new URLSearchParams(location.search);
+    const off = q.get('ofill') === '0' || (q.get('ofill') !== '1' && localStorage.getItem('ofill') === '0');
+    return !off && heroFile() === 'hero2_hair.glb';
+  } catch (e) { return true; }
+})();
+const OUTFIT_FILES = OUTFIT_FILL
+  ? { spring: 'h2hair/spring.jpg', autumn: 'h2hair/autumn.jpg', winter: 'h2hair/winter.jpg', pajama: PAJAMA_FILE, rain: 'h2hair/rain.jpg',
+    apron: 'h2hair/apron.jpg' }
+  : { spring: 'spring.jpg', autumn: 'autumn.jpg', winter: 'winter.jpg', pajama: PAJAMA_FILE, rain: 'rain.jpg',
+    apron: 'apron.jpg' };   // 10-09 식물 가게(D59) 앞치마 — 가게에 있을 때 입히기는 core
 /* 성별 → 옷 표 — 'm' 옷(hero2_m UV · outfit/m/…)은 아직 없다 → 'f' + 경고(몸이 'f' 로 떨어지니 옷도 같이) */
 /* ★ 짝(총괄 10-10 · char 계획서) — 남 몸이 없으면(HERO_M_BODY null) 옷도 'f' 로 같이 떨어진다(여 몸에 여 옷).
      남 몸이 서면 옷 표는 null 이 아니라 **빈 표 {}** — null 이면 'f' 옷(여 몸 UV 로 칠한 그림)이 남 몸에 입혀져 얼룩진다.
