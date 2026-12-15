@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>볕</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="반지하 방에서 콩나물과 몬스테라를 키워 이사 가는 게임">
+<meta name="theme-color" content="#14101c">
+<meta property="og:type" content="website">
+<meta property="og:title" content="볕">
+<meta property="og:description" content="반지하 방에서 콩나물과 몬스테라를 키워 이사 가는 게임">
+<meta property="og:image" content="https://chunryou-delicate.github.io/lux-plant-sim/play/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://chunryou-delicate.github.io/lux-plant-sim/play/">
+<style>
+  *{box-sizing:border-box;margin:0}
+  body{background:#14101c;color:#f2ece2;font:16px/1.6 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+    word-break:keep-all;overflow-wrap:anywhere;-webkit-text-size-adjust:100%}
+  main{max-width:460px;margin:0 auto;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+  .cover{position:relative;aspect-ratio:1/1;max-height:56vh;width:100%;overflow:hidden}
+  .cover img{width:100%;height:100%;object-fit:cover;object-position:50% 62%;display:block}
+  .cover::after{content:"";position:absolute;inset:55% 0 0;background:linear-gradient(transparent,#14101c)}
+  .body{padding:0 22px;margin-top:-34px;position:relative}
+  h1{font-size:44px;line-height:1.1;color:#dff8d4;letter-spacing:4px}
+  .lead{margin-top:8px;font-size:17px}
+  .start{display:block;margin-top:20px;padding:15px;border-radius:14px;background:#d68b3a;color:#1d1208;
+    font-size:18px;font-weight:700;text-align:center;text-decoration:none}
+  .start:focus-visible,.inapp a:focus-visible{outline:3px solid #dff8d4;outline-offset:3px}
+  ul{margin-top:22px;padding-left:1.1em;color:#cfc6ba;font-size:15px}
+  li+li{margin-top:6px}
+  .box{margin-top:18px;padding:13px 15px;border:1px solid #6b5a3e;border-radius:12px;background:#241b1a;font-size:15px}
+  .inapp a{display:inline-block;margin-top:8px;color:#ffc57d;font-weight:700}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <div class="cover"><img src="cover.jpg" width="900" height="900" alt="반지하 방에서 가방 속 몬스테라를 꺼내는 주인공"></div>
+  <div class="body">
+    <h1>볕</h1>
+    <p class="lead">반지하 방에서 콩나물과 몬스테라를 키워 이사 가는 게임입니다.</p>
+    <div class="box" id="nogl" hidden>이 브라우저에서는 3D 화면을 열 수 없습니다. 크롬이나 사파리로 열어 주세요.</div>
+    <div class="box inapp" id="inapp" hidden>카카오톡 안에서 열렸습니다. 여기서 하면 나중에 이어서 못 할 수 있습니다.<br><a id="ext" href="#">다른 브라우저로 열기</a></div>
+    <a class="start" href="../game.html">시작하기</a>
+    <ul>
+      <li>폰을 세로로 들고 하세요.</li>
+      <li>처음 열 때 40MB쯤 받습니다. 와이파이를 권합니다.</li>
+      <li>진행은 이 브라우저에 저장됩니다. 다음에도 같은 브라우저로 열어 주세요.</li>
+      <li>만드는 중인 시험판입니다. 막힌 곳이나 지루한 곳이 있으면 그대로 말해 주세요.</li>
+    </ul>
+  </div>
+</main>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  if (/KAKAOTALK/i.test(navigator.userAgent)) {
+    $('inapp').hidden = false;
+    $('ext').href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href);
+  }
+  var ok = false;
+  try { var c = document.createElement('canvas'); ok = !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { ok = false; }
+  if (!ok) $('nogl').hidden = false;
+})();
+</script>
+</body>
+</html>
