@@ -1990,6 +1990,18 @@ export const SCRIPTS = {
   cuttingWarnLast: [
     { who: 'moni', face: 'worry', text: '분갈이할 날이 얼마 안 남았어. 오늘 흙으로 옮겨 줘.' }
   ],
+  /* ★ 2026-12-16 [plan] 총괄 채택(삽수 세 곳 ③) — **모종포트가 없으면 «흙에 옮겨 줘»는 할 수 없는 말이다.**
+     게임은 포트를 주지 않는다(시작 재고 0 · Growth 12:56). 포트 0 이면 방 표지는 «📮 내놓기»로 바뀌고 [분갈이]는 회색이라
+     몬 말과 화면이 엇갈렸다. 재고 + 오는 것이 0 일 때만 이 셋(§scriptOf · §cutPotNone) · 낱말은 상점 이름 «검은 모종포트»의 «모종포트» */
+  cuttingNodeNoPot: [
+    { who: 'moni', face: 'teach', text: '혹이 났어. 모종포트부터 주문해 줘.' }
+  ],
+  cuttingWarnNoPot: [
+    { who: 'moni', face: 'worry', text: '혹 난 삽수에 모종포트가 없어. 주문해 줘.' }
+  ],
+  cuttingWarnLastNoPot: [
+    { who: 'moni', face: 'worry', text: '모종포트가 아직 없어. 상점에서 주문해 줘.' }
+  ],
   cuttingDied: [
     { who: 'jachwi', face: 'tired', text: '…삽수가 시들었다.' },
     { who: 'moni',   face: 'sad',   text: '미안. 혹이 나면 흙으로 옮겨야 했어.' }
@@ -3409,6 +3421,7 @@ export const REPEATABLE = new Set(
              'nudgeSettleOffer', 'nudgeSettlePush', 'nudgeRecutOffer', 'nudgeRecutPush',
              'statusNeighborAsk', 'statusLandlordPlant',
              'cuttingNode', 'cuttingWarn', 'cuttingWarnLast', 'cuttingDied',
+             'cuttingNodeNoPot', 'cuttingWarnNoPot', 'cuttingWarnLastNoPot',   /* ★ 12-16 [plan] 포트 0 갈래 */
              'cuttingVarieBright', 'cuttingVarieMid', 'cuttingVarieDark', 'nudgeSeedSow',
              'nudgeSiruOffer', 'nudgeSiruPush', 'statusOneroomNoVarie', 'statusOneroomCutSill',
              'lampUnderEmpty', 'statusBagCuttings', 'statusBagCuttingsMove', 'movedInBagCuttings',
@@ -3881,6 +3894,10 @@ const EVENT_ORDER = [
 ];
 
 /* 이벤트 하나 → 대사 id. 계절·월세처럼 **같은 id 안에서 갈리는** 것만 여기서 본다. */
+/* ★ 2026-12-16 [plan] 모종포트가 재고에도 배송 중에도 없나(분갈이 용기 · shop 'pot') — 못 읽으면 «있다»(예전 말 그대로) */
+function cutPotNone(S) {
+  try { return !!S && (stockOf(S, 'pot') || 0) + (incomingOf(S, 'pot') || 0) <= 0; } catch { return false; }
+}
 function scriptOf(ev, S = null) {
   const id = typeof ev === 'string' ? ev : (ev && ev.id);
   if (!id) return null;
@@ -3947,7 +3964,11 @@ function scriptOf(ev, S = null) {
      남은 날을 모르면(옛 사건) 첫 벌. */
   /* ★ 2026-10-08 [plan] 삽수 사건 갈림 — 흙에 난 혹은 말 없음 · 경고 마지막 사흘은 두 벌 번갈아 · 뿌리낸 밝기 셋 */
   if (id === 'cutting_node' && ev && ev.needsRepot === false) return null;
-  if (id === 'cutting_warn' && ev && Number.isFinite(ev.daysLeft) && ev.daysLeft <= 3 && ev.daysLeft % 2 === 1) return 'cuttingWarnLast';
+  /* ★ 2026-12-16 [plan] 포트 0 갈래(위 cuttingNodeNoPot) — 재고도 오는 것도 없으면 «모종포트부터» */
+  const potNone = (id === 'cutting_node' || id === 'cutting_warn') && cutPotNone(S);
+  if (id === 'cutting_node' && potNone) return 'cuttingNodeNoPot';
+  if (id === 'cutting_warn' && ev && Number.isFinite(ev.daysLeft) && ev.daysLeft <= 3 && ev.daysLeft % 2 === 1) return potNone ? 'cuttingWarnLastNoPot' : 'cuttingWarnLast';
+  if (id === 'cutting_warn' && potNone) return 'cuttingWarnNoPot';
   if (id === 'cutting_varie_light' && ev) return ev.step === 'bright' ? 'cuttingVarieBright'
                                               : ev.step === 'dark' ? 'cuttingVarieDark' : 'cuttingVarieMid';
   if (id === 'hungry') {
@@ -4069,6 +4090,7 @@ export function scriptsForEvents(events = [], S = null) {
   if (out.includes('endingReady') || out.includes('endingReadyAgain')) { const q = out.indexOf('questDoneOneroomHomeFund'); if (q >= 0) out.splice(q, 1); }
   /* ★ 2026-10-08 [plan] 혹 난 날은 경고(w_node)도 같이 난다 — 같은 순간이라 «혹이 났어» 한 벌만 */
   if (out.includes('cuttingNode')) { const w = out.indexOf('cuttingWarn'); if (w >= 0) out.splice(w, 1); }
+  if (out.includes('cuttingNodeNoPot')) { const w = out.indexOf('cuttingWarnNoPot'); if (w >= 0) out.splice(w, 1); }   /* ★ 12-16 같은 까닭(포트 0 갈래) */
   /* ★ 2026-10-10 [plan] D59 — 이정표와 그 퀘스트 끝이 같은 턴이면 퀘스트 끝 대사만(같은 말 두 번 · «단골이 셋이야»). 퀘스트를 이미 끝낸 판(두 번째 서른 등)은 이정표가 말한다 */
   for (const [ms, qd] of MILESTONE_QUEST_PAIRS)
     if (out.includes(ms) && out.includes(qd)) out.splice(out.indexOf(ms), 1);

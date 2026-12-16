@@ -10091,6 +10091,8 @@ function drawCuttings() {
       escT(v.containerKo) + ' · 잎 ' + v.leaves + '장' + (v.variegated ? ' · 무늬' : '') +   /* ★ 12-16 덧일 1 — 모르는 그릇 · 상태는 날 글(세이브)로 떨어진다 → esc */
       /* ★ 11-03 plan §12 ㉦ — «남은 날»(deadlineDay − 오늘)과 아래 «혹이 난 날부터 {grace}일»이 다른 것을 센다는 것이 낱말로 드러나게 */
       '<small>' + escT(why) + (dying && v.daysLeft != null ? (v.daysLeft > 0 ? ' · ★ 분갈이 남은 날 ' + v.daysLeft + '일' : ' · ★ 오늘 분갈이해야 삽니다') : '') +
+      /* ★ 12-16 [plan] 총괄 채택(삽수 세 곳 ③) — 회색 [분갈이]의 까닭이 title(마우스 올림)에만 있어 폰에선 안 보였다 → 같은 줄에 보이게 */
+      (dying && !havePot ? ' · 검은 모종포트를 먼저 주문하세요' : '') +
       '</small></div>' +
       (dying ? '<button class="primary" data-repot="' + escT(c.id) + '"' +
                (havePot ? '' : ' disabled title="검은 모종포트를 먼저 주문하세요"') +

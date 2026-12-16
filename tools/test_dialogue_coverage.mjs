@@ -646,6 +646,8 @@ check('데이터 — 대사마다 «부르는 자리»가 있다 («불린다»�
     /* ★ 2026-10-31 [plan] D97 ① — 이사 «된 날»(move_ready)이 ev.survives 로 갈린다(scriptOf) */
     'moveReadyNow', 'moveReadyShort',
     'cuttingWarnLast', 'cuttingVarieBright', 'cuttingVarieDark',
+    /* ★ 2026-12-16 [plan] 삽수 세 곳 ③ — 혹 · 경고가 모종포트 0(재고 + 오는 것)이면 «모종포트부터»로 갈린다(scriptOf §cutPotNone) */
+    'cuttingNodeNoPot', 'cuttingWarnNoPot', 'cuttingWarnLastNoPot',
     /* ★ 2026-10-09 [plan] — 원룸 철 셋(season 사건이 방으로 갈림) */
     'springCameOneroom', 'summerCameOneroom', 'autumnCameOneroom',
     /* ★ 2026-10-09 [plan] — 월세 두 벌 번갈아(rent·rent_soon 이 낸 달 수 홀/짝으로 갈림) */
