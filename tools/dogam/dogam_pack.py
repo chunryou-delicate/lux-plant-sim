@@ -24,7 +24,8 @@ SRC = {
     'leaf_axis': ('leaf', 'leaf_axis'), 'leaf_opening': ('leaf', 'leaf_opening'), 'leaf_young': ('leaf', 'leaf_young'),
     'leaf_mid': ('leaf', 'leaf_mid'), 'leaf_mature': ('leaf', 'leaf_mature'),
     'siru_5': ('shots', 'siru_5'), 'siru_8': ('shots', 'siru_8'),
-    'mon_home': ('repo', 'assets/ui/item_monstera.png'),
+    # mon_home = 도착 그루(state.ARRIVAL.growthDays 45 · 씨앗 92158 = 게임 첫 그루) — 방과 같은 조립기(plant_assemble)로 찍음
+    'mon_home': ('shots', 'mon_home'),
 }
 ROWS = [
     ['bean_s', 'bean_m', 'bean_l', 'musun_s', 'musun_m', 'musun_l', 'siru_5', 'siru_8'],
