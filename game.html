@@ -601,6 +601,21 @@
   #fbText{margin:0;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.28);white-space:pre-wrap;word-break:break-all;
     font-family:inherit;font-size:12px;line-height:1.5;max-height:32vh;overflow:auto;-webkit-user-select:text;user-select:text}   /* ★ 12-16 총괄 — <pre> 기본 고정폭 글꼴 말고 게임 글꼴 */
   #fbSay{min-height:1.4em;margin:8px 2px 0;font-size:12.5px;font-weight:700;color:var(--gold)}
+  /* ★ 12-16 A9 [💾 저장 옮기기](plan-dogam-20261216 §0) — 의견 보내기 창과 같은 틀(✕ · 안내 두 줄 · 단추 줄) · 받는 칸은 머리만(«BYEOT1: · Day 30 판») */
+  #xferPanel .popcard{position:relative}
+  #xferPanel .ptitle{padding-right:46px}
+  #xfClose{position:absolute;right:9px;top:9px;width:44px;height:44px;border-radius:50%;
+    background:rgba(255,255,255,.07);border:0;color:var(--dim);font-size:15px;line-height:1}
+  #xferPanel .xfNote{margin:2px 0;font-size:12.5px;line-height:1.45;color:var(--dim)}
+  #xferPanel .pbtns.xfRow{margin-top:10px}
+  #xfIn{display:block;width:100%;box-sizing:border-box;margin-top:12px;height:46px;resize:none;padding:11px 10px;border-radius:10px;overflow:hidden;
+    white-space:nowrap;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:inherit;font:inherit;font-size:16px;line-height:1.4}
+  #xfSay,#xfErr{min-height:1.4em;margin:8px 2px 0;font-size:12.5px;font-weight:700;line-height:1.45;color:var(--gold);white-space:pre-line}
+  #xfErr{color:#ffc98f}
+  #xfAsk{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.07)}
+  #xfAsk p{margin:2px 0;font-size:13.5px;line-height:1.45}
+  #xfAsk[hidden],#xfBack[hidden]{display:none}
+  #xfBack{display:block;width:100%;margin-top:12px;min-height:var(--tap)}
   #diaryPanel .popcard{position:relative}
   #diaryPanel .ptitle{padding-right:46px}
   #diaryPanel .mfoot{position:sticky;bottom:-15px;margin:10px -14px -15px;padding:8px 14px 12px;
@@ -1364,6 +1379,11 @@
   /* 단추 아래 한 줄(F2 빈 일기 · plan 0d9e6176 F③) — 비면 숨음 */
   #dNote{margin-top:6px;padding:0 2px;font-size:11px;line-height:1.5;color:var(--dim)}
   #dNote:empty{display:none}
+  /* ★ 12-16 A9 — [나] 둘째 단추 줄([💾 저장 옮기기] · 🏅 업적 아래) · 그 아래 «저장됨 · 오전 8:41»(실패면 ⚠ · 노랑) */
+  #dBtns2{margin-top:8px}
+  #dNote2{margin-top:6px;padding:0 2px;font-size:11px;line-height:1.5;color:var(--dim)}
+  #dNote2:empty{display:none}
+  #dNote2.bad{color:#ffc98f}
   .dbtns button{flex:1;min-height:var(--tap);font-weight:700;font-size:14px;border-radius:12px}
   /* ★ 12-16 총괄 06:28 — [나] 창 단추가 넷(업적)이 되어 폭이 줄자 «몬이는 누/구?»가 낱말 가운데서 갈렸다(390 사진).
        한글도 낱말(띄어쓰기) 단위로 꺾는다 · 한 낱말이 단추보다 길 때만 overflow-wrap 으로 꺾인다 */
@@ -2438,6 +2458,8 @@
     <div id="dBody"></div>
     <div class="dbtns" id="dBtns"></div>
     <div id="dNote"></div>
+    <div class="dbtns" id="dBtns2"></div>   <!-- ★ 12-16 A9 [💾 저장 옮기기] -->
+    <div id="dNote2"></div>
   </div>
 </div>
 
@@ -2695,6 +2717,36 @@
       <button id="fbCopy" class="go" type="button">복사</button>
       <button id="fbDone" class="ghost" type="button">닫기</button>
     </div>
+  </div>
+</div>
+<!-- ★ 12-16 A9 [💾 저장 옮기기](plan-dogam-20261216 §0 · 총괄 08:4x) — 보내기(글 복사 · 파일) · 받기(붙여 넣기 · 파일 열기) · 바꾸기 전 판 한 벌 · 맞바꿈 되돌리기 -->
+<div id="xferPanel" class="pop" aria-hidden="true" data-read="1">
+  <div class="popcard" role="dialog" aria-modal="true" aria-labelledby="xfTitle">
+    <button id="xfClose" type="button" aria-label="닫기">✕</button>
+    <div class="ptitle" id="xfTitle">저장 옮기기</div>
+    <p class="xfNote">이 판을 다른 폰 · 다른 앱으로 옮깁니다.</p>
+    <p class="xfNote">카톡과 크롬은 저장이 따로입니다.</p>
+    <div class="pbtns xfRow">
+      <button id="xfCopy" class="go" type="button">글 복사</button>
+      <button id="xfFile" class="go" type="button">파일로 받기</button>
+    </div>
+    <p id="xfSay" aria-live="polite"></p>
+    <textarea id="xfIn" rows="1" placeholder="복사한 글을 여기에 붙여 넣으세요" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+    <div class="pbtns xfRow">
+      <button id="xfPaste" class="ghost" type="button">붙여 넣기</button>
+      <button id="xfOpen" class="ghost" type="button">파일 열기</button>
+    </div>
+    <input id="xfPick" type="file" accept=".txt,text/plain" hidden>
+    <p id="xfErr" aria-live="polite"></p>
+    <div id="xfAsk" hidden>
+      <p id="xfAsk1"></p>
+      <p id="xfAsk2"></p>
+      <div class="pbtns">
+        <button id="xfYes" class="go" type="button">바꾸기</button>
+        <button id="xfNo" class="ghost" type="button">그만두기</button>
+      </div>
+    </div>
+    <button id="xfBack" class="ghost" type="button" hidden></button>
   </div>
 </div>
 
@@ -3630,6 +3682,7 @@ import * as RECORDS from './src/game/records.js';   /* ★ 12-16 C 첫 묶음 �
 import { hangSpotsOf, hangPoseOf, hangFits, boardAs, signOf } from './src/game/hang_spots.js';   /* ★ 10-10 D59 가게 첫날 주문판 자리(방뷰를 다시 짓기 전에 셈한다) */   /* ★ 2026-10-09 사건 원화 — 처음 드러난 무늬 등급(§firstSeenGradeOf) */
 import { weatherE } from './src/engine/weather.js';
 import * as save from './src/game/save.js';
+import * as SAVESTORE from './src/game/save_store.js';   /* ★ 12-16 A9 저장 튼튼히 — 옮기는 글(BYEOT1) · 켤 때 두 벌 고르기(글만 · 저장소는 여기서 만진다) */
 import {
   FIRST_PLAY_ASSETS,
   firstPlayRulesFromBalance,
@@ -5739,6 +5792,16 @@ const detail = {
       btns.appendChild(el);
     }
     $('dNote').textContent = v.note || '';   /* 단추 아래 한 줄(없으면 숨음) */
+    /* ★ 12-16 A9 — 둘째 단추 줄([나] 🏅 업적 아래 [💾 저장 옮기기]) · 그 아래 한 줄(«저장됨 · 오전 8:41») · 다른 창은 비어 숨는다
+       ⚠ #dBtns 와 따로 둔다 — 자들이 #dBtns button 을 차례(n번째)로 센다 */
+    { const b2 = $('dBtns2'); b2.innerHTML = '';
+      for (const b of (v.btns2 || [])) {
+        const el = document.createElement('button'); el.type = 'button';
+        el.textContent = b.ko; el.className = 'ghost';
+        el.onclick = () => { this.close(); b.go && b.go(); };
+        b2.appendChild(el);
+      }
+      const n2 = $('dNote2'); n2.textContent = v.note2 || ''; n2.classList.toggle('bad', !!v.note2Bad); }
     d.classList.add('on'); d.setAttribute('aria-hidden', 'false');
     hintAt(null);
   },
@@ -5783,7 +5846,10 @@ const detail = {
       btns: [{ ko: DIARY_UI.open, off: !diaryPages().length, why: diaryPages().length ? undefined : DIARY_UI.empty, go: () => openDiary() },
              { ko: '몬이는 누구?', go: () => detail.open('moni') },
              { ko: FEEDBACK_KO.btn, go: () => openFeedback() },   /* ★ 12-16 A5 — 셋째 단추 [💬 의견 보내기] */
-             { ko: recordsBtnKo(), go: () => openRecords() }]     /* ★ 12-16 C 업적 — 넷째 단추 [🏅 업적 n/16](A5 셋째 자리는 그대로) */
+             { ko: recordsBtnKo(), go: () => openRecords() }],    /* ★ 12-16 C 업적 — 넷째 단추 [🏅 업적 n/16](A5 셋째 자리는 그대로) */
+      /* ★ 12-16 A9 — 🏅 업적 아래 [💾 저장 옮기기] 한 줄 · 그 아래 «저장됨 · 오전 8:41»(이 창을 연 때의 마지막 저장) */
+      btns2: [{ ko: XFER_KO.btn, go: () => openXfer() }],
+      note2: saveLineKo(), note2Bad: saveLast.ok === false
     };
   },
   moni() {
@@ -14886,15 +14952,300 @@ function drawJourney() {
    통째로 날아간다. 그래서 **저장 버튼을 두지 않는다.** 폰 게임이라 앱을 그냥 닫는다.
    ★그릴 때마다 저장하되 한 박자 묶는다. draw() 는 한 턴에 여러 번 불릴 수 있다.
    ★저장 실패는 게임을 막지 않는다 — 다만 조용히 넘어가지도 않는다(용량 초과는 알린다). */
+/* ══ ★★ 12-16 A9 저장 튼튼히(총괄 08:4x · 박사님 «세이브 이런게 뭔가 휘발성느낌이야») ══════════════════════════
+   ① 덧 벌 — 저장할 때마다 같은 글을 IndexedDB 에도 적는다(5초에 한 번 · 앱을 덮을 때는 바로).
+      켤 때 주 벌(localStorage)이 비었거나 깨졌으면 덧 벌에서 되살리고 배너 한 줄(§bootPickSave · 고르는 규칙은 save_store.chooseBoot).
+   ② 지운 판은 안 되살린다 — localStorage.clear() · 세이브 removeItem 을 부르면 «지운 때»를 두 곳에 남기고 덧 벌을 지운다(§saveWipeMark).
+      [끝내기] · [완전 초기화] · [처음부터] 셋이 다 이 길을 탄다. ⚠ 자(probe)들이 localStorage.clear() 로 새 판을 연다(352개) — 같은 판 안에서 앞 판이 되살아나지 않게 하는 것도 이것이다.
+   ③ 첫 누름 뒤 navigator.storage.persist() 한 번(없으면 말없이 넘어감).
+   ④ [나] 창 «저장됨 · 오전 8:41» · [💾 저장 옮기기](§openXfer) — 붙여 넣으면 지금 판을 한 벌 남기고 바꾼다 · 되돌리기는 맞바꿈(남는 판은 늘 한 벌).
+   ⛔ 값 0 — 돈 · 체력 · 자람은 아무것도 안 바뀐다. 저장 막힌 브라우저에서도 게임은 돈다(실패는 ⚠ 한 줄 · 덧 벌은 말없이 빠진다). */
+const SAVE_WIPED_KEY = 'byeot/save/wipedAt', SAVE_PIN_KEY = 'byeot/save/pin', SAVE_PREV_KEY = 'byeot/save/prev',
+      SAVE_NOTE_KEY = 'byeot/save/note', SAVE_BROKEN_KEY = 'byeot/save/broken';
+const SAVE_IDB_NAME = 'byeot', SAVE_IDB_STORE = 'kv', MIRROR_GAP_MS = 5000;
+const XFER_KO = Object.freeze({
+  saved: '저장됨 · {t}', saveFail: '⚠ 저장 못 함 · {t}', btn: '💾 저장 옮기기',
+  copied: '복사했습니다 — 옮길 곳에서 붙여 넣으세요', fileDone: '파일을 받았습니다 — 옮길 곳에서 열어 주세요',
+  copyFail: '복사가 막혔습니다 — [파일로 받기]를 쓰세요', hint: '복사한 글을 여기에 붙여 넣으세요',
+  bad: '읽을 수 없는 글입니다 — 다시 복사해 주세요', cut: '글이 잘렸습니다 — 끝까지 다시 복사해 주세요',
+  newer: '더 새 게임에서 만든 저장입니다\n페이지를 새로 고친 뒤 다시 해 주세요',
+  nogzip: '이 브라우저는 압축 글을 못 엽니다 — [파일로 받기]로 옮겨 주세요',   /* ⚠ plan 낱말 없음(core 임시 · plan 에 물음) */
+  head: 'BYEOT1: · Day {d} 판',
+  askSwap1: '지금 판(Day {cur})은 한 벌 남겨 둡니다.', askSwap2: 'Day {d} 판으로 바꿀까요?', yesSwap: '바꾸기',
+  askBack1: '지금 판(Day {cur})도 한 벌 남겨 둡니다.', askBack2: 'Day {d} 판으로 되돌릴까요?', yesBack: '되돌리기',
+  back: '↩ 앞 판(Day {d})으로 되돌리기',
+  bnSwap: '💾 Day {d} 판을 되살렸습니다', bnSwapSub: '앞 판(Day {p})은 [저장 옮기기]에 있습니다', bnBack: '💾 Day {d} 판으로 되돌렸습니다',
+  bnIdb: '💾 Day {d} 판을 되살렸습니다'   /* ⚠ plan 낱말 없음(바꾼 뒤 배너 첫 줄을 빌림 · plan 에 물음) */
+});
+const saveInfo = { persist: null, boot: null, bootNote: null, idb: null, mirrorP: null, wipes: 0 };
+let saveLast = { ok: null, at: 0 };
+function saveLineKo() { return saveLast.at ? (saveLast.ok ? XFER_KO.saved : XFER_KO.saveFail).replace('{t}', SAVESTORE.clockKo(saveLast.at)) : ''; }
+/* IndexedDB 한 칸 서랍(열쇠 'save' · 'wipedAt') — 못 열면 null(사생활 창 · 막힘) · 무엇이 나도 던지지 않는다 */
+let idbP = null;
+function idbOpen() {
+  if (idbP) return idbP;
+  idbP = new Promise(res => {
+    let rq;
+    try { rq = indexedDB.open(SAVE_IDB_NAME, 1); } catch { res(null); return; }
+    rq.onupgradeneeded = () => { try { rq.result.createObjectStore(SAVE_IDB_STORE); } catch { } };
+    rq.onsuccess = () => { const db = rq.result; try { db.onversionchange = () => { try { db.close(); } catch { } idbP = null; }; } catch { } res(db); };
+    rq.onerror = () => res(null); rq.onblocked = () => res(null);
+  });
+  return idbP;
+}
+function idbDo(mode, fn, ms = 0) {
+  const p = idbOpen().then(db => new Promise(res => {
+    if (!db) { res(undefined); return; }
+    let tx, rq;
+    try { tx = db.transaction(SAVE_IDB_STORE, mode); rq = fn(tx.objectStore(SAVE_IDB_STORE)); } catch { res(undefined); return; }
+    tx.oncomplete = () => res(mode === 'readwrite' ? true : Array.isArray(rq) ? rq.map(q => q.result) : rq ? rq.result : undefined);
+    tx.onerror = tx.onabort = () => res(undefined);
+  }), () => undefined);
+  return ms > 0 ? Promise.race([p, new Promise(r => setTimeout(() => r(undefined), ms))]) : p;
+}
+let mirrorAt = 0, mirrorTimer = null, mirrorPend = null;
+/* ahead = 주 벌 쓰기가 실패했다(이 덧 벌이 더 늦다 · §save_store.chooseBoot) */
+function mirrorSave(text, ahead, force) {
+  if (!text) return;
+  mirrorPend = { text, ahead: !!ahead };
+  const wait = force ? 0 : Math.max(0, mirrorAt + MIRROR_GAP_MS - Date.now());
+  if (wait <= 0) { mirrorFlush(); return; }
+  if (mirrorTimer == null) mirrorTimer = setTimeout(mirrorFlush, wait);
+}
+function mirrorDrop() { if (mirrorTimer != null) { clearTimeout(mirrorTimer); mirrorTimer = null; } mirrorPend = null; }
+function mirrorFlush() {
+  if (mirrorTimer != null) { clearTimeout(mirrorTimer); mirrorTimer = null; }
+  const p = mirrorPend; mirrorPend = null;
+  if (!p || saveOff) return Promise.resolve(null);
+  const at = mirrorAt = Date.now();
+  return (saveInfo.mirrorP = idbDo('readwrite', st => st.put(p, 'save')).then(ok => {
+    saveInfo.idb = { ok: ok === true, at, ahead: p.ahead };
+    if (ok === true && p.ahead) saveLast = { ok: true, at };   /* 주 벌은 못 썼어도 덧 벌에 섰다 — 켤 때 이것을 고른다 */
+    return ok === true;
+  }));
+}
+/* ② 지운 때 — 주 벌(localStorage · 동기라 나가기 전에 선다)과 덧 벌 두 곳에 · 덧 벌 세이브는 지운다 */
+function saveWipeMark() {
+  const now = Date.now();
+  saveInfo.wipes++;
+  mirrorDrop();
+  try { Storage.prototype.setItem.call(localStorage, SAVE_WIPED_KEY, String(now)); } catch { }
+  idbDo('readwrite', st => { st.delete('save'); return st.put(now, 'wipedAt'); });
+}
+(function wrapSaveWipes() {
+  try {
+    const P = Storage.prototype, oClear = P.clear, oRemove = P.removeItem;
+    const isLs = (st) => { try { return st === window.localStorage; } catch { return false; } };
+    P.clear = function () { const r = oClear.apply(this, arguments); if (isLs(this)) saveWipeMark(); return r; };
+    P.removeItem = function (k) { const r = oRemove.apply(this, arguments); if (k === save.SAVE_KEY && isLs(this)) saveWipeMark(); return r; };
+  } catch (e) { console.warn('[저장 두 벌] 지움 표지', e && e.message); }
+})();
+/* ③ 첫 누름 뒤 한 번 — 브라우저가 저장을 함부로 안 비우게 청한다(크롬은 묻지 않고 정한다 · 없으면 넘어감) */
+addEventListener('pointerdown', function persistOnce() {
+  removeEventListener('pointerdown', persistOnce, true);
+  try {
+    const st = navigator.storage;
+    if (!st || typeof st.persist !== 'function') { saveInfo.persist = 'none'; return; }
+    saveInfo.persist = 'asked';
+    st.persist().then(v => { saveInfo.persist = v ? 'yes' : 'no'; }, () => { saveInfo.persist = 'err'; });
+  } catch { saveInfo.persist = 'err'; }
+}, { capture: true, passive: true });
+/* 켤 때 두 벌 고르기 — growthNeededAtBoot · resumeSave 보다 먼저(되살린 판에 화분이 있으면 생장 창을 기다려야 한다) */
+let bootSrc = null;
+function saveSrc() { return bootSrc || localStorage; }
+async function bootPickSave() {
+  let lsText = null, pin = false, wipedLs = 0;
+  try { lsText = localStorage.getItem(save.SAVE_KEY); } catch { lsText = null; }
+  try { pin = localStorage.getItem(SAVE_PIN_KEY) === '1'; if (pin) localStorage.removeItem(SAVE_PIN_KEY); } catch { }
+  try { wipedLs = Number(localStorage.getItem(SAVE_WIPED_KEY)) || 0; } catch { }
+  const got = await idbDo('readonly', st => [st.get('save'), st.get('wipedAt')], 1500);
+  const rec = got && got[0], wipedIdb = Number(got && got[1]) || 0;
+  const idbText = rec && typeof rec.text === 'string' ? rec.text : null;
+  const ls = lsText ? { text: lsText, head: save.describe(lsText) } : null;
+  const idb = idbText ? { text: idbText, head: save.describe(idbText), ahead: !!rec.ahead } : null;
+  const wipedAt = Math.max(wipedLs, wipedIdb) || null;
+  const pick = SAVESTORE.chooseBoot({ ls, idb, wipedAt, lsWins: pin });
+  saveInfo.boot = { use: pick.use, why: pick.why, pin, wipedAt, idbRead: got !== undefined,
+                    lsDay: ls && ls.head.ok ? ls.head.day : null, idbDay: idb && idb.head.ok ? idb.head.day : null };
+  if (pick.use !== 'idb') return;
+  /* 못 읽은 주 벌은 지우지 않고 옆 칸에 둔다(§resumeSave «못 읽은 세이브를 지우지 않는다») */
+  if (lsText && !(ls.head && ls.head.ok)) { try { localStorage.setItem(SAVE_BROKEN_KEY, lsText); } catch { } }
+  let wrote = false; try { localStorage.setItem(save.SAVE_KEY, idbText); wrote = true; } catch { }
+  if (!wrote) bootSrc = { getItem: k => (k === save.SAVE_KEY ? idbText : null) };
+  saveInfo.bootNote = { k: 'idb', d: idb.head.day };
+}
+/* 켠 뒤 한 번 — 바꾼 판 · 되돌린 판 · 덧 벌에서 되살린 판이면 배너 */
+function saveBootNote() {
+  let n = null;
+  try { n = JSON.parse(localStorage.getItem(SAVE_NOTE_KEY) || 'null'); if (n) localStorage.removeItem(SAVE_NOTE_KEY); } catch { n = null; }
+  if (!n && saveInfo.bootNote) n = saveInfo.bootNote;
+  saveInfo.bootNote = null;
+  if (!n || !resumed) return;
+  if (n.k === 'swap') banner(XFER_KO.bnSwap.replace('{d}', n.d), XFER_KO.bnSwapSub.replace('{p}', n.p));
+  else if (n.k === 'back') banner(XFER_KO.bnBack.replace('{d}', n.d));
+  else if (n.k === 'idb') banner(XFER_KO.bnIdb.replace('{d}', n.d));
+}
+/* 지금 판의 저장 글(옮기기 · 남길 한 벌) — saveNow 와 같은 준비(본 대사) */
+function currentSaveText() {
+  { const t = talkNow(); if (t) S.talk = t; }
+  try { return JSON.stringify(save.serialize(S)); } catch (e) { console.warn('[저장 옮기기] 직렬화', e && e.message); return null; }
+}
+/* ④ [💾 저장 옮기기] 창 */
+let xferOpen = false;
+const xf = { outZ: null, outJ: null, outP: null, pend: null, prev: null, ask: null, inShown: '', busy: false, lastOut: null, lastFile: null };
+function xferPrev() {
+  let raw = null; try { raw = localStorage.getItem(SAVE_PREV_KEY); } catch { raw = null; }
+  if (!raw) return null;
+  try { const o = JSON.parse(raw); const h = save.describe(o.text); return h && h.ok ? { text: o.text, day: h.day, month: o.month ?? null } : null; } catch { return null; }
+}
+function openXfer() {
+  xferOpen = true;
+  $('xfSay').textContent = ''; $('xfErr').textContent = ''; $('xfIn').value = ''; xf.inShown = ''; xf.pend = null; xferAsk(null);
+  const text = currentSaveText();
+  xf.outZ = xf.outJ = null;
+  xf.outP = text
+    ? Promise.all([SAVESTORE.encodeTransfer(text), SAVESTORE.encodeTransfer(text, { compress: false })])
+        .then(([z, j]) => { xf.outZ = z; xf.outJ = j; return true; }, e => { console.warn('[저장 옮기기] 글', e && e.message); return false; })
+    : Promise.resolve(false);
+  xf.prev = xferPrev();
+  const bk = $('xfBack'); bk.hidden = !xf.prev; bk.textContent = xf.prev ? XFER_KO.back.replace('{d}', xf.prev.day) : '';
+  const p = $('xferPanel'); p.classList.add('on'); p.setAttribute('aria-hidden', 'false');
+  hintAt(null);
+}
+function closeXfer() { xferOpen = false; xferAsk(null); const p = $('xferPanel'); p.classList.remove('on'); p.setAttribute('aria-hidden', 'true'); updateHint(); }
+function xferAsk(kind) {
+  xf.ask = kind || null;
+  const box = $('xfAsk');
+  if (!kind) { box.hidden = true; return; }
+  const d = kind === 'swap' ? xf.pend.day : xf.prev.day;
+  $('xfAsk1').textContent = (kind === 'swap' ? XFER_KO.askSwap1 : XFER_KO.askBack1).replace('{cur}', S.day);
+  $('xfAsk2').textContent = (kind === 'swap' ? XFER_KO.askSwap2 : XFER_KO.askBack2).replace('{d}', d);
+  $('xfYes').textContent = kind === 'swap' ? XFER_KO.yesSwap : XFER_KO.yesBack;
+  box.hidden = false;
+  try { box.scrollIntoView({ block: 'nearest' }); } catch { }
+}
+/* 받은 글 → 읽나 가른다 · 읽히면 머리만 칸에 두고 바꾸기 확인 · 못 읽으면 까닭(지금 판은 그대로) */
+async function xferTake(raw) {
+  $('xfErr').textContent = ''; xferAsk(null); xf.pend = null;
+  const d = await SAVESTORE.decodeTransfer(raw);
+  if (!d.ok) { if (d.reason !== 'empty') $('xfErr').textContent = XFER_KO[d.reason] || XFER_KO.bad; return false; }
+  const j = SAVESTORE.judgeSaveText(d.text, save.describe, save.SUPPORTED_SAVE_SCHEMAS);
+  if (!j.ok) { $('xfErr').textContent = XFER_KO[j.reason] || XFER_KO.bad; return false; }
+  xf.pend = { text: d.text, day: j.day };
+  $('xfIn').value = xf.inShown = XFER_KO.head.replace('{d}', j.day);
+  xferAsk('swap');
+  return true;
+}
+function xferCopyFallback(text) {
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+    document.body.appendChild(ta); ta.select();
+    const ok = document.execCommand('copy'); ta.remove(); return !!ok;
+  } catch { return false; }
+}
+/* 바꾸기 · 되돌리기 — 지금 판을 한 벌 남기고(가계부도 같이) 새 판을 주 벌에 적은 뒤 다시 연다.
+   ⚠ saveOff 를 세운다 — 안 그러면 나가면서 pagehide 가 지금 판을 다시 적는다(§hardReset 과 같은 사고) */
+function xferApply(kind) {
+  if (xf.busy) return;
+  const next = kind === 'swap' ? xf.pend : kind === 'back' ? xf.prev : null;
+  if (!next) return;
+  const failSay = () => { $('xfErr').textContent = XFER_KO.saveFail.replace('{t}', SAVESTORE.clockKo(Date.now())); };
+  const cur = currentSaveText();
+  if (!cur) { failSay(); return; }
+  let month = null; try { month = localStorage.getItem(MONTH_KEY); } catch { month = null; }
+  try {
+    localStorage.setItem(SAVE_PREV_KEY, JSON.stringify({ text: cur, day: S.day, month }));
+    localStorage.setItem(save.SAVE_KEY, next.text);
+  } catch (e) { console.warn('[저장 옮기기] 적기', e && e.message); failSay(); return; }
+  /* 가계부는 판마다 따로 — 바꾼 판은 새로 열고(장부가 따라오지 않는다) · 되돌린 판은 남겨 둔 장부를 되찾는다 */
+  try { if (kind === 'back' && next.month) localStorage.setItem(MONTH_KEY, next.month); else localStorage.removeItem(MONTH_KEY); } catch { }
+  try { localStorage.setItem(SAVE_PIN_KEY, '1'); localStorage.setItem(SAVE_NOTE_KEY, JSON.stringify({ k: kind, d: next.day, p: S.day })); } catch { }
+  xf.busy = true;
+  saveOff = true;
+  if (saveTimer != null) { clearTimeout(saveTimer); saveTimer = null; }
+  mirrorDrop();
+  const go = () => { try { releaseGL(); } catch { } location.reload(); };
+  idbDo('readwrite', st => st.put({ text: next.text, ahead: false }, 'save'), 800).then(go, go);
+}
+$('xfCopy').onclick = async () => {
+  if (!xf.outZ) await xf.outP;
+  const text = xf.outZ;
+  let ok = false;
+  if (text) {
+    xf.lastOut = text;
+    try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(text); ok = true; } } catch { ok = false; }
+    if (!ok) ok = xferCopyFallback(text);
+  }
+  $('xfSay').textContent = ok ? XFER_KO.copied : XFER_KO.copyFail;
+};
+$('xfFile').onclick = async () => {
+  if (!xf.outJ) await xf.outP;
+  const text = xf.outJ;
+  if (!text) { $('xfSay').textContent = ''; return; }
+  xf.lastFile = text;
+  try {
+    const url = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
+    const a = document.createElement('a'); a.href = url; a.download = `byeot-day${S.day}.txt`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => { try { URL.revokeObjectURL(url); } catch { } }, 30000);
+    $('xfSay').textContent = XFER_KO.fileDone;
+  } catch (e) { console.warn('[저장 옮기기] 파일', e && e.message); $('xfSay').textContent = ''; }
+};
+$('xfIn').addEventListener('paste', e => {
+  const t = e.clipboardData && e.clipboardData.getData('text');
+  if (t == null) return;
+  e.preventDefault(); xferTake(t);
+});
+$('xfIn').addEventListener('input', e => {
+  const v = $('xfIn').value;
+  if (v === xf.inShown) return;
+  xf.inShown = ''; xf.pend = null; xferAsk(null); $('xfErr').textContent = '';
+  if (/BYEOT1:/.test(v) || (e && e.inputType === 'insertFromPaste')) xferTake(v);
+});
+$('xfPaste').onclick = async () => {
+  const v = $('xfIn').value;
+  if (v && v !== xf.inShown) { xferTake(v); return; }
+  if (xf.pend) { xferAsk('swap'); return; }
+  let t = null;
+  try { if (navigator.clipboard && navigator.clipboard.readText) t = await navigator.clipboard.readText(); } catch { t = null; }
+  if (t) { xferTake(t); return; }
+  $('xfErr').textContent = XFER_KO.hint; try { $('xfIn').focus(); } catch { }
+};
+$('xfOpen').onclick = () => { const f = $('xfPick'); try { f.value = ''; } catch { } f.click(); };
+$('xfPick').onchange = async () => {
+  const f = $('xfPick').files && $('xfPick').files[0];
+  if (!f) return;
+  let t = ''; try { t = await f.text(); } catch { t = ''; }
+  if (!t) { $('xfErr').textContent = XFER_KO.bad; return; }
+  xferTake(t);
+};
+$('xfYes').onclick = () => { xferApply(xf.ask); };
+$('xfNo').onclick = () => { if (xf.ask === 'swap') { xf.pend = null; $('xfIn').value = ''; xf.inShown = ''; } xferAsk(null); };
+$('xfBack').onclick = () => { if (xf.prev) xferAsk('back'); };
+$('xfClose').onclick = guard(() => { closeXfer(); });
+/* 재는 손잡이(읽기 · 덧 벌 바로 적기만) */
+window.__byeotSave = {
+  info: () => ({ last: { ...saveLast }, line: saveLineKo(), persist: saveInfo.persist, boot: saveInfo.boot, idb: saveInfo.idb, wipes: saveInfo.wipes }),
+  flush: async () => { saveNow(true); return saveInfo.mirrorP ? await saveInfo.mirrorP : null; },
+  idbRec: () => idbDo('readonly', st => st.get('save'), 3000),
+  open: () => openXfer(), isOpen: () => xferOpen,
+  lastOut: () => xf.lastOut, lastFile: () => xf.lastFile, outReady: async () => { await xf.outP; return { z: xf.outZ, j: xf.outJ }; }
+};
+
 let saveTimer = null, saveWarned = false;
-function saveNow() {
+function saveNow(force) {
   saveTimer = null;
   if (saveOff) return;          /* 끝내기로 나가는 중 — 지운 자리에 다시 쓰지 않는다 */
   if (!saveReady) return;                 // 부팅 중에는 저장하지 않는다(반쯤 선 상태를 굳히지 않게)
-  let r;
+  let r, text = null;
   { const t = talkNow(); if (t) S.talk = t; }   /* ★ 10-31 본 대사(§talkNow) */
-  try { r = save.saveTo(localStorage, save.SAVE_KEY, S); }
+  /* ★ 12-16 A9 — 적는 글을 받아 덧 벌(IndexedDB)에도 넘긴다(직렬화는 한 번) · 주 벌이 막혀도 글은 받는다 */
+  const cap = { setItem(k, v) { text = v; localStorage.setItem(k, v); } };
+  try { r = save.saveTo(cap, save.SAVE_KEY, S); }
   catch (e) { r = { ok: false, reason: 'storage', message: (e && e.message) || String(e) }; }
+  saveLast = { ok: !!r.ok, at: Date.now() };
+  mirrorSave(text, !r.ok, force === true);
   if (r.ok || saveWarned) return;
   saveWarned = true;                       // 한 번만 말한다 — 매 턴 같은 경고를 띄우면 소음이다
   pushLog(S, r.reason === 'quota'
@@ -14909,12 +15260,12 @@ let saveReady = false, resumed = false, saveOff = false;
    ★못 읽은 세이브를 지우지 않는다. 지우면 되살릴 길이 사라진다. */
 async function resumeSave() {
   let head = null;
-  try { head = save.peek(localStorage, save.SAVE_KEY); } catch { }
+  try { head = save.peek(saveSrc(), save.SAVE_KEY); } catch { }   /* ★ 12-16 A9 — 주 벌을 못 쓰는 판이면 덧 벌 글(§bootPickSave) */
   if (!head || !head.ok) return false;
   bootProgress({ phase: 'start', ko: `이어서 부르는 중 — Day ${head.day}` });
   let r;
   try {
-    r = save.loadFrom(localStorage, save.SAVE_KEY,
+    r = save.loadFrom(saveSrc(), save.SAVE_KEY,
       { light: io.light, growth: io.growth, firstPlayRules: FIRST_RULES, rules: TUT_RULES,
         staminaRules: STAMINA_RULES_NOW });
   } catch (e) { r = { ok: false, reason: e && e.saveReason, message: (e && e.message) || String(e) }; }
@@ -14945,8 +15296,8 @@ function storyStarted() {
   return S.day > 0 || S.pots.length > 0 || !!(b && (b.at || b.slotId));
 }
 /* 앱을 덮거나 탭을 떠날 때 미룬 저장을 마저 한다 — 폰에서는 이게 마지막 기회다 */
-addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveNow(); });
-addEventListener('pagehide', saveNow);
+addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveNow(true); });   /* ★ 12-16 A9 — 덧 벌도 바로(5초 묶음 안 기다림) */
+addEventListener('pagehide', () => saveNow(true));
 
 /* ══════════════════════════════════════════════════════════════════════════
    ★★★ 시루 하나하나 (2026-08-09 · 박사님 "각개 물주고 · 식물마다 게이지")
@@ -17049,7 +17400,10 @@ let amb;                                /* v2: 방 소리(ambience.js). undefine
    끝까지 조용한 게임이었다. 기본을 켬으로 바꾸고 끈 사람만 기억한다 —
    반대로 하면(껐는데 다음에 또 켜짐) 그게 더 나쁘다. */
 const MUSIC_KEY = 'byeot.music';
-const musicWanted = () => localStorage.getItem(MUSIC_KEY) !== 'off';
+/* ★ 12-16 A9 ㉻(core · probe_save_a9 PART=c) — 저장이 막힌 브라우저에서는 localStorage 를 읽기만 해도 SecurityError 다.
+     try 없이 던지면 부팅 끝 큰 try 로 떨어져 방(§bootRoomView)을 안 세우고 진행 단추를 잠갔다(작업 전 판 4분 기다려도 방 없음).
+     ⇒ 못 읽으면 «안 끔»(밑값)으로 읽는다 · 못 적으면 이번 판만 기억한다(아래 §toggleMusic) */
+const musicWanted = () => { try { return localStorage.getItem(MUSIC_KEY) !== 'off'; } catch { return true; } };
 
 function startMusic() {
   const b = $('btnMusic');
@@ -17078,10 +17432,11 @@ function toggleMusic() {
       music.stop();
       try { amb && amb.stop(); } catch { }   /* v2: 방 소리도 같이 멎는다 */
       b.setAttribute('aria-pressed', 'false');
-      localStorage.setItem(MUSIC_KEY, 'off'); sfx.setEnabled(false);
+      try { localStorage.setItem(MUSIC_KEY, 'off'); } catch { }   /* ★ 12-16 A9 ㉻ — 못 적어도 단추를 끄지 않는다 */
+      sfx.setEnabled(false);
       return;
     }
-    if (startMusic()) { localStorage.setItem(MUSIC_KEY, 'on'); sfx.setEnabled(true); }
+    if (startMusic()) { try { localStorage.setItem(MUSIC_KEY, 'on'); } catch { } sfx.setEnabled(true); }   /* ★ 12-16 A9 ㉻ */
   } catch (e) {
     console.warn('[음악] 못 켰습니다 —', (e && e.message) || e);
     b.disabled = true; b.title = '음악을 켜지 못했습니다';
@@ -17225,7 +17580,7 @@ function growthFrameStart() {
 /* 화분이 있는 이어하기 판만 «지금» 싣는다 — 그 판은 방에 서는 식물의 형태를 생장 창이 되세운다(save.loadFrom §growth) */
 function growthNeededAtBoot() {
   try { if (/[?&]growEarly=1(&|$)/.test(location.search)) return true; } catch { }
-  let h = null; try { h = save.peek(localStorage, save.SAVE_KEY); } catch { }
+  let h = null; try { h = save.peek(saveSrc(), save.SAVE_KEY); } catch { }   /* ★ 12-16 A9 */
   return !!(h && h.ok && h.hasPlant);
 }
 /* 진행 단추를 연다 — 생장 계약이 선 뒤에만. 어긋남 잠금(hardLock)은 안 푼다(§unlockAfterFix 와 같은 문) */
@@ -23444,7 +23799,7 @@ function closePantryPanel() { pantrySellOpen = false; pantrySellFromBtn = false;
 for (const [id, close] of [['pantryPanel', closePantryPanel], ['mealPanel', closeMealPanel],
                            ['buyPanel', closeBuyPanel], ['monthPanel', closeMonthPanel],
                            ['questPanel', closeQuestPanel], ['diaryPanel', closeDiaryPanel],   /* ★ 12-15 F2 일기 */
-                           ['feedbackPanel', closeFeedback]]) {   /* ★ 12-16 A5 의견 보내기 */
+                           ['feedbackPanel', closeFeedback], ['xferPanel', closeXfer]]) {   /* ★ 12-16 A5 의견 보내기 · ★ 12-16 A9 저장 옮기기 */
   const el = $(id);
   if (el) el.addEventListener('click', e => { if (e.target === el) guard(close)(); });
 }
@@ -23480,6 +23835,7 @@ window.__byeotPopClose = () => {
   if (monthOpen)      { closeMonthPanel();  return true; }
   if (diaryOpen)      { closeDiaryPanel();  return true; }   /* ★ 12-15 F2 — 일기도 읽는 창 */
   if (fbOpen)         { closeFeedback();    return true; }   /* ★ 12-16 A5 — 의견 보내기(아무것도 안 나감) */
+  if (xferOpen)       { closeXfer();        return true; }   /* ★ 12-16 A9 — 저장 옮기기(닫으면 아무것도 안 바뀜) */
   /* ★ 2026-08-18 — 할 일 창도 **읽는 창**이라 닫아도 아무것도 안 바뀐다 */
   if (questOpen)      { closeQuestPanel();  return true; }
   /* ★ 2026-08-18 — 주문 개수 창. 셋 다 **돈이 안 나간다** */
@@ -24473,6 +24829,8 @@ try {
   $('room').value = S.home.room;
   $('mode').value = S.sim.mode;
   buildRoom(S.home.room);
+  /* ★ 12-16 A9 — 두 벌 고르기가 먼저다(주 벌이 비었거나 깨졌으면 덧 벌을 주 벌에 되적는다 → 아래 생장 판정 · 이어하기가 그 판을 본다) · 덧 벌 읽기는 1.5초까지 */
+  try { await bootPickSave(); } catch (e) { console.warn('[저장 두 벌]', e && e.message); }
   /* ★ 12-16 A2 — 생장 창은 **화분이 있는 이어하기 판만** 여기서 기다린다(§growthNeededAtBoot). 아니면 §bootLate 가 방·주인공 뒤에 싣는다 */
   bootTimes.t0 = Math.round(performance.now());
   growthEarly = growthNeededAtBoot();
@@ -24489,6 +24847,7 @@ try {
   $('room').disabled = true; $('mode').disabled = true; $('lamps').disabled = true; $('lit').disabled = true;
   if (!storyStarted()) pushLog(S, '첫 플레이 준비 완료 — 열린 시루를 놓고 [다음 날]을 눌러 보세요');
   saveReady = true;                 // 여기서부터 저장한다 — 반쯤 선 상태를 굳히지 않는다
+  try { saveBootNote(); } catch (e) { console.warn('[저장 배너]', e && e.message); }   /* ★ 12-16 A9 — 바꾼 · 되돌린 · 되살린 판이면 배너 한 번 */
   /* ★ 2026-08-18 — 한 달 가계부의 월초 스냅샷. ⚠ **하루가 가기 전에** 열려 있어야
      첫날 산 것·판 것이 안 샌다(§한 달 가계부 ③). 이어하기 뒤라 지금 값이 맞다.
      ★ `resumed` 를 넘긴다 — **이어받을 판이 없으면 쌓인 장부도 지난 판 것**이다(㉮). */
