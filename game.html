@@ -4073,6 +4073,10 @@ function unfurlOn() { try { return localStorage.getItem(UNFURL_KEY) !== '0'; } c
 /* ✨ 무늬 배너 · 💠 가 그 그루를 같은 이름으로 부른다(첫 그루면 없음 · 아니면 «몇째 몬스테라 · ») */
 function leafBannerHeadOf(pot) { return pot === pot0(S) ? '' : `${(S.pots || []).indexOf(pot) + 1}째 몬스테라 · `; }
 function unfurlPending(potId, leafBirth) { return Array.isArray(S.unfurl) && S.unfurl.some(u => u && u.potId === potId && +u.leafBirth === +leafBirth); }
+/* ★ 12-16 덧일 1(총괄) — 세이브(붙여 넣은 글)에서 온 글을 HTML 자리에 넣기 전 esc(따옴표까지) · 함수 선언이라 어디서 불러도 선다 */
+function escT(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+/* 펼침 줄 그림 — 게임이 적는 카드 그림 꼴만 받는다(§leafBanner `./assets/illust/cards/${c}.webp`) */
+const UNFURL_IMG_RE = /^\.\/assets\/illust\/cards\/card_[a-z0-9_]+\.webp$/;
 /* 처음 본 꼴이면 적고 참 · 무지 · 모르는 꼴은 안 적음 */
 function unfurlAlbumNote(card) {
   if (!card) return false;
@@ -4093,8 +4097,9 @@ function revealUnfurl(u, opt = {}) {
   }
   const first = unfurlAlbumNote(u.card);
   diaryLeafNote(opt.tap ? 'leaf:open' : 'leaf:shown', p, u.leafNo, u.leafBirth, first);   /* ★ 12-15 F2 일기 — 💠 누름 · 아침 저절로 */
-  const b = { title: u.title, sub: (u.sub || '') + (opt.tap && first ? `<br>${UNFURL_KO.firstSeen}` : '') };
-  if (u.img) b.img = u.img;
+  /* ★ 12-16 덧일 1 — 제목 · 부제는 세이브의 글(게임이 지은 맨글) → esc · 그림은 카드 꼴만(꾀 글이 banners 의 innerHTML 에서 돌았다) */
+  const b = { title: escT(u.title), sub: escT(u.sub || '') + (opt.tap && first ? `<br>${UNFURL_KO.firstSeen}` : '') };
+  if (u.img && UNFURL_IMG_RE.test(String(u.img))) b.img = u.img;
   (window.__stageLog ||= []).push({ day: S.day, kind: opt.tap ? 'leaf:open' : 'leaf:shown', potId: u.potId, leafBirth: u.leafBirth, first });
   if (opt.tap) { try { focusOnMonstera(p); } catch (e) { void e; } try { sfx.chime(); } catch (e) { void e; } }
   banners([b]); if (!opt.tap) leafBanners.push(b);
@@ -8456,7 +8461,7 @@ function confirmOnce(ask, run) {
 /* ══ 인터넷 주문 화면 (박사님 2026-08-03) ══════════════════════════════
    ★첫 시루는 공짜로 받는다. 그 뒤로는 주문이다 — 결제는 즉시, 물건은 하루 이틀 뒤.
      그래서 "가진 것"과 "오는 중"을 나란히 보여 준다. 안 그러면 두 번 주문한다. */
-const koOf = (id) => (catalogList().find(x => x.id === id) || {}).ko || id;
+const koOf = (id) => (catalogList().find(x => x.id === id) || {}).ko || escT(id);   /* ★ 12-16 덧일 1 — 모르는 품목은 날 id(세이브 글) → esc(도착 배너 · 오는 중 줄) */
 
 /* ══ 살림 장부 (박사님 2026-08-04) ══════════════════════════
    "일자별 나가는 식비, 콩나물시루 1개당 줄어드는 식비 같은 식으로"
@@ -9722,18 +9727,18 @@ function drawCuttings() {
     mine.push('<div class="cutRow' + (dying || (lst && lst.status === 'contacted') ? ' warn' : '') +
       '"><div class="nm">' +
       (NICK.nickOf(c) ? String(NICK.nickOf(c)).replace(/[&<>"']/g, '') + ' · ' : '') +   /* ★ 11-03 F3 — 목록 줄 앞에 이름(이름은 한글 · 숫자 · 띄어쓰기뿐 · 혹시 몰라 꺾쇠 걷음) */
-      v.containerKo + ' · 잎 ' + v.leaves + '장' + (v.variegated ? ' · 무늬' : '') +
+      escT(v.containerKo) + ' · 잎 ' + v.leaves + '장' + (v.variegated ? ' · 무늬' : '') +   /* ★ 12-16 덧일 1 — 모르는 그릇 · 상태는 날 글(세이브)로 떨어진다 → esc */
       /* ★ 11-03 plan §12 ㉦ — «남은 날»(deadlineDay − 오늘)과 아래 «혹이 난 날부터 {grace}일»이 다른 것을 센다는 것이 낱말로 드러나게 */
-      '<small>' + why + (dying && v.daysLeft != null ? (v.daysLeft > 0 ? ' · ★ 분갈이 남은 날 ' + v.daysLeft + '일' : ' · ★ 오늘 분갈이해야 삽니다') : '') +
+      '<small>' + escT(why) + (dying && v.daysLeft != null ? (v.daysLeft > 0 ? ' · ★ 분갈이 남은 날 ' + v.daysLeft + '일' : ' · ★ 오늘 분갈이해야 삽니다') : '') +
       '</small></div>' +
-      (dying ? '<button class="primary" data-repot="' + c.id + '"' +
+      (dying ? '<button class="primary" data-repot="' + escT(c.id) + '"' +
                (havePot ? '' : ' disabled title="검은 모종포트를 먼저 주문하세요"') +
                '>분갈이</button>' : '') +
       /* ★★ 2026-08-17 — **[팔기]가 [내놓기]다.** 누르면 돈이 아니라 게시글이 생긴다.
          이미 올린 것은 [내리기]로 바뀐다 — 같은 자리에서 되돌릴 수 있어야 갇히지 않는다. */
       (lst ? '<div class="won">' + lst.won.toLocaleString() + '원</div>' +
-             '<button class="ghost" data-unlist="' + lst.listingId + '">내리기</button>'
-           : (canSell ? '<button class="ghost" data-list="' + c.id + '">내놓기 ' +
+             '<button class="ghost" data-unlist="' + escT(lst.listingId) + '">내리기</button>'
+           : (canSell ? '<button class="ghost" data-list="' + escT(c.id) + '">내놓기 ' +
                         sellWon.toLocaleString() + '원</button>' : '')) + '</div>' +
       /* ★ 11-03 plan §12 ㉦ — 회색 [분갈이] 까닭은 title 뿐이라 폰에서 안 보였다 · 줄 밑에 한 줄(방에 안 쓴 빈 검은 모종포트가 있으면 거두는 길) */
       (dying && !havePot ? '<div class="cutWhy">' + repotNoPotKo() + '</div>' : '') +
@@ -9752,7 +9757,7 @@ function drawCuttings() {
           const have = item ? (st.stock[item] || 0) : 0;
           const off = why || !have;
           const tip = why ? why : (have ? '' : josa(CONTAINERS[cid].ko, '을', '를') + ' 먼저 주문하세요');
-          return '<button class="ghost" data-cutfrom="' + c.id + '" data-node="' + n.nodeId + '" data-cont="' + cid + '"' +
+          return '<button class="ghost" data-cutfrom="' + escT(c.id) + '" data-node="' + escT(n.nodeId) + '" data-cont="' + cid + '"' +
                  (off ? ' disabled title="' + String(tip).replace(/"/g, '') + '"' : '') + '>' + (cid === 'jar' ? '병에' : '흙에') + '</button>';
         };
         mine.push('<div class="cutRow"><div class="nm">✂ 이 삽수에서 · 잎 ' + n.leaves + '장' +
@@ -10073,7 +10078,7 @@ function harvestedCropHTML() {
     const art = HARVEST_ART[c.kind];
     const pic = art ? `<img src="${art}" alt="${ko}">`
                     : `<b style="background:#9fdc86">채</b>`;
-    cells += `<div class="bagslot crop" title="${ko} · ${c.lots}판" data-crop="${c.kind || ''}">` +
+    cells += `<div class="bagslot crop" title="${escT(ko)} · ${c.lots}판" data-crop="${escT(c.kind || '')}">` +   /* ★ 12-16 덧일 1 — kind 는 세이브 글 */
       `<span class="art">${pic}</span><span class="nm">${ko}</span>` +
       `<span class="gram">${formatGram(c.g)}</span></div>`;
   }

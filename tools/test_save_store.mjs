@@ -58,5 +58,43 @@ ok(ST.judgeSaveText('{"a":1}', save.describe, save.SUPPORTED_SAVE_SCHEMAS).reaso
 }
 { const at = (h, m) => new Date(2026, 11, 16, h, m).getTime();
   ok(ST.clockKo(at(8, 41)) === '오전 8:41' && ST.clockKo(at(0, 5)) === '오전 12:05' && ST.clockKo(at(12, 0)) === '오후 12:00' && ST.clockKo(at(13, 7)) === '오후 1:07', `⑤ 시각 꼴(12시간)`, [ST.clockKo(at(8, 41)), ST.clockKo(at(0, 5)), ST.clockKo(at(12, 0)), ST.clockKo(at(13, 7))].join(' · ')); }
+/* ⑥ ★ 12-16 덧일 1 — 옮기기 문(judgeSaveText 만): id · 종류 · 방 · 그림 칸에 < > " ' 가 들면 bad · 사람 글 칸은 안 본다
+     멀쩡한 하네스 세이브(반지하 · 원룸 · 투룸 · 진로 셋)는 다 지난다 — GATE_DIRS(쉼표) 아래 *.json(세이브 꼴만) */
+{
+  const P = `'"><img src=x onerror=__x(1)>`;
+  const base = JSON.parse(texts[texts.length - 1][1]);
+  const J = (f) => { const j = JSON.parse(JSON.stringify(base)); f(j.state); return ST.judgeSaveText(JSON.stringify(j), save.describe, save.SUPPORTED_SAVE_SCHEMAS); };
+  const refuse = [
+    ['cuttings[].container', s => { s.cuttings[0].container = P; }], ['cuttings[].status', s => { s.cuttings[0].status = P; }],
+    ['cuttings[].method', s => { s.cuttings[0].method = P; }], ['pantryLots[].kind', s => { s.firstPlay.food.pantryLots[0].kind = P; }],
+    ['shop.orders[].itemId', s => { s.shop.orders.push({ orderId: 'o1', itemId: P, qty: 1, arrivesOnDay: s.day + 1 }); }],
+    ['home.room', s => { s.home.room = P; }], ['unfurl[].img', s => { s.unfurl = [{ potId: 'pot_01', leafBirth: 1, day: 1, leafNo: 1, title: 't', sub: 's', img: P, card: 'card_mon_zebra' }]; }],
+    ['album{키}', s => { s.album = { [P]: 1 }; }], ['pots[].leafGrades{값}', s => { s.pots[0].leafGrades = { 136: P }; }],
+    ['questsTaken[]', s => { s.stamina.questsTaken = [P]; }], ['pots[].id', s => { s.pots[0].id = `pot"x`; }], ['cuttings[].motherPotId', s => { s.cuttings[0].motherPotId = `a'b`; }]
+  ];
+  for (const [nm, f] of refuse) { const r = J(f); ok(!r.ok && r.reason === 'bad', `⑥ 문 — ${nm} 에 꺾쇠 · 따옴표 = bad`, JSON.stringify(r)); }
+  const pass = [
+    ['log[].msg', s => { s.log[0].msg = P; }], ['desync.reason', s => { s.desync = { coreDay: s.day, growthCalendar: 1, reason: P }; }],
+    ['unfurl[].title · sub', s => { s.unfurl = [{ potId: 'pot_01', leafBirth: 1, day: 1, leafNo: 1, title: P, sub: P, img: './assets/illust/cards/card_mon_zebra.webp', card: 'card_mon_zebra' }]; }],
+    ['growthPhase.phaseKo', s => { s.firstPlay.monstera.growthPhase.phaseKo = `"새" 잎`; }], ['pots[].nick', s => { s.pots[0].nick = `초록'이`; }]
+  ];
+  for (const [nm, f] of pass) { const r = J(f); ok(r.ok, `⑥ 문 — 사람 글 칸 ${nm} 은 안 본다(지남 · 그리는 자리가 esc)`, JSON.stringify(r)); }
+  ok(ST.unsafeIdPath({ cuttings: [{ container: '<x' }] }) === 'state.cuttings[0].container', `⑥ 문 — 걸린 칸 경로를 낸다`, String(ST.unsafeIdPath({ cuttings: [{ container: '<x' }] })));
+  const DIRS = (process.env.GATE_DIRS || 'C:/Users/pc/byeot-core-keep/runs/f2r1/d,C:/Users/pc/byeot-core-keep/runs/f2r1/d2,C:/Users/pc/byeot-core-keep/runs/f2r1/c6d,C:/Users/pc/byeot-master-keep/critic8_saves').split(',');
+  const files = [];
+  const walk = (d, k = 0) => { if (k > 3 || !fs.existsSync(d)) return; for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = d + '/' + e.name; if (e.isDirectory()) walk(p, k + 1); else if (e.name.endsWith('.json')) files.push(p); } };
+  for (const d of DIRS) walk(d);
+  let seen = 0, okN = 0; const rooms = new Set(), jobs = new Set(); const badF = [];
+  for (const f of files) {
+    let t = null, j = null; try { t = fs.readFileSync(f, 'utf8'); j = JSON.parse(t); } catch { continue; }
+    if (!j || j.saveSchema == null || !j.state) continue;
+    seen++;
+    const r = ST.judgeSaveText(t, save.describe, save.SUPPORTED_SAVE_SCHEMAS);
+    if (r.ok) { okN++; rooms.add(j.state.home && j.state.home.room); for (const k of ['jobShop', 'jobCare', 'jobBreed']) if (j.state[k]) jobs.add(k); }
+    else badF.push(f.split('/').slice(-2).join('/') + ' ' + r.reason + ' ' + (ST.unsafeIdPath(j.state) || ''));
+  }
+  ok(seen >= 20 && okN === seen, `⑥ 문 — 멀쩡한 하네스 세이브 ${okN}/${seen} 지남 · 방 ${[...rooms].join(' · ')} · 진로 ${[...jobs].join(' · ')}`, badF.slice(0, 4).join(' | '));
+  ok(['banjiha', 'oneroom', 'tworoom'].every(r => rooms.has(r)) && jobs.size === 3, `⑥ 문 — 반지하 · 원룸 · 투룸 · 진로 셋이 다 들었다`, JSON.stringify({ rooms: [...rooms], jobs: [...jobs] }));
+}
 console.log(`test_save_store: ${n - bad}/${n}${bad ? ' · 빨강 ' + bad : ' 다 통과'}`);
 process.exit(bad ? 1 : 0);

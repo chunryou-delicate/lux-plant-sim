@@ -61,9 +61,32 @@ export async function decodeTransfer(input) {
 export function saveSchemaNo(s) { const m = /^game_save\/(\d+)$/.exec(String(s || '')); return m ? Number(m[1]) : null; }
 /* 붙여 넣은 저장 글을 «게임이 읽을 수 있나»로 가른다. describe = save.describe · supported = save.SUPPORTED_SAVE_SCHEMAS
    반환 { ok, day, savedAtMs } | { ok:false, reason: 'newer' | 'bad' } */
+/* ★ 12-16 덧일 1(총괄 10:11) — 옮기기 문. id · 종류 · 방 · 그림 칸에 < > " ' 가 들면 그 글을 안 받는다(돌려준 길 = 첫 칸 경로 · 없으면 null).
+   ⚠ **옮기기 길(judgeSaveText)에만** 둔다 — 보통 읽기(save.js · 켤 때)에서 거절하면 멀쩡한 판을 잃을 길이 생긴다(총괄).
+   ⚠ 사람이 쓰는 글 칸(이름 · 일지 · 일기 · 펼침 제목/부제 · 단계 이름)은 안 본다 — 따옴표가 들 수 있다. 그 칸은 그리는 자리 esc 가 맡는다.
+   칸 이름이 ID_KEY 이면 그 값(글 · 글 배열 · 글 값을 든 표)과 표의 키를 본다. 멀쩡한 세이브엔 이 글자가 없다(test_save_store — 하네스 세이브 여럿). */
+const ID_KEY = /^(id|uid|kind|room|img|card|method|container|status|stem|phase|potAsset|leafKeys|leafGrade|leafGrades|questsTaken|album|where|lineage|listing|quality|mode)$|(Id|Uid|Ids)$/;
+const ID_BAD = /[<>"']/;
+export function unsafeIdPath(v, path = 'state', key = null, depth = 0) {
+  if (v == null || depth > 60) return null;
+  const idKey = key != null && ID_KEY.test(key);
+  if (typeof v === 'string') return idKey && ID_BAD.test(v) ? path : null;
+  if (typeof v !== 'object') return null;
+  if (Array.isArray(v)) {
+    for (let i = 0; i < v.length; i++) { const r = unsafeIdPath(v[i], `${path}[${i}]`, (v[i] && typeof v[i] === 'object') ? null : key, depth + 1); if (r) return r; }
+    return null;
+  }
+  for (const [k, x] of Object.entries(v)) {
+    if (idKey && ID_BAD.test(k)) return `${path}{${k}}`;
+    const r = unsafeIdPath(x, `${path}.${k}`, (idKey && (x == null || typeof x !== 'object')) ? key : k, depth + 1);
+    if (r) return r;
+  }
+  return null;
+}
 export function judgeSaveText(text, describe, supported) {
   let env = null; try { env = JSON.parse(text); } catch { return { ok: false, reason: 'bad' }; }
   if (!env || typeof env !== 'object') return { ok: false, reason: 'bad' };
+  if (unsafeIdPath(env.state)) return { ok: false, reason: 'bad' };   /* ★ 12-16 덧일 1 — 옮기기 문 */
   const no = saveSchemaNo(env.saveSchema), top = Math.max(0, ...(supported || []).map(saveSchemaNo).filter(Number.isFinite));
   if (no != null && no > top) return { ok: false, reason: 'newer' };
   const d = describe(text);

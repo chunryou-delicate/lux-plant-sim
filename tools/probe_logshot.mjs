@@ -1,0 +1,33 @@
+/* probe_logshot.mjs — 덧일 1 뒤 일지(방 › 기록)의 굵은 글씨 · 줄바꿈이 전과 같은가 · 사진 한 쌍(작업 전 · 뒤)
+   판: SAVE(big_g_d16 · 읽기만) · 방 창 → 기록 펼침 → 사진 · 첫 12줄의 innerHTML/innerText 해시를 찍는다(두 판을 견준다) */
+import fs from 'node:fs';
+import crypto from 'node:crypto';
+import { launch, sleep } from './test_cdp.mjs';
+const BASE = process.env.BYEOT_URL || 'http://127.0.0.1:9451', OUT = process.env.OUT || null, TAG = process.env.TAG || 'x';
+const SAVE = process.env.SAVE || 'C:/Users/pc/byeot-core-keep/runs/f2r1/d2/big_g/big_g_d16.json';
+const W = Number(process.env.W || 390);
+if (OUT) fs.mkdirSync(OUT, { recursive: true });
+const T = fs.readFileSync(SAVE, 'utf8');
+const page = await launch({ width: W, height: 844, dpr: 2 });
+const exc = []; page.on((m, p) => { if (m === 'Runtime.exceptionThrown') exc.push((p.exceptionDetails.text || '').slice(0, 80)); });
+await page.send('Runtime.enable');
+await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.__byeotSkipDayAnim=true;` });
+const J = async (js) => JSON.parse(await page.eval(`(async()=>{ try { return JSON.stringify(await (${js})); } catch(e) { return JSON.stringify({탈:e.message}); } })()`, true, 60000));
+const talk = async (max = 120) => { for (let i = 0; i < max; i++) { const t = await J(`document.getElementById('stage').classList.contains('talking')`); if (t !== true) return i;
+  await page.eval(`(()=>{ const b=document.getElementById('dlgBox'); if(b) b.click(); return 1; })()`, false); await sleep(200); } return max; };
+const pops = async () => { for (let k = 0; k < 6; k++) { const p = await J(`(()=>{ const p=document.querySelector('.pop.on, #detail.on'); if(!p) return null; const b=p.querySelector('.x, .close, [data-close], button.closeX'); if (b) { b.click(); return p.id||'pop'; } p.classList.remove('on'); return p.id||'pop'; })()`); if (!p) return; await sleep(250); } };
+await page.goto(`${BASE}/data/balance/homes.json`);
+await page.eval(`(()=>{ localStorage.clear(); localStorage.setItem('byeot/save/1', ${JSON.stringify(T)}); localStorage.setItem('byeot.guideSeen','1'); return 1; })()`, false);
+await page.goto(`${BASE}/game.html`);
+await page.waitFor('window.__byeotBooted === true', 240000, 500); await page.waitFor('!!window.__rv', 240000, 500); await sleep(2500);
+await talk(); await pops(); await talk();
+await J(`(()=>{ document.getElementById('navRoom').click(); return 1; })()`); await sleep(900);
+const r = await J(`(()=>{ const d=document.getElementById('logBox'); d.open=true; d.scrollIntoView({block:'start'}); const li=[...document.querySelectorAll('#log .li')].slice(0,12);
+  return { n: document.querySelectorAll('#log .li').length, bold: document.querySelectorAll('#log .li b').length, html: li.map(x=>x.innerHTML).join('\\n'), text: li.map(x=>x.innerText).join('\\n'), first: li.slice(0,3).map(x=>x.innerText.slice(0,60)) }; })()`);
+await sleep(600);
+if (OUT) await page.shot(`${OUT}/${W}_log_${TAG}.png`);
+const h = x => crypto.createHash('sha256').update(x || '').digest('hex').slice(0, 16);
+console.log(`일지 ${TAG} · 줄 ${r.n} · 굵은 ${r.bold} · html ${h(r.html)} · text ${h(r.text)} · 예외 ${exc.length}`);
+console.log(`  · 첫 줄 ${JSON.stringify(r.first)}`);
+await page.close();
+process.exit(r.n > 0 && exc.length === 0 ? 0 : 1);

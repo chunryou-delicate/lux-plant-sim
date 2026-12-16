@@ -154,7 +154,9 @@ export function renderSpark(el, hist, threshold, markDay) {
    ⚠ 기록 글은 전부 이 저장소가 만든 것이라 그대로 넣어 왔다(예전부터 `l.msg` 를 raw 로 썼다).
      여는 별표와 닫는 별표가 **한 줄 안에서 짝이 맞을 때만** 바꾼다 — 짝이 없으면 그냥 둔다.
    ★ 별표를 쓰는 기록은 지금 둘뿐이지만, 앞으로 쓰는 사람이 굳이 안 물어봐도 되게 열어 둔다. */
-const logBold = (s) => String(s).replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>');
+/* ★ 12-16 덧일 1(총괄) — 일지 글은 세이브(붙여 넣은 글)에서 온다 · 먼저 esc 하고 **굵게**만 다시 살린다(꾀 글 `<img onerror>` 가 돌았다 · probe_xss) */
+const logEsc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const logBold = (s) => logEsc(s).replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>');
 
 export function renderLog(el, S) {
   el.innerHTML = S.log.slice(-40).reverse()
