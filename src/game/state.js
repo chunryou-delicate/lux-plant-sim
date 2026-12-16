@@ -63,6 +63,20 @@ export const SIM_MODES = {
   novice: { ko: '초보 (계수 1.0 고정)',  rollWeather: false, rollSeason: false, weather: 'clear', season: 'summer' }
 };
 
+/* ★★ 12-16 몬스테라 배수(총괄 09:2x · docs/handoff/growth-monstera-pace-20261216.md §1 · 박사님 «몬스테라 크는 일정을 좀 땡기거나»)
+   ------------------------------------------------------------
+   판마다 하나 — `S.sim.monsteraPace`. 몬스테라 화분(S.pots: 어미 · 화분에 올린 삽수)의 «달력 하루 = 생장 며칠»에 곱한다
+   (loop.js §growthSpeedOf · 하루 걸음 천장 GROWTH_STEPS_MAX 도 ×배수). 작물 · 새 종(species_growth 제 표) · 물꽂이 삽수 뿌리는 안 번진다.
+   ⚠ 칸이 없으면 1 — 옛 세이브 · 헬은 지금 속도 그대로다. **1 이면 칸을 안 적는다**(상태 · 세이브 바이트가 작업 전과 같다).
+   ⚠ 깨진 값(글자 · 1 미만 · 음수 · MONSTERA_PACE_MAX 넘음 · NaN)은 1. 1 미만을 안 받는 까닭은 loop.js §왜 빠르게(세이브 재생이 «삼킨 하루»를 모른다).
+   ★ 새 판의 배수는 **여기 한 곳**(MONSTERA_PACE_NEW). 게임 · 하네스가 다 newState 로 판을 여므로 같은 상수를 읽는다.
+     하네스가 따로 주려면 newState({ monsteraPace: 3 }). 세이브에서 연 판은 세이브의 칸을 따른다(save.js §deserialize — 이 상수를 안 탄다). */
+export const MONSTERA_PACE_NEW = 1;
+export const MONSTERA_PACE_MAX = 5;
+export function monsteraPaceOf(v) {
+  return (typeof v === 'number' && Number.isFinite(v) && v >= 1 && v <= MONSTERA_PACE_MAX) ? v : 1;
+}
+
 export function newState(opt = {}) {
   return {
     schema: SCHEMA,
@@ -87,7 +101,9 @@ export function newState(opt = {}) {
        ⚠ 값의 정본은 `TUTORIAL_RULES` 다 — 여기서 135 를 베끼지 않는다.
          `tutorial.yearDay0Of()` 가 계산해 주고, 그 값이 없으면 0(= 봄 0일, 옛 동작)이다. */
     sim: { mode: opt.mode || 'real', seed: 0, weatherK: null, seasonK: null,
-           yearDay0: Number.isFinite(opt.yearDay0) ? opt.yearDay0 : yearDay0Of() },
+           yearDay0: Number.isFinite(opt.yearDay0) ? opt.yearDay0 : yearDay0Of(),
+           /* ★ 12-16 몬스테라 배수 — 1 이면 칸 없음(위 §몬스테라 배수) */
+           ...(monsteraPaceOf(opt.monsteraPace ?? MONSTERA_PACE_NEW) !== 1 ? { monsteraPace: monsteraPaceOf(opt.monsteraPace ?? MONSTERA_PACE_NEW) } : {}) },
 
     /* ★ 가구 덮어쓰기 표 (2026-08-03) — `{ <uid>: {x, z, rot} }`
        **플레이어가 옮긴 가구만** 담는다. 비어 있으면 data/house_rooms.json 의 기본값이다.

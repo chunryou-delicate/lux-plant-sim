@@ -7,6 +7,9 @@
      user-scalable=no — 3D 를 손가락으로 돌리다 페이지가 통째로 확대되면 조작이 망가진다. -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#14101c">
+<link rel="icon" type="image/png" sizes="32x32" href="./assets/icon/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="./assets/icon/favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./assets/icon/apple-touch-icon.png">
 <!-- ★폰이 옛 판을 붙들고 있으면 고친 것이 하나도 안 보인다 (2026-08-03).
      실제로 그랬다 — 배포는 최신인데 폰에서는 아무것도 안 바뀌었다.
      이 문서만은 매번 새로 받게 한다. 무거운 것(에셋·GLB)은 그대로 캐시된다. -->
@@ -3667,6 +3670,7 @@ import { CUTTING_LEAF_DAYS } from './src/game/propagation.js';   /* ★ 2026-10-
 import { isFreeSlotId, atFromSlot } from './src/game/place.js';
 /* 식물등 겨누기 — 물리는 io.light 가, 세이브는 이쪽이 맡는다(lampaim-to-plan §1) */
 import { setLampAim, clearLampAim } from './src/game/state.js';
+import { monsteraPaceOf } from './src/game/state.js';   /* ★ 12-16 몬스테라 배수 — «다음 기회 약 d일 뒤»를 달력 날로(§cutWaitTail) */
 import { selectLeadPlant } from './src/game/state.js';   /* 10-24 D82 ④ — 화분마다 잎 장부를 적은 뒤 첫 화분을 다시 꽂는다 */
 /* ★ 2026-10-08 A·B 덧([plan]) — 놓는 순간 빛 경고의 자: real 판은 날씨 기댓값(weatherE) · 무늬 삽수는 뿌리낸 날 등급의 자(varieLightStepOfBand) */
 import { modeOf } from './src/game/state.js';
@@ -11471,7 +11475,8 @@ function cutWaitTail(short) {
     if (Number.isFinite(step) && step > 0) for (const r of rolling) {
       let g = null; try { g = io.growth.matGaugeOf ? io.growth.matGaugeOf(r.leafBirth) : null; } catch { g = null; }
       if (!g || g.locked || !Number.isFinite(g.gauge)) continue;
-      const di = Math.max(1, Math.ceil((1 - g.gauge) / step - 1e-9));
+      /* ★ 12-16 몬스테라 배수 — 게이지는 생장 하루마다 찬다 · 배수 k 면 달력 하루에 생장 k 일(이상)이라 d 를 k 로 나눈다(배수 1 이면 예전 셈 그대로) */
+      const di = Math.max(1, Math.ceil((1 - g.gauge) / step / monsteraPaceOf(S.sim && S.sim.monsteraPace) - 1e-9));
       if (d == null || di < d) d = di;
     }
     if (d == null || !Number.isFinite(q)) return short ? '' : CUT_WAIT_KO.rolling;

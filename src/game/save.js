@@ -44,7 +44,8 @@
 import {
   SCHEMA, SIM_MODES, ARRIVAL, newState, pot0, pushLog, migratePots, rehomePot,
   /* ★ 여러 그루 (2026-08-15) — 화분마다 제 그루 이름과 제 빛 이력을 갖는다 */
-  MAIN_GROWTH_ID, growthIdOf, syncPotLead, selectLeadPlant } from './state.js';
+  MAIN_GROWTH_ID, growthIdOf, syncPotLead, selectLeadPlant,
+  monsteraPaceOf } from './state.js';   /* ★ 12-16 몬스테라 배수 */
 import { createFirstPlayState, placeBeansprout, cropSites, cropKindOf,
          ensureCropPots, syncCropLead, boxCropPot } from './first_play.js';
 import { createTutorialState } from './tutorial.js';
@@ -1307,7 +1308,9 @@ export function serialize(S, opt = {}) {
         mode: needStr(sim.mode, 'sim.mode'),
         seed: needInt(sim.seed ?? 0, 'sim.seed'),
         weatherK: optNum(sim.weatherK, 'sim.weatherK'),
-        seasonK: optNum(sim.seasonK, 'sim.seasonK')
+        seasonK: optNum(sim.seasonK, 'sim.seasonK'),
+        /* ★ 12-16 몬스테라 배수 — 1 이면 안 적는다(세이브 바이트가 작업 전과 같다 · 옛 세이브와 같은 꼴) */
+        ...(monsteraPaceOf(sim.monsteraPace) !== 1 ? { monsteraPace: monsteraPaceOf(sim.monsteraPace) } : {})
       },
       home: { room: needStr(home.room, 'home.room'), furniture: packFurniture(home.furniture),
               /* ★★ 2026-08-17 — 가구를 사고 팔면서 생긴 두 칸(state.js §가구를 사고 판다).
@@ -1775,6 +1778,9 @@ export function deserialize(raw, opt = {}) {
   S.sim.seed = needInt(sim.seed ?? 0, 'state.sim.seed');
   S.sim.weatherK = optNum(sim.weatherK, 'state.sim.weatherK');
   S.sim.seasonK = optNum(sim.seasonK, 'state.sim.seasonK');
+  /* ★ 12-16 몬스테라 배수 — 세이브의 칸을 따른다(없거나 깨졌으면 1 · 새 판 상수 MONSTERA_PACE_NEW 를 안 탄다).
+     ⚠ 뼈대(newState)가 새 판 상수로 칸을 세웠을 수 있어 1 이면 지운다 — 옛 세이브가 새 판 배수로 열리면 그루가 갑자기 빨라진다 */
+  { const k = monsteraPaceOf(sim.monsteraPace); if (k !== 1) S.sim.monsteraPace = k; else delete S.sim.monsteraPace; }
   S.home.furniture = packFurniture(home.furniture);       // 같은 검증을 읽을 때도 한 번 더
   /* ★ 옛 세이브에는 이 두 칸이 없다 → 빈 목록으로 열린다 = 「아무것도 안 팔았고 안 놓았다」.
      그 판의 방은 `house_rooms.json` 그대로이므로 **옛 판이 저장될 때와 똑같이 열린다.** */

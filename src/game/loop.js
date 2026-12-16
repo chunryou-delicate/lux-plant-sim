@@ -34,7 +34,8 @@
 import { givePlant, pot0, rehomePot, reseatAllOnSlots, pushLog,
          potWaterStatus, waterPot,
          /* ★ 여러 그루 (2026-08-15) — 화분 ↔ 생장 창의 그루를 잇는 이름과 화분별 빛 이력 */
-         growthIdOf, MAIN_GROWTH_ID, potHist, syncPotLead, selectLeadPlant } from './state.js';
+         growthIdOf, MAIN_GROWTH_ID, potHist, syncPotLead, selectLeadPlant,
+         monsteraPaceOf } from './state.js';   /* ★ 12-16 몬스테라 배수(state §몬스테라 배수) */
 import {
   advanceBeansproutDay,
   beansproutHarvestStatus,
@@ -159,7 +160,11 @@ export const GROWTH_STEPS_MAX = 2;
      default     표가 없거나(못 읽음) 그 밴드에 값이 없다 — 예전 그대로 돈다
      unknown     빛·임계값을 못 읽었다 — 모르는 것으로 벌하지 않는다
      unsupported 표에 1 미만이 적혀 있다. 세이브 재생이 못 따라오므로 안 받는다(위 §왜 빠르게) */
-export function growthSpeedOf(dli7, th) {
+/* ★ 12-16 몬스테라 배수(state §몬스테라 배수) — `pace` 를 표 값에 곱하고 천장도 GROWTH_STEPS_MAX × pace.
+     표에서 못 읽은 날(default · unknown · unsupported — 0 인 정지 밴드 포함)은 곱하지 않는다(growth 재기 patch_pace 와 같은 셈).
+     ⚠ pace 1 이면 m×1 = m · 2×1 = 2 — 예전과 한 글자도 안 다른 값이다 */
+export function growthSpeedOf(dli7, th, pace = 1) {
+  const k = monsteraPaceOf(pace);
   const table = GROWTH_SPEED && GROWTH_SPEED.by_band;
   if (!table) return { band: null, mult: 1, source: 'default' };
   if (!th || typeof dli7 !== 'number' || !isFinite(dli7))
@@ -168,7 +173,7 @@ export function growthSpeedOf(dli7, th) {
   const m = table[band];
   if (typeof m !== 'number' || !isFinite(m)) return { band, mult: 1, source: 'default' };
   if (m < 1) return { band, mult: 1, source: 'unsupported' };
-  return { band, mult: Math.min(m, GROWTH_STEPS_MAX), source: 'tuning' };
+  return { band, mult: Math.min(m * k, GROWTH_STEPS_MAX * k), source: 'tuning' };
 }
 
 /* 오늘 몇 걸음인가. 소수점은 `S._growthCredit` 에 쌓아 두고 1 이 모이는 날 한 걸음 더 간다.
@@ -177,10 +182,10 @@ export function growthSpeedOf(dli7, th) {
 /* ★ 적립통은 **그루마다**다 (2026-08-15 다개체). 예전엔 `S._growthCredit` 하나였는데,
    그러면 밝은 그루가 모은 소수점으로 **어두운 그루가 한 걸음 더 가는** 일이 난다.
    한 그루짜리 판에서는 값이 놓인 자리만 바뀔 뿐 계산은 한 글자도 안 달라진다. */
-function growthStepsOf(holder, mult) {
+function growthStepsOf(holder, mult, cap = GROWTH_STEPS_MAX) {   /* ★ 12-16 — cap = 천장 × 몬스테라 배수 */
   const S = holder;                       // 적립통을 든 것(화분). 옛 호출부는 S 를 넘겼다
   const credit = (S._growthCredit || 0) + mult;
-  const steps = Math.min(GROWTH_STEPS_MAX, Math.floor(credit + 1e-9));
+  const steps = Math.min(cap, Math.floor(credit + 1e-9));
   S._growthCredit = credit - steps;
   return Math.max(1, steps);         // 자랄 수 있는 날은 최소 한 걸음. 코어는 하루를 삼키지 않는다
 }
@@ -962,6 +967,7 @@ function stepPlantDay(S, io, p, ctx) {
   const headBlocked = !!(headroom && headroom.blocked);
 
   const calBefore = io.growth.calendarDay();
+  const pace = monsteraPaceOf(S.sim && S.sim.monsteraPace);   /* ★ 12-16 몬스테라 배수 — 판 하나에 하나(없으면 1) */
   let step;
   let lightInputRecorded = false;
   let speed = { band: null, mult: 1, source: 'default' };
@@ -1011,7 +1017,7 @@ function stepPlantDay(S, io, p, ctx) {
 
     /* ★ 걷는 속도는 **오늘 빛을 넣은 뒤에** 잰다 — dli7 에 오늘이 들어가야 엔진과 같은 값이 된다 */
     speed = growthSpeedOf(
-      typeof io.growth.dli7 === 'function' ? io.growth.dli7() : null, th);
+      typeof io.growth.dli7 === 'function' ? io.growth.dli7() : null, th, pace);   /* ★ 12-16 몬스테라 배수 */
 
     /* ★ 하루 진행은 advanceTo 만 쓴다. setGrowth(점프)는 도착 때 한 번뿐이다.
        ★ 머리공간이 막혔으면 **아예 안 부른다.**
@@ -1021,7 +1027,7 @@ function stepPlantDay(S, io, p, ctx) {
            어두운 그루가 한 걸음 더 간다. */
     if (!headBlocked) {
       const engineBlocked = !!(typeof io.growth.growthBlocked === 'function' && io.growth.growthBlocked());
-      const steps = engineBlocked ? 1 : growthStepsOf(p, speed.mult);
+      const steps = engineBlocked ? 1 : growthStepsOf(p, speed.mult, GROWTH_STEPS_MAX * pace);
       for (let i = 0; i < steps; i++) {
         if (i > 0) { io.growth.setDailyLight(dli); fedDays++; }   // 한 벌 = 빛 한 칸 + 하루 한 걸음
         step = io.growth.advanceTo(calBefore + i + 1);
@@ -1459,7 +1465,7 @@ function nextDayBody(S, io) {
                      note: '달력은 되감았지만 오늘 DLI 입력은 growth 이력에 남았을 수 있음' };
       }
     } else if (first.calAfter != null && first.calAfter > first.calBefore &&
-               first.calAfter <= first.calBefore + GROWTH_STEPS_MAX) {
+               first.calAfter <= first.calBefore + GROWTH_STEPS_MAX * monsteraPaceOf(S.sim && S.sim.monsteraPace)) {   /* ★ 12-16 천장 × 배수 */
       /* growth 는 갔는데 예외만 나왔다(렌더 오류 등). 되감지 않는다 — 날짜는 맞춰 두고,
          이 턴의 결과를 못 받았다는 사실을 상태에 남긴다. */
       S.desync = { coreDay: S.day, growthCalendar: first.calAfter, reason: e.message };
