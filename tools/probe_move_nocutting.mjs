@@ -35,7 +35,7 @@ try {
   await skip(); await sleep(800);
   const panel = await J(`(()=>({ on: document.getElementById('movePanel').classList.contains('on'), lines: [...document.querySelectorAll('#moveAsk div')].map(d=>d.textContent), go: document.getElementById('moveGo').textContent }))()`);
   console.log('① —', JSON.stringify({ talk, panel }));
-  ok(talk.talking && /무늬 삽수 하나는 잘라 들고 가자/.test(talk.text), `몬이 한 줄(«${talk.text}»)`);
+  ok(talk.talking && /무늬 삽수를 잘라 들고 가자/.test(talk.text), `몬이 한 줄(«${talk.text}»)`);
   ok(panel.on && panel.lines.some(l => /무늬 삽수 없이 가면/.test(l)) && panel.go === '이사한다', '창에 «무늬 삽수 없이 가면…» · 단추는 [이사한다](막지 않음)');
   await page.eval(`(()=>{ document.getElementById('moveCancel').click(); })()`, false); await sleep(500);
   /* ② 무늬 삽수가 하나 있으면 */
