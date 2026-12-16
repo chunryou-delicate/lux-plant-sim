@@ -673,6 +673,11 @@
   /* 배너 아래 줄 단추 «📖 도감에 들었다 — … ›»(§8-1 ①) */
   #event .evDogam{display:block;margin:6px auto 0;padding:5px 10px;min-height:34px;border-radius:9px;border:1px solid rgba(36,26,8,.35);
     background:rgba(255,255,255,.55);color:#241a08;font-size:12.5px;font-weight:800;white-space:nowrap}
+  /* ★ 12-16 plan 12:43 ② — 놀이 중 배너는 201px(왼쪽 띠를 비킴)이라 내용 칸 157px 에 단추 180px 이 오른쪽으로 넘쳤다(360 그림 배너).
+       가운데에 두고, 배너 안쪽 여백(22px)까지 16px 씩 쓰고, 그래도 넘치면 띄어쓰기에서 꺾는다 */
+  #event .evDogam{position:relative;left:50%;transform:translateX(-50%);margin:6px 0 0;width:max-content;max-width:calc(100% + 32px);
+    white-space:normal;word-break:keep-all}
+  #event i .bKeep{word-break:keep-all;overflow-wrap:anywhere}
   /* ★ 12-16 C 업적 창 — 일기 창과 같은 틀 · 줄은 할 일 끝낸 줄(.qrow.done)과 같은 꼴 · 안 찍힌 줄은 «?» 하나(.qrow.lock) */
   #recordsPanel .popcard{position:relative}
   #recordsPanel .ptitle{padding-right:46px}
@@ -4203,14 +4208,15 @@ function dogamCutLeaf(x) {
   const c = (S.cuttings || []).find(k => k && k.id === x.cuttingId); if (!c) return;
   const no = x.idx + 1, who = dogamCutNameKo(c);
   if (!x.first) { DOGAM.dogamCard(S, x.card, { pot: c.id, who, no }); return; }
-  const title = `✨ ${who} — ${DOGAM.dogamGradeKoOf(x.card) || ''}`, sub = `${no}번째 잎`, img = `./assets/illust/cards/${x.card}.webp`;
+  /* ★ 12-16 plan 12:43 — 제목은 화분 잎 배너와 같은 «✨ n번째 잎 — 등급» · «누구»는 아래 작은 줄(이름이 제목에서 세 줄로 꺾였다) */
+  const title = `✨ ${no}번째 잎 — ${DOGAM.dogamGradeKoOf(x.card) || ''}`, sub = who, img = `./assets/illust/cards/${x.card}.webp`;
   if (unfurlOn() && cutKeyOf(c)) {
     if (!Array.isArray(S.unfurl)) S.unfurl = [];
     S.unfurl.push({ potId: c.id, leafBirth: x.idx, day: S.day, leafNo: no, title, sub, img, card: x.card });
     dogamGot([x.card], 'cutting:unfurl'); return;
   }
   unfurlAlbumNote(x.card, c.id, no);   /* 칸(§dogamCardNote · 새것이면 📖 줄 꺼냄) · 처음 본 꼴(S.album) */
-  const b = { title: escT(title), sub: escT(sub), img };
+  const b = { title: escT(title), sub: `<span class="bKeep">${escT(sub)}</span><br>${UNFURL_KO.firstSeen}`, img };
   { const dk = dogamNewTake(); if (dk) b.dogam = dk; }
   banners([b]);
 }
@@ -4276,7 +4282,8 @@ function revealUnfurl(u, opt = {}) {
   const first = unfurlAlbumNote(u.card, u.potId, u.leafNo);
   diaryLeafNote(opt.tap ? 'leaf:open' : 'leaf:shown', p, u.leafNo, u.leafBirth, first);   /* ★ 12-15 F2 일기 — 💠 누름 · 아침 저절로 */
   /* ★ 12-16 덧일 1 — 제목 · 부제는 세이브의 글(게임이 지은 맨글) → esc · 그림은 카드 꼴만(꾀 글이 banners 의 innerHTML 에서 돌았다) */
-  const b = { title: escT(u.title), sub: escT(u.sub || '') + (opt.tap && first ? `<br>${UNFURL_KO.firstSeen}` : '') };
+  const subH = escT(u.sub || ''), isCut = !p && (S.cuttings || []).some(c => c && c.id === u.potId);   /* ★ 12-16 삽수 — 아래 줄 «누구»는 띄어쓰기에서만 꺾는다 */
+  const b = { title: escT(u.title), sub: (isCut ? `<span class="bKeep">${subH}</span>` : subH) + (opt.tap && first ? `<br>${UNFURL_KO.firstSeen}` : '') };
   if (u.img && UNFURL_IMG_RE.test(String(u.img))) b.img = u.img;
   (window.__stageLog ||= []).push({ day: S.day, kind: opt.tap ? 'leaf:open' : 'leaf:shown', potId: u.potId, leafBirth: u.leafBirth, first });
   if (opt.tap) { if (p) { try { focusOnMonstera(p); } catch (e) { void e; } } try { sfx.chime(); } catch (e) { void e; } }   /* ★ 12-16 도감 — 삽수 💠 는 카메라를 안 돌린다 */
