@@ -866,6 +866,15 @@ export const SCRIPTS = {
   questDoneFirstHarvest: [
     { who: 'moni', face: 'teach', text: '거뒀으니까 다음 바퀴가 돌 수 있어. 거두는 것도 일이야.' }
   ],
+  /* ★ 2026-12-16 [plan] 총괄 09:44(plan-dogam §8-1) — 도감을 처음 열게 하는 몬 한 마디. Day 5 첫 거둠 사슬 맨 끝(거둠 끝 줄 뒤).
+       부르는 자리: [core] 도감이 있고 그 판에서 아직 한 번도 안 열었을 때만 dlgOpen('dogamFirst') — 연 판엔 안 선다.
+       참: 첫 거둠에 그 품질 칸(하얗고 아삭 등)이 찬다(plan-dogam §2) · 📖 는 거둠 배너 아래 줄 단추와 [나] 얼굴 점 둘 다에 있다(§8-1) —
+         배너는 대사 동안 안 걷히고(§bannerArm) 걷힌 뒤에도 점이 남아 «📖 를 눌러 봐»가 맞다. 수 없음 */
+  dogamFirst: [
+    { who: 'moni',   face: 'teach',   text: '처음 거둔 건 도감에 남아.' },
+    { who: 'jachwi', face: 'curious', text: '도감?' },
+    { who: 'moni',   face: 'teach',   text: '키운 걸 모아 두는 책이야. 📖 를 눌러 봐.' }
+  ],
 
   /* ④ ★★ **씨앗은 사야 있다.** ⚠ 씨앗값을 안 읊는다 — 500원은 상점 화면이 숫자로 말한다. */
   questResowSiru: [
