@@ -23,6 +23,8 @@
 
 ## 1. 손잡이
 
+> ★ 12-16 A11(core · 총괄 12:54): **하네스 기본 = 헬(1배) · 친구가 하는 보통은 3배 · 재려면 newState({monsteraPace:3})** · probe_branches 는 `--pace 3`(--one 이면 JSON `"pace":3`). 게임 새 판은 보통 3배(game.html §paceBoot) · 친구 시험 뒤 하네스 기본을 3 으로 옮긴다.
+
 ```
 손잡이                         무엇이 빨라지나                               옛 세이브                        번짐
 growth_speed.by_band × 배수     몬스테라 그루의 «달력 하루 = 생장 며칠»       빛 이력 한 칸 = 한 걸음으로 되살림     몬스테라 화분만(S.pots: 어미 · 화분에 올린 삽수)

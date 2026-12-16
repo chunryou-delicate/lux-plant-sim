@@ -235,7 +235,8 @@ export async function play(name, seed, opt = {}) {
     light.build('banjiha'); light.clearCache();
   }
   const io = { light, growth: await makeGrowth(seed === 'g' ? GAME_PLANT_SEED : seed, { prologue: !opt.noprologue }) };
-  const S = newState({ mode: 'novice', room: 'banjiha', firstPlay: true, firstPlayRules: RULES, tutorialRules: TUT_RULES });   /* D8 — 게임과 같은 살림 규칙 */
+  const S = newState({ mode: 'novice', room: 'banjiha', firstPlay: true, firstPlayRules: RULES, tutorialRules: TUT_RULES,   /* D8 — 게임과 같은 살림 규칙 */
+                       ...(Number.isFinite(opt.pace) ? { monsteraPace: opt.pace } : {}) });   /* ★ 12-16 A11 — --pace 3(보통) · 없으면 MONSTERA_PACE_NEW(헬 1배) */
   S.sim.seed = seed === 'g' ? 0 : seed;
   light.clearCache();
   placeBeansprout(S.firstPlay, DARK, { slots: light.room.slots });
@@ -1443,6 +1444,7 @@ const GRADES = arg('grades', null);
 const BOOST = arg('boost', null) == null ? null : Number(arg('boost'));
 const MOVECOST = arg('movecost', null) == null ? null : Number(arg('movecost'));
 const CROPMULT = arg('cropmult', null) == null ? null : Number(arg('cropmult'));
+const PACE = arg('pace', null) == null ? null : Number(arg('pace'));   /* ★ 12-16 A11 — 몬스테라 배수(보통 3 · 헬 1) · --one 이면 JSON "pace":3 */
 const TRACE = !!arg('trace', false);
 const DIARY = !!arg('diary', false);   /* ★ 12-15 F2 — 판 끝 S.diary 를 결과(branches.json · --one)에 싣는다 */
 const LEGACY_SEAT = !!arg('legacy-seat', false);   /* ★ D92 ㉯ — 이사 뒤 작물을 옛 손(sill:0 한 점)으로 · 옛 숫자와 견주기 */
@@ -1454,6 +1456,7 @@ const tasks = NAMES.flatMap(name => SEEDS.map(seed => ({ name, seed, targets: TA
                                                          ...(Number.isFinite(BOOST) ? { boost: BOOST } : {}), ...(TRACE ? { trace: true } : {}), ...(DIARY ? { diary: true } : {}),
                                                          ...(Number.isFinite(MOVECOST) ? { movecost: MOVECOST } : {}),
                                                          ...(Number.isFinite(CROPMULT) ? { cropmult: CROPMULT } : {}),
+                                                         ...(Number.isFinite(PACE) ? { pace: PACE } : {}),
                                                          ...(LEGACY_SEAT ? { legacySeat: true } : {}),
                                                          ...(LEGACY_PANTRY ? { legacyPantry: true } : {}),
                                                          ...(EV_OFF ? { ev: 0 } : {}), ...(EV_CHOICE === 'b' ? { evChoice: 'b' } : {}) })));

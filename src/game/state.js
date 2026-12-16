@@ -71,6 +71,8 @@ export const SIM_MODES = {
    ⚠ 깨진 값(글자 · 1 미만 · 음수 · MONSTERA_PACE_MAX 넘음 · NaN)은 1. 1 미만을 안 받는 까닭은 loop.js §왜 빠르게(세이브 재생이 «삼킨 하루»를 모른다).
    ★ 새 판의 배수는 **여기 한 곳**(MONSTERA_PACE_NEW). 게임 · 하네스가 다 newState 로 판을 여므로 같은 상수를 읽는다.
      하네스가 따로 주려면 newState({ monsteraPace: 3 }). 세이브에서 연 판은 세이브의 칸을 따른다(save.js §deserialize — 이 상수를 안 탄다). */
+/* ★ 12-16 A11(총괄 12:54) — **하네스 기본 = 헬(1배)** · 친구가 하는 «보통»은 3배다. 게임은 newState 에 배수를 명시해 넘긴다(game.html §paceBoot).
+     보통으로 재려면 newState({ monsteraPace: 3 }) · probe_branches 는 --pace 3. 친구 시험 뒤 이 기본을 3 으로 옮긴다(도구 열 개 · 기준 숫자를 이틀 앞두고 안 흔든다). */
 export const MONSTERA_PACE_NEW = 1;
 export const MONSTERA_PACE_MAX = 5;
 export function monsteraPaceOf(v) {

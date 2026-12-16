@@ -1747,6 +1747,17 @@
   #gameOver p{font-size:13px;line-height:1.6;color:var(--dim);margin:0 0 6px}
   #gameOver b{color:var(--ink)}
   #gameOver button{margin-top:16px;width:100%;min-height:48px;font-weight:800;font-size:15px}
+  /* ★ 12-16 A11 난이도 고르기 칸(§paceAskMount) — 장 끝 되묻기 · 게임 오버 카드가 같은 칸 하나를 옮겨 쓴다 */
+  .paceAsk{margin:12px 0 2px;text-align:left}
+  .paceAsk .paHead{font-size:12px;font-weight:800;color:var(--dim);margin:0 0 6px}
+  #gameOver .paceAsk .paOpt,#chapterEnd .paceAsk .paOpt{display:block;width:100%;margin:0 0 6px;padding:8px 12px;min-height:var(--tap);border-radius:12px;
+    border:1.5px solid rgba(255,255,255,.16);background:rgba(255,255,255,.04);color:var(--ink);text-align:left;font-weight:400;font-size:12px}
+  .paceAsk .paOpt b{display:block;font-size:14px;font-weight:800;color:var(--ink)}
+  .paceAsk .paOpt span{display:block;font-size:12px;line-height:1.45;color:var(--dim);word-break:keep-all}
+  #gameOver .paceAsk .paOpt[aria-pressed="true"],#chapterEnd .paceAsk .paOpt[aria-pressed="true"]{border-color:var(--gold);background:rgba(255,180,84,.13)}
+  .paceAsk .paOpt[aria-pressed="true"] b{color:var(--gold)}
+  .paceAsk .paOpt[aria-pressed="true"] b::before{content:'✓ '}
+  #chapterEnd.armed #chapterEndArt{display:none}   /* 되묻기 동안은 그림 자리를 고르기 칸에 준다 */
   /* ══ ★★★ **모서리로 뺀 두 손** (2026-08-17 · 박사님: *"[다음 날] 버튼은 우측 하단으로,
        물 주는 거 알림 버튼은 좌측 하단으로. 화면 앞으로 아이콘 형태로 있으면 좋겠어 —
        시야 안 가리고, 칸 차지 안 하고."*) ═══════════════════════════════════
@@ -4020,8 +4031,17 @@ const OPEN_SIRU = openSiruContractFromManifest(await manifestResponse.json());
 /* ★ 수확 뒤에 썸네일을 콩나물 낱개(`crops/thumbs/beansprout_l`)로 바꿔 봤다가 되돌렸다 —
    낱개 원화는 거의 흰색 세로 막대라 46px 슬롯에서 흰 덩어리로만 읽혔다.
    반지하 저채도 톤에서 가장 밝은 물체가 되어 버려서, 시루 하나로 끝까지 간다. */
+/* ★★ 12-16 A11 난이도 — 몬스테라 배수 · 보통 3배 · 헬 1배(박사님 12:50 «ㅇㅇ 계속해» · 총괄 12:54 · plan-pace-lines §④)
+     새 판의 배수는 게임이 **명시해서** 넘긴다(하네스 기본 state.js MONSTERA_PACE_NEW 는 친구 시험까지 1 = 헬).
+     · 첫 부팅(저장 없음)은 묻지 않고 보통. · [처음부터 다시](장 끝 · 게임 오버)는 고르기 칸에서 고르고, 세이브를 지운 뒤
+       PACE_KEY 한 칸에 적어 다시 켠 부팅(아래 newState)에 건넨다. · 세이브에서 연 판은 세이브의 칸을 따른다(칸 없는 옛 세이브 = 1배).
+     · 판 중간에는 못 바꾼다(세이브가 빛 이력을 배수로 다시 밟는다 — Growth §1). 기록 · 도감 · 업적엔 표시를 안 붙인다. */
+const PACE_NORMAL = 3, PACE_HELL = 1, PACE_KEY = 'byeot.pace';
+const PACE_KO = Object.freeze({ head: '난이도', normal: '보통', normalSay: '처음이면 이것. 몬스테라가 알맞게 자랍니다.',
+  hell: '헬', hellSay: '몬스테라 새 잎 하나에 몇 주가 걸립니다.', set: '난이도 {k} · 처음부터 다시 할 때 바꿉니다' });
+function paceBoot() { try { return localStorage.getItem(PACE_KEY) === String(PACE_HELL) ? PACE_HELL : PACE_NORMAL; } catch (e) { return PACE_NORMAL; } }
 let S = newState({ room: 'banjiha', mode: 'novice', firstPlay: true, firstPlayRules: FIRST_RULES, tutorialRules: TUT_RULES,
-                     staminaRules: STAMINA_RULES_NOW,
+                     staminaRules: STAMINA_RULES_NOW, monsteraPace: paceBoot(),   /* ★ 12-16 A11 */
                      /* ★ 2026-08-16 — 첫 시루에 넣을 **콩 씨앗 한 봉지**(state.js §startSeeds).
                         놓기와 심기가 갈리면서 씨앗 없이는 첫 걸음이 막힌다. */
                      startSeeds: 1 });
@@ -4102,6 +4122,7 @@ function checkStarved(t) {
     const roomKo = (ts0.homeOwned || (S.home && S.home.room === 'tworoom')) ? '내 집' : ts0.movedOut ? '원룸' : '반지하';
     if (why) why.textContent =
       `살림 ${(S.tutorial && S.tutorial.day) || 0}일차 · ${roomKo}에서 ${(hit && hit.days) || 10}일을 굶었습니다.`;
+    { const ga = $('gameOverAgain'); if (ga) paceAskMount(ga.parentNode, ga); }   /* ★ 12-16 A11 — [처음부터 다시] 위에 난이도 고르기 */
     el.classList.add('on');
     el.setAttribute('aria-hidden', 'false');
     try { window.__byeotSheet.close(); } catch { }
@@ -6042,7 +6063,8 @@ const detail = {
         /* ★ 11-04 F1 — 설정 «새 잎 직접 펼치기»(끄면 무늬가 바로 드러남 · localStorage byeot.unfurl) */
         /* ★ 12-16 ⑧-6(plan 634e46e7) — 몬스테라가 오기 전엔 «새 잎 직접 펼치기» 줄을 안 보인다(첫 판 · 펼칠 잎이 없다 · 비판 9 Day 2) · 손잡이는 위임이라(§setUnfurl) 없어도 안전 */
         + (((fp && fp.enabled) && !(fp.monstera && fp.monstera.arrived)) ? '' : `<div class="row setRow"><span>${UNFURL_KO.setName}</span><button type="button" id="setUnfurl"${unfurlOn() ? '' : ' class="ghost"'} aria-pressed="${unfurlOn()}">${unfurlOn() ? UNFURL_KO.on : UNFURL_KO.off}</button></div>`
-        + `<p class="setNote">${UNFURL_KO.setNote}</p>`),
+        + `<p class="setNote">${UNFURL_KO.setNote}</p>`)
+        + `<p class="setNote" id="paceSet">${escT(paceSetKo())}</p>`,   /* ★ 12-16 A11 ⚙ 한 줄(plan-pace-lines §④) */
       /* ★ 12-15 F2 — [📔 일기](아직 한 줄도 없으면 회색 + 단추 아래 한 줄 · 하루가 넘어가야 첫 줄이 선다) */
       note: diaryPages().length ? '' : DIARY_UI.empty,
       btns0: [{ id: 'meDogam', ko: dogamBtnKo(), breathe: !dogamOpened(), go: () => openDogam({ from: 'me' }) }],   /* ★ 12-16 도감(§8-1 ③ 처음 열 때까지 숨쉬기) */
@@ -6524,6 +6546,7 @@ function showBuild() {
     saveOff = true;
     if (saveTimer != null) { clearTimeout(saveTimer); saveTimer = null; }
     try { localStorage.clear(); } catch { }
+    paceWipeKeep();                    /* ★ 12-16 A11 — 검수 손은 지금 판 배수 그대로 */
     releaseGL();                       /* ★ 옛 문맥을 놓고 나간다(§releaseGL) */
     location.replace(location.pathname + '?v=' + Date.now());
   };
@@ -6776,6 +6799,7 @@ function bindDetail() {
       saveOff = true;
       if (saveTimer != null) { clearTimeout(saveTimer); saveTimer = null; }
       try { localStorage.clear(); } catch { }
+      paceWipeKeep();                  /* ★ 12-16 A11 — 고른 난이도를 다시 켠 부팅에 */
       releaseGL();                     /* ★ 옛 문맥을 놓고 나간다(§releaseGL) */
       location.replace(location.pathname + '?v=' + Date.now());
     }; }
@@ -13460,6 +13484,7 @@ function openChapterEnd() {
   const el = $('chapterEnd'); if (!el) return;
   resetChapterEnd();
   $('chapterEndAsk').style.display = 'none'; $('chapterAgain').textContent = CHAPTER_KO.again; chapterAgainArmed = false;
+  el.classList.remove('armed'); paceAskHide();   /* ★ 12-16 A11 */
   const jc = $('jobCards');
   if (jc && endingDoneNow() && !JOB.hasJob(S)) {
     $('chapterEndTitle').textContent = JOB_KO.title;
@@ -13795,10 +13820,41 @@ function openFinalCover() {
 }
 window.__byeotFinalCover = () => ({ due: SWITCH.finalCoverDue(S), on: document.documentElement.classList.contains('finalcover'), seenOn: (S.story && S.story.finalCoverOn) ?? null });   /* 재는 손잡이 */
 let chapterAgainArmed = false;
+/* ★ 12-16 A11 — 고르기 칸 하나(§PACE_KO). 기본은 지난 판의 것(paceNow) · 처음은 보통(paceBoot). 고른 값은 지울 때(§paceWipeKeep) 건넨다 */
+let paceNext = null;
+function paceNow() { return monsteraPaceOf(S && S.sim && S.sim.monsteraPace) <= PACE_HELL ? PACE_HELL : PACE_NORMAL; }
+function paceSetKo() { return PACE_KO.set.replace('{k}', paceNow() === PACE_HELL ? PACE_KO.hell : PACE_KO.normal); }
+function paceAskDraw() {
+  for (const [id, k] of [['paceNormal', PACE_NORMAL], ['paceHell', PACE_HELL]]) { const b = $(id); if (b) b.setAttribute('aria-pressed', String(paceNext === k)); }
+}
+function paceAskMount(host, before) {
+  if (!host) return null;
+  let el = $('paceAsk');
+  if (!el) {
+    el = document.createElement('div'); el.id = 'paceAsk'; el.className = 'paceAsk';
+    const h = document.createElement('div'); h.className = 'paHead'; h.textContent = PACE_KO.head; el.appendChild(h);
+    for (const [id, k, t, say] of [['paceNormal', PACE_NORMAL, PACE_KO.normal, PACE_KO.normalSay], ['paceHell', PACE_HELL, PACE_KO.hell, PACE_KO.hellSay]]) {
+      const b = document.createElement('button'); b.type = 'button'; b.id = id; b.className = 'paOpt';
+      const bt = document.createElement('b'); bt.textContent = t; const sp = document.createElement('span'); sp.textContent = say;
+      b.appendChild(bt); b.appendChild(sp);
+      b.onclick = (e) => { e.stopPropagation(); paceNext = k; paceAskDraw(); };
+      el.appendChild(b);
+    }
+  }
+  if (paceNext == null) paceNext = paceNow();
+  host.insertBefore(el, before || null); el.style.display = ''; paceAskDraw();
+  return el;
+}
+function paceAskHide() { const el = $('paceAsk'); if (el) el.style.display = 'none'; paceNext = null; }
+/* 지우는 세 손(게임 오버 · 장 끝 둘째 누름 · 검수 [저장 지우고 처음부터])이 localStorage.clear() 바로 뒤에 부른다 */
+function paceWipeKeep() { try { localStorage.setItem(PACE_KEY, String(paceNext != null ? paceNext : paceNow())); } catch (e) { void e; } }
+window.__byeotPace = () => ({ now: paceNow(), next: paceNext, boot: paceBoot(), sim: (S && S.sim && S.sim.monsteraPace) ?? null, key: (() => { try { return localStorage.getItem(PACE_KEY); } catch (e) { return null; } })() });   /* 재는 손잡이(읽기) */
 if ($('chapterLook')) $('chapterLook').onclick = () => { closeChapterEnd(); try { window.__byeotSheet.close(); } catch (e) { void e; } try { draw(); } catch { } };   /* ★ 11-03 8C1 — 시트도 닫음(방을 본다) */
 if ($('chapterAgain')) $('chapterAgain').onclick = () => {
   /* 첫 누름 — 되묻기 한 줄을 세우고 단추가 «한 번 더»가 된다 · 둘째 누름 — 게임오버 [처음부터 다시]와 같은 손 */
-  if (!chapterAgainArmed) { chapterAgainArmed = true; $('chapterEndAsk').style.display = ''; $('chapterAgain').textContent = CHAPTER_KO.againArmed; return; }
+  if (!chapterAgainArmed) { chapterAgainArmed = true; $('chapterEndAsk').style.display = ''; $('chapterAgain').textContent = CHAPTER_KO.againArmed;
+    { const ce = $('chapterEnd'), pb = ce && ce.querySelector('.card .pbtns'); if (pb) { paceAskMount(pb.parentNode, pb); ce.classList.add('armed'); } }   /* ★ 12-16 A11 — 되묻기에 난이도 고르기 */
+    return; }
   const ga = $('gameOverAgain'); if (ga && typeof ga.onclick === 'function') ga.onclick();
 };
 window.__byeotChapterEnd = () => ({ done: endingDoneNow(), on: !!($('chapterEnd') && $('chapterEnd').classList.contains('on')) });   /* 진단용 */
@@ -24823,7 +24879,7 @@ $('prof').onclick = () => {
 $('reset').onclick = () => {
   const keep = { room: S.home.room, mode: S.sim.mode, lamps: { ...S.lamps } };
   S = newState({ room: keep.room, mode: 'novice', firstPlay: true, firstPlayRules: FIRST_RULES, tutorialRules: TUT_RULES,
-                     staminaRules: STAMINA_RULES_NOW, startSeeds: 1 });
+                     staminaRules: STAMINA_RULES_NOW, startSeeds: 1, monsteraPace: paceNow() });   /* ★ 12-16 A11 — 검수 손도 지금 판 배수 */
   S.lamps = keep.lamps;
   restoreTalk(null);   /* ★ 10-31 새 판 — 본 대사도 처음부터 */
   noteTurn(null);
