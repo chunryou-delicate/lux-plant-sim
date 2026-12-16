@@ -1,0 +1,235 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>도감 칸 그림 찍기</title>
+<!--
+  tools/dogam/dogam_shots.html — 도감 칸 그림(256² 투명 바탕)의 «원판»을 찍는 곳 ([빛식물] Asset · 2026-12-16 · Plan 도감 §7 · 총괄)
+  밖(node · dogam_shots.mjs)에서 window.__shot(recipe) 를 부르고 window.__done 을 기다린다.
+  ★ 새 생성 0 — assets/crops 의 GLB 를 방(room_view.js)과 같은 규칙으로 세워 찍는다.
+     - 시루 콩나물: §buildBeansprout (시루 0.20 · 콩 판 · 포기 lerp(6,16,p01) · 키 rim×(0.5+1.2·p01) · 굵기 ×1.8)
+     - 무순 판: §buildMusun (판 0.20 · TRAY_S 칸 차례대로 n 포기 · 황금각 향 · bodyK)
+     - 칸 좌표는 assets/manifest.json 의 slots 를 읽는다(숫자를 여기서 안 짓는다)
+  ★ 방과 다른 것 하나: 빛. 썸네일(glb_thumb.html)은 빛 없는 납작한 색이지만, 도감은 무늬 카드 옆에 서니
+     면이 갈리게 빛을 준다(flatShading · 환한 앞빛 + 고른 바탕빛). 색은 GLB baseColor 그대로, 품질 칸만 물들인다.
+  ⚠ 바탕은 투명(alpha 0). 난수는 안 쓴다(씨앗 고정) — 다시 찍어도 같은 그림.
+-->
+<style>html, body { margin: 0; background: transparent; } canvas { display: block; }</style>
+<script src="../../vendor/three/three.min.js"></script>
+<script src="../../vendor/three/GLTFLoader.js"></script>
+<script>
+window.__done = false; window.__err = null; window.__png = null;
+const SIZE = (() => { const m = /[?&]size=(\d+)/.exec(location.search); return m ? Math.min(2048, Math.max(64, +m[1])) : 768; })();
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(SIZE, SIZE); renderer.setClearColor(0x000000, 0);
+const AT = p => '../../' + p;
+const SIRU_D = 0.20, MUSUN_D = 0.20;             // room_view.js 와 같은 값
+
+/* 씨앗 고정 난수 */
+function rng(seed) { let s = seed >>> 0 || 1; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+
+const glbCache = new Map();
+function loadGLB(url) {
+  if (!glbCache.has(url)) glbCache.set(url, new Promise((res, rej) => new THREE.GLTFLoader().load(url, g => res(g.scene), undefined, rej)));
+  return glbCache.get(url).then(s => s.clone(true));
+}
+let manifest = null;
+async function slotsOf(file) {
+  if (!manifest) manifest = await (await fetch(AT('assets/manifest.json'))).json();
+  const items = Array.isArray(manifest) ? manifest : manifest.items;
+  const it = items.find(x => x && x.file === file);
+  if (!it || !it.slots) throw new Error('manifest 에 칸이 없음: ' + file);
+  return it.slots;
+}
+function rotationSafeDiameter(obj) {
+  obj.updateWorldMatrix(true, true);
+  const inv = new THREE.Matrix4().copy(obj.matrixWorld).invert(), m = new THREE.Matrix4(), v = new THREE.Vector3();
+  let r2 = 0;
+  obj.traverse(o => {
+    if (!o.isMesh) return; m.multiplyMatrices(inv, o.matrixWorld);
+    const P = o.geometry.attributes.position;
+    for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(m); r2 = Math.max(r2, v.x * v.x + v.z * v.z); }
+  });
+  return 2 * Math.sqrt(r2);
+}
+/* 재질: GLB 색 그대로 + 빛 받는 재질. tint(이름, 색) → 바꿀 색(없으면 그대로) */
+function dress(obj, tint) {
+  obj.traverse(o => {
+    if (!o.isMesh || !o.material) return;
+    const src = Array.isArray(o.material) ? o.material[0] : o.material;
+    const col = src.color ? src.color.clone() : new THREE.Color(0xffffff);
+    const name = (o.name || '') + '|' + ((o.parent && o.parent.name) || '');
+    const t = tint ? tint(name, col) : null;
+    if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals();
+    o.material = new THREE.MeshStandardMaterial({ color: t || col, roughness: 1, metalness: 0, flatShading: true, side: THREE.DoubleSide });
+  });
+  return obj;
+}
+const mix = (c, hex, t) => c.clone().lerp(new THREE.Color(hex), t);
+
+/* ── 차림표 ─────────────────────────────────────────── */
+const R = {};
+/* 콩나물 낱개 */
+R.bean_single = async ({ stage }) => {
+  const g = new THREE.Group(); const b = dress(await loadGLB(AT(`assets/crops/beansprout_${stage}.glb`)));
+  b.scale.set(1.8, 1, 1.8); g.add(b); return g;
+};
+/* 시루 콩나물(방 §buildBeansprout) · count 개 무리 */
+R.bean_siru = async ({ stage, p01, count = 1, seed = 7 }) => {
+  const rnd = rng(seed);
+  const g = new THREE.Group();
+  const cl = clusterUnit(count);
+  const want = SIRU_D;
+  const siru0 = dress(await loadGLB(AT('assets/crops/container_siru_open.glb')));
+  const bb = new THREE.Box3().setFromObject(siru0);
+  const cur = Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z) || SIRU_D;
+  siru0.scale.setScalar(want / cur);
+  const bb2 = new THREE.Box3().setFromObject(siru0); const rim = bb2.max.y - bb2.min.y;
+  cl.offs.forEach((o, i) => { const s = i ? siru0.clone(true) : siru0; s.position.set(o.x * want, -bb2.min.y, o.z * want); g.add(s); });
+  const bed = new THREE.Mesh(new THREE.CylinderGeometry(want * 0.40, want * 0.40, rim * 0.08, 20),
+    new THREE.MeshStandardMaterial({ color: 0xd9b95c, roughness: 1, metalness: 0, flatShading: true }));
+  for (const o of cl.offs) { const b = bed.clone(); b.position.set(o.x * want, rim * 0.6, o.z * want); g.add(b); }
+  const body = dress(await loadGLB(AT(`assets/crops/beansprout_${stage}.glb`)));
+  const nb = new THREE.Box3().setFromObject(body); const nativeH = Math.max(1e-4, nb.max.y - nb.min.y);
+  const sprH = rim * (0.5 + 1.2 * p01), k = want / SIRU_D, n = Math.round(6 + (16 - 6) * p01);
+  for (const o of cl.offs) for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2 + i * 0.7, r = want * 0.30 * Math.sqrt((i + 0.4) / n);
+    const s = body.clone(true);
+    s.scale.set(k * 1.8, sprH / nativeH, k * 1.8);
+    s.position.set(o.x * want + Math.cos(a) * r, rim * 0.6 - nb.min.y * (sprH / nativeH), o.z * want + Math.sin(a) * r);
+    s.rotation.set(0, a, (rnd() - 0.5) * 0.18);
+    g.add(s);
+  }
+  return g;
+};
+/* 무순 판(방 §buildMusun) — tray 'container_tray_s' 면 0.20 으로 줄이고, 'container_tray_l' 이면 GLB 그대로 */
+/* trayLen · trayWid — 판 긴 축(x) · 짧은 축(z)을 줄임(총괄 12-16 «판 길이 반쯤 · 싹이 칸 절반»). 포기 수 · 자리 차례 · 싹 크기는 방 규칙 그대로, 자리 좌표만 같이 줄인다 */
+R.musun_tray = async ({ stage, n, tray = 'container_tray_s', bodyTint = null, trayLen = 1, trayWid = 1 }) => {
+  const g = new THREE.Group();
+  const t = dress(await loadGLB(AT(`assets/crops/${tray}.glb`)));
+  const slots = await slotsOf(`${tray}.glb`);
+  const k = tray === 'container_tray_s' ? MUSUN_D / (rotationSafeDiameter(t) || 0.4327) : 1;
+  t.scale.set(k * trayLen, k, k * trayWid);
+  const bb = new THREE.Box3().setFromObject(t); t.position.y -= bb.min.y; g.add(t);
+  const body = dress(await loadGLB(AT(`assets/crops/sprout_radish_${stage}.glb`)), bodyTint);
+  const dx = Math.min(...slots.slice(1).map(s => Math.abs(s.x - slots[0].x)).filter(v => v > 1e-6));
+  const cellX = dx * k, bodyW = rotationSafeDiameter(body) || cellX, bodyK = Math.min(1, cellX / bodyW);
+  for (let i = 0; i < Math.min(n, slots.length); i++) {
+    const s = slots[i], c = body.clone(true);
+    c.scale.setScalar(bodyK);
+    c.position.set(s.x * k * trayLen, s.y * k + t.position.y, s.z * k * trayWid);
+    c.rotation.set(0, i * 2.39996, ((i % 3) - 1) * 0.05);
+    g.add(c);
+  }
+  return g;
+};
+/* 한 줌 — 밑동을 모아 쥔 다발(거둔 것). 품질은 tint · 웃자람은 leggy(줄기만 늘임) */
+R.handful = async ({ glb, n = 14, tint = null, leggy = 1, band = null, widen = 1.8, headK = 1, spread = 0.30, lean = 0.55, seed = 3 }) => {
+  const rnd = rng(seed);
+  const g = new THREE.Group(), bunch = new THREE.Group();
+  const proto = dress(await loadGLB(AT(`assets/crops/${glb}.glb`)), tint);
+  /* 굵기는 줄기 · 뿌리 마디에만 · 머리 · 떡잎은 headK — ★ 노드 원점이 바닥이라 «제 몸 가운데»를 축으로 키운다
+     (원점으로 키우면 머리가 줄기에서 떠오른다 — 2판에서 봄). 웃자람(leggy)은 몸 전체를 Y 로 늘인다(떡잎은 거의 가로라 두께만 는다). */
+  proto.updateMatrixWorld(true);
+  const about = (o, kx, ky, kz) => {
+    const bb = new THREE.Box3().setFromObject(o), c = bb.getCenter(new THREE.Vector3());
+    o.parent.worldToLocal(c);
+    o.scale.set(o.scale.x * kx, o.scale.y * ky, o.scale.z * kz);
+    o.position.set(c.x + (o.position.x - c.x) * kx, c.y + (o.position.y - c.y) * ky, c.z + (o.position.z - c.z) * kz);
+    o.updateMatrixWorld(true);
+  };
+  const parts = []; proto.traverse(o => { if (o !== proto && o.isMesh) parts.push(o); });
+  for (const o of parts) {
+    if (/stem|root/.test(o.name || '')) about(o, widen, 1, widen);
+    if (/cot|head/.test(o.name || '')) about(o, headK, headK, headK);
+  }
+  if (leggy !== 1) proto.scale.y *= leggy;
+  const pb = new THREE.Box3().setFromObject(proto); const H = pb.max.y - pb.min.y;
+  for (let i = 0; i < n; i++) {
+    const s = proto.clone(true);
+    const f = Math.sqrt((i + 0.5) / n), phi = i * 2.39996 + rnd() * 0.4;
+    const tilt = 0.04 + spread * f + (rnd() - 0.5) * 0.06;
+    s.position.set(Math.cos(phi) * H * 0.025 * f, -pb.min.y, Math.sin(phi) * H * 0.025 * f);
+    s.rotation.order = 'YXZ';
+    s.rotation.set(Math.sin(phi) * tilt, rnd() * Math.PI * 2, -Math.cos(phi) * tilt);
+    bunch.add(s);
+  }
+  if (band) {
+    const r = H * 0.055, ring = new THREE.Mesh(new THREE.TorusGeometry(r, r * 0.22, 8, 24),
+      new THREE.MeshStandardMaterial({ color: band, roughness: 1, metalness: 0, flatShading: true }));
+    ring.rotation.x = Math.PI / 2; ring.position.y = H * 0.28; bunch.add(ring);
+  }
+  bunch.rotation.z = -lean;                      // 비스듬히 누인 한 줌
+  g.add(bunch); return g;
+};
+
+/* 내 몬스테라 — 방과 같은 조립기(src/render3d/plant_assemble.js · plant_grow.html 본문)로 짓는다. 씨앗 92158 = 게임 첫 그루 */
+R.monstera = async ({ growthDays = 0, seed = 92158, potD = 0.20, lightAz = 0, photo = 0.5, settleMs = 0 }) => {
+  const asm = await window.__asm();
+  if (settleMs) await new Promise(r => setTimeout(r, settleMs));   /* 늦게 오는 잎 GLB · 문턱 json 을 기다린다 */
+  const g = asm.assemble({ growthDays, seed, potD, lightAz, photo });
+  const holder = new THREE.Group(); holder.add(g.clone ? g.clone(true) : g); return holder;
+};
+
+/* room_view.js §clusterUnit 그대로(무리 자리) */
+function clusterUnit(n) {
+  const k = Math.max(1, Math.round(Number(n)) || 1);
+  if (k === 1) return { offs: [{ x: 0, z: 0 }], span: 1 };
+  const H = Math.sqrt(3) / 2, Rr = Math.ceil(Math.sqrt(k)) + 2, lat = [];
+  for (let a = -Rr; a <= Rr; a++) for (let b = -Rr; b <= Rr; b++) lat.push({ x: a + b * 0.5, z: b * H });
+  const cands = [{ x: 0, z: 0 }, { x: 0.5, z: 0 }, { x: 0.5, z: 1 / (2 * Math.sqrt(3)) }];
+  let best = null;
+  for (const c of cands) {
+    const near = lat.map(p => ({ x: p.x - c.x, z: p.z - c.z })).map(p => ({ p, d2: p.x * p.x + p.z * p.z }))
+      .sort((u, v) => u.d2 - v.d2 || Math.atan2(u.p.z, u.p.x) - Math.atan2(v.p.z, v.p.x)).slice(0, k);
+    const r = Math.sqrt(near[near.length - 1].d2);
+    if (!best || r < best.r - 1e-12) best = { r, offs: near.map(u => u.p) };
+  }
+  return { offs: best.offs, span: 2 * best.r + 1 };
+}
+
+/* 품질 물들임 — 이름표(GLB 노드: stem · root · head-1 · head1 · cot-1 · cot1) */
+const GREEN = 0x9ec08c;          // sprout_dicot 떡잎 초록(GLB baseColor 0.62,0.75,0.55)
+const TINTS = {
+  bean_white: null,
+  bean_lightgreen: (nm, c) => /head/.test(nm) ? mix(c, 0xa9c46a, 0.55) : /stem/.test(nm) ? mix(c, GREEN, 0.28) : null,
+  bean_darkgreen:  (nm, c) => /head/.test(nm) ? new THREE.Color(0x4f7a3a) : /stem/.test(nm) ? mix(c, 0x7fa86a, 0.55) : /root/.test(nm) ? mix(c, GREEN, 0.2) : null,
+  musun_fresh: (nm, c) => /cot/.test(nm) ? mix(c, 0x6faa3c, 0.35) : null,
+  musun_pale:  (nm, c) => /cot/.test(nm) ? mix(c, 0xd8e3b4, 0.55) : null,
+  musun_leggy: (nm, c) => /cot/.test(nm) ? new THREE.Color(0xd9d48a) : /stem/.test(nm) ? mix(c, 0xf0e6b0, 0.35) : null,
+};
+
+window.__shot = async function (recipe) {
+  window.__done = false; window.__err = null; window.__png = null;
+  try {
+    const p = { ...recipe };
+    if (p.tintName) p.tint = TINTS[p.tintName];
+    if (p.bodyTintName) p.bodyTint = TINTS[p.bodyTintName];
+    const obj = await R[p.kind](p);
+    const scene = new THREE.Scene();
+    scene.add(new THREE.AmbientLight(0xffffff, p.amb ?? 0.62));
+    const key = new THREE.DirectionalLight(0xfff6e8, p.key ?? 0.55); key.position.set(-1.2, 2.2, 1.6); scene.add(key);
+    const rimL = new THREE.DirectionalLight(0xe8f0ff, p.rim ?? 0.18); rimL.position.set(1.5, 0.8, -1.2); scene.add(rimL);
+    scene.add(obj);
+    const box = new THREE.Box3().setFromObject(obj), size = new THREE.Vector3(), center = new THREE.Vector3();
+    box.getSize(size); box.getCenter(center); obj.position.sub(center);
+    const r = Math.max(size.x, size.y, size.z), cam = new THREE.PerspectiveCamera(26, 1, r * 0.01, r * 100), d = r * 3.2;
+    const el = p.elev ?? 0.55, az = p.az ?? -0.62;
+    /* camZ — 앞뒤 성분(기본 0.72). 무순 판은 긴 축이 x 라 az≈1 · camZ 작게 = 짧은 쪽에서 비스듬히(총괄 12-16 «싹이 칸 절반») */
+    cam.position.set(d * az, d * el, d * (p.camZ ?? 0.72)); cam.lookAt(0, 0, 0);
+    cam.updateMatrixWorld(); cam.updateProjectionMatrix();
+    let mx = 0; const b2 = new THREE.Box3().setFromObject(obj);
+    for (let i = 0; i < 8; i++) {
+      const q = new THREE.Vector3(i & 1 ? b2.max.x : b2.min.x, i & 2 ? b2.max.y : b2.min.y, i & 4 ? b2.max.z : b2.min.z).project(cam);
+      mx = Math.max(mx, Math.abs(q.x), Math.abs(q.y));
+    }
+    cam.position.multiplyScalar(mx / 0.9); cam.lookAt(0, 0, 0);
+    renderer.render(scene, cam);
+    window.__png = renderer.domElement.toDataURL('image/png');
+  } catch (e) { window.__err = String(e && e.stack || e); }
+  window.__done = true;
+};
+window.__ready = true;
+</script>
+<script type="module">
+import { getPlantAssembler } from '../../src/render3d/plant_assemble.js';
+window.__asm = () => getPlantAssembler({});
+</script>
