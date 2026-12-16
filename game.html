@@ -3682,6 +3682,7 @@ import { furnitureCatalogList, isFurnitureItemId } from './src/game/shop.js';
 import { placeBoughtFurniture, giveFurniture } from './src/game/state.js';
 import * as NICK from './src/game/nick.js';   /* ★ 11-03 F3 그루 이름(받는 글자 · 8자 · 원래 이름 · 세이브 칸) */
 import * as DIARY from './src/game/diary.js';
+import * as DOGAM from './src/game/dogam.js';   /* ★ 12-16 도감 기록(찍는 셈은 모듈 · 여기는 부르기 · 보이기만) */
 import * as RECORDS from './src/game/records.js';   /* ★ 12-16 C 첫 묶음 업적(찍는 셈 · 배너 차례는 모듈 · 여기는 부르기 · 보이기만) */   /* ★ 12-15 F2 자취 일기(하루 한 줄 고르기는 모듈 · 여기는 부르기 · 보이기만) */
 import { hangSpotsOf, hangPoseOf, hangFits, boardAs, signOf } from './src/game/hang_spots.js';   /* ★ 10-10 D59 가게 첫날 주문판 자리(방뷰를 다시 짓기 전에 셈한다) */   /* ★ 2026-10-09 사건 원화 — 처음 드러난 무늬 등급(§firstSeenGradeOf) */
 import { weatherE } from './src/engine/weather.js';
@@ -3985,6 +3986,7 @@ function noteTurn(t) {
   stuckDays = (t && (t.growthBlocked || t.headroomBlocked)) ? stuckDays + 1 : 0;
   if (!t) resetStageMemo();   /* 새 판(같은 쪽에서 S = newState → noteTurn(null)) — 어제 값이 남으면 첫 배너가 빠지거나 거짓으로 뜬다 */
   noteLeafGrades(t);
+  dogamTurn(t);   /* ★ 12-16 도감 — 모주 단계 · 삽수 잎 · 작물 꼴 · 시루 수 · 내 몬스테라 */
   try { noteSignEvents(t && t.events); } catch (e) { console.warn('[간판]', e && e.message); }   /* D — 하루가 낸 10(기한 날 돌려줌 · 쉬는 돌봄) */
   checkStarved(t);          /* ★ 굶어 죽었나 — 턴이 낸 신호 하나로 본다(§gameOver) */
   /* ★ D35 — 창 끝날 결산에서 난 반찬가게 주문(수확 때 난 것은 그 단추가 배너를 낸다) */
@@ -4077,9 +4079,93 @@ function unfurlPending(potId, leafBirth) { return Array.isArray(S.unfurl) && S.u
 function escT(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 /* 펼침 줄 그림 — 게임이 적는 카드 그림 꼴만 받는다(§leafBanner `./assets/illust/cards/${c}.webp`) */
 const UNFURL_IMG_RE = /^\.\/assets\/illust\/cards\/card_[a-z0-9_]+\.webp$/;
+/* ★★ 12-16 도감 기록(plan-dogam-20261216 §1 · §2 · §4 · src/game/dogam.js) — 찍는 셈은 모듈 · 여기는 부르기만.
+     새로 찬 열쇠는 window.__dogamLog(재는 손잡이 · 다음 커밋의 📖 줄 · [나] 점이 이것을 읽는다) · 못 세면 조용히(게임을 안 막는다) */
+function dogamGot(keys, how) {
+  if (!keys || !keys.length) return;
+  const L = (window.__dogamLog ||= []);
+  for (const k of keys) L.push({ day: S.day, key: k, how });
+}
+/* 그루 · 삽수 지금 이름(없으면 null — 팔림 · 남김이면 칸에 적힌 who 가 마지막 이름으로 남는다) */
+function dogamNameOf(id) {
+  const p = (S.pots || []).find(x => x && x.id === id); if (p) return potNameKo(p);
+  const c = (S.cuttings || []).find(x => x && x.id === id); if (c) return NICK.nickOf(c) || cutOrigNameKo(c);
+  return null;
+}
+/* ①③④ 지금 상태로 훑기(작물 꼴 · 놓인 시루 수 · 내 몬스테라) — 하루 넘김 · 저장 직전 · 부팅 */
+function dogamSweepNow(how) {
+  const fp = S.firstPlay; if (!fp) return [];
+  let rows = []; try { rows = cropPotList(fp, S.day); } catch { rows = []; }
+  const p0 = pot0(S);
+  const homed = !!(fp.monstera && fp.monstera.guide && fp.monstera.guide.moved);
+  const got = DOGAM.dogamSweep(S, rows, { homed, homePot: p0 && p0.id, homeWho: p0 ? potNameKo(p0) : null });
+  dogamGot(got, how); return got;
+}
+/* ⑦ 드러난 화분 잎 한 장(§unfurlAlbumNote 와 같은 자리) */
+function dogamCardNote(card, potId) {
+  try { if (DOGAM.dogamCard(S, card, { pot: potId, who: potId ? dogamNameOf(potId) : null }) === 'new') dogamGot([card], 'leaf'); }
+  catch (e) { console.warn('[도감 잎]', e && e.message); }
+}
+/* ⑥ 그 그루를 꽂은 채로 읽은 잎 상태(§notePotLeafGrades) */
+function dogamLeavesOf(pot, ls) {
+  try { dogamGot(DOGAM.dogamLeaves(S, pot, ls, { who: potNameKo(pot) }), 'leaf'); } catch (e) { console.warn('[도감 다 자란 잎]', e && e.message); }
+}
+/* ⑤ 모주 단계 · ⑦ 삽수 잎 · ①③④ 훑기 — 하루가 넘어간 뒤(§noteTurn) */
+function dogamTurn(t) {
+  if (!t) return;
+  try {
+    const p0 = pot0(S), tp = p0 && ((t.plants) || []).find(r => r && r.potId === p0.id);
+    const ph = tp && tp.growthPhase && tp.growthPhase.phaseId;
+    if (ph) { const k = DOGAM.dogamPhase(S, p0.id, ph, { who: potNameKo(p0) }); if (k) dogamGot([k], 'phase'); }
+    for (const x of DOGAM.cuttingLeafCardsOf(S, t.events))
+      if (DOGAM.dogamCard(S, x.card, { pot: x.cuttingId, who: dogamNameOf(x.cuttingId) }) === 'new') dogamGot([x.card], 'cutting');
+    dogamSweepNow('turn');
+  } catch (e) { console.warn('[도감 하루]', e && e.message); }
+}
+/* 불러온 직후 — 지금 단계 · 다 자란 잎을 «어제 값»으로 먼저 적어 둔다(다시 연 판의 첫날 바뀜을 놓치지 않게) · 옛 세이브면 'unknown' 채움 */
+function dogamPrimeGrowth(backfill) {
+  if (!growthOk || !hasPlant(S)) return;
+  const lead = pot0(S);
+  try { const ph = io.growth.growthPhase && io.growth.growthPhase(); if (lead && ph && ph.phaseId) DOGAM.dogamPhase(S, lead.id, ph.phaseId, { prime: true }); }
+  catch (e) { console.warn('[도감 단계]', e && e.message); }
+  const placed = (S.pots || []).filter(p => p && (p === lead || p.slotId || p.at));
+  try {
+    for (const p of placed) {
+      try {
+        if (p !== lead) selectPlantFor(S, io, p);
+        const ls = io.growth.leafState && io.growth.leafState();
+        if (ls) DOGAM.dogamLeaves(S, p, ls, backfill ? { backfill: true } : { prime: true });
+      } catch (e) { console.warn('[도감 잎 prime]', p && p.id, e && e.message); }
+    }
+  } finally { if (placed.length > 1) { try { selectLeadPlant(S, io.growth); } catch (e) { console.warn('[첫 그루 되꽂기]', e && e.message); } } }
+}
+function dogamBoot() {
+  try {
+    DOGAM.dogamMemoReset();
+    const fp = S.firstPlay || {};
+    /* 품질은 시루에 남은 것(거둔 채 · quality 또는 harvestMeals) + 곳간 꾸러미(meals = 품질 표시 · 먹고 판 꾸러미는 못 셈) — 다시 심은 시루는 둘 다 0 이라 꾸러미가 남은 길이다 */
+    const qOf = (kind, meals) => { try { const q = (cropKindOf(kind).quality || []).find(x => x.meals === meals); return q ? q.id : null; } catch { return null; } };
+    let cropPots = [];
+    try { cropPots = cropSites(fp).flatMap(site => ((site && site.pots) || []).map(p => ({ kind: (site.kind || 'beansprout'), harvestCount: (p && p.harvestCount) || 0,
+                                                                                           harvested: !!(p && p.harvested), placed: cropPotConfirmed(p),
+                                                                                           quality: (p && (p.quality || (p.harvestMeals ? qOf(site.kind || 'beansprout', p.harvestMeals) : null))) || null }))); } catch { cropPots = []; }
+    try { for (const l of ((fp.food && fp.food.pantryLots) || [])) if (l && typeof l.kind === 'string' && Number.isInteger(l.meals)) cropPots.push({ kind: l.kind, harvestCount: 1, harvested: false, placed: false, quality: qOf(l.kind, l.meals) }); } catch { }
+    const fs = S.records && S.records['first:spear'];
+    const en = DOGAM.dogamEnsure(S, { cropPots, homed: !!(fp.monstera && fp.monstera.guide && fp.monstera.guide.moved),
+                                      firstSpear: Number.isInteger(fs) || fs === 'unknown' ? fs : null });
+    dogamPrimeGrowth(en.backfill);
+    dogamSweepNow('boot');
+  } catch (e) { console.warn('[도감 부팅]', e && e.message); }
+}
+function dogamBeforeSave() {
+  try { dogamSweepNow('save'); DOGAM.dogamTouchWho(S, dogamNameOf); } catch (e) { console.warn('[도감 저장]', e && e.message); }
+}
+window.__dogam = () => ({ book: S.dogam ? JSON.parse(JSON.stringify(S.dogam)) : null, log: (window.__dogamLog || []).slice(),
+                          count: DOGAM.dogamCountOf(S), album: S.album ? { ...S.album } : null });   /* 재는 손잡이(읽기) */
 /* 처음 본 꼴이면 적고 참 · 무지 · 모르는 꼴은 안 적음 */
-function unfurlAlbumNote(card) {
+function unfurlAlbumNote(card, potId) {
   if (!card) return false;
+  dogamCardNote(card, potId);   /* ★ 12-16 도감 — 드러난 잎 한 장(처음 본 꼴이면 칸이 참 · 아니면 n «본 잎 n장») */
   if (!S.album || typeof S.album !== 'object' || Array.isArray(S.album)) S.album = {};
   if (S.album[card] != null) return false;
   S.album[card] = S.day; return true;
@@ -4095,7 +4181,7 @@ function revealUnfurl(u, opt = {}) {
     try { if (!lead) selectPlantFor(S, io, p); pushLeafSkins(p); } catch (e) { console.warn('[펼치기 그림]', e && e.message); }
     finally { if (!lead) { try { selectLeadPlant(S, io.growth); } catch (e) { void e; } } }
   }
-  const first = unfurlAlbumNote(u.card);
+  const first = unfurlAlbumNote(u.card, u.potId);
   diaryLeafNote(opt.tap ? 'leaf:open' : 'leaf:shown', p, u.leafNo, u.leafBirth, first);   /* ★ 12-15 F2 일기 — 💠 누름 · 아침 저절로 */
   /* ★ 12-16 덧일 1 — 제목 · 부제는 세이브의 글(게임이 지은 맨글) → esc · 그림은 카드 꼴만(꾀 글이 banners 의 innerHTML 에서 돌았다) */
   const b = { title: escT(u.title), sub: escT(u.sub || '') + (opt.tap && first ? `<br>${UNFURL_KO.firstSeen}` : '') };
@@ -4187,6 +4273,7 @@ function notePotLeafGrades(t, pot, isLead) {
     /* 잎 상태의 정본은 growth 다 — 화면이 잎을 세지 않는다 */
     const ls = io.growth && io.growth.leafState && io.growth.leafState();
     if (!ls) return;
+    dogamLeavesOf(pot, ls);   /* ★ 12-16 도감 — 내 손에서 다 자란 잎(성숙잎 · 무늬 없는 잎) */
     /* ★ 밴드는 **이 턴 것**을 넘긴다. 코어가 그 값으로 자랐으니 등급도 같은 값을 봐야 한다 —
        지난 턴 것을 넘기면 「어제 자리」가 오늘 난 잎의 등급을 정하게 된다. */
     const row = !isLead && t && Array.isArray(t.plants) ? t.plants.find(x => x && x.potId === pot.id) : null;
@@ -4227,7 +4314,7 @@ function notePotLeafGrades(t, pot, isLead) {
         S.unfurl.push({ potId: pot.id, leafBirth: a.leafBirth, day: S.day, leafNo: a.leafNo, title: b.title, sub: b.sub, img: b.img || null, card });
         continue;
       }
-      { const firstC = unfurlAlbumNote(card); diaryLeafNote('leaf:shown', pot, a.leafNo, a.leafBirth, firstC, a.grade); }   /* ★ 12-15 F2 일기 — 펼치기 끔 · 프롤로그 */
+      { const firstC = unfurlAlbumNote(card, pot.id); diaryLeafNote('leaf:shown', pot, a.leafNo, a.leafBirth, firstC, a.grade); }   /* ★ 12-15 F2 일기 — 펼치기 끔 · 프롤로그 */
       banners([b]); leafBanners.push(b);
       if (isLead && a.why === 'prologue' && a.leafNo === 2) pendingLeafScene = pendingLeafScene || 'seen';
       if (isLead && a.why === 'prologue' && a.grade === 'halfmoon') pendingLeafScene = 'half';
@@ -14598,6 +14685,8 @@ function noteHarvest(r) {
   /* ★ 2026-08-18 — 한 달 가계부의 「거둔 것」. **수확은 턴 밖**이라 여기서만 셀 수 있다
      (하루 결산에는 그날 거둔 g 이 안 실린다). 두 수확 길이 다 이 함수를 지난다. */
   try { monthNoteHarvest(r); } catch (e) { console.warn('[가계부]', e && e.message); }
+  /* ★ 12-16 도감 — 거둠 품질(두 작물을 한 번에 거두면 각자) · 두 거두기 길이 다 여기를 지난다 */
+  try { dogamGot(DOGAM.dogamHarvest(S, r), 'harvest'); } catch (e) { console.warn('[도감 거둠]', e && e.message); }
 }
 
 function drawJourney() {
@@ -15258,6 +15347,7 @@ function saveNow(force) {
   if (!saveReady) return;                 // 부팅 중에는 저장하지 않는다(반쯤 선 상태를 굳히지 않게)
   let r, text = null;
   { const t = talkNow(); if (t) S.talk = t; }   /* ★ 10-31 본 대사(§talkNow) */
+  dogamBeforeSave();   /* ★ 12-16 도감 — 훑기 · 이름(who) 덮기 */
   /* ★ 12-16 A9 — 적는 글을 받아 덧 벌(IndexedDB)에도 넘긴다(직렬화는 한 번) · 주 벌이 막혀도 글은 받는다 */
   const cap = { setItem(k, v) { text = v; localStorage.setItem(k, v); } };
   try { r = save.saveTo(cap, save.SAVE_KEY, S); }
@@ -16313,7 +16403,7 @@ let _prevPhase = null, _prevBand = null;
 const bandUpShown = new Set();                   /* 한 판·한 그루·한 밴드에 한 번 */
 /* 새 판에서 비운다 — 그루 id 는 판마다 pot_01 부터 다시라 bandUpShown 이 남으면 둘째 판 배너가 조용히 빠진다 */
 function resetStageMemo() {
-  try { _prevPhase = null; _prevBand = null; bandUpShown.clear(); pendingLeafScene = null; _halfOwedPrev = null; } catch { }   /* 부팅 중 선언 전이면 건너뛴다 */
+  try { _prevPhase = null; _prevBand = null; bandUpShown.clear(); pendingLeafScene = null; _halfOwedPrev = null; } catch { }   try { DOGAM.dogamMemoReset(); } catch { }   /* 부팅 중 선언 전이면 건너뛴다 */
 }
 function showFirstPlayEvents(turn) {
   const ev = turn && turn.firstPlayEvent;
@@ -24865,7 +24955,8 @@ try {
   $('room').disabled = true; $('mode').disabled = true; $('lamps').disabled = true; $('lit').disabled = true;
   if (!storyStarted()) pushLog(S, '첫 플레이 준비 완료 — 열린 시루를 놓고 [다음 날]을 눌러 보세요');
   saveReady = true;                 // 여기서부터 저장한다 — 반쯤 선 상태를 굳히지 않는다
-  try { saveBootNote(); } catch (e) { console.warn('[저장 배너]', e && e.message); }   /* ★ 12-16 A9 — 바꾼 · 되돌린 · 되살린 판이면 배너 한 번 */
+  try { saveBootNote(); } catch (e) { console.warn('[저장 배너]', e && e.message); }
+  dogamBoot();   /* ★ 12-16 도감 — 옛 세이브 채움 · 어제 값 prime · 훑기 */   /* ★ 12-16 A9 — 바꾼 · 되돌린 · 되살린 판이면 배너 한 번 */
   /* ★ 2026-08-18 — 한 달 가계부의 월초 스냅샷. ⚠ **하루가 가기 전에** 열려 있어야
      첫날 산 것·판 것이 안 샌다(§한 달 가계부 ③). 이어하기 뒤라 지금 값이 맞다.
      ★ `resumed` 를 넘긴다 — **이어받을 판이 없으면 쌓인 장부도 지난 판 것**이다(㉮). */
