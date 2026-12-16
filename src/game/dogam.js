@@ -101,6 +101,7 @@ export function dogamNote(S, key, opt = {}) {
   }
   const d = isDay(opt.day) ? opt.day : dayOf(S);
   B[key] = { d, pot: opt.pot != null ? String(opt.pot) : null, who: typeof opt.who === 'string' && opt.who ? opt.who : null, n: 1, nw: 1 };
+  if (Number.isInteger(opt.no) && opt.no > 0) B[key].no = opt.no;   /* 잎 칸 — 그 그루 · 삽수의 몇 번째 잎(§4 «누구 · n번째 잎») */
   return 'new';
 }
 function noteUnknown(B, key) {
@@ -300,6 +301,7 @@ export function packDogam(B) {
     const row = { d, pot: typeof e.pot === 'string' && e.pot ? e.pot : null, who: typeof e.who === 'string' && e.who ? e.who : null,
                   n: Number.isInteger(e.n) && e.n >= 0 ? e.n : 0 };
     if (e.nw) row.nw = 1;
+    if (Number.isInteger(e.no) && e.no > 0) row.no = e.no;
     out[k] = row;
   }
   return Object.keys(out).length ? out : null;
