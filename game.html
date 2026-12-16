@@ -14988,8 +14988,8 @@ const XFER_KO = Object.freeze({
   askBack1: '지금 판(Day {cur})도 한 벌 남겨 둡니다.', askBack2: 'Day {d} 판으로 되돌릴까요?', yesBack: '되돌리기',
   back: '↩ 앞 판(Day {d})으로 되돌리기',
   bnSwap: '💾 Day {d} 판을 되살렸습니다', bnSwapSub: '앞 판(Day {p})은 [저장 옮기기]에 있습니다', bnBack: '💾 Day {d} 판으로 되돌렸습니다',
-  /* ★ plan 09:48 ① — 덧 벌(IndexedDB)에서 되살린 배너 두 줄 */
-  bnIdb: '💾 Day {d} 판을 되살렸습니다', bnIdbSub: '기본 저장을 못 읽어 예비 저장으로 열었습니다'
+  /* ★ plan 09:48 ① · 10:39 a73ab174 — 덧 벌(IndexedDB)에서 되살린 배너 두 줄(아래 줄 18자 · 360 에서도 한 줄) */
+  bnIdb: '💾 Day {d} 판을 되살렸습니다', bnIdbSub: '기본 저장 대신 예비로 열었습니다'
 });
 const saveInfo = { persist: null, boot: null, bootNote: null, idb: null, mirrorP: null, wipes: 0 };
 let saveLast = { ok: null, at: 0 };
@@ -15145,9 +15145,10 @@ async function xferTake(raw) {
   const d = await SAVESTORE.decodeTransfer(raw);
   /* ★ plan 09:48 ② — 압축 못 푸는 브라우저는 #xfSay(노랑)에 두 줄 · 틀린 글이 아니라 이 브라우저 일이라 #xfErr 를 안 쓴다 */
   if (!d.ok && d.reason === 'nogzip') { $('xfSay').textContent = XFER_KO.nogzip; return false; }
-  if (!d.ok) { if (d.reason !== 'empty') $('xfErr').textContent = XFER_KO[d.reason] || XFER_KO.bad; return false; }
+  /* ★ plan 10:39 덧 — 오류가 서면 위 #xfSay(복사 · 파일 줄)를 비운다 · 사람이 볼 말을 하나로 */
+  if (!d.ok) { if (d.reason !== 'empty') { $('xfErr').textContent = XFER_KO[d.reason] || XFER_KO.bad; $('xfSay').textContent = ''; } return false; }
   const j = SAVESTORE.judgeSaveText(d.text, save.describe, save.SUPPORTED_SAVE_SCHEMAS);
-  if (!j.ok) { $('xfErr').textContent = XFER_KO[j.reason] || XFER_KO.bad; return false; }
+  if (!j.ok) { $('xfErr').textContent = XFER_KO[j.reason] || XFER_KO.bad; $('xfSay').textContent = ''; return false; }
   xf.pend = { text: d.text, day: j.day };
   $('xfIn').value = xf.inShown = XFER_KO.head.replace('{d}', j.day);
   xferAsk('swap');

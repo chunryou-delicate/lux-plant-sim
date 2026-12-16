@@ -146,7 +146,7 @@ if (PART === 'a') {
     await J(pasteJs(txt)); await sleep(700);
     const x = await J(XF), s = await J(state);
     if (OUT && name === '잘림') await page.shot(`${OUT}/${W}_xfer_cut.png`);
-    ok(x.err === want && !x.ask && s.day === D17 && s.lsDay === D17, `㉳ ${name} → plan 낱말 · 지금 판 그대로(Day ${D17})`, JSON.stringify({ err: x.err, ask: x.ask, s }));
+    ok(x.err === want && x.say === '' && !x.ask && s.day === D17 && s.lsDay === D17, `㉳ ${name} → plan 낱말 · 위 줄 비움(plan 10:39) · 지금 판 그대로(Day ${D17})`, JSON.stringify({ err: x.err, say: x.say, ask: x.ask, s }));
   }
   /* ㉴ 붙여 넣기 → 머리만 · 확인 두 줄 · [그만두기] */
   await J(pasteJs(z16)); await sleep(900);
@@ -221,7 +221,8 @@ if (PART === 'b' && has) {
   const sA = await J(state), bA = await J(`window.__byeotSave.info().boot`), brk = await J(`localStorage.getItem('byeot/save/broken')`);
   if (OUT) await page.shot(`${OUT}/${W}_idb_back.png`);
   ok(sA.day === D16 && sA.lsDay === D16 && bA.use === 'idb' && bA.why === 'ls_broken' && brk === '{broken', `㉷ 주 벌 깨짐 → 덧 벌에서 Day ${D16} · 깨진 글은 옆 칸`, JSON.stringify({ sA, bA, brk }));
-  ok(bnA.includes(`💾 Day ${D16} 판을 되살렸습니다`) && bnA.includes('기본 저장을 못 읽어 예비 저장으로 열었습니다'), `㉷ 되살린 배너 두 줄(plan 09:48 ①)`, JSON.stringify(bnA));
+  const bnW = await J(`(()=>{ const i=document.querySelector('#event i'); if(!i) return null; const r=document.createRange(); r.selectNodeContents(i); return r.getClientRects().length; })()`);
+  ok(bnA.includes(`💾 Day ${D16} 판을 되살렸습니다`) && bnA.includes('기본 저장 대신 예비로 열었습니다') && bnW === 1, `㉷ 되살린 배너 두 줄(plan 10:39 · 아래 줄 한 줄로 섬)`, JSON.stringify({ bnA, 아래줄: bnW }));
   await talk(); await pops();
   /* ㉸ 주 벌이 빔(게임 밖에서 · 브라우저가 비운 꼴) */
   await flush();
