@@ -627,6 +627,51 @@
     background:rgba(255,255,255,.07);border:0;color:var(--dim);font-size:15px;line-height:1}
   #diaryRows .dhead{margin:9px 0 1px;font-size:11.5px;font-weight:700;color:var(--gold);opacity:.9;white-space:nowrap}
   #diaryRows p{margin:0 0 3px;font-size:13px;line-height:1.55;color:rgba(255,255,255,.86);word-break:keep-all}
+  /* ★ 12-16 도감 창(plan-dogam §1 · §8-2) — 업적 창과 같은 틀 · 칸 = 그림(그림자는 같은 그림을 검게) · 세 칸 줄 */
+  #dogamPanel .popcard{position:relative}
+  #dogamPanel .ptitle{padding-right:46px}
+  #dogamPanel .mfoot{position:sticky;bottom:-15px;margin:10px -14px -15px;padding:18px 14px 12px;
+    background:linear-gradient(180deg,rgba(20,16,32,0) 0,#141020 14px);z-index:2}   /* 흐림은 위 14px 만 · 글은 그 밑(390 사진 — 맨 밑 줄이 칸 위에 겹쳤다) */
+  #dogamClose{position:absolute;right:9px;top:9px;width:44px;height:44px;border-radius:50%;
+    background:rgba(255,255,255,.07);border:0;color:var(--dim);font-size:15px;line-height:1}
+  #dogamTabs{display:flex;gap:6px;margin:18px 0 6px}   /* ✕(위 9 · 44) 밑으로 — 390 사진에서 ✕ 가 무늬 탭 윗머리를 덮었다 */
+  #dogamTabs button{flex:1 1 0;min-width:0;min-height:40px;padding:4px 2px;border-radius:10px;border:1px solid rgba(255,255,255,.12);
+    background:rgba(255,255,255,.05);color:var(--dim);font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #dogamTabs button.on{background:rgba(255,180,84,.16);border-color:rgba(255,180,84,.55);color:var(--gold)}
+  #dogamDone{margin:2px 0 0;font-size:11.5px;font-weight:800;color:var(--gold)}
+  #dogamRows .dgHead{margin:9px 0 3px;font-size:11.5px;font-weight:700;color:var(--gold);opacity:.9;white-space:nowrap}
+  #dogamRows .dgGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  #dogamRows .dgCell{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:5px 3px 6px;
+    border-radius:11px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:inherit}
+  #dogamRows .dgCell img{width:100%;max-width:92px;aspect-ratio:1;object-fit:contain;display:block}
+  #dogamRows .dgCell .dgBox{width:100%;max-width:92px;aspect-ratio:1;border-radius:9px;background:rgba(255,255,255,.09)}
+  #dogamRows .dgCell.shadow img{filter:brightness(0);opacity:.42}
+  #dogamRows .dgCell .dgName{font-size:11.5px;font-weight:700;line-height:1.25;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  #dogamRows .dgCell.shadow .dgName{color:var(--dim)}
+  #dogamRows .dgCell .dgHint{font-size:9.5px;color:var(--dim);white-space:nowrap}
+  #dogamRows .dgCell .dgNew{position:absolute;left:5px;top:5px;padding:1px 5px;border-radius:7px;background:#ffb454;color:#241a08;font-size:9.5px;font-weight:800}
+  #dogamRows .dgCell.fresh{animation:dgPop .4s ease-out,dgGlow 2s ease-out}
+  @keyframes dgPop{0%{transform:scale(1)}50%{transform:scale(1.09)}100%{transform:scale(1)}}
+  @keyframes dgGlow{0%,60%{box-shadow:0 0 0 2px rgba(255,180,84,.9),0 0 14px rgba(255,180,84,.55)}100%{box-shadow:0 0 0 0 rgba(255,180,84,0)}}
+  #dogamSay{margin:0 0 8px;font-size:12.5px;line-height:1.5;color:rgba(255,255,255,.86)}   /* 칸 누른 말 · 맨 밑 첫 줄은 밑 띠(sticky) 안 — 목록 끝에 두면 390 에서 안 보였다 */
+  #dogamSay:empty{display:none}
+  #dogamSay .dgPick{display:flex;gap:10px;align-items:center;padding:8px;border-radius:11px;background:rgba(255,255,255,.05)}
+  #dogamSay .dgPick img{width:84px;height:84px;object-fit:contain;flex:0 0 auto}
+  #dogamSay .dgPick b{display:block;font-size:14px;color:var(--gold)}
+  #dogamFoot{margin:0 0 8px;font-size:11.5px;color:var(--dim)}
+  #dogamFoot:empty{display:none}
+  /* [나] 창 맨 위 넓은 한 줄 [📖 도감 n/40](§8-1 ③ — 처음 열 때까지 숨쉬기 1.6초) */
+  #dBtns0:empty{display:none}
+  #dBtns0 button.breathe{animation:dgBreathe 1.6s ease-in-out infinite}
+  @keyframes dgBreathe{0%,100%{box-shadow:0 0 0 0 rgba(255,180,84,0)}50%{box-shadow:0 0 0 3px rgba(255,180,84,.5)}}
+  /* [나] 얼굴 점 «📖 새 칸 n»(§4 · §8-1 ③) — 얼굴 밑에 작게 */
+  #meChip.dgDot{overflow:visible;position:relative}
+  #meChip.dgDot img{border-radius:50%}
+  #meChip.dgDot::after{content:attr(data-dg);position:absolute;left:50%;top:calc(100% + 2px);transform:translateX(-50%);white-space:nowrap;
+    padding:1px 5px;border-radius:8px;background:#ffb454;color:#241a08;font-size:9.5px;font-weight:800;line-height:1.35;pointer-events:none}
+  /* 배너 아래 줄 단추 «📖 도감에 들었다 — … ›»(§8-1 ①) */
+  #event .evDogam{display:block;margin:6px auto 0;padding:5px 10px;min-height:34px;border-radius:9px;border:1px solid rgba(36,26,8,.35);
+    background:rgba(255,255,255,.55);color:#241a08;font-size:12.5px;font-weight:800;white-space:nowrap}
   /* ★ 12-16 C 업적 창 — 일기 창과 같은 틀 · 줄은 할 일 끝낸 줄(.qrow.done)과 같은 꼴 · 안 찍힌 줄은 «?» 하나(.qrow.lock) */
   #recordsPanel .popcard{position:relative}
   #recordsPanel .ptitle{padding-right:46px}
@@ -2459,6 +2504,7 @@
     <button id="dClose" aria-label="닫기">✕</button>
     <div class="dhead"><img id="dArt" alt=""><div><b id="dTitle">—</b><small id="dSub"></small></div></div>
     <div id="dBody"></div>
+    <div class="dbtns" id="dBtns0"></div>   <!-- ★ 12-16 도감 [📖 도감 n/40](넓은 한 줄 · 자들이 #dBtns 차례를 세서 따로) -->
     <div class="dbtns" id="dBtns"></div>
     <div id="dNote"></div>
     <div class="dbtns" id="dBtns2"></div>   <!-- ★ 12-16 A9 [💾 저장 옮기기] -->
@@ -2680,6 +2726,22 @@
     <div class="mfoot">
     <div class="pbtns">
       <button id="recordsGo" class="go" type="button">알겠습니다</button>
+    </div>
+    </div>
+  </div>
+</div>
+<div id="dogamPanel" class="pop" aria-hidden="true" data-read="1">
+  <div class="popcard" role="dialog" aria-modal="true" aria-labelledby="dogamTitle">
+    <button id="dogamClose" type="button" aria-label="닫기">✕</button>
+    <div class="ptitle" id="dogamTitle">📖 도감</div>
+    <div id="dogamTabs"></div>
+    <div id="dogamDone"></div>
+    <div id="dogamRows"></div>
+    <div class="mfoot">
+    <div id="dogamSay" aria-live="polite"></div>
+    <div id="dogamFoot"></div>
+    <div class="pbtns">
+      <button id="dogamGo" class="go" type="button">알겠습니다</button>
     </div>
     </div>
   </div>
@@ -4089,8 +4151,20 @@ function dogamGot(keys, how) {
 /* 그루 · 삽수 지금 이름(없으면 null — 팔림 · 남김이면 칸에 적힌 who 가 마지막 이름으로 남는다) */
 function dogamNameOf(id) {
   const p = (S.pots || []).find(x => x && x.id === id); if (p) return potNameKo(p);
-  const c = (S.cuttings || []).find(x => x && x.id === id); if (c) return NICK.nickOf(c) || cutOrigNameKo(c);
+  const c = (S.cuttings || []).find(x => x && x.id === id); if (c) return dogamCutNameKo(c);
   return null;
+}
+/* 삽수 이름(plan §4 누구) — 이름이 있으면 그 이름 · 없으면 «{모그루 지금 이름}의 {k}째 삽수»(k = 그 모그루에서 자른 차례 · 열하나부터 «{k}번째») · 모그루가 없으면 «삽수 n» */
+const DOGAM_ORD = ['첫째', '둘째', '셋째', '넷째', '다섯째', '여섯째', '일곱째', '여덟째', '아홉째', '열째'];
+function dogamCutNameKo(c) {
+  const nk = NICK.nickOf(c); if (nk) return nk;
+  const momPot = c.motherPotId ? (S.pots || []).find(p => p && p.id === c.motherPotId) : null;
+  const momCut = c.motherCuttingId ? (S.cuttings || []).find(x => x && x.id === c.motherCuttingId) : null;
+  if (!momPot && !momCut) return cutOrigNameKo(c);
+  const sibs = (S.cuttings || []).filter(x => x && (momCut ? x.motherCuttingId === momCut.id : (!x.motherCuttingId && x.motherPotId === c.motherPotId)));
+  const k = Math.max(1, sibs.indexOf(c) + 1);
+  const momName = momCut ? dogamCutNameKo(momCut) : potNameKo(momPot);
+  return `${momName}의 ${k <= 10 ? DOGAM_ORD[k - 1] : k + '번째'} 삽수`;
 }
 /* ①③④ 지금 상태로 훑기(작물 꼴 · 놓인 시루 수 · 내 몬스테라) — 하루 넘김 · 저장 직전 · 부팅 */
 function dogamSweepNow(how) {
@@ -4103,7 +4177,7 @@ function dogamSweepNow(how) {
 }
 /* ⑦ 드러난 화분 잎 한 장(§unfurlAlbumNote 와 같은 자리) */
 function dogamCardNote(card, potId) {
-  try { if (DOGAM.dogamCard(S, card, { pot: potId, who: potId ? dogamNameOf(potId) : null }) === 'new') dogamGot([card], 'leaf'); }
+  try { if (DOGAM.dogamCard(S, card, { pot: potId, who: potId ? dogamNameOf(potId) : null }) === 'new') { dogamGot([card], 'leaf'); dogamNewCard = card; } }
   catch (e) { console.warn('[도감 잎]', e && e.message); }
 }
 /* ⑥ 그 그루를 꽂은 채로 읽은 잎 상태(§notePotLeafGrades) */
@@ -4158,7 +4232,7 @@ function dogamBoot() {
   } catch (e) { console.warn('[도감 부팅]', e && e.message); }
 }
 function dogamBeforeSave() {
-  try { dogamSweepNow('save'); DOGAM.dogamTouchWho(S, dogamNameOf); } catch (e) { console.warn('[도감 저장]', e && e.message); }
+  try { dogamHandLine(dogamSweepNow('save')); DOGAM.dogamTouchWho(S, dogamNameOf); } catch (e) { console.warn('[도감 저장]', e && e.message); }
 }
 window.__dogam = () => ({ book: S.dogam ? JSON.parse(JSON.stringify(S.dogam)) : null, log: (window.__dogamLog || []).slice(),
                           count: DOGAM.dogamCountOf(S), album: S.album ? { ...S.album } : null });   /* 재는 손잡이(읽기) */
@@ -4188,6 +4262,7 @@ function revealUnfurl(u, opt = {}) {
   if (u.img && UNFURL_IMG_RE.test(String(u.img))) b.img = u.img;
   (window.__stageLog ||= []).push({ day: S.day, kind: opt.tap ? 'leaf:open' : 'leaf:shown', potId: u.potId, leafBirth: u.leafBirth, first });
   if (opt.tap) { try { focusOnMonstera(p); } catch (e) { void e; } try { sfx.chime(); } catch (e) { void e; } }
+  { const dk = dogamNewTake(); if (dk) b.dogam = dk; }   /* ★ 12-16 도감 — 처음 본 꼴이면 배너 아래 📖 줄 */
   banners([b]); if (!opt.tap) leafBanners.push(b);
   if (opt.tap) { try { drawMarks(); } catch (e) { void e; } try { saveSoon(); } catch (e) { void e; } }
   return true;
@@ -4315,6 +4390,7 @@ function notePotLeafGrades(t, pot, isLead) {
         continue;
       }
       { const firstC = unfurlAlbumNote(card, pot.id); diaryLeafNote('leaf:shown', pot, a.leafNo, a.leafBirth, firstC, a.grade); }   /* ★ 12-15 F2 일기 — 펼치기 끔 · 프롤로그 */
+      { const dk = dogamNewTake(); if (dk) b.dogam = dk; }   /* ★ 12-16 도감 */
       banners([b]); leafBanners.push(b);
       if (isLead && a.why === 'prologue' && a.leafNo === 2) pendingLeafScene = pendingLeafScene || 'seen';
       if (isLead && a.why === 'prologue' && a.grade === 'halfmoon') pendingLeafScene = 'half';
@@ -5054,7 +5130,7 @@ function fenceKeyOf(el, say) {
     /* ★ 2026-11-02 총괄 C1(비판 6판 #1 · d10_002 · d11_002) — 게임이 띄운 바닥 단추(거두기 · 물 · 다시 심기 · 🛒 씨앗 미리 주문 · 남는 채소 팔기)도 지나간다.
          ⛔ Day 10 «🛒 콩 씨앗 주문 (내일 심을 씨앗이 모자랍니다)»이 손가락이 [다음 날]을 짚는 동안 두 번 말없이 안 먹히고 셋째(§FENCE_GIVE_UP)에 열렸다 ·
            Day 11 손가락이 시루 말풍선을 짚는 동안 «🥣 콩나물 거두기»도 안 먹혔다. ⇒ 울타리는 방 바닥 · 레일 · 시트만 막는다(id 는 §BOTTOM_LEFT_BTNS 와 같은 다섯) */
-    if (el.closest('.draggable, [data-potbag], .pop, #next, #hint, #waterCrop, #harvestCrop, #waterPot, #resow, #sellSurplusBtn')) return true;
+    if (el.closest('.draggable, [data-potbag], .pop, #next, #hint, #waterCrop, #harvestCrop, #waterPot, #resow, #sellSurplusBtn, #eventDogam, .evDogam')) return true;   /* ★ 12-16 도감 📖 줄(§8-1 ① — 손가락이 다른 데를 짚어도 첫 누름에 열린다) */
     /* ★ 12-16 비판 10 MAJOR ① J1(총괄 07:44 · probe_fence_inwin) — 덮개 «위» 층 창 둘도 지나간다: #detail([나] · 몬이 · 식물 자세히 · z 82) · #guide(도움말 · z 80).
          ⛔ .pop 만 지나가서, 손가락이 [다음 날]을 짚는 날 [나] 창 안 [의견 보내기] · [일기] · ✕ 와 도움말 ✕ 가 두 번씩 헛눌렸다(작업 전 빨강 7).
            창이 열리면 hintAt(null) 이어도 지킴이(§HINT_WATCH_MS)가 0.5초 안에 손가락을 다시 세워 덮개가 창 밑에서 다시 선다 · 막힌 까닭 줄은 창 뒤에 가려 안 보였다.
@@ -5878,6 +5954,9 @@ const detail = {
       $('dTitle').appendChild(pen);
     }
     $('dBody').innerHTML = v.body;
+    { const b0 = $('dBtns0'); b0.innerHTML = '';   /* ★ 12-16 도감 — [나] 창 맨 위 넓은 한 줄 */
+      for (const b of (v.btns0 || [])) { const el = document.createElement('button'); el.type = 'button'; el.id = b.id || ''; el.textContent = b.ko; el.className = 'ghost' + (b.breathe ? ' breathe' : '');
+        el.onclick = () => { this.close(); b.go && b.go(); }; b0.appendChild(el); } }
     const btns = $('dBtns'); btns.innerHTML = '';
     for (const b of (v.btns || [])) {
       const el = document.createElement('button');
@@ -5939,6 +6018,7 @@ const detail = {
         + `<p class="setNote">${UNFURL_KO.setNote}</p>`),
       /* ★ 12-15 F2 — [📔 일기](아직 한 줄도 없으면 회색 + 단추 아래 한 줄 · 하루가 넘어가야 첫 줄이 선다) */
       note: diaryPages().length ? '' : DIARY_UI.empty,
+      btns0: [{ id: 'meDogam', ko: dogamBtnKo(), breathe: !dogamOpened(), go: () => openDogam({ from: 'me' }) }],   /* ★ 12-16 도감(§8-1 ③ 처음 열 때까지 숨쉬기) */
       btns: [{ ko: DIARY_UI.open, off: !diaryPages().length, why: diaryPages().length ? undefined : DIARY_UI.empty, go: () => openDiary() },
              { ko: '몬이는 누구?', go: () => detail.open('moni') },
              { ko: FEEDBACK_KO.btn, go: () => openFeedback() },   /* ★ 12-16 A5 — 셋째 단추 [💬 의견 보내기] */
@@ -9236,6 +9316,170 @@ function drawRecordsPanel() {
     ? `<div class="qrow done" data-rec="${esc(r.key)}"><div class="qmark">✓</div><div class="qbody"><div class="qko">${esc(r.name)} · ${r.day != null ? 'Day ' + r.day : esc(K.unknown)}</div></div></div>`
     : `<div class="qrow lock" data-rec="${esc(r.key)}"><div class="qmark">${esc(K.hidden)}</div></div>`).join('');
 }
+/* ★★ 12-16 도감 창(plan-dogam §1 · §4 · §8) — 칸 · 이름 · 셈은 src/game/dogam.js · 여기는 보이기만. ⚠ 세이브에서 온 글(who · 이름)은 textContent 로만 넣는다(덧일 1) */
+const DOGAM_UI = Object.freeze({ btn: '📖 도감 {n}/{m}', title: '📖 도감 {n}/{m}', tab: '{ko} {n}/{m}', done: '다 모음', shadow: '???', shadowSay: '아직 못 키웠습니다',
+  footFirst: '그림자 칸은 키우면 찹니다', monFirst: '잎이 자랄 때마다 한 칸씩', line: '📖 도감에 들었다 — {name} ›', dot: '📖 새 칸 {n}', dotOnly: '📖', fresh: '새',
+  first: '처음: Day {d}', firstUnknown: '처음: 날 모름', siru: '{n}번 시루', tray: '{n}번 판', harvests: '거둔 횟수 {n}', leaves: '본 잎 {n}장', matured: '다 자란 잎 {n}장',
+  hint: Object.freeze({ 'bean:slightly_green': '빛을 본 시루에서' }) });
+/* 판마다 하나(세이브 · 칸 없는 판은 안 싣는다) — o: 처음 연 날 · m: 몬스테라 쪽 처음 봄 */
+function dogamUiOf() { if (!S.dogamUi || typeof S.dogamUi !== 'object' || Array.isArray(S.dogamUi)) S.dogamUi = {}; return S.dogamUi; }
+const dogamOpened = () => !!(S.dogamUi && Number.isInteger(S.dogamUi.o));
+function dogamBtnKo() { const c = DOGAM.dogamCountOf(S); return DOGAM_UI.btn.replace('{n}', String(c.got)).replace('{m}', String(c.all)); }
+/* Day 5 거둠 끝 줄 뒤 몬 한 마디(§8-1 ②) — 도감에 찬 칸이 있고 이 판에서 아직 안 열었을 때만 */
+function dogamFirstDue() { try { return !dogamOpened() && DOGAM.dogamCountOf(S).got > 0; } catch { return false; } }
+/* 대사 뒤 10초(§8-1 ①) — 몬 «📖 를 눌러 봐»(dogamFirst)가 그 위에 서는 📖 배너 하나만. BANNER_AFTER_TALK_MS 는 그대로.
+     ⚠ 그 판 첫 📖 배너는 Day 0 심기 배너(노란 머리)다 — 그것에 10초를 주면 Day 5 몬 말 뒤엔 4초라 §8-4 «대사가 닫힌 뒤 10초»가 안 선다(12-16 걸음 실측) */
+var dogamLongPend = 0;
+function dogamLongArm() {
+  const el = $('event');
+  if (el && el.classList.contains('on') && el.querySelector('.evDogam')) { el._dgLong = true; dogamLongPend = 0; } else dogamLongPend = Date.now();
+}
+const dogamLongTake = () => { if (dogamLongPend && Date.now() - dogamLongPend < 1500) { dogamLongPend = 0; return true; } return false; };
+var dogamNewCard = null;   /* 방금 드러난 잎이 새 칸이면 그 카드(§dogamCardNote) — 잎 배너가 받아 간다 · var: 부팅 전 불려도 선언 전 오류 없음 */
+function dogamNewTake() { const k = dogamNewCard; dogamNewCard = null; return k; }
+/* 손에서 찬 칸(거둠 · 심기 · 놓기) — 📖 는 제 배너를 따로 세우지 않는다(plan §4). 그 손의 배너 아래 줄로만 붙는다:
+     ① 배너가 이미 섰으면(2초 안 · 📖 줄 없는 것) 그 배너 첫 칸에 · ② 아직이면 1.5초 안에 서는 배너에 · 둘 다 없으면 [나] 점으로만 온다.
+     ⚠ 밤새 찬 칸(자람 m · l · 잎 단계)은 줄을 안 단다(§4 — 점으로만) */
+var dogamLinePend = null;
+function dogamHandLine(keys) {
+  const k = (keys || []).find(x => x && !/:(m|l)$/.test(x) && !x.startsWith('leaf:')); if (!k) return;
+  const el = $('event');
+  if (el && el.classList.contains('on') && Array.isArray(el._list) && el._list.length && Date.now() - (el._at || 0) < 2000 && !el._list.some(e => e && e.dogam)) {
+    el._list[0] = { ...el._list[0], dogam: k };
+    dogamBannerButtons(el, el._list.slice(0, 3));
+    if (dogamLongTake()) el._dgLong = true;
+    (window.__dogamLines ||= []).push({ day: S.day, key: k, host: String(el._list[0].title || '').replace(/<[^>]*>/g, '').slice(0, 40), how: 'late' });
+    return;
+  }
+  dogamLinePend = { k, at: Date.now() };
+}
+/* 배너 안 단추 — 누르면 그 칸의 쪽으로 도감이 열리고 배너가 닫힌다(배너 다른 곳은 닫기만) */
+function dogamBannerButtons(el, shown) {
+  const hosts = el.querySelectorAll(':scope > b');
+  let first = true;
+  shown.forEach((e, i) => {
+    if (!e || !e.dogam || !hosts[i]) return;
+    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'evDogam';
+    if (first) { btn.id = 'eventDogam'; first = false; }
+    btn.textContent = DOGAM_UI.line.replace('{name}', DOGAM.DOGAM_NAME_KO[e.dogam] || '');
+    btn.onclick = (ev) => { ev.stopPropagation(); clearTimeout(bannerTimer); el.classList.remove('on'); bannerSawTalk = false; el._dgLong = false; openDogam({ key: e.dogam, from: 'banner' }); };
+    hosts[i].appendChild(btn);
+  });
+}
+/* [나] 얼굴 점 — 새 칸이 있으면 «📖 새 칸 n» · 아직 한 번도 안 열었는데 찬 칸이 있으면 «📖» */
+function dogamDotDraw() {
+  const m = $('meChip'); if (!m || !S) return;
+  let t = '';
+  try { const n = DOGAM.dogamNewKeys(S).length; t = n > 0 ? DOGAM_UI.dot.replace('{n}', String(n)) : (!dogamOpened() && DOGAM.dogamCountOf(S).got > 0 ? DOGAM_UI.dotOnly : ''); } catch { t = ''; }
+  m.classList.toggle('dgDot', !!t);
+  if (t) m.setAttribute('data-dg', t); else m.removeAttribute('data-dg');
+}
+let dogamOpen = false, dogamTab = 'table', dogamFirstNow = false, dogamMonFirstNow = false, dogamFresh = new Set();
+function openDogam(opt = {}) {
+  if (!S.dogam || typeof S.dogam !== 'object') S.dogam = {};
+  const U = dogamUiOf();
+  dogamFirstNow = !Number.isInteger(U.o); if (dogamFirstNow) U.o = S.day | 0;
+  dogamMonFirstNow = false;
+  const fresh = DOGAM.dogamNewKeys(S);
+  dogamFresh = new Set(fresh);
+  dogamTab = (opt.key && DOGAM.DOGAM_TAB_OF[opt.key]) || opt.tab || (fresh.length ? DOGAM.DOGAM_TAB_OF[fresh[0]] : null) || 'table';
+  dogamOpen = true; $('dogamSay').textContent = '';
+  drawDogam();
+  try { $('dogamPanel').querySelector('.popcard').scrollTop = 0; } catch (e) { void e; }
+  try { saveSoon(); } catch (e) { void e; }
+  (window.__dogamOpens ||= []).push({ day: S.day, from: opt.from || null, tab: dogamTab, key: opt.key || null });
+  return true;
+}
+function closeDogam() { dogamOpen = false; drawDogam(); dogamDotDraw(); }
+function dogamDetailLines(k) {
+  const e = S.dogam && S.dogam[k]; if (!e) return [];
+  const out = [];
+  const dayKo = e.d === 'unknown' ? null : `Day ${e.d}`;
+  if (/^(bean|musun):/.test(k)) {
+    let ord = null; try { const r = cropPotList(S.firstPlay, S.day).find(x => x && x.id === e.pot); ord = r ? r.ord : null; } catch { ord = null; }
+    const where = ord ? (k.startsWith('bean') ? DOGAM_UI.siru : DOGAM_UI.tray).replace('{n}', String(ord)) : null;
+    out.push((dayKo ? DOGAM_UI.first.replace('{d}', String(e.d)) : DOGAM_UI.firstUnknown) + (where ? ` · ${where}` : ''));
+    if (!/:(s|m|l)$/.test(k) && e.n > 0) out.push(DOGAM_UI.harvests.replace('{n}', String(e.n)));
+  } else if (k.startsWith('siru:')) {
+    out.push(dayKo ? DOGAM_UI.first.replace('{d}', String(e.d)) : DOGAM_UI.firstUnknown);
+  } else {
+    let who = null; try { who = e.pot ? dogamNameOf(e.pot) : null; } catch { who = null; }
+    who = who || e.who || null;
+    out.push(who ? `${who} · ${dayKo || DOGAM_UI.firstUnknown}` : (dayKo ? DOGAM_UI.first.replace('{d}', String(e.d)) : DOGAM_UI.firstUnknown));
+    if (k.startsWith('card_') && e.n > 0) out.push(DOGAM_UI.leaves.replace('{n}', String(e.n)));
+    if (k === 'leaf:mature' && e.n > 0) out.push(DOGAM_UI.matured.replace('{n}', String(e.n)));
+  }
+  return out;
+}
+function dogamSayPick(k) {
+  const say = $('dogamSay'); say.textContent = '';
+  const B = S.dogam || {};
+  if (!B[k]) { say.textContent = DOGAM_UI.shadowSay; return; }
+  const box = document.createElement('div'); box.className = 'dgPick';
+  const im = document.createElement('img'); im.alt = ''; im.src = './' + DOGAM.dogamImgOf(k); im.onerror = () => im.remove();
+  const tx = document.createElement('div');
+  const nm = document.createElement('b'); nm.textContent = DOGAM.DOGAM_NAME_KO[k] || k; tx.appendChild(nm);
+  const g = DOGAM.dogamGradeKoOf(k); if (g) { const s = document.createElement('span'); s.textContent = g; tx.appendChild(s); tx.appendChild(document.createElement('br')); }
+  for (const line of dogamDetailLines(k)) { const s = document.createElement('div'); s.textContent = line; tx.appendChild(s); }
+  box.appendChild(im); box.appendChild(tx); say.appendChild(box);
+}
+function drawDogam() {
+  const panel = $('dogamPanel'); if (!panel) return;
+  panel.classList.toggle('on', dogamOpen);
+  panel.setAttribute('aria-hidden', dogamOpen ? 'false' : 'true');
+  if (!dogamOpen) return;
+  const B = S.dogam || {}, all = DOGAM.dogamCountOf(S);
+  $('dogamTitle').textContent = DOGAM_UI.title.replace('{n}', String(all.got)).replace('{m}', String(all.all));
+  const tabs = $('dogamTabs'); tabs.textContent = '';
+  for (const t of DOGAM.DOGAM_TABS) {
+    const c = DOGAM.dogamCountOf(S, t.id);
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.tab = t.id;
+    b.textContent = DOGAM_UI.tab.replace('{ko}', t.ko).replace('{n}', String(c.got)).replace('{m}', String(c.all));
+    if (t.id === dogamTab) b.className = 'on';
+    b.onclick = () => { dogamTab = t.id; $('dogamSay').textContent = ''; drawDogam(); try { $('dogamPanel').querySelector('.popcard').scrollTop = 0; } catch (e) { void e; } };
+    tabs.appendChild(b);
+  }
+  const tab = DOGAM.DOGAM_TABS.find(t => t.id === dogamTab) || DOGAM.DOGAM_TABS[0];
+  const tc = DOGAM.dogamCountOf(S, tab.id);
+  $('dogamDone').textContent = tc.got === tc.all ? DOGAM_UI.done : '';
+  const U = dogamUiOf();
+  if (tab.id === 'monstera' && !U.m) { U.m = 1; dogamMonFirstNow = true; try { saveSoon(); } catch (e) { void e; } }
+  const rows = $('dogamRows'); rows.textContent = '';
+  const seenNow = [];
+  for (const r of tab.rows) {
+    if (r.ko) {
+      const h = document.createElement('div'); h.className = 'dgHead';
+      h.textContent = r.ko + (r.keys.every(k => B[k]) ? ' ✓' : '');
+      rows.appendChild(h);
+    }
+    const grid = document.createElement('div'); grid.className = 'dgGrid';
+    for (const k of r.keys) {
+      const got = !!B[k];
+      const cell = document.createElement('button'); cell.type = 'button'; cell.dataset.k = k;
+      cell.className = 'dgCell' + (got ? '' : ' shadow') + (got && dogamFresh.has(k) ? ' fresh' : '');
+      const im = document.createElement('img'); im.alt = ''; im.loading = 'lazy'; im.src = './' + DOGAM.dogamImgOf(k);
+      im.onerror = () => { const bx = document.createElement('div'); bx.className = 'dgBox'; im.replaceWith(bx); };
+      cell.appendChild(im);
+      const nm = document.createElement('div'); nm.className = 'dgName'; nm.textContent = got ? (DOGAM.DOGAM_NAME_KO[k] || k) : DOGAM_UI.shadow; cell.appendChild(nm);
+      if (!got && DOGAM_UI.hint[k]) { const hn = document.createElement('div'); hn.className = 'dgHint'; hn.textContent = DOGAM_UI.hint[k]; cell.appendChild(hn); }
+      if (got && B[k].nw) { const nb = document.createElement('span'); nb.className = 'dgNew'; nb.textContent = DOGAM_UI.fresh; cell.appendChild(nb); seenNow.push(k); }
+      cell.onclick = () => dogamSayPick(k);
+      grid.appendChild(cell);
+    }
+    rows.appendChild(grid);
+  }
+  for (const k of seenNow) dogamFresh.delete(k);
+  if (seenNow.length) { DOGAM.dogamSeen(S, seenNow); try { saveSoon(); } catch (e) { void e; } }
+  $('dogamFoot').textContent = dogamFirstNow ? DOGAM_UI.footFirst : (tab.id === 'monstera' && dogamMonFirstNow ? DOGAM_UI.monFirst : '');
+  if (tab.id === 'monstera' && dogamMonFirstNow && dogamFirstNow) $('dogamFoot').textContent = DOGAM_UI.monFirst;
+  dogamDotDraw();
+}
+$('dogamGo').onclick = guard(() => { closeDogam(); });
+$('dogamClose').onclick = guard(() => { closeDogam(); });
+window.__byeotDogam = () => ({ open: dogamOpen, tab: dogamTab, opened: dogamOpened(), ui: S.dogamUi ? { ...S.dogamUi } : null,
+  title: $('dogamTitle').textContent, tabs: [...$('dogamTabs').children].map(b => b.textContent), foot: $('dogamFoot').textContent, say: $('dogamSay').textContent,
+  cells: [...document.querySelectorAll('#dogamRows .dgCell')].map(c => ({ k: c.dataset.k, name: c.querySelector('.dgName').textContent, shadow: c.classList.contains('shadow'), fresh: c.classList.contains('fresh'), nw: !!c.querySelector('.dgNew') })),
+  dot: $('meChip').getAttribute('data-dg') || null, opens: (window.__dogamOpens || []).slice() });   /* 재는 손잡이(읽기) */
 function openRecords() { recordsOpen = true; drawRecordsPanel(); return true; }
 function closeRecordsPanel() { recordsOpen = false; drawRecordsPanel(); }
 $('recordsGo').onclick = guard(() => { closeRecordsPanel(); });
@@ -14686,10 +14930,11 @@ function noteHarvest(r) {
      (하루 결산에는 그날 거둔 g 이 안 실린다). 두 수확 길이 다 이 함수를 지난다. */
   try { monthNoteHarvest(r); } catch (e) { console.warn('[가계부]', e && e.message); }
   /* ★ 12-16 도감 — 거둠 품질(두 작물을 한 번에 거두면 각자) · 두 거두기 길이 다 여기를 지난다 */
-  try { dogamGot(DOGAM.dogamHarvest(S, r), 'harvest'); } catch (e) { console.warn('[도감 거둠]', e && e.message); }
+  try { const g = DOGAM.dogamHarvest(S, r); dogamGot(g, 'harvest'); dogamHandLine(g); } catch (e) { console.warn('[도감 거둠]', e && e.message); }
 }
 
 function drawJourney() {
+  try { dogamDotDraw(); } catch (e) { void e; }   /* ★ 12-16 도감 [나] 점 */
   const fp = S.firstPlay;
   /* ★ 2026-10-08 — 윗줄(날 · 소지금 · 체력)은 첫 플레이가 꺼진 판(검수·세운 판)에서도 그린다.
        예전엔 아래 return 이 먼저라 HTML 기본값 «Day 0 · 1,500,000원 · 5/5»가 그대로 남았다([leaf] 0639ec14 «다시 켜면 윗줄 Day 0» —
@@ -17435,6 +17680,9 @@ function dlgOpenLineStale(id) {
 }
 function dlgOpen(scriptIds) {
   let ids = [].concat(scriptIds).filter(Boolean);
+  /* ★ 12-16 도감(plan §8-1 ②) — 첫 거둠 사슬 맨 끝에 몬 한 마디(dogamFirst) · 도감에 찬 칸이 있고 그 판에서 안 열었을 때만.
+       ⚠ 거둠 끝 줄(questDoneFirstHarvest)은 같은 날 harvest 와 겹쳐 조용하다(SAME_DAY_QUIET) — 그래서 첫 거둠 대본(harvest · harvestGreen)도 닻으로 본다 */
+  if (['questDoneFirstHarvest', 'harvest', 'harvestGreen'].some(x => ids.includes(x)) && !ids.includes('dogamFirst') && dogamFirstDue()) { ids.push('dogamFirst'); try { dogamLongArm(); } catch (e) { void e; } }
   const fresh = new Set(ids);            /* 이번에 들어온 것 — 혼자 뜨는 장면의 앞말·뒷말을 가른다(§DLG_SOLO) */
   /* 미뤄 둔 것이 **먼저**다 — 어제 일이 오늘 일보다 뒤에 오면 이야기가 거꾸로 선다 */
   if (dlgHold.length) { ids = [...dlgHold.filter(id => !dlgOpenLineStale(id)), ...ids]; dlgHold = []; }   /* 꺼낼 때 이미 끝난 퀘스트의 열림 줄은 버림 */
@@ -24638,8 +24886,9 @@ function bannerArm(ms) {
     const el = $('event'); if (!el) return;
     if (talkingNow()) { bannerSawTalk = true; return bannerArm(400); }             /* 대사 동안은 안 걷는다 */
     const since = performance.now() - (typeof dlgClosedAt === 'number' ? dlgClosedAt : -1e9);
-    if (bannerSawTalk && since < BANNER_AFTER_TALK_MS) return bannerArm(BANNER_AFTER_TALK_MS - since);   /* 대사가 닫힌 뒤 더 둔다 */
-    el.classList.remove('on'); bannerSawTalk = false;
+    const after = el._dgLong ? 10000 : BANNER_AFTER_TALK_MS;   /* ★ 12-16 도감 — 첫 📖 배너는 10초 */
+    if (bannerSawTalk && since < after) return bannerArm(after - since);   /* 대사가 닫힌 뒤 더 둔다 */
+    el.classList.remove('on'); bannerSawTalk = false; el._dgLong = false;
   }, ms);
 }
 function banners(events) {
@@ -24658,6 +24907,8 @@ function banners(events) {
   if (el0 && el0.classList.contains('on') && Array.isArray(el0._list) && Date.now() - (el0._at || 0) < 1500) {
     for (const e of el0._list.slice().reverse()) { const k = (e.title || '') + '\u0000' + (e.sub || ''); if (!seen.has(k)) { seen.add(k); uniq.unshift(e); } }
   }
+  if (dogamLinePend) { const pd = dogamLinePend; dogamLinePend = null;   /* ★ 12-16 도감 — 그 손에서 찬 칸의 📖 줄(1.5초 안에 선 배너 첫 칸 · §dogamHandLine) */
+    if (Date.now() - pd.at < 1500 && uniq.length && !uniq.some(e => e && e.dogam)) { uniq[0] = { ...uniq[0], dogam: pd.k }; (window.__dogamLines ||= []).push({ day: S.day, key: pd.k, host: String(uniq[0].title || '').replace(/<[^>]*>/g, '').slice(0, 40), how: 'pend' }); } }
   const MAX = 3;
   const shown = uniq.slice(0, MAX);
   const rest = uniq.length - shown.length;
@@ -24666,6 +24917,7 @@ function banners(events) {
                + (rest > 0 ? `<b><i>…외 ${rest}개</i></b>` : '');
   el.classList.add('on');
   el._list = uniq.slice(); el._at = Date.now();   /* ★ #16 — 같은 순간 합치기 */
+  try { dogamBannerButtons(el, shown); } catch (e) { console.warn('[도감 줄]', e && e.message); }   /* ★ 12-16 도감 — 📖 줄 단추 */
   /* ★ 2026-11-02 총괄(0400a798 사진 c5_lamp) — 빛 분포가 켜져 있으면 범례 밑에 선다(범례 첫 줄 «빛 · 표면 …»을 덮었다) · 꺼져 있으면 제자리 */
   try { const st = $('stage'), cap = st && st.classList.contains('heatOn') ? document.querySelector('.byeot-lightgrid > div') : null;
         if (cap && cap.offsetParent !== null && cap.getBoundingClientRect().height > 0) { const cq = cap.getBoundingClientRect(), sq = st.getBoundingClientRect(); el.style.top = Math.round(cq.bottom - sq.top + 22) + 'px'; }
@@ -24673,7 +24925,8 @@ function banners(events) {
   try { bannerFit(el); } catch (e) { void e; }   /* ★ 11-02 넷째 묶음 둘째 — 상자 폭(§bannerFit) */
   try { bannerRefitWatch(el); } catch (e) { void e; }   /* ★ 11-04 U2-d — 선 뒤 둘레가 바뀌면 다시 맞춤(넓히기 포함) */
   /* 누르면 바로 없앤다. `onclick` 이라 여러 번 붙어도 하나만 남는다 */
-  el.onclick = () => { clearTimeout(bannerTimer); el.classList.remove('on'); bannerSawTalk = false; };
+  el.onclick = () => { clearTimeout(bannerTimer); el.classList.remove('on'); bannerSawTalk = false; el._dgLong = false; };
+  if (shown.some(e => e && e.dogam) && dogamLongTake()) el._dgLong = true;   /* ★ 12-16 도감 — dogamFirst 가 그 위에 서는 📖 배너만 대사 뒤 10초(§8-1 ① · §dogamLongArm) */
   bannerSawTalk = talkingNow();   /* ★ #9 */
   bannerArm(6000);                /* ★ #9 — 6초 · 대사 동안은 안 걷고 닫힌 뒤 더 둔다 */
 }

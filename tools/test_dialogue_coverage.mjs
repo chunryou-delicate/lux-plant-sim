@@ -576,7 +576,7 @@ check('데이터 — 이벤트 표가 가리키는 대사가 전부 있다', () 
      ⇒ 붙일 자리는 원룸이 열릴 때 정한다(2026-08-29 plan 판단).
      ⚠ dialogue.js:233 의 「지우는 것이 맞아 보인다」는 **2026-08-11** 판단이고,
        그때는 **원룸이 없었다.** 그 줄은 낡았다. */
-const NOT_YET_USED = new Set(['monsteraStalled', 'dogamFirst']);   /* ★ 12-16 [plan] dogamFirst — [core] 도감(plan-dogam §8-1)이 부르면 뺀다 */
+const NOT_YET_USED = new Set(['monsteraStalled']);   /* ★ 12-16 [core] dogamFirst — 도감(plan-dogam §8-1 ②)이 Day 5 거둠 끝 줄 뒤에 부른다(e3b28ee6 다음 커밋) */   /* ★ 12-16 [plan] dogamFirst — [core] 도감(plan-dogam §8-1)이 부르면 뺀다 */
 /* ★★★ 2026-08-29 [Plan] ㎙-d — **검사는 자기가 «어디까지 재는지»를 «이름»에 적는다.**
      ⛔ 옵 이름은 「쓰이지 «않는» 대사가 «없다»」였다 — 「없다」고 말하는 검사는
        「**다 봤다**」는 뜻이 된다. 그런데 이 검사가 보는 것은 ★ 「«불리는» 자리가 있나」까지다.
@@ -654,6 +654,8 @@ check('데이터 — 대사마다 «부르는 자리»가 있다 («불린다»�
     'movedInBagCuttings',
     /* ★ 2026-10-31 [plan] D92 — 같은 자리에 이삿짐(들고 온 채소)이 가방에 있으면 그 뒤에 */
     'movedInBagCrops',
+    /* ★ 2026-12-16 [core] 도감(plan-dogam §8-1 ②) — dlgOpen 이 첫 거둠 사슬(harvest · harvestGreen · questDoneFirstHarvest) 맨 끝에 붙인다(god1 과 같은 꼴 · 도감에 찬 칸이 있고 그 판에서 안 열었을 때만) */
+    'dogamFirst',
     /* ★ 2026-12-16 [plan] 친구판 — §scriptOf 가 첫 수확 quality(harvestGreen) · 등 풀림(learnPlantWindowLate) · ev.seed(A6 둘)로 가른다 */
     'harvestGreen', 'learnPlantWindowLate', 'questOrderSeedHave', 'questOrderSeedComing',
     /* ★ 2026-10-09 [plan] D45 — 새 종 사건 갈림(scriptOf): 교환 두 번째 물음·두 번째 거절 · 구근 싹 무늬/민무늬 */

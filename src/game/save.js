@@ -68,7 +68,7 @@ import { packJobBreed, unpackJobBreed } from './job_breed.js';   /* ★ 2026-10-
 import { packHero, unpackHero, packCharacter } from './hero_branch.js';
 import { bjEventsSnapshot } from './events_banjiha.js';   /* ★ 2026-10-31 D96 반지하 사건 저장 칸 */
 import { packDiary, packDiaryWork, unpackDiary, unpackDiaryWork } from './diary.js';
-import { packDogam } from './dogam.js';   /* ★ 12-16 도감(칸이 하나도 없으면 안 싣는다 · 옛 세이브와 바이트 같음) */
+import { packDogam, packDogamUi } from './dogam.js';   /* ★ 12-16 도감(칸이 하나도 없으면 안 싣는다 · 옛 세이브와 바이트 같음) */
 import { packRecords, packRecordsWork } from './records.js';   /* ★ 12-16 C 첫 묶음 업적(칸 없는 판은 null) */   /* ★ 12-15 F2 자취 일기(칸 없는 판은 null) */
 
 /* 저장 봉투의 스키마. **모르는 값이면 읽지 않는다**(fail-loud). */
@@ -1372,7 +1372,8 @@ export function serialize(S, opt = {}) {
       diaryOpenedDay: Number.isInteger(S.diaryOpenedDay) ? S.diaryOpenedDay : null,
       /* ★ 12-16 C 첫 묶음 업적 — { 열쇠: 날 | 'unknown' } · 배너 차례(q · shown · blk) · 칸 없는 판은 null(열 때 records §recordsEnsure 가 채움) */
       records: packRecords(S.records), recordsWork: packRecordsWork(S.recordsWork),
-      ...((dg) => dg ? { dogam: dg } : {})(packDogam(S.dogam)),   /* ★ 12-16 도감 — 칸 없는 판은 키도 안 싣는다 */   /* ★ 12-16 — 일기 창을 처음 연 날(chatDiary · 칸 없는 판은 null) */
+      ...((dg) => dg ? { dogam: dg } : {})(packDogam(S.dogam)),
+      ...((du) => du ? { dogamUi: du } : {})(packDogamUi(S.dogamUi)),   /* ★ 12-16 도감 창 — 처음 연 날 · 몬스테라 쪽 */   /* ★ 12-16 도감 — 칸 없는 판은 키도 안 싣는다 */   /* ★ 12-16 — 일기 창을 처음 연 날(chatDiary · 칸 없는 판은 null) */
       firstPlay: packFirstPlay(S.firstPlay),
       story: packStory(S.story),
       tutorial: packTutorial(S.tutorial),
@@ -1851,7 +1852,7 @@ export function deserialize(raw, opt = {}) {
   { const dl = unpackDiary(st.diary); if (dl) S.diary = dl; const dw = unpackDiaryWork(st.diaryWork); if (dw) S.diaryWork = dw; }
   if (Number.isInteger(st.diaryOpenedDay) && st.diaryOpenedDay >= 0) S.diaryOpenedDay = st.diaryOpenedDay;
   /* ★ 12-16 C 업적 — 없으면 안 세운다(옛 세이브 · 열 때 §recordsEnsure 가 지금 상태로 채움 · 배너 0) */
-  { const dg = packDogam(st.dogam); if (dg) S.dogam = dg; }   /* ★ 12-16 도감 — 없으면 안 세운다(옛 세이브 · 부팅 §dogamEnsure 가 채움) */
+  { const dg = packDogam(st.dogam); if (dg) S.dogam = dg; const du = packDogamUi(st.dogamUi); if (du) S.dogamUi = du; }   /* ★ 12-16 도감 — 없으면 안 세운다(옛 세이브 · 부팅 §dogamEnsure 가 채움) */
   { const r = packRecords(st.records); if (r) S.records = r; const rw = packRecordsWork(st.recordsWork); if (rw) S.recordsWork = rw; }   /* ★ 12-16 — 없으면 안 세운다(옛 세이브 · 아직 안 연 판) */
   { const u = packUnfurl(st.unfurl); if (u) S.unfurl = u; const a = packAlbum(st.album); if (a) S.album = a; }   /* ★ 11-04 F1 — 없으면 칸을 안 세운다 */   /* ★ 10-31 본 대사 — 없으면 칸을 안 세운다(처음부터 · 예전 그대로) */   /* 남녀·캐릭터 — 없으면 칸을 안 세운다(기본 'f' · 'jachwi') */
   if (S.species) for (const q of S.species.pots) q.at = q.at ? makeAt(q.at) : null;

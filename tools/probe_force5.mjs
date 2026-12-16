@@ -22,6 +22,10 @@ const HD = "(async()=>{ const fp=await import('/src/game/first_play.js');"
 const wd = setTimeout(() => { console.error('⏱ 자가 제한'); process.exit(2); }, 300000 + 320000 * GOAL);
 wd.unref && wd.unref();
 const page = await launch({ width: W, height: H, dpr: 1 });
+/* ★ 12-16 core 도감(plan-dogam §8-4) — DUMP_D5=<파일> 이면 Day 5 익은 아침(거두기 전)의 세이브를 떠 두고 멈춘다 · 그 세이브로 tools/probe_dogam_ui.mjs 가 갈래를 잰다.
+     하루 넘김 그림은 건너뛴다(__byeotSkipDayAnim · 5분 안). 깃발이 없으면 걸음은 예전 그대로 */
+const DUMP_D5 = process.env.DUMP_D5 || '';
+if (DUMP_D5) await page.send('Page.addScriptToEvaluateOnNewDocument', { source: 'window.__byeotSkipDayAnim=true;' });
 await page.goto(`${BASE}/game.html${QS}`);
 await page.eval('localStorage.clear()', false);
 await page.goto(`${BASE}/game.html${QS}`);
@@ -94,6 +98,14 @@ let taps = 0, lastDay = -1, lastSig = '', same = 0, deepDone = false, dry = 0;
 for (let i = 0; i < 60 * GOAL; i++) {
   await quiet();
   const st = JSON.parse(await now());
+  if (DUMP_D5 && st.날 >= 5 && !st.거둔횟수 && st.줄.some(r => r.익음)) {   /* ★ 12-16 도감 — 거두기 전 판을 뜨고 멈춤 */
+    await sleep(1500);
+    const sv = await page.eval(`localStorage.getItem('byeot/save/1') || ''`);
+    const fs = await import('node:fs'); fs.writeFileSync(DUMP_D5, sv);
+    console.log(`  ✔ DUMP_D5 — Day ${st.날} 거두기 전 판을 떴다 → ${DUMP_D5} (${sv.length}자) · 손 ${taps}개`);
+    for (const l of log) console.log(l);
+    process.exit(sv.length > 100 ? 0 : 1);
+  }
   if (st.거둔횟수 >= GOAL) { console.log(`  ✔ ${GOAL}번째 수확 — Day ${st.날} · 손 ${taps}개 · 체력 ${st.체력}`); break; }
   /* ★★★★ 2026-08-31 — **안내가 «제 뜻대로» 끝나는 자리를 «실패로 세지 않는다».**
      두 바퀴를 거두면 거두기·물주기 손가락을 «일부러» 뗀다(박사님 2026-08-17 · §taughtBasics).

@@ -32,6 +32,10 @@ if (VAR === 'text') {
   if (gp) { put('phk', 'firstPlay.monstera.growthPhase.phaseKo', v => { gp.phaseKo = v; }); put('nphk', '…growthPhase.nextPhaseKo', v => { gp.nextPhaseKo = v; }); }
   s.talk = { seen: [P('tks')], recent: [P('tkr')], lastDay: {} }; Object.assign(TAGS, { tks: 'talk.seen[]', tkr: 'talk.recent[]' });
   each(s.pots, p => { p.nick = P('nick'); }); each(s.cuttings, c => { c.nick = P('nick'); }); TAGS.nick = 'pots/cuttings[].nick';
+  /* ★ 12-16 도감 — 칸의 누구(who) · 그루 id(pot) · 창 칸(dogamUi) — 도감 창 칸을 누르면 그려진다(textContent) */
+  s.dogam = { 'bean:crisp_white': { d: Math.max(0, s.day - 3), n: 2, who: P('dgw'), pot: P('dgp'), nw: 1 }, card_mon_zebra: { d: Math.max(0, s.day - 2), n: 1, who: P('dgw2'), pot: s.pots[0] && s.pots[0].id }, 'leaf:mature': { d: 'unknown', n: 3, who: P('dgw3') } };
+  s.dogamUi = { o: P('dgo'), m: P('dgm') };
+  Object.assign(TAGS, { dgw: 'dogam{}.who', dgp: 'dogam{}.pot', dgw2: 'dogam{카드}.who', dgw3: 'dogam{잎}.who', dgo: 'dogamUi.o', dgm: 'dogamUi.m' });
 } else if (VAR === 'ids') {
   const fp = s.firstPlay || {};
   put('plk', 'firstPlay.food.pantryLots[].kind', v => each(fp.food && fp.food.pantryLots, l => { l.kind = v; }));
@@ -56,6 +60,8 @@ if (VAR === 'text') {
   Object.assign(TAGS, { ufi: 'unfurl[].img', ufc: 'unfurl[].card' });
   s.album = { [P('alb')]: 1, card_mon_zebra: 2 }; TAGS.alb = 'album{키}';
   if (s.tutorial && s.tutorial.varieLeaf) put('vlw', 'tutorial.varieLeaf.where', v => { s.tutorial.varieLeaf.where = v; });
+  /* ★ 12-16 도감 — 칸 열쇠(모르는 열쇠 · 꾀 열쇠) · 날 칸 */
+  s.dogam = { [P('dgk')]: { d: 1, n: 1, nw: 1 }, 'bean:s': { d: P('dgd'), n: 1 }, 'musun:s': { d: 2, n: P('dgn') } }; Object.assign(TAGS, { dgk: 'dogam{키}', dgd: 'dogam{}.d', dgn: 'dogam{}.n' });
 } else {
   const fp = s.firstPlay || {};
   put('pid', 'pots[].id', v => each(s.pots, (p, i) => { const old = p.id; p.id = v + i; each(s.cuttings, c => { if (c.motherPotId === old) c.motherPotId = p.id; }); }));
@@ -146,6 +152,20 @@ for (const o of ['#meChip', '#questChip', '#openBag', '#navPlants', '#navShop', 
   if (Date.now() - t00 > 230000) { console.log('  · 시간 한 — 훑기 멈춤'); break; }
 }
 console.log(`  · 훑음 ${JSON.stringify(crawled)}`);
+/* ★ 12-16 도감 — 창을 열고 쪽마다 찬 칸을 다 눌러 누구(who) · 이름이 그려지게(훑기는 [나] 단추를 셋까지만 눌러 도감 칸까지 안 간다) */
+if (await J(`typeof window.__byeotDogam === 'function'`) === true) {
+  await J(`(()=>{ document.getElementById('meChip').click(); return 1; })()`); await sleep(700);
+  await J(`(()=>{ const b=document.getElementById('meDogam'); if (b) b.click(); return 1; })()`); await sleep(700);
+  const said = [];
+  for (const t of ['table', 'monstera', 'varie']) {
+    await J(`(()=>{ const b=document.querySelector('#dogamTabs button[data-tab="${t}"]'); if (b) b.click(); return 1; })()`); await sleep(300);
+    const ks = (await J(`[...document.querySelectorAll('#dogamRows .dgCell:not(.shadow)')].map(c=>c.dataset.k)`)) || [];
+    for (const k of ks) { await J(`(()=>{ const c=document.querySelector('#dogamRows .dgCell[data-k="${k}"]'); if (c) c.click(); return 1; })()`); await sleep(200); await cover('도감 ' + k);
+      said.push(k + ': ' + String((await J(`document.getElementById('dogamSay').textContent`)) || '').slice(0, 70)); }
+  }
+  console.log(`  · 도감 칸 ${JSON.stringify(said)}`); await shot('dogam');
+  await J(`(()=>{ const c=document.getElementById('dogamClose'); if (c) c.click(); return 1; })()`); await sleep(400);
+}
 /* 💠 말풍선(있으면) · [다음 날] — 펼침 줄 아침 배너 */
 const mk = await J(`(()=>{ const e=[...document.querySelectorAll('[aria-label]')].find(x=>/펼|💠/.test(x.getAttribute('aria-label')||'')); if(!e) return null; e.click(); return e.getAttribute('aria-label').slice(0,30); })()`);
 await sleep(1200); await cover('💠'); console.log(`  · 💠 ${JSON.stringify(mk)}`);
