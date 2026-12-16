@@ -16,6 +16,7 @@
   ④ JSON — 코드가 이름을 부른 json 만. 안의 문자열 값 가운데 확장자 있는 것을 «이름»으로
        (⚠ NOSCAN 표의 json 은 통째 목록이라 이름으로 안 읽는다 — 까닭을 표에 적었다)
 이름 풀기: (그 파일 폴더 기준) · (저장소 맨 위 기준) · (바탕 폴더마다) — 깃이 추적하는 파일만 목록에 든다.
+폴더째: WHOLE_DIRS 의 폴더(도감 칸 · 잎 카드 webp)는 이름 판정 없이 다 담는다.
 못 푼 이름 · 맞는 파일이 없는 틀 · 너무 넓어 건너뛴 틀은 «노랑»으로 따로 적는다.
 ⚠ 이 자는 «부를 수 있는 것»을 넉넉히 잡는다(예: 카드 후보 _a/_b 도 틀에 맞으면 든다). 빠진 것은 game_files_net.mjs(켜서 받은 것)가 빨강으로 잡는다.
 
@@ -45,6 +46,12 @@ NOSCAN = {
     'assets/manifest.json': dict(
         why='저장소 에셋 전부의 표 — 게임은 시루 그림만 쓴다(first_play.js openSiruContractFromManifest → kind siru 의 source_2d · `./assets/crops/thumbs/${…}`)',
         pick=_siru_thumbs),
+}
+# 폴더째 담는 곳 — 게임이 이름을 «바꿔» 부르는 그림(코드에 파일 이름 낱말이 안 나와 넓은 틀 판정에서 빠질 수 있다).
+#   이름과 상관없이 그 폴더(아래 폴더는 안 봄)의 추적 파일 가운데 ext 에 맞는 것을 다 담는다(총괄 12-16).
+WHOLE_DIRS = {
+    'assets/illust/dogam': dict(ext=('webp',), why='도감 칸 그림 — 열쇠 bean:s 를 bean_s.webp 로 바꿔 부른다(Plan 도감 §7)'),
+    'assets/illust/cards': dict(ext=('webp',), why='잎 카드 — 무늬 등급 표의 card 이름으로 부른다(game.html cards/${c}.webp) · png 는 후보 · 원본이라 안 담음'),
 }
 # JSON 안 칸 가운데 이름으로 안 읽는 것: '_' 로 시작(설명 · 메모 관례) · 글 메모 · 원화 출처(게임은 안 받는다 — furn/index.json 의 painted_from 은 4MB 원화)
 JSON_SKIP_KEYS = {'note', 'notes', 'why', 'rule', 'todo', 'use', 'painted_from', 'render_kept', 'source', 'origin', 'from', 'src_orig', 'original'}
@@ -522,6 +529,10 @@ def run(T=None, blobs=None):
       resolve_all(); judge_wide()
       if not queue: break
 
+    # 폴더째 담는 곳(WHOLE_DIRS) — 이름 판정과 상관없이
+    for wd, w in WHOLE_DIRS.items():
+        for fp in by_dir.get(wd, []):
+            if fp.rsplit('.', 1)[-1].lower() in w['ext']: add(fp, f"폴더째 '{wd}/*.{'|'.join(w['ext'])}' — {w['why']}")
     def pt_str(key): return ''.join('*' if x == WILD else x for x in key[0])
     return dict(
         files={p: reasons[p] for p in sorted(reasons) if exists(p)},
