@@ -7089,7 +7089,10 @@ function updateHint() {
            ⚠ 말은 새로 안 짓는다 — 경고 글이 «옮기려면 [다시 옮기기]»를 이미 말하고, 말풍선은 이미 쓰는 «여기를 눌러 보세요» */
       const warned = !!(wn && wn.style.display !== 'none' && wn.textContent);
       const again = $('placeAgain');
-      if (warned && placeConfirm.moveHelps && again) {
+      /* ★ 12-16 비판 10 m2(총괄) — 빛 낱말 줄(#placeConfirmFit)이 «안 맞음»(tone bad)이고 맞는 빈 자리가 따로 있어도(§placeConfirm.paint fitMove) [다시 옮기기].
+           ⛔ «어둠 — 무순엔 안 맞음 (웃자라 밍밍) · 끌어서 다른 자리»는 경고 줄(#placeConfirmWarn)이 아니라 빛 낱말 줄이라 위 warned 가 거짓 → 손가락이 [확인](A · Day 17 · tray1)
+           ⚠ 맞는 빈 자리가 없으면(옮겨도 그대로) 예전대로 [확인] — 글도 «끌어서 다른 자리»를 안 붙인다(§placeFitLine better) */
+      if (((warned && placeConfirm.moveHelps) || placeConfirm.fitMove) && again) {
         const ra = again.getBoundingClientRect();
         if (ra.width > 0 && ra.height > 0) return hintAt(again, '여기를 눌러 보세요');
       }
@@ -19776,13 +19779,16 @@ const placeConfirm = {
       if (f0) { let gl = null; try { gl = lampGainLine(); } catch (e) { console.warn('[D100 #6 등 밝기]', e && e.message); gl = null; }
                 f0.textContent = gl || ''; f0.style.display = gl ? '' : 'none'; f0.classList.remove('mid', 'bad'); }
       this.moveHelps = false;
+      this.fitMove = false;   /* ★ 12-16 m2 — 등 갈래엔 빛 낱말 «안 맞음»이 없다 */
       return;
     }
     /* ★ D95 ③ — 그 자리 빛 낱말 한 줄(작물 · 그루) · 첫 판에도 띄운다(자리는 게임이 이미 골랐고 이 줄은 까닭만 말한다) */
+    let fitMove = false;   /* ★ 12-16 m2 — «안 맞음» · 맞는 빈 자리 따로 있음(§placeFitLine better) → 손가락 [다시 옮기기](§updateHint 확인 바 갈래) */
     { const f = $('placeConfirmFit');
       if (f) { let fit = null; try { fit = placeFitLine(picked.slotId); } catch (e) { console.warn('[확인 바 빛 낱말]', e && e.message); fit = null; }
                f.textContent = fit ? fit.text : ''; f.style.display = fit ? '' : 'none';
-               f.classList.toggle('mid', !!(fit && fit.tone === 'mid')); f.classList.toggle('bad', !!(fit && fit.tone === 'bad')); } }
+               f.classList.toggle('mid', !!(fit && fit.tone === 'mid')); f.classList.toggle('bad', !!(fit && fit.tone === 'bad'));
+               fitMove = !!(fit && fit.tone === 'bad' && fit.better); } }
     if (who) who.textContent = picked.slotId && !isFreeSlotId(picked.slotId)
       ? `${slotLabel(picked.slotId)}에 둘까요?` : '여기에 둘까요?';
     const warn = $('placeConfirmWarn');
@@ -19797,8 +19803,9 @@ const placeConfirm = {
       try { const b = usableBrightSlot(picked.slotId), g = placedGrowerAt(picked.slotId); if (!b || !g || !g.obj) return false;   /* ★ 11-03 8C4 */
             const there = growBandAt(b, g.variegated), here = growBandAt(g.obj.at ? g.obj : g.obj.slotId, g.variegated);
             return !!(there && here && there.dli > here.dli + 1e-6 && (!there.dark || !here.dark)); } catch { return false; } })()));
-    const changed = warn.textContent !== (msg || '') || this.moveHelps !== helps;
+    const changed = warn.textContent !== (msg || '') || this.moveHelps !== helps || this.fitMove !== fitMove;
     this.moveHelps = helps;
+    this.fitMove = fitMove;   /* ★ 12-16 m2 */
     warn.textContent = msg || '';
     warn.style.display = msg ? '' : 'none';
     if (changed) { try { updateHint(); } catch (e) { console.warn('[확인 바 손가락]', e && e.message); } }
@@ -20674,6 +20681,19 @@ function varieBrightFreeNow(selfId) {
 /* what — 무엇을 놓나: 'beansprout'·'musun'(작물 · 바닥 구석이 먼저 — 박사님 2026-08-17) · 'pot'·'cutting'·'species'(빛을 먹고 자라는 그루) */
 /* ★ 2026-11-01 총괄 D100 #5 — provisionalSpot 이 null 을 낸 까닭(부르는 쪽 글) · 'band' = 빈 자리는 있는데 그 작물 띠 밖뿐 */
 let provisionalNone = null;
+/* ★ 12-16 비판 10 m2(총괄) — 그 작물 «맞는 띠» 안의 빈 이름 자리 하나(닿는 데만 · 끼니 많은 데 먼저 · 같으면 덜 밝은 데) · 없으면 null.
+     거름은 §provisionalSpot ③ 과 같다(찬 자리 · 7C2 남길 칸 · 띠 = 그 작물 가장 낮은 등급 위). ③ 은 그대로 두고 무순 갈래가 ① 앞에서 이것을 먼저 본다 */
+function cropBandSlot(kindId) {
+  const taken = takenSlotIds();
+  let list = []; try { list = cropCandidates() || []; } catch { list = []; }
+  const meals = s => { try { const q = cropQualityOf(kindId, s.dli); return (q && q.meals) || 0; } catch { return 0; } };
+  let keep = null; try { const pd = potDarkNow(); keep = pd && pd.kind === 'go' ? brightFreeGrowSlot(!!pd.pot.variegated) : null; } catch { keep = null; }
+  let low = 1; try { low = Math.min(...((cropKindOf(kindId).quality || []).map(q => q.meals || 0))); } catch { low = 1; }
+  const band = list.filter(s => s && !taken.has(s.slotId) && s.slotId !== keep && slotReachable(s.slotId) && meals(s) > low)
+    .sort((a, b) => (meals(b) - meals(a)) || (a.dli - b.dli));
+  return band.length ? band[0].slotId : null;
+}
+window.__byeotCropBandSlot = (k) => cropBandSlot(k === 'musun' ? 'musun' : 'beansprout');   /* 재는 손잡이(읽기) */
 function provisionalSpot(what = 'beansprout') {
   provisionalNone = null;
   /* ★★ 2026-10-25 총괄 D72 버그 1 — 몬스테라(가방 화분 · 빈 화분) · 삽수 · 새 식물은 «가장 밝은 빈 칸»부터(닿는 데만).
@@ -20698,6 +20718,10 @@ function provisionalSpot(what = 'beansprout') {
   /* ★ 2026-10-08 — 원룸은 방바닥에 시루를 못 놓는다(state §ONEROOM_FLOOR_KO · D16). 임시 자리도 «가구 위»에서 고른다 —
        바닥을 고르면 누르기로 놓기가 원룸에서 늘 「방바닥에는 못 놓습니다」로 막혔다 */
   const floorOk = !(S.home && S.home.room === 'oneroom');
+  /* ★ 12-16 비판 10 m2(총괄) — 무순 재배판은 ①(바닥 구석) 앞에 «맞는 띠» 빈 이름 자리(§cropBandSlot)를 먼저 본다.
+       ⛔ 가방 재배판을 누르면 바닥 구석에 서서 «어둠 — 무순엔 안 맞음 (웃자라 밍밍)»이었고 손가락은 [확인]을 짚었다(비판 10 A · Day 17 · tray1 · tray3 · tray4).
+       ⚠ ① 자체는 그대로다 — 콩나물 시루 · 화분 · 삽수 · 새 종 길은 안 바뀐다 · 맞는 빈 자리가 없으면 ①부터 예전 길 */
+  if (what === 'musun') { let m = null; try { m = cropBandSlot('musun'); } catch (e) { console.warn('[m2 무순 띠 자리]', e && e.message); m = null; } if (m) return m; }
   /* ① 바닥 구석 — 왼쪽 아래·오른쪽 아래 순으로 쏜다(화면에서 가깝고 안 가린다) */
   try {
     const c = $('roomCanvas').getBoundingClientRect();
@@ -21154,7 +21178,7 @@ function placeFitLine(key) {
         if (better) tail = PLACE_FIT_KO.moveTail;
       } catch { tail = ''; }
     }
-    return { text: t + tail, tone: q.meals >= 3 ? 'ok' : q.meals === 2 ? 'mid' : 'bad' };
+    return { text: t + tail, tone: q.meals >= 3 ? 'ok' : q.meals === 2 ? 'mid' : 'bad', better: !!tail };   /* ★ 12-16 m2 — better: 맞는 빈 자리가 따로 있음(«끌어서 다른 자리») */
   }
   /* ★ 11-03 plan §18 — 새 종 그루(§speciesFitLine) */
   { const sp = speciesAtKey(key); if (sp) { const l = speciesFitLine(sp); return l ? { text: l.text, tone: l.tone } : null; } }
