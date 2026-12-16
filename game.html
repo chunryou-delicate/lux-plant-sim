@@ -14975,17 +14975,21 @@ const SAVE_WIPED_KEY = 'byeot/save/wipedAt', SAVE_PIN_KEY = 'byeot/save/pin', SA
 const SAVE_IDB_NAME = 'byeot', SAVE_IDB_STORE = 'kv', MIRROR_GAP_MS = 5000;
 const XFER_KO = Object.freeze({
   saved: '저장됨 · {t}', saveFail: '⚠ 저장 못 함 · {t}', btn: '💾 저장 옮기기',
-  copied: '복사했습니다 — 옮길 곳에서 붙여 넣으세요', fileDone: '파일을 받았습니다 — 옮길 곳에서 열어 주세요',
+  copied: '복사했습니다 — 옮길 곳에서 붙여 넣으세요',
+  /* ★ 12-16 덧일 2(총괄) · plan 09:48 ③ — 받았다고 단정하지 않는다(카톡 안 브라우저는 내려받기가 막힌다) · 막힌 사람에게만 말한다 */
+  fileDone: '파일이 안 보이면 [글 복사]를 쓰세요',
   copyFail: '복사가 막혔습니다 — [파일로 받기]를 쓰세요', hint: '복사한 글을 여기에 붙여 넣으세요',
   bad: '읽을 수 없는 글입니다 — 다시 복사해 주세요', cut: '글이 잘렸습니다 — 끝까지 다시 복사해 주세요',
   newer: '더 새 게임에서 만든 저장입니다\n페이지를 새로 고친 뒤 다시 해 주세요',
-  nogzip: '이 브라우저는 압축 글을 못 엽니다 — [파일로 받기]로 옮겨 주세요',   /* ⚠ plan 낱말 없음(core 임시 · plan 에 물음) */
+  /* ★ plan 09:48 ② — #xfSay 노란 두 줄 · 지금 판은 그대로 */
+  nogzip: '이 브라우저는 압축 글을 못 엽니다\n보낸 쪽에서 [파일로 받기]를 써 주세요',
   head: 'BYEOT1: · Day {d} 판',
   askSwap1: '지금 판(Day {cur})은 한 벌 남겨 둡니다.', askSwap2: 'Day {d} 판으로 바꿀까요?', yesSwap: '바꾸기',
   askBack1: '지금 판(Day {cur})도 한 벌 남겨 둡니다.', askBack2: 'Day {d} 판으로 되돌릴까요?', yesBack: '되돌리기',
   back: '↩ 앞 판(Day {d})으로 되돌리기',
   bnSwap: '💾 Day {d} 판을 되살렸습니다', bnSwapSub: '앞 판(Day {p})은 [저장 옮기기]에 있습니다', bnBack: '💾 Day {d} 판으로 되돌렸습니다',
-  bnIdb: '💾 Day {d} 판을 되살렸습니다'   /* ⚠ plan 낱말 없음(바꾼 뒤 배너 첫 줄을 빌림 · plan 에 물음) */
+  /* ★ plan 09:48 ① — 덧 벌(IndexedDB)에서 되살린 배너 두 줄 */
+  bnIdb: '💾 Day {d} 판을 되살렸습니다', bnIdbSub: '기본 저장을 못 읽어 예비 저장으로 열었습니다'
 });
 const saveInfo = { persist: null, boot: null, bootNote: null, idb: null, mirrorP: null, wipes: 0 };
 let saveLast = { ok: null, at: 0 };
@@ -15093,7 +15097,7 @@ function saveBootNote() {
   if (!n || !resumed) return;
   if (n.k === 'swap') banner(XFER_KO.bnSwap.replace('{d}', n.d), XFER_KO.bnSwapSub.replace('{p}', n.p));
   else if (n.k === 'back') banner(XFER_KO.bnBack.replace('{d}', n.d));
-  else if (n.k === 'idb') banner(XFER_KO.bnIdb.replace('{d}', n.d));
+  else if (n.k === 'idb') banner(XFER_KO.bnIdb.replace('{d}', n.d), XFER_KO.bnIdbSub);
 }
 /* 지금 판의 저장 글(옮기기 · 남길 한 벌) — saveNow 와 같은 준비(본 대사) */
 function currentSaveText() {
@@ -15137,7 +15141,10 @@ function xferAsk(kind) {
 /* 받은 글 → 읽나 가른다 · 읽히면 머리만 칸에 두고 바꾸기 확인 · 못 읽으면 까닭(지금 판은 그대로) */
 async function xferTake(raw) {
   $('xfErr').textContent = ''; xferAsk(null); xf.pend = null;
+  if ($('xfSay').textContent === XFER_KO.nogzip) $('xfSay').textContent = '';
   const d = await SAVESTORE.decodeTransfer(raw);
+  /* ★ plan 09:48 ② — 압축 못 푸는 브라우저는 #xfSay(노랑)에 두 줄 · 틀린 글이 아니라 이 브라우저 일이라 #xfErr 를 안 쓴다 */
+  if (!d.ok && d.reason === 'nogzip') { $('xfSay').textContent = XFER_KO.nogzip; return false; }
   if (!d.ok) { if (d.reason !== 'empty') $('xfErr').textContent = XFER_KO[d.reason] || XFER_KO.bad; return false; }
   const j = SAVESTORE.judgeSaveText(d.text, save.describe, save.SUPPORTED_SAVE_SCHEMAS);
   if (!j.ok) { $('xfErr').textContent = XFER_KO[j.reason] || XFER_KO.bad; return false; }

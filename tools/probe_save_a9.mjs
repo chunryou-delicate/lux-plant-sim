@@ -5,7 +5,8 @@
      ㉯ [나] 창 — 🏅 업적 아래 [💾 저장 옮기기] 한 줄 · 그 아래 «저장됨 · 오전 8:41» · 넷째 줄까지 #dBtns 넷 그대로 · 화면 안
      ㉰ 덧 벌(IndexedDB) 글 = 주 벌(localStorage) 글
      ㉱ [글 복사] → plan 낱말(복사했습니다 · 복사가 막혔습니다) · 복사한 글이 지금 판으로 풀림 · 브라우저 압축 왕복 바이트 같음(z · j)
-     ㉲ [파일로 받기] → «파일을 받았습니다 …» · 파일 글은 압축 없는 BYEOT1:j
+     ㉲ [파일로 받기] → «파일이 안 보이면 [글 복사]를 쓰세요»(받았다고 단정 안 함 · 덧일 2) · 파일 글은 압축 없는 BYEOT1:j
+     ㉼ PART=d 압축 못 푸는 브라우저 — 압축 글을 붙이면 #xfSay 노란 두 줄(plan 09:48 ②) · #xfErr 빔 · 지금 판 그대로
      ㉳ 못 읽는 글 · 잘린 글 · 더 새 판 → plan 낱말 · 지금 판 그대로
      ㉴ 붙여 넣기 → 칸에 머리만(«BYEOT1: · Day 16 판») · 바꾸기 확인 두 줄 · [그만두기]면 그대로
      ㉵ [파일 열기] → [바꾸기](진짜 마우스) → Day 16 · 배너 두 줄 · 앞 판 Day 17 한 벌
@@ -38,7 +39,8 @@ const cons = []; page.on((method, p) => { if (method === 'Runtime.consoleAPICall
 const BLOCK = `(()=>{ const blk = () => { throw new DOMException('막힘(시험)', 'SecurityError'); };
   try { Object.defineProperty(window, 'localStorage', { get: blk, configurable: true }); } catch (e) {}
   try { Object.defineProperty(window, 'indexedDB', { get: blk, configurable: true }); } catch (e) {} })();`;
-await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.__byeotSkipDayAnim=true;` + (PART === 'c' ? BLOCK : '') });
+const NOGZ = `(()=>{ for (const k of ['CompressionStream','DecompressionStream']) { try { Object.defineProperty(window, k, { value: undefined, configurable: true, writable: true }); } catch (e) {} } })();`;
+await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.__byeotSkipDayAnim=true;` + (PART === 'c' ? BLOCK : '') + (PART === 'd' ? NOGZ : '') });
 const J = async (js) => JSON.parse(await page.eval(`(async()=>{ try { return JSON.stringify(await (${js})); } catch(e) { return JSON.stringify({탈:e.message}); } })()`, true, 120000));
 const mev = (type, x, y, buttons) => page.send('Input.dispatchMouseEvent', { type, x: Math.round(x), y: Math.round(y), button: 'left', buttons, clickCount: 1 });
 const tapEl = async (sel) => { const r = await J(`(()=>{ const e=${sel}; if(!e) return null; e.scrollIntoView({block:'nearest'}); const b=e.getBoundingClientRect(); return {x:b.left+b.width/2, y:b.top+b.height/2, w:b.width}; })()`);
@@ -133,7 +135,7 @@ if (PART === 'a') {
   await tapEl(`document.getElementById('xfFile')`); await sleep(900);
   const x2 = await J(XF);
   const fl = await J(`(async()=>{ const ST=await import('/src/game/save_store.js'); const f=window.__byeotSave.lastFile(); const d=await ST.decodeTransfer(f); return { head: f ? f.slice(0, 9) : null, day: d.ok ? JSON.parse(d.text).state.day : null }; })()`);
-  ok(x2.say === '파일을 받았습니다 — 옮길 곳에서 열어 주세요' && fl.head === 'BYEOT1:j:' && fl.day === D17, `㉲ [파일로 받기] 낱말 · 파일 글은 압축 없는 BYEOT1:j`, JSON.stringify({ say: x2.say, fl }));
+  ok(x2.say === '파일이 안 보이면 [글 복사]를 쓰세요' && fl.head === 'BYEOT1:j:' && fl.day === D17, `㉲ [파일로 받기] 낱말(단정 안 함) · 파일 글은 압축 없는 BYEOT1:j`, JSON.stringify({ say: x2.say, fl }));
   /* ㉳ 못 읽는 글 · 잘린 글 · 더 새 판 */
   const z16 = await ST.encodeTransfer(T16), j16 = await ST.encodeTransfer(T16, { compress: false });
   const newer = await ST.encodeTransfer(JSON.stringify({ ...JSON.parse(T16), saveSchema: 'game_save/2' }));
@@ -191,6 +193,21 @@ if (PART === 'a') {
   ok(x8.back === `↩ 앞 판(Day ${D16})으로 되돌리기`, `㉶ 맞바꿈 — 남은 판은 Day ${D16} 한 벌`, JSON.stringify(x8.back));
 }
 
+if (PART === 'd') {
+  /* ㉼ 압축 못 푸는 브라우저 — 보낸 쪽(이 node)이 압축 글(z)을 만들어 붙인다 */
+  const z = await ST.encodeTransfer(T16);
+  const s0 = await J(state);
+  if (has) { await J(`(()=>{ window.__byeotSave.open(); return 1; })()`); await sleep(600); }
+  const gz = await J(`typeof DecompressionStream`);
+  await page.eval(pasteJs(z), false); await sleep(1200);
+  const x = await J(XF), s1 = await J(state);
+  console.log(`  · 압축 못 푸는 판 ${JSON.stringify({ gz, zHead: z.slice(0, 9), say: x.say, err: x.err, ask: x.ask, s0, s1 })}`);
+  if (OUT) await page.shot(`${OUT}/${W}_nogzip.png`);
+  ok(gz === 'undefined' && z.startsWith('BYEOT1:z:'), `㉼ 판 — 이 브라우저는 압축을 못 푼다 · 붙인 글은 압축(z)`, JSON.stringify({ gz, head: z.slice(0, 9) }));
+  ok(x.say === '이 브라우저는 압축 글을 못 엽니다\n보낸 쪽에서 [파일로 받기]를 써 주세요' && x.err === '' && !x.ask, `㉼ #xfSay 노란 두 줄(plan 09:48 ②) · #xfErr 빔 · 바꾸기 확인 없음`, JSON.stringify({ say: x.say, err: x.err, ask: x.ask }));
+  ok(s1.day === s0.day && s1.lsDay === s0.lsDay, `㉼ 지금 판 그대로(Day ${s1.day})`, JSON.stringify({ s0, s1 }));
+}
+
 if (PART === 'b' && has) {
   /* ⚠ 주 벌을 깨거나 지우는 손은 게임 밖(homes.json · 같은 출처)에서 한다 — 게임 화면에서 하면 나가는 순간(pagehide) 게임이 지금 판을 다시 적는다(작업 전부터 같은 길 · 자들이 homes.json 으로 비켜 넣는 까닭) */
   const offGame = () => page.goto(`${BASE}/data/balance/homes.json`);
@@ -204,7 +221,7 @@ if (PART === 'b' && has) {
   const sA = await J(state), bA = await J(`window.__byeotSave.info().boot`), brk = await J(`localStorage.getItem('byeot/save/broken')`);
   if (OUT) await page.shot(`${OUT}/${W}_idb_back.png`);
   ok(sA.day === D16 && sA.lsDay === D16 && bA.use === 'idb' && bA.why === 'ls_broken' && brk === '{broken', `㉷ 주 벌 깨짐 → 덧 벌에서 Day ${D16} · 깨진 글은 옆 칸`, JSON.stringify({ sA, bA, brk }));
-  ok(bnA.includes(`💾 Day ${D16} 판을 되살렸습니다`), `㉷ 되살린 배너 한 줄`, JSON.stringify(bnA));
+  ok(bnA.includes(`💾 Day ${D16} 판을 되살렸습니다`) && bnA.includes('기본 저장을 못 읽어 예비 저장으로 열었습니다'), `㉷ 되살린 배너 두 줄(plan 09:48 ①)`, JSON.stringify(bnA));
   await talk(); await pops();
   /* ㉸ 주 벌이 빔(게임 밖에서 · 브라우저가 비운 꼴) */
   await flush();
