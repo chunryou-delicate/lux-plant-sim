@@ -34,7 +34,7 @@
 import { catalogList, stockOf, incomingOf } from './shop.js';   /* ★ 2026-10-30 D90 — 독촉이 가방·배송 중인 것을 보게(§siruBag) */
 /* ★ 등값·전기값의 정본은 `TUTORIAL_RULES` 다 — 대사가 거기서 읽는다(아래 §LAMP).
    ⚠ `tutorial.js` 는 `dialogue.js` 를 안 불러온다 — 고리가 안 생긴다(2026-08-23 확인). */
-import { TUTORIAL_RULES } from './tutorial.js';
+import { TUTORIAL_RULES, seasonAt } from './tutorial.js';   /* ★ 12-16 [plan] seasonAt — chatterContext.bjWinter */
 /* ★ 콩나물이 자라는 날의 정본은 `CROP_KINDS[0].harvestDays` 다 — 대사가 거기서 읽는다(아래 §BEAN_DAYS).
    ⚠ `first_play.js` 는 `dialogue.js` 를 안 불러온다 — 고리가 안 생긴다(2026-08-23 확인). */
 import { CROP_KINDS, cropPotList, cropSites } from './first_play.js';   /* ★ 2026-12-16 [plan] cropSites — 거둔 횟수(chatterContext.cropHarvestTotal) */
@@ -517,6 +517,9 @@ export const SCRIPTS = {
      ⛔ **의존**: 이 대사는 «첫 등은 공짜»에 기대어 참이다. 그 규칙이 바뀌면 이 줄들이 거짓이 된다 —
        그때 여기를 같이 고친다. 순수 코어 판(A·C 경로 · 등이 공짜가 아님)은 화면이 아니라 상관없다.
      ★ 「…그런데 없이는 안 커.」는 [plan] 확정 줄이라 그대로 둔다. */
+  /* ★ 2026-12-16 [plan] 총괄 09:31(plan-pace-lines §①) — «…그런데 없이는 안 커.» → «…그래도 있으면 훨씬 잘 커.»
+       거짓이던 까닭: 등 해금(Day 45) 전에 몬스테라가 등 없이 새잎을 낸다 — 지금 속도에서도 Day 33(growth-monstera-pace ×1) · 당기면 둘.
+       참: 첫 등(벽부형)은 창턱을 3.68 → 6.02 로 밝힌다(§questBuyLamp 주석) — 몬스테라 best_lo 5 를 넘어 «느리게 자랍니다» → «잘 자랍니다». 「그래도」는 앞줄 전기값과 잇는다. 수 없음. */
   lampUnlocked: [
     { who: 'moni',   face: 'teach', text: '가을이 됐으니 하나 알려 줄게. **식물등.**' },
     { who: 'moni',   face: 'teach',   text: '가방 열어 봐. 첫 개는 그냥 왔어.' },
@@ -540,7 +543,7 @@ export const SCRIPTS = {
        ★ 그리고 「없이는 안 커」는 **지시가 아니라 사실**이다 — 대가를 보여 줄 뿐 사라고 하지 않는다.
          바로 위 §lampUnlocked 주석의 *"몬이가 「사」라고 하지 않는다"* 가 그대로 산다.
        ★ 2026-09-25 — 「지금 급하진 않아」는 뺐다(첫 등은 공짜라 «언제 살까»도 없다 · 위 #3). */
-    { who: 'moni',   text: '…그런데 없이는 안 커.' },
+    { who: 'moni',   text: '…그래도 있으면 훨씬 잘 커.' },
     /* ★ 2026-11-01 [plan] 총괄 D100 ⑤ — 옛 «어디 다느냐가 문제야 · 제일 오래 쓸 자리에 달아야겠네 · 고민할 건 그쪽이야»는 첫 등엔 거짓이었다 —
          벽부형은 고를 자리가 없다(창 위 벽 한 자리 · [옮기기] 없음). 자리를 고르는 것은 둘째 등(집게형 · [📍 물릴 자리] · 등 옮기기)부터다.
        참: 이 사건(lamp_unlocked)에 오는 등 = 벽부형 · 상점 sub «창 위 벽에 붙습니다 … 창턱이 밝아집니다» · 집게형은 옮길 수 있다(D99 §4 덧) */
@@ -1883,7 +1886,10 @@ export const SCRIPTS = {
      ⚠ «할 수 없는 일을 시키지 않는다» — [core] 는 «오늘 자를 수 있는 무늬 마디가 있을 때»만 낸다(아니면 말 없음). 막지 않는다(사람이 누른다). 수는 안 말한다. */
   moveNoCutting: [
     /* ★ 2026-11-01 [plan] D99 ① — 몬이 수(«하나») 뺌 */
-    { who: 'moni', face: 'teach', text: '무늬 삽수를 잘라 들고 가자. 원룸에선 모주가 잎을 천천히 내.' }
+    /* ★ 2026-12-16 [plan] 총괄 09:31(plan-pace-lines §③) — «원룸에선 모주가 잎을 천천히 내»는 속도를 장담했다(당기면 원룸 모주도 빨라진다) · 33자 → 두 말풍선.
+         참: 들고 간 무늬 삽수는 원룸에 놓으면 그날부터 뿌리내린다(원룸 할 일 ③ · 가방에선 날이 안 감 = nudgeVarieBag). 속도 · 수 없음 */
+    { who: 'moni', face: 'teach', text: '무늬 삽수를 잘라 들고 가자.' },
+    { who: 'moni', text: '가서 바로 뿌리내리게.' }
   ],
   /* ★ 2026-10-10 [plan] D27 갈래 셋 — **이사 «전» 마지막 무늬 삽수를 팔려 할 때** 한 줄(사건 `sell_keep_one` · [core] 팔기 확인 · D22 결 · 막지 않음).
      까닭([core] guide g·1-9): 이사 날 9/10 판이 «무늬 삽수 0 · 자를 무늬 마디 0 · 무늬 모주 있음» — 이사 둘째 축(무늬를 판 적)을 채우느라 다 팔았고,
@@ -3113,6 +3119,15 @@ export const SCRIPTS = {
     { who: 'jachwi', text: '…나갔지.' },
     { who: 'moni',   face: 'calm', text: '나갔지.' }
   ],
+  /* ★ 2026-12-16 [plan] 총괄 09:31(plan-pace-lines §②) — 반지하에서 겨울을 안 맞고 나온 판(첫 겨울 첫날보다 먼저 이사 · chatterContext.bjWinter === false).
+       위 줄 «저 방에서 겨울에 못 나갈까 봐 겁냈잖아»는 반지하 겨울(winterCameBanjiha · winterStill)을 겪은 판에서만 참이다 —
+       지금 속도에서도 이사 폭 133~166(growth-monstera-pace ×1)이라 겨울(135~) 전에 나가는 판이 있다. 같은 꼴(«…나갔지 / 나갔지»)로 맞춘다. 수 없음 */
+  chatOneroomWinterEarly: [
+    { who: 'jachwi', face: 'tired', text: '여기서 맞는 첫 겨울이다.' },
+    { who: 'moni',   face: 'calm', text: '저 방에선 겨울을 안 났지.' },
+    { who: 'jachwi', text: '…그 전에 나왔지.' },
+    { who: 'moni',   face: 'calm', text: '나왔지.' }
+  ],
   /* ★★ 2026-10-31 [plan] 총괄 D95 ⑦ — **원룸 첫 철은 겨울**(이사 날 135 = 겨울 첫날 · 하네스 이사 133~150). 원룸 첫 이레에 겨울 빛을 말하는 줄이 없었고,
        있던 두 줄은 겨울에 거짓이었다 — chatOneroomLamp «여긴 창만으로도 자라» · chatOneroomNoLamp «자라긴 해»(→ 둘 다 겨울엔 안 선다 · §CHATTER).
      참: 원룸 창턱 넷은 등0 겨울 기대 DLI 1.50~1.60 — 몬스테라 문턱 2.7 밑(growth ab7bbecf · 등0 자라는 날 겨울 1%) ⇒ «등 없이는 못 자라» ·
@@ -4214,7 +4229,8 @@ export const CHATTER = [
   { id: 'chatOneroomLamp',    when: c => c.movedOut && !c.movedHome && c.lampPlaced >= 1 && c.season !== 'winter' },
   { id: 'chatOneroomNoLamp',  when: c => c.movedOut && !c.movedHome && c.lampOwned >= 1 && !(c.lampPlaced >= 1) && c.season !== 'winter' },
   { id: 'chatOneroomVarie',   when: c => c.movedOut && !c.movedHome },
-  { id: 'chatOneroomWinter',  when: c => c.movedOut && !c.movedHome && c.season === 'winter' },
+  { id: 'chatOneroomWinter',  when: c => c.movedOut && !c.movedHome && c.season === 'winter' && c.bjWinter !== false },
+  { id: 'chatOneroomWinterEarly', when: c => c.movedOut && !c.movedHome && c.season === 'winter' && c.bjWinter === false },   /* ★ 12-16 [plan] 반지하 겨울 없이 나온 판 */
   /* ★ 한참 뒤. 뒤쪽이 아니라 여기 둔다 — 조건이 이미 60일로 늦춰져 있어서
      앞에 둬도 그날 전에는 후보가 안 된다. */
   { id: 'chatOneroomSettled', when: c => c.movedOut && !c.movedHome && c.daysInOneroom != null && c.daysInOneroom >= 60 },
@@ -4588,6 +4604,13 @@ export function chatterContext(turn = {}, S = null) {
     weather: (turn.sky && turn.sky.weather) || null,
     season: t ? t.season : (turn.sky && turn.sky.season) || null,
     seasonDay: t ? t.seasonDay : null,
+    /* ★ 2026-12-16 [plan] 총괄 09:31 — 반지하에서 겨울을 맞았나(이사한 날 앞에 겨울 날이 있었나 · tutorial §seasonAt 정본으로 셈 · 날수를 안 적는다).
+         원룸 겨울에만 센다(chatOneroomWinter · Early 갈래). 모르면 null — 옛 줄 그대로 선다 */
+    bjWinter: (() => { try {
+      if (movedInOnDay == null || !ts || !ts.rules || !(t && t.season === 'winter')) return null;
+      for (let d = 0; d < movedInOnDay; d++) if (seasonAt(ts, d) === 'winter') return true;
+      return false;
+    } catch (e) { return null; } })(),
     cashWon: t ? t.cashWon : (ts ? ts.cashWon : null),
     living: !!t,                                     // 살림이 도는 중(첫 플레이 뒤)
     firstPlayDone: !!(fp && fp.completed),
