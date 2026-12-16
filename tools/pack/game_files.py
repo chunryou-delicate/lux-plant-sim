@@ -34,7 +34,7 @@ import gitrev
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')).replace('\\', '/')
 STARTS = ['play/index.html', 'game.html']
 EXTS = ('glb gltf bin png jpg jpeg webp gif svg ico json js mjs html css woff woff2 ttf otf '
-        'mp3 ogg wav m4a mp4 webm hdr exr ktx2 basis wasm txt csv').split()
+        'mp3 ogg wav m4a mp4 webm hdr exr ktx2 basis wasm txt csv webmanifest').split()
 CODE_EXTS = ('html', 'js', 'mjs', 'css', 'json')
 EXT_RE = re.compile(r'\.(' + '|'.join(EXTS) + r')$', re.I)
 # 통째 목록 json — 이름으로 읽으면 저장소 assets 가 다 딸려 온다. 게임이 그 안에서 실제로 쓰는 길은 틀로 따로 잡힌다.
@@ -51,6 +51,7 @@ NOSCAN = {
 #   이름과 상관없이 그 폴더(아래 폴더는 안 봄)의 추적 파일 가운데 ext 에 맞는 것을 다 담는다(총괄 12-16).
 WHOLE_DIRS = {
     'assets/illust/dogam': dict(ext=('webp',), why='도감 칸 그림 — 열쇠 bean:s 를 bean_s.webp 로 바꿔 부른다(Plan 도감 §7)'),
+    'assets/icon': dict(ext=('png', 'webmanifest'), why='앱 아이콘 · 매니페스트 — 매니페스트 안 아이콘은 코드가 아니라 브라우저가 부른다(총괄 12-16)'),
     'assets/illust/cards': dict(ext=('webp',), why='잎 카드 — 무늬 등급 표의 card 이름으로 부른다(game.html cards/${c}.webp) · png 는 후보 · 원본이라 안 담음'),
 }
 # JSON 안 칸 가운데 이름으로 안 읽는 것: '_' 로 시작(설명 · 메모 관례) · 글 메모 · 원화 출처(게임은 안 받는다 — furn/index.json 의 painted_from 은 4MB 원화)
