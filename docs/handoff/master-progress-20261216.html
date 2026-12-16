@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>볕 진행 보고</title>
+<meta name="description" content="총괄 → 박사님 · 2026-12-16 진행 보고 — 친구 시험판 P0 일곱 섬 · 저장 튼튼히 · 도감 40칸 · 몬스테라 보통 3배 · 박사님이 정하실 것">>
+<style>
+:root{
+  --bg:#f6f1e7; --panel:#fffaf0; --ink:#2a2118; --muted:#6f6253; --line:#e3d7c3;
+  --accent:#c9782a; --ok:#2f7d4a; --ok-bg:#e2f2e6; --warn:#9a6a00; --warn-bg:#fbefcf;
+  --bad:#b23a2c; --bad-bg:#f8e0dc; --q:#2f5f9a; --q-bg:#e0eaf7;
+  --shadow:0 1px 2px rgba(60,40,10,.08),0 4px 14px rgba(60,40,10,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#16120e; --panel:#211b15; --ink:#efe6d8; --muted:#b0a28f; --line:#3a3026;
+    --accent:#e09243; --ok:#7fd39a; --ok-bg:#1d3324; --warn:#f0c35a; --warn-bg:#3a2f12;
+    --bad:#ff8a7a; --bad-bg:#3c1d18; --q:#8db8f0; --q-bg:#1b2a3e; --shadow:0 1px 2px rgba(0,0,0,.4);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#16120e; --panel:#211b15; --ink:#efe6d8; --muted:#b0a28f; --line:#3a3026;
+  --accent:#e09243; --ok:#7fd39a; --ok-bg:#1d3324; --warn:#f0c35a; --warn-bg:#3a2f12;
+  --bad:#ff8a7a; --bad-bg:#3c1d18; --q:#8db8f0; --q-bg:#1b2a3e; --shadow:0 1px 2px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:860px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:1.55rem;margin:.2em 0 .1em}
+h2{font-size:1.18rem;margin:2em 0 .6em;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+.sub{color:var(--muted);font-size:.92rem}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow);margin:12px 0}
+.tag{display:inline-block;font-size:.78rem;font-weight:700;padding:1px 8px;border-radius:999px;margin-right:6px;vertical-align:1px}
+.ok{background:var(--ok-bg);color:var(--ok)} .warn{background:var(--warn-bg);color:var(--warn)}
+.bad{background:var(--bad-bg);color:var(--bad)} .q{background:var(--q-bg);color:var(--q)}
+ul,ol{padding-left:1.2em;margin:.4em 0} li{margin:.25em 0}
+code{font-size:.86em;background:var(--line);padding:0 4px;border-radius:4px}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:12px 0}
+figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+figure img{display:block;width:100%;height:auto;cursor:zoom-in}
+figcaption{padding:8px 10px;font-size:.88rem;color:var(--muted)}
+figcaption b{color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600}
+.tw{overflow-x:auto}
+a{color:var(--accent)}
+#zoom{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;padding:12px;z-index:9}
+#zoom img{max-width:100%;max-height:100%}
+</style>
+</head>
+<body>
+<main>
+<h1>볕 진행 보고</h1>
+<div class="sub">[12월 16일 14:01] 총괄 → 박사님 · 박사님 12-15 23:37 «몇일내로 친구들한테 해보라고 돌리도록 개선해» · 12-16 08:40 «세이브가 휘발성 느낌 · 수집하는 느낌이 안 든다 · 몬스테라 일정 땡기기» 뒤 하루치 · 값은 몬스테라 속도 하나만 바뀜(박사님 답) · 지난 보고 <a href="master-progress-20261215.html">master-progress-20261215.html</a></div>
+
+<h2>한눈에</h2>
+<div class="card"><ul>
+<li><span class="tag ok">친구 시험판</span>꼭 고칠 것(P0) 일곱이 다 섰다. 머리 조각 모양 · 첫 실행 가볍게(받는 양 37.8 → 16.2MB) · 첫 방 가구 가볍게 · 울타리 한 줄 · [의견 보내기] · 거짓 글 · 친구가 받는 첫 쪽이다. 처음 하는 사람 판(비판 10)은 한 번 돌았고 BLOCKER 0 · MAJOR 2 였다. MAJOR 둘은 고쳤다.</li>
+<li><span class="tag ok">08:40 말씀 셋</span>저장을 튼튼히(두 벌 저장 + 저장 옮기기), 도감 40칸(밥상 14 · 몬스테라 7 · 무늬 19), 몬스테라 보통 3배 · 헬 지금 속도. 셋 다 짓고 공개 주소에 올렸다.</li>
+<li><span class="tag warn">바로잡음</span>무늬 수를 두 번 틀리게 말씀드렸다. 맞는 수는 «내 집까지 한 판 4가지쯤»이다(아래).</li>
+<li><span class="tag warn">멈춤</span>13:38 말씀대로 하던 것까지만 마치고 멈췄다. 다음 차례는 아래 «다음»에 있다.</li>
+<li><span class="tag q">정하실 것 5</span>apk 도구 받기가 가장 급하다.</li>
+</ul></div>
+
+<h2>사진</h2>
+<div class="shots">
+<figure><img src="img/master-progress-20261216/p1_dogam_banner.jpg" alt="첫 수확 알림 아래 도감 줄" loading="lazy"><figcaption><b>① 첫 수확(Day 5)</b> — 알림 아래 «📖 도감에 들었다 — 하얗고 아삭»을 누르면 도감이 열린다. 몬이가 «키운 걸 모아 두는 책이야. 📖 를 눌러 봐»라고 한다. 손가락이 다른 것을 짚어도 이 줄은 첫 누름에 열린다.</figcaption></figure>
+
+<figure><img src="img/master-progress-20261216/p2_dogam_table.jpg" alt="도감 밥상 쪽" loading="lazy"><figcaption><b>② 처음 열면</b> — 밥상 쪽에 4칸이 차 있다. «콩나물 자람» 줄은 다 차서 ✓ 가 붙고, 그 아래 «콩나물 맛» 줄은 하나만 차고 그림자 둘이 옆에 있다. 같은 콩나물인데 색이 다른 것이 더 있다는 게 보인다.</figcaption></figure>
+
+<figure><img src="img/master-progress-20261216/p3_dogam_mon.jpg" alt="도감 몬스테라 쪽" loading="lazy"><figcaption><b>③ 몬스테라 쪽</b> — 잎이 자라는 차례대로 그림자가 선다. 자라는 길이 그대로 지도다. 3배면 Day 23 에 도감 열 칸, Day 58 쯤 몬스테라 쪽 7칸이 다 찬다.</figcaption></figure>
+
+<figure><img src="img/master-progress-20261216/p4_dogam_varie_all.jpg" alt="다 모은 무늬 쪽" loading="lazy"><figcaption><b>④ 다 모으면(연출 판)</b> — 무늬 19가지에 한국어 이름을 붙였다(크림 대리석 · 별 뿌린 잎 · 레몬 한 조각 …). 한 판에서는 오래 모으는 쪽이다.</figcaption></figure>
+
+<figure><img src="img/master-progress-20261216/p5_me_window.jpg" alt="나 창" loading="lazy"><figcaption><b>⑤ [나] 창</b> — 맨 위 [📖 도감 n/40], 아래 [💾 저장 옮기기]와 «저장됨 · 오후 1:07». 처음 열 때까지 도감 단추가 은은히 빛나고 얼굴에 📖 점이 남는다.</figcaption></figure>
+
+<figure><img src="img/master-progress-20261216/p6_save_xfer.jpg" alt="저장 옮기기 창" loading="lazy"><figcaption><b>⑥ 저장 옮기기</b> — [글 복사]로 판을 글 한 덩이로 만들어 카톡 · 메모에 붙여 두고, 다른 앱에서 [붙여 넣기]로 잇는다. 카톡 안 브라우저와 크롬은 저장이 따로라서 만든 길이다.</figcaption></figure>
+
+<figure><img src="img/master-progress-20261216/p7_save_idb_back.jpg" alt="예비 저장으로 되살림" loading="lazy"><figcaption><b>⑦ 두 벌 저장</b> — 기본 저장이 깨져도 예비 저장(IndexedDB)으로 «Day 16 판을 되살렸습니다». 붙여 넣은 글에 숨긴 명령이 돌던 구멍(11곳)도 막았다.</figcaption></figure>
+
+<figure><img src="img/master-progress-20261216/p8_pace_pick.jpg" alt="난이도 고르기" loading="lazy"><figcaption><b>⑧ 난이도</b> — 첫 실행은 묻지 않고 보통(몬스테라 3배). [처음부터 다시]를 누를 때만 «보통 / 헬»을 고른다. 하시던 판은 지금 속도 그대로다.</figcaption></figure>
+
+<figure><img src="img/master-progress-20261216/p11_q39_wait.jpg" alt="기다리는 날 손가락" loading="lazy"><figcaption><b>⑨ 기다리는 날(Day 7)</b> — 첫 수확 뒤 [다음 날]만 누르면 되는 날은 손가락만 서고 화면이 어두워지지 않는다. 다른 곳을 눌러도 막지 않는다. Day 0~5 가르치는 날은 그대로 막는다.</figcaption></figure>
+
+<figure><img src="img/master-progress-20261216/p9_hair_before_after.jpg" alt="머리 전후" loading="lazy"><figcaption><b>⑩ 머리(A1)</b> — 위 줄이 고치기 전(조각 · 줄무늬), 아래 줄이 고친 뒤다. 머리뼈 14개를 중력대로 굽혔고, 잠든 얼굴 긁힘 · 앉을 때 등받이 뚫림도 고쳤다.</figcaption></figure>
+
+<figure><img src="img/master-progress-20261216/p10_icon.jpg" alt="앱 아이콘" loading="lazy"><figcaption><b>⑪ 앱 아이콘 «볕 드는 몬이»</b> — 홈 화면 · 탭 아이콘. 32px 까지 줄여도 몬이 얼굴과 노란 볕이 보인다.</figcaption></figure>
+
+</div>
+
+<h2>올린 것 — 목록</h2>
+<p class="sub">오늘 커밋 98개(core · plan 35 · growth · asset · char · house · 총괄). 덩이마다 «고치기 전 빨강 → 고친 뒤 초록»을 봤다. 총괄이 diff 를 읽고 사진을 직접 봤으며, node 검사는 다시 돌려 exit=0 을 확인했다.</p>
+<div class="tw"><table>
+<tr><th>덩이</th><th>무엇</th><th>해시</th><th>잰 것</th></tr>
+<tr><td>A1</td><td>머리 조각 모양 · 중력대로 늘어짐 · 잠든 얼굴 · 몸짓 뒤 굳음 · 등받이</td><td>888f2627 · ea9794b3 · a172ec40 · 177373ad · 5b50e23e · 4d62fbfd</td><td>클립 열넷 전후 사진</td></tr>
+<tr><td>A2</td><td>첫 실행 차례 — 방 · 주인공이 선 뒤 첫 대사, 첫날 안 쓰는 짐은 뒤로</td><td>b7696537</td><td>공개 주소 첫 받기 37.8 → 16.2MB</td></tr>
+<tr><td>A3</td><td>첫 방 가구 GLB 가볍게</td><td>5214c93f</td><td>5.81 → 3.41MB · 같은 크기 나란히</td></tr>
+<tr><td>A4 · A5 · A6</td><td>울타리 «여기 먼저 · n 번 더» 한 줄 · [💬 의견 보내기] · 거짓 글 둘(씨앗 갈래)</td><td>84ba130d · d5c01f7f · a20974da · 2ae7b4c8 · 0ad2588c</td><td>빨강 → 초록 · 360 사진</td></tr>
+<tr><td>A7</td><td>친구가 받는 첫 쪽 play/ · 아이콘</td><td>3d206ddb · 7422f676 · 7b811a49</td><td>390 · 360 · 카톡 안 사진</td></tr>
+<tr><td>비판 10</td><td>처음 하는 사람 30분 두 판 → J1([나] 창 안 누름) · J2(무 씨앗 창) · m2 · m6 · m18 · 사건 그림 초상</td><td>f42ce719 · 72f7e88f · bedff5a1 · 6729bd62 · dda9c391 · b9444f8a</td><td>각 전후 사진</td></tr>
+<tr><td>재미 덧</td><td>업적 16 · 반지하 «처음» 일기 열하나 · 사건 카드 두 장 당김 · 시루 칩 · 새 판 첫 대사 자리</td><td>541356b0 · 8c471bcf · 06faa0c3 · 6588826f · 17ecfbc3</td><td>growth 22판 거짓 줄 0</td></tr>
+<tr><td>A9 저장</td><td>두 벌 저장 · 저장 옮기기(글 · 파일) · 저장됨 줄 · 꾀 글 막기 · 낱말</td><td>4f8880ba · 36cfe92f · 77d030b9 · 5e571f4a</td><td>test_save_store 52/52 · 꾀 글 11곳 → 0 · 멀쩡한 세이브 89/89 통과</td></tr>
+<tr><td>A10 도감</td><td>기록 · 창 · 📖 줄 단추 · [나] 점 · 몬 한 마디 · 삽수 첫 꼴 💠 · 그림 20장</td><td>e3b28ee6 · 187c88c1 · 22084c56 · 9be29af0 · 94724af0 · ab573029 · 56d022c6</td><td>test_dogam 12/12 · 첫 누름에 열림 · 글 넘침 0</td></tr>
+<tr><td>A11 속도</td><td>몬스테라 배수 칸 · 보통 3배 / 헬 1배 고르기</td><td>be5effaf · 062844ee</td><td>보통 판 첫 새잎 Day 20(지금 속도 ≈36) · 옛 판 1배 그대로</td></tr>
+<tr><td>Q39</td><td>첫 수확 뒤 [다음 날]만 짚는 날은 손가락만 · 안 막음</td><td colspan="2">f6e07c02 · 첫 수확 뒤 [다음 날]만 짚는 날은 덮개 · 막힘 없음(Day 0~5 가르침은 그대로) · 보통 판에서 시루 놓기 손가락이 Day 20 뒤 끊기던 것도 고침 · 빨강 3 → 0 · 울타리 회귀 셋 exit=0</td></tr>
+<tr><td>삽수 길</td><td>삽수가 멈추던 곳의 글 — 할 일 상태별 · 모종포트 없을 때 몬 말 · 회색 [분갈이] 까닭</td><td>a3621b2c</td><td>빨강 7 → 0 · 시험 넷 exit=0</td></tr>
+<tr><td>재기</td><td>몬스테라 속도 1~5배 · 무늬 꼴 수 · 등 없는 손 · 삽수 3배</td><td>d0cb7d8c · 757a8510 · e47e06a2</td><td>사람 22판씩 · 크롬 0</td></tr>
+<tr><td>재기 §10</td><td>삽수 3배일 때 돈 · 내 집</td><td colspan="2">c4841aed · 보통 3배 판에 삽수도 3배를 걸면 내 집이 Day 312 → <b>160</b>(원룸에서 내 집까지 197일 → 45일 · 무늬 판매 6 → 9번) · 내 집까지 모이는 무늬 4 → 6가지 · 파산 · 굶음 · 삽수 죽음 0 · 등이 내 집을 당기는 몫은 137 → 188일로 오히려 는다 · 22판 · 자동 판이 막힌 판 0</td></tr>
+</table></div>
+
+<h2>바로잡은 것</h2>
+<div class="card"><ul>
+<li><b>무늬 수(10:03 · 13:11)</b> — «한 판 5~6가지»는 삽수를 자를 때 딸려 온 잎까지 센 수였다. 새로 난 잎만 세면 지금 속도 · 3배 모두 <b>4가지쯤</b>이다. «삽수도 3배면 13가지»도 시험 판이 막혀 Day 570 까지 돈 탓이었다. 맞는 수는 <b>6가지쯤</b>이다.</li>
+<li><b>도감 날짜(09:31)</b> — «3배면 Day 20 까지 여덟 칸» → Day 15 까지 여섯 칸, Day 23 에 열 칸.</li>
+<li><b>도감 첫 닷새(08:58)</b> — 여섯 칸 → 네 칸. 방이 그리는 싹 꼴이 셋뿐이었다. «시루 다섯 Day 12»는 자동 판 날짜였고 걸어서는 Day 15~16 이다.</li>
+<li><b>«무» 칸</b> — 게임에 무 작물이 없어 뺐다(41 → 40칸).</li>
+<li><b>«3배면 할 일 순서가 뒤바뀐다»</b> — 안 뒤바뀐다. 무늬 할 일은 다 자란 무늬 잎 둘에서 열린다.</li>
+</ul></div>
+
+<h2>아실 것</h2>
+<div class="card"><ul>
+<li><b>등 없이도 반지하를 나간다(지금 게임도).</b> 등을 끝까지 안 단 22판이 모두 Day 140 에 이사했고, 파산은 0 이다. 08-24 에 정하신 이사 조건 «돈 + 무늬 잎을 한 번 낸 적»에서 첫 무늬 잎이 등 없이도 나오기 때문이다. 대신 등은 내 집을 당긴다(지금 속도 42일 · 3배 150일 빠름). 그래서 등을 쓸 까닭은 그대로 있다.</li>
+<li><b>삽수가 멈추던 곳</b> — 가방에 든 삽수는 자라지 않는데 손가락이 안 짚었다. 혹이 났는데 모종포트가 없으면 화면엔 «팔기»만 보였다. 글은 고쳤고(a3621b2c), 손가락 셋은 «짚기만 하고 안 막는» 것으로 다음 차례에 있다.</li>
+<li><b>하시던 판은 지금 속도</b>다. 3배를 보시려면 다른 브라우저(카톡에서 하셨으면 크롬)로 주소를 여시면 새 판이 3배로 선다. 저장이 따로라 하시던 판은 그대로 남는다. 하시던 판의 [나]에는 «난이도 헬»로 나온다(지금 속도가 곧 헬이다).</li>
+</ul></div>
+
+<h2>총괄이 정한 것 (값 아님)</h2>
+<div class="card"><ul>
+<li>도감은 손가락으로 끌지 않고 첫 수확 알림의 📖 줄 + 몬 한 마디로 연다 — 손가락은 다시 심기 · 씨앗 주문을 가르치는 중이라 둘을 막지 않게.</li>
+<li>저장 옮기기의 «읽을 수 없는 글» 문은 옮기는 길에만 둔다 — 보통 켤 때 거절하면 멀쩡한 판을 잃을 길이 생긴다.</li>
+<li>홈 화면 앱 정보(매니페스트)는 첫 쪽에만 — 아이폰은 홈 화면 앱과 사파리 저장이 따로라 게임 도중 추가하면 Day 0 으로 보인다.</li>
+<li>옛 판에서 다시 시작해도 난이도 기본은 보통 — 옛 판은 헬을 고른 적이 없다.</li>
+<li>자동 시험 판(하네스) 기본은 친구 시험까지 1배 — 숫자를 세는 도구 열 개를 이틀 앞두고 흔들지 않는다. 보통은 따로 깃발로 잰다.</li>
+<li>삽수에 3배를 걸지는 친구 시험 뒤에 여쭌다 — 친구 판은 Day 80 에 닿기 어렵고, 돈이 크게 당겨진다.</li>
+</ul></div>
+
+<h2>다음 (말씀 주시면 이 차례로)</h2>
+<div class="card"><ol>
+<li>Core: 작은 손질 묶음 — 체력 0 손가락 · 몬스테라 자세히 단추 · 가방 콩나물 이름 · 글 셋 · 바쁜 날 일기 · 꺾임 셋 · 장 끝 칸 머리 «다시 할 때 난이도» · 무늬 쪽 첫눈 한 줄 → 삽수 손가락 셋 → 가까이 보기(12-17 낮까지 못 들면 친구 시험 뒤) → 전체 회귀 → 마지막 판 도장(12-17 저녁).</li>
+<li>총괄: 고정 꾸러미 → 처음 하는 사람 판 한 번 더(A8 · MAJOR 0 이면 섬) → 12-18 밤 친구에게. 12-18 낮부터는 고장 고치기만 올린다.</li>
+<li>apk: «받아» 주시면 도구를 받아 만든다(안드로이드 친구는 apk, 아이폰 친구는 주소).</li>
+</ol></div>
+
+<h2>박사님이 정하실 것</h2>
+<div class="card"><ol>
+<li value="41"><b>apk 도구 받기</b> — 세 파일: <code>OpenJDK17U-jdk_x64_windows_hotspot_17.0.21.1_2.zip</code>(Adoptium GitHub · 191MB) · <code>build-tools_r36_windows.zip</code>(Google · 59MB) · <code>platform-36_r02.zip</code>(Google · 66MB). 안드로이드 SDK 약관 동의가 같이 든다.
+<br>추천: <b>받기</b>. 게임은 그대로 감싸기만 해서(약 190MB) 설치하면 저장이 앱 안에 남는다. «받아» 한 마디면 된다. 다른 길: 친구 시험은 주소로만.</li>
+<li value="38"><b>친구에게 낼 주소</b> — 지금 저장소는 6.8GB 라 올릴 때마다 9~10분 걸리고, 그 사이 다시 올리면 앞의 것이 취소된다.
+<br>추천: <b>게임 파일만 담은 공개 저장소를 새로</b> 만들어 친구 판을 못 박는다. «만들어» 한 마디면 된다. 다른 길: 지금 주소로 내고 12-18 낮부터 올리기를 멈춤(말씀이 없으면 이 길).</li>
+<li value="42"><b>«ㅇㅇ 계속해»를 추천대로로 받았다</b> — 몬스테라 보통 3배 · 헬 지금 속도, 첫 수확 뒤 기다리는 날 막지 않기. 아니시면 말씀해 주시면 숫자 하나로 되돌린다.</li>
+<li value="43"><b>폰에서 저장 옮기기 한 번</b> — 카톡에서 게임을 열어 [나] → [💾 저장 옮기기] → [글 복사] → 크롬에서 같은 주소 → 붙여 넣기. 이어지는지만 알려 주시면 된다(실물 폰에서는 아직 못 쟀다).</li>
+<li value="44"><b>삽수 3배(친구 시험 뒤)</b> — 지금은 정하실 것 없다. 시험 뒤 친구가 간 날짜와 돈 수를 묶어 «그대로 · 2배 · 3배»를 추천과 함께 여쭌다.</li>
+</ol>
+<p class="sub">그 전 물음(Q1~Q37 · Q39 · Q40 은 답 받음 · 갈림 A~D · Temp 지우기 Q3 · 새 사건 Q33)은 그대로 기다린다.</p>
+</div>
+
+<p class="sub">자세한 기록: 친구 시험판 정본 <a href="friend-test-20261216.md">friend-test-20261216.md</a> · 도감 명세 <a href="plan-dogam-20261216.md">plan-dogam-20261216.md</a> · 속도 재기 <a href="growth-monstera-pace-20261216.md">growth-monstera-pace-20261216.md</a> · 비판 10 <a href="playtest-critic10-20261216.md">playtest-critic10-20261216.md</a></p>
+</main>
+<div id="zoom" role="dialog" aria-label="크게 보기"><img alt=""></div>
+<script>
+const z=document.getElementById('zoom'), zi=z.querySelector('img');
+document.querySelectorAll('figure img').forEach(i=>i.addEventListener('click',()=>{zi.src=i.src;zi.alt=i.alt;z.style.display='flex';}));
+z.addEventListener('click',()=>{z.style.display='none';zi.src='';});
+</script>
+</body>
+</html>
