@@ -192,7 +192,8 @@ function clusterUnit(n) {
 const GREEN = 0x9ec08c;          // sprout_dicot 떡잎 초록(GLB baseColor 0.62,0.75,0.55)
 const TINTS = {
   bean_white: null,
-  bean_lightgreen: (nm, c) => /head/.test(nm) ? mix(c, 0xa9c46a, 0.55) : /stem/.test(nm) ? mix(c, GREEN, 0.28) : null,
+  /* 12-16 Plan «256 에서 하양과 잘 안 갈림» → 한 단 올림(머리 0.55→0.8 · 줄기 0.28→0.5) */
+  bean_lightgreen: (nm, c) => /head/.test(nm) ? mix(c, 0x9fc060, 0.8) : /stem/.test(nm) ? mix(c, GREEN, 0.5) : null,
   bean_darkgreen:  (nm, c) => /head/.test(nm) ? new THREE.Color(0x4f7a3a) : /stem/.test(nm) ? mix(c, 0x7fa86a, 0.55) : /root/.test(nm) ? mix(c, GREEN, 0.2) : null,
   musun_fresh: (nm, c) => /cot/.test(nm) ? mix(c, 0x6faa3c, 0.35) : null,
   musun_pale:  (nm, c) => /cot/.test(nm) ? mix(c, 0xd8e3b4, 0.55) : null,
