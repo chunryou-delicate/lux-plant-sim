@@ -7319,6 +7319,10 @@ function updateHint() {
      tutorial.movedOut(띠)이면 «안 선다». 실측(probe_oneroom_finger): 이사로 시루·그루가 가방에 들자 「끌거나 눌러서 방 안 어두운 자리에」가
      원룸에서 «다시» 섰다 — 첫 플레이 말이 원룸에서 도는 병. 원룸의 첫 장면 안내(가방 → 가구 → 식물)는 [plan] ⓒⓓ 문안으로 따로 선다. */
   const fpLive = !!(fp && fp.enabled && !fp.completed && !(ts && ts.movedOut));
+  /* ★ 12-17 m20(비판 10 B/b110 · 총괄 21:37) — 체력 0: 아래 상태 줄은 «오늘은 여기까지 — [다음 날]을 누르면 다시 움직입니다»인데 손가락이 «가방을 열어 보세요»(시루 놓기)를 짚었다.
+       ⇒ 놓기(가방 시루 · 무순 판) 손가락은 체력 0 이면 안 선다(내일 해도 잃는 것 없음). 사는 손가락은 그대로(체력 안 듦 · 내일 쓸 것 · D93 ⑤).
+         짚을 것이 없으면 [다음 날](§wait 끝 · STA_EMPTY_SAY) */
+  const staEmpty = (() => { try { const sv = staminaView(S); return !!(sv && sv.empty); } catch { return false; } })();
   const settingDone = (() => {
     try {
       if (!fp || !(fp.monstera && fp.monstera.guide && fp.monstera.guide.moved)) return false;
@@ -7635,7 +7639,9 @@ function updateHint() {
   const wait = seedComing ? '씨앗은 내일 옵니다 — 하루를 넘기세요'
              : (siruComing != null && !spareSiru()) ? (siruComing <= 1 ? '시루는 내일 옵니다 — 하루를 넘기세요' : '시루가 오는 중입니다 — 하루를 넘기세요')
              : (cropGrowing && (!taughtCycles || (settingDone && !buySiruNeed && !buyTrayNeed))) ? growSay   /* 세팅 끝 뒤에도 [다음 날]을 짚되, «사는 퀘»가 열려 있으면 안 짚는다(박사님 Day 29) */
-             : S.day <= 1 ? '하루를 보냅니다' : null;
+             : S.day <= 1 ? '하루를 보냅니다'
+             : staEmpty ? '오늘은 여기까지 — 하루를\u00a0넘기세요'   /* ★ 12-17 m20 — 체력 0 · 다른 기다림 말이 없으면(사는 갈래가 먼저 · 이 말은 맨 끝) */
+             : null;
 
   /* ★★★★ 2026-08-30 — **떠 있는 창은 «그 창의 일하는 단추»를 짚는다** (총괄 판정 · [Plan] 계율).
      ══════════════════════════════════════════════════════════════════
@@ -8072,7 +8078,7 @@ function updateHint() {
       return (qv && qv.all || []).some(x => x && (x.id === 'crop_mix' || x.id === 'radish5') && x.state === 'open');
     } catch { return false; }
   })();
-  if (trayBagNow && !careActing && !(S.tutorial && S.tutorial.movedOut)) {
+  if (trayBagNow && !careActing && !staEmpty && !(S.tutorial && S.tutorial.movedOut)) {   /* ★ 12-17 m20 — 체력 0 이면 안 섬 */
     const cell = $('bagGrid') && $('bagGrid').querySelector('[id="musunThumb"]');
     try { if (sheetShown() && cell && cell.offsetParent && !onScreen(cell)) cell.scrollIntoView({ block: 'center' }); } catch { }
     if (cell && onScreen(cell) && !sheetCovers(cell)) return hintAt(cell, '끌거나 눌러서 방 안 그늘에');
@@ -8086,7 +8092,7 @@ function updateHint() {
   /* ★ 12-16 core(총괄 13:35 ⑤-2) — «사는 퀘»로 산 시루가 가방에 있으면 첫 플레이가 끝난 뒤(fp.completed = 첫 새잎)에도 놓는 손가락이 선다.
        ⛔ 보통(3배) 판은 첫 새잎이 Day 20 이라, 시루 8 퀘에서 온 시루가 Day 22~25 가방에 남고 손가락이 없었다(force5 «손가락 없음» 셋 · 헬 판도 Day 33 뒤 같은 자리).
        원룸(movedOut)은 원룸 첫 장면 안내가 맡는다 — 그대로 */
-  if ((!placedOne && fpLive) || (needPlaceSecond && fp && fp.enabled && !(ts && ts.movedOut))) {
+  if ((!placedOne && fpLive) || (needPlaceSecond && fp && fp.enabled && !staEmpty && !(ts && ts.movedOut))) {   /* ★ 12-17 m20 — 둘째부터 놓기는 체력 0 이면 안 섬 */
     /* ★ 2026-08-10 — 가리키는 것은 이제 **가방 격자의 시루 칸**이다(id 는 그대로 `cropThumb`).
        칸이 없으면(빈 시루 0개) `onScreen(null)` 이 false 라 아래 [가방]으로 떨어진다. */
     if (onScreen($('cropThumb'))) return hintAt($('cropThumb'), '끌거나 눌러서 방 안 어두운 자리에');
@@ -8484,7 +8490,7 @@ function updateHint() {
      ⚠ 콩나물 뒤에 둔다 — 콩나물은 하루 늦으면 회전이 밀리고, 몬스테라 물은 마르기 전이라
        아직 잃는 것이 없다. 급한 순서는 그대로다. */
   const btnPotWater = $('waterPot');
-  if (!sheetOpen && btnPotWater && onScreen(btnPotWater) && !btnPotWater.disabled)
+  if (!sheetOpen && !staEmpty && btnPotWater && onScreen(btnPotWater) && !btnPotWater.disabled)   /* ★ 12-17 m20 — [몬스테라 물] 단추는 체력을 안 보고 서 있다 · 체력 0 이면 안 짚음(§markLive D93 ⑤ 와 같은 자) */
     return hintAt(btnPotWater, '몬스테라에 물을 줍니다');
   /* ★ 2026-11-02 총괄 C2(비판 6판 #5) — 이사 단추가 살아 있으면(§moveLiveNow) 돌봄(거두기 · 물) 다음에 [방] → [원룸으로 이사].
        ⛔ 판 직후 손가락이 [다음 날]을 짚었다. [방] 판이 열려 있으면 그 단추를 굴려 보이게 하고(§seeShopRow — 상점 줄과 같은 손) 짚는다 · 열린 탭은 안 짚는다(§shopDoor 와 같은 문) */
