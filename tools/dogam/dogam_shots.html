@@ -22,6 +22,14 @@ window.__done = false; window.__err = null; window.__png = null;
 const SIZE = (() => { const m = /[?&]size=(\d+)/.exec(location.search); return m ? Math.min(2048, Math.max(64, +m[1])) : 768; })();
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(1); renderer.setSize(SIZE, SIZE); renderer.setClearColor(0x000000, 0);
+/* 색 굽기 — 기본 'room' = 방(src/render3d/scene.js)과 같게 sRGB 출력 + ACES · 노출 1.1 (총괄 12-17 «선형 출력이라 짙음» 고침).
+   'linear' = 12-16 첫 판(선형 출력 · 톤 없음) — ?cm=linear 로 옛 그림을 그대로 다시 찍는다. */
+const CM = (/[?&]cm=(\w+)/.exec(location.search) || [, 'room'])[1];
+if (CM === 'room') { renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1; }
+/* 품질 물들임은 «보이는 색» — 12-16 첫 판에서 Plan 이 본 색(옛 셈 그대로 섞은 값)을 방(furniture_pastel · room_materials linColor)처럼
+   sRGB→선형으로 바꿔 넣는다. 물들이지 않은 GLB 몸(시루 · 판 · 화분 · 줄기)만 방 색으로 간다. linear 판은 옛 그대로.
+   (12-17 처음엔 hex 만 바꿨더니 하얀 떡잎과 섞여 무순 셋이 갈리지 않았다 — 떡잎 색 차 77 → 19) */
+const hexC = hex => { const c = new THREE.Color(hex); if (CM === 'room') c.convertSRGBToLinear(); return c; };
 const AT = p => '../../' + p;
 const SIRU_D = 0.20, MUSUN_D = 0.20;             // room_view.js 와 같은 값
 
@@ -65,7 +73,7 @@ function dress(obj, tint) {
   });
   return obj;
 }
-const mix = (c, hex, t) => c.clone().lerp(new THREE.Color(hex), t);
+const mix = (c, hex, t) => { const r = c.clone().lerp(typeof hex === 'number' ? new THREE.Color(hex) : hex, t); if (CM === 'room') r.convertSRGBToLinear(); return r; };
 
 /* ── 차림표 ─────────────────────────────────────────── */
 const R = {};
@@ -189,15 +197,15 @@ function clusterUnit(n) {
 }
 
 /* 품질 물들임 — 이름표(GLB 노드: stem · root · head-1 · head1 · cot-1 · cot1) */
-const GREEN = 0x9ec08c;          // sprout_dicot 떡잎 초록(GLB baseColor 0.62,0.75,0.55)
+const GREEN = new THREE.Color(0x9ec08c);   // sprout_dicot 떡잎 초록 = GLB baseColor 계수(0.62,0.75,0.55) 그대로 — 바꾸지 않는다
 const TINTS = {
   bean_white: null,
   /* 12-16 Plan «256 에서 하양과 잘 안 갈림» → 한 단 올림(머리 0.55→0.8 · 줄기 0.28→0.5) */
   bean_lightgreen: (nm, c) => /head/.test(nm) ? mix(c, 0x9fc060, 0.8) : /stem/.test(nm) ? mix(c, GREEN, 0.5) : null,
-  bean_darkgreen:  (nm, c) => /head/.test(nm) ? new THREE.Color(0x4f7a3a) : /stem/.test(nm) ? mix(c, 0x7fa86a, 0.55) : /root/.test(nm) ? mix(c, GREEN, 0.2) : null,
+  bean_darkgreen:  (nm, c) => /head/.test(nm) ? hexC(0x4f7a3a) : /stem/.test(nm) ? mix(c, 0x7fa86a, 0.55) : /root/.test(nm) ? mix(c, GREEN, 0.2) : null,
   musun_fresh: (nm, c) => /cot/.test(nm) ? mix(c, 0x6faa3c, 0.35) : null,
   musun_pale:  (nm, c) => /cot/.test(nm) ? mix(c, 0xd8e3b4, 0.55) : null,
-  musun_leggy: (nm, c) => /cot/.test(nm) ? new THREE.Color(0xd9d48a) : /stem/.test(nm) ? mix(c, 0xf0e6b0, 0.35) : null,
+  musun_leggy: (nm, c) => /cot/.test(nm) ? hexC(0xd9d48a) : /stem/.test(nm) ? mix(c, 0xf0e6b0, 0.35) : null,
 };
 
 window.__shot = async function (recipe) {

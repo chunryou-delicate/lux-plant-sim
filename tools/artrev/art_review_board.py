@@ -30,7 +30,7 @@ ROWS = [
        big=[(FT+'moni_a1b_check.jpg', (490, 0, 970, 480), 'fit', '3D 가까이(게임 방향)'),
             (R+'assets/characters/portraits/portrait_moni_neutral.webp', None, 'fit', '초상 neutral')]),
   dict(n=3, title='몬스테라 — 도착 그루 · 확대창 · 큰 그루', where='방 창가(작게) · [식물] 확대창(크게) · 투룸 받침대(다 자람)',
-       flaw='화분 색이 곳마다 다르게 보인다: 확대창 크림 · 방 베이지 · 도감 칸 mon_home 테라코타(도감 렌더가 선형 출력이라 짙음 — Asset 이 고칠 수 있음)',
+       flaw='알려진 흠 없음 · 도감 칸 화분이 테라코타로 짙던 것은 12-17 방 색(sRGB + ACES)으로 다시 찍어 확대창 · 방의 크림과 맞춤',
        game=[(A+'d16z.png', (470, 745, 570, 845), 0.5, '방 창가 · Day 16'), (A+'det1.png', (120, 560, 660, 1290), 0.5, '확대창 · Day 13'),
              (C8+'390_c8g_tworoom_placed.png', (230, 780, 450, 1040), 0.5, '투룸 · Day 445')],
        big=[(A+'det1.png', (240, 640, 560, 1160), 'fit', '확대창 2배'), (C8+'390_c8g_tworoom_placed.png', (230, 780, 450, 1040), 'fit', '투룸 다 자람 2배'),

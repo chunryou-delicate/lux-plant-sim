@@ -1,7 +1,7 @@
 /* tools/dogam/dogam_shots.mjs — 도감 칸 원판을 찍는다 ([빛식물] Asset · 2026-12-16 · Plan 도감 §7 · 총괄)
 
      python tools/serve.py <포트>          (저장소 맨 위에서 · 127.0.0.1)
-     node tools/dogam/dogam_shots.mjs <차림 json> <낼 폴더(새 이름)> [--url=http://127.0.0.1:<포트>] [--size=768]
+     node tools/dogam/dogam_shots.mjs <차림 json> <낼 폴더(새 이름)> [--url=http://127.0.0.1:<포트>] [--size=768] [--cm=room|linear]
 
    차림 json: [{ "name": "bean_l", "recipe": { "kind": "bean_siru", "stage": "l", "p01": 1 } }, …]
    내는 것: <폴더>/<name>.png (투명 바탕 원판 · 크기 --size) — 256² webp 는 dogam_pack.py 가 만든다.
@@ -17,11 +17,11 @@ const jobs = JSON.parse(fs.readFileSync(args[0], 'utf8'));
 const out = path.resolve(args[1]);
 if (fs.existsSync(out)) { console.error('⛔ 이미 있습니다(새 이름으로):', out); process.exit(2); }
 fs.mkdirSync(out, { recursive: true });
-const BASE = flag('url', 'http://127.0.0.1:8963'), SIZE = flag('size', '768');
+const BASE = flag('url', 'http://127.0.0.1:8963'), SIZE = flag('size', '768'), CM = flag('cm', 'room');   // cm=linear → 12-16 첫 판 색
 
 const page = await launch({ width: 800, height: 800, dpr: 1, mobile: false });
 console.log('GL', page.gl, page.glRenderer);
-await page.goto(`${BASE}/tools/dogam/dogam_shots.html?size=${SIZE}`);
+await page.goto(`${BASE}/tools/dogam/dogam_shots.html?size=${SIZE}&cm=${CM}`);
 await page.waitFor('window.__ready === true && typeof window.__asm === "function"', 60000, 200);
 let ok = 0, bad = 0;
 for (const j of jobs) {
