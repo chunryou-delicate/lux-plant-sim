@@ -472,8 +472,20 @@ console.log('\n== M. ★★★ 판이 바뀌면 지난 판의 장부가 안 남�
      ⇒ 그래서 **부팅이 세이브를 읽기 전에** 지운다. 부팅은 growth 를 세우느라 몇 초가
        걸리고 `resumeSave()` 는 그 뒤에 돈다 — 그 사이에 지우면 진짜로 「세이브가 없는
        부팅」이 된다. 실제 게임에서 이 갈래를 타는 것은 **세이브를 못 읽었을 때**다. */
+  /* ★ 12-18 core(총괄 01:2x · b11all253) — A9(4f8880ba) 뒤로 «세이브를 못 읽었을 때»는 덧 벌(IndexedDB 'byeot'/'kv' 의 'save')에서 되살린다(§bootPickSave).
+       옛 꾀(게임 쪽으로 간 직후 주 벌 키만 지움)는 덧 벌이 남아 같은 판이 되살아났다(장부 12달 · 같은 runId — 게임은 옳다).
+       ⇒ 진짜 «세이브 없는 부팅»: 게임 밖 쪽으로 나가 떠날 때 저장(pagehide)을 먼저 치르게 한 뒤, 주 벌 키와 덧 벌 'save' 칸을 비우고 연다
+         (덧 벌 칸 비우기는 §saveWipeMark 가 [지금 판을 지웁니다] 때 덧 벌에 하는 것과 같다 · 덧 벌 되살리기는 test_save_store · probe_save_a9 가 잰다) */
+  await page.goto(`${BASE}/data/balance/homes.json`);
+  await page.eval(`localStorage.removeItem('byeot/save/1')`, false);
+  const idbGone = await page.eval(`new Promise(res => { let rq; try { rq = indexedDB.open('byeot', 1); } catch (e) { res('없음'); return; }
+    rq.onupgradeneeded = () => { try { rq.transaction.abort(); } catch (e) { void e; } };
+    rq.onerror = () => res('없음');
+    rq.onsuccess = () => { const db = rq.result; if (!db.objectStoreNames.contains('kv')) { db.close(); res('칸 없음'); return; }
+      const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').delete('save');
+      tx.oncomplete = () => { db.close(); res('비움'); }; tx.onerror = () => { db.close(); res('탈'); }; }; })`, true);
+  ok('  (재기 전) 주 벌 키 · 덧 벌 save 칸을 비웠다', idbGone === '비움' || idbGone === '없음' || idbGone === '칸 없음', idbGone);
   await page.goto(`${BASE}/game.html`);
-  await page.eval(`localStorage.removeItem('byeot/save/1')`, false);   // 아직 안 읽었다
   await page.waitFor('!!window.__rv', 180000, 300);
   await page.waitFor('window.__byeotBooted === true', 180000, 300);
   await sleep(5000); await walk();

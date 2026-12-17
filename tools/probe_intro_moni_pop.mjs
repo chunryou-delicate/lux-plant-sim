@@ -41,6 +41,13 @@ const fresh = async (rm) => {
   await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: rm ? 'reduce' : 'no-preference' }] }).catch(() => { });
   await page.goto(`${BASE}/data/balance/homes.json`);
   await page.eval(`(()=>{ localStorage.clear(); return 1; })()`, false);
+  /* ★ 12-18 core(총괄 01:5x · b11all253 ㉳ 빨강) — A9(4f8880ba) 뒤로 게임 밖 localStorage.clear() 는 덧 벌(IndexedDB 'byeot'/'kv' 'save')을 못 지운다(§wrapSaveWipes 는 게임 쪽에만)
+       ⇒ 같은 크롬 둘째 새 판(㉳)이 앞 판을 되살려 인트로가 안 열렸다 · 덧 벌 'save' 칸 하나를 비운다(§saveWipeMark 가 덧 벌에 하는 것과 같음 · test_monthly p50 과 같은 손) */
+  await page.eval(`new Promise(res => { let rq; try { rq = indexedDB.open('byeot', 1); } catch (e) { res(0); return; }
+    rq.onupgradeneeded = () => { try { rq.transaction.abort(); } catch (e) { void e; } };
+    rq.onerror = () => res(0);
+    rq.onsuccess = () => { const db = rq.result; if (!db.objectStoreNames.contains('kv')) { db.close(); res(0); return; }
+      const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').delete('save'); tx.oncomplete = () => { db.close(); res(1); }; tx.onerror = () => { db.close(); res(0); }; }; })`, true);
   page.send('Page.navigate', { url: `${BASE}/game.html` }).catch(() => { });
   return waitFor(v => v && v.dlgOn && /불도/.test(v.t || '') && v.im && v.im.rv && v.im.rv.exists && v.mo && v.me, 90000, 1500);
 };

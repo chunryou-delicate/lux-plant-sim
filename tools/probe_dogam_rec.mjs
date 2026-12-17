@@ -100,3 +100,4 @@ for (const h of harvests) ok(h.grew.length >= 1, `㉣ Day ${h.day} 거둠 — �
 if (!harvests.length) console.log('  · ㉣ 이 판 걸음에 거둘 시루가 안 섬(건너뜀)');
 ok(exc.length === 0, `예외 0`, exc.slice(0, 4).join(' | '));
 console.log(`${bad ? `FAIL ${bad}` : 'PASS'} · ${((Date.now() - t00) / 1000).toFixed(1)}초`);
+await page.close(); process.exit(bad ? 1 : 0);   /* ★ 12-18 core — 끝맺음(b11all253 PASS 뒤 1500초 잘림) */
