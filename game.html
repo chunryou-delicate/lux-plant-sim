@@ -669,7 +669,8 @@
   #meChip.dgDot{overflow:visible;position:relative}
   #meChip.dgDot img{border-radius:50%}
   #meChip.dgDot::after{content:attr(data-dg);position:absolute;left:50%;top:calc(100% + 2px);transform:translateX(-50%);white-space:nowrap;
-    padding:1px 5px;border-radius:8px;background:#ffb454;color:#241a08;font-size:9.5px;font-weight:800;line-height:1.35;pointer-events:none}
+    padding:1px 5px;border-radius:8px;background:#ffb454;color:#241a08;font-size:9.5px;font-weight:800;line-height:1.35}
+  /* ★ 12-18 core m3(총괄 A8 A a030~a033) — 표지가 누름을 받는다(pointer-events:none 뺌) · 누름은 #meChip 으로 가고 onclick 이 표지 자리를 갈라 도감을 연다 */
   /* 배너 아래 줄 단추 «📖 도감에 들었다 — … ›»(§8-1 ①) */
   #event .evDogam{display:block;margin:6px auto 0;padding:5px 10px;min-height:34px;border-radius:9px;border:1px solid rgba(36,26,8,.35);
     background:rgba(255,255,255,.55);color:#241a08;font-size:12.5px;font-weight:800;white-space:nowrap}
@@ -6846,7 +6847,12 @@ function bindDetail() {
       const q = speciesAtKey(key);
       if (q) { askMoveThing({ kind: 'species', id: q.id, potD: ARRIVAL_POT_D, variegated: false, label: NICK.nameOr(q, (SPC.SPECIES_KO && SPC.SPECIES_KO[q.species]) || '새 식물'), slotId: q.slotId || null }); return; }   /* ★ 11-03 F3 이름 */
     }); }
-  $('meChip').onclick = () => detail.open('me');
+  $('meChip').onclick = (e) => {
+    /* ★ 12-18 core m3 — 얼굴 밑 표지 «📖 새 칸 n»(::after · 얼굴 상자 아래)을 누르면 도감(배너 [📖]와 같은 손 §openDogam) · 얼굴은 예전처럼 [나] */
+    const m = $('meChip');
+    if (m && m.classList.contains('dgDot') && e && e.clientY > m.getBoundingClientRect().bottom) { openDogam({ from: 'dot' }); return; }
+    detail.open('me');
+  };
   /* ★ 11-04 F1 — [나] 창 «새 잎 직접 펼치기» 켬/끔 · 끄면 기다리던 💠 도 지금 배너로 */
   $('dBody').addEventListener('click', (e) => {
     const t = e.target && e.target.closest ? e.target.closest('#setUnfurl') : null; if (!t) return;
@@ -15932,12 +15938,11 @@ function siruRowHTML(row, frac) {
      id 만으로는 어느 작물인지 모른다. 화면이 짐작하면 무순에 콩 씨앗이 나간다. */
   const kd = ` data-siru="${row.id}" data-kind="${row.kind}"`;
   const btn = [];
-  if (row.needsSow)   btn.push(`<button class="sow"${kd} data-act="plant">🌱 심기</button>`);
-  if (row.needsWater) btn.push(`<button class="water"${kd} data-act="water">💧 물 주기</button>`);
-  if (row.ready)      btn.push(`<button class="harvest"${kd} data-act="harvest">🥣 거두기</button>`);
   /* ★ 2026-10-08 (총괄 튜토 검토 #3) — 씨앗이 없으면 줄단추도 «회색 + 까닭». 방 알약(§drawResow)과 같은 자다.
-       ⛔ 예전에는 재고를 안 보고 초록으로 켜져, 누르면 「⚠ 안 됐습니다 … [상점] 콩 씨앗 (1시루분)이(가) …」 빨간 상자가 떴다 */
-  if (row.harvested) {
+       ⛔ 예전에는 재고를 안 보고 초록으로 켜져, 누르면 「⚠ 안 됐습니다 … [상점] 콩 씨앗 (1시루분)이(가) …」 빨간 상자가 떴다
+     ★ 12-18 core m2(총괄 A8 B b043~b045 · Day 5) — 이 셈을 «다시 심기»(harvested)만 썼다. 처음 심는 줄(needsSow)은 씨앗 0 · 4개 오는 중인데도 초록 [🌱 심기]였고,
+       누르면 캐릭터가 걸어간 뒤에야 빨간 상자가 떴다 ⇒ 셈을 위로 올려 두 갈래가 같이 쓴다(말 · 지름길 그대로) */
+  const seedQ = (row.needsSow || row.harvested) ? (() => {
     let seeds = 1;
     try { const k = cropKindOf(row.kind); seeds = k && k.seedItemId ? stockOf(S, k.seedItemId) : 1; } catch { seeds = 1; }
     /* D19(M1) — 씨앗 0 이면 회색 대신 «주문 지름길»(오는 중이면 회색으로 기다림을 말한다) */
@@ -15945,13 +15950,20 @@ function siruRowHTML(row, frac) {
     try { const k = cropKindOf(row.kind); sid = k && k.seedItemId; sit = sid ? buyItemOf(sid) : null;
           coming = !!(shopStatus(S).orders || []).some(o => o && o.itemId === sid); } catch { }
     const nm = sit ? String(sit.ko).replace(/\s*\([^)]*\)\s*$/, '') : '씨앗';
-    btn.push(seeds >= 1
+    return { seeds, coming, sid, sit, nm };
+  })() : null;
+  const noSeedBtn = (q, act) => q.coming
+      ? `<button class="sow"${kd} data-act="${act}" disabled title="주문한 씨앗이 오는 중입니다">🌱 ${q.nm}이 오는 중</button>`
+      : q.sit
+      ? `<button class="sow"${kd} data-act="buyseed" data-item="${q.sid}">🛒 ${q.nm} 주문 · ${Number(q.sit.buyWon || 0).toLocaleString('ko-KR')}원</button>`
+      : `<button class="sow"${kd} data-act="${act}" disabled title="상점에서 씨앗을 먼저 주문하세요">🌱 씨앗 없음 — [상점]</button>`;
+  if (row.needsSow)   btn.push(seedQ.seeds >= 1 ? `<button class="sow"${kd} data-act="plant">🌱 심기</button>` : noSeedBtn(seedQ, 'plant'));
+  if (row.needsWater) btn.push(`<button class="water"${kd} data-act="water">💧 물 주기</button>`);
+  if (row.ready)      btn.push(`<button class="harvest"${kd} data-act="harvest">🥣 거두기</button>`);
+  if (row.harvested) {
+    btn.push(seedQ.seeds >= 1
       ? `<button class="sow${resowOwedNow() ? ' tired' : ''}"${kd} data-act="sow">🌱 다시 심기</button>`   /* ★ 7C4 꼬리 — 물 줄 몫이면 흐림(누르면 그대로) */
-      : coming
-      ? `<button class="sow"${kd} data-act="sow" disabled title="주문한 씨앗이 오는 중입니다">🌱 ${nm}이 오는 중</button>`
-      : sit
-      ? `<button class="sow"${kd} data-act="buyseed" data-item="${sid}">🛒 ${nm} 주문 · ${Number(sit.buyWon || 0).toLocaleString('ko-KR')}원</button>`
-      : `<button class="sow"${kd} data-act="sow" disabled title="상점에서 씨앗을 먼저 주문하세요">🌱 씨앗 없음 — [상점]</button>`);
+      : noSeedBtn(seedQ, 'sow'));
   }
   if (row.placed)     btn.push(`<button class="ghost"${kd} data-act="pick">📍 자리</button>`);
   const dli = row.dliSoFar != null && showDli()
@@ -23889,6 +23901,7 @@ const reallyWater = guard(() => {
       ? `💧 ${ko} ${kind === 'musun' ? '재배판' : '시루'} ${nDone}개에 물을 줬습니다 — 오늘이 0일차입니다 (${days}일 뒤 거둡니다)`
       : `💧 ${ko}에 물을 줬습니다 — 오늘이 0일차입니다 (${days}일 뒤 거둡니다)`);
   }
+  checkQuests(lastTurn);   /* ★ 12-18 core m1(총괄 A8 B b011) — 물 준 순간 할 일을 다시 잰다(§siruWater 와 같은 꼴 · 두 번 불러도 안전 §checkQuests). 빠져서 «놓은 시루에 물을 주세요»가 그날 남고 물 대사가 다음 날 월세 대사 뒤로 밀렸다 */
   draw();
 });
 
@@ -23926,6 +23939,7 @@ const reallyWaterPot = guard((pot) => {
   if (r.watered && before && before.dry)
     banners([{ title: '💧 물을 줬습니다', sub: '흙이 촉촉해졌습니다 — 다시 자랍니다' }]);
   else if (r.already) waterNotYetBanner(r);   /* ★ MAJOR #6 — 눌렀는데 말 없음 금지 */
+  checkQuests(lastTurn);   /* ★ 12-18 core m1 — 몬스테라 물도 같은 결(위 reallyWater) */
   draw();
 });
 /* ★ 2026-11-01 비판 다섯째 판 #16 — «며칠 뒤에 물을 줄 수 있나» 한 곳(단추 «아직 촉촉합니다 (N일 뒤)» · 배너 · [식물] 자세히 · 목록 줄).
@@ -23961,6 +23975,7 @@ const reallyWaterPots = guard((pots) => {
   });
   if (wasDry) banners([{ title: '💧 물을 줬습니다', sub: '흙이 촉촉해졌습니다 — 다시 자랍니다' }]);
   else if (done.length && done.every(r => r && r.already)) waterNotYetBanner(done[0]);   /* ★ MAJOR #6 */
+  checkQuests(lastTurn);   /* ★ 12-18 core m1 — 같은 결 */
   draw();
 });
 
