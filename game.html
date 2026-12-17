@@ -1794,9 +1794,9 @@
     font-size:13px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.5);
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   /* ★ 2026-11-01 총괄 D100 #17 — 체력이 바닥이면 흐리게(누르면 안내가 나온다 · disabled 는 안 씀 — 말풍선 click 을 삼킨다) */
-  #waterCrop.tired, #harvestCrop.tired, #resow.tired{ opacity:.55; filter:saturate(.6) }
+  #waterCrop.tired, #harvestCrop.tired, #resow.tired, #waterPot.tired{ opacity:.55; filter:saturate(.6) }
   /* ★ 2026-11-02 총괄 C7(비판 6판 #10 · d27_zero) — 체력 0 단추는 회색 판 하나(하나는 초록 · 하나는 파랑이라 누를 수 있어 보였다) · 둘째부터는 §tiredOne 이 감춘다 */
-  #waterCrop.tired, #harvestCrop.tired, #resow.tired{ background:linear-gradient(180deg,#8e8b96,#6c6974);color:#f4f2f7;filter:none;opacity:.8 }
+  #waterCrop.tired, #harvestCrop.tired, #resow.tired, #waterPot.tired{ background:linear-gradient(180deg,#8e8b96,#6c6974);color:#f4f2f7;filter:none;opacity:.8 }
   /* ★ 2026-11-01 #11 — 체력이 막은 마른 몬스테라 말풍선도 같은 흐림(알림은 남기되 «지금 누르라»로 안 보이게) */
   #marks .mark.tired{ opacity:.55; filter:saturate(.6) }
   #waterCrop  { bottom:12px }
@@ -13966,7 +13966,8 @@ for (const id of ACT_BTN_IDS) { const b = $(id); if (b) b.addEventListener('clic
      엄지 자리부터(거두기 → 물 → 다시 심기) 하나만 남기고 나머지 .tired 는 감춘다 · 셋을 다 그린 «뒤»에 부른다(§refreshOverlays · §draw) */
 function tiredOne() {
   let kept = false;
-  for (const id of ['harvestCrop', 'waterCrop', 'resow']) {
+  /* ★ 12-17 — [몬스테라 물]도 체력 0 이면 회색(§drawPotWater) · 시루 단추가 회색으로 서 있으면 물러난다(맨 뒤) */
+  for (const id of ['harvestCrop', 'waterCrop', 'resow', 'waterPot']) {
     const b = $(id);
     if (!b || !b.classList.contains('tired') || b.style.display === 'none') continue;
     if (kept) b.style.display = 'none'; else kept = true;
@@ -14250,6 +14251,10 @@ function drawPotWater() {
   b.disabled = !st.canWater;
   b.classList.toggle('done', !st.canWater);
   b.classList.toggle('dry', !!st.dry);
+  /* ★ 12-17(Plan 22:02 · 총괄 ②) — 체력 0 이면 거두기 · 시루 물과 같은 회색 판 · 같은 글(«오늘 손이 다 떨어졌습니다») · 누르면 §guard 가 안내(예전 그대로)
+       ⛔ 이 단추만 체력을 안 보고 밝은 파랑으로 서 있어, 처음 하는 사람은 그것부터 눌렀다(m20 사진 360 · 390). 회색이 둘이면 §tiredOne 이 하나만 남긴다 */
+  const noteP = st.canWater ? staminaBlockNote('water') : null;
+  b.classList.toggle('tired', !!noteP);
   /* ★ 말풍선이 이미 같은 말을 하고 있으면 아래 버튼은 안 띄운다 — `drawWater` 와 같은 규칙 */
   /* ★★ 2026-10-31 총괄 D95 ① — **둘 이상이면 말풍선이 있어도 뜬다.** 말풍선은 한 그루 · 이 단추는 묶음이라 이제 «같은 일»이 아니다
        (2026-08-06 «같은 일을 두 곳에서 말하지 않는다»의 까닭이 풀렸다). 하나뿐이면 예전대로 말풍선에 맡긴다 */
@@ -14257,11 +14262,12 @@ function drawPotWater() {
   /* ★ 2026-11-01 비판 넷째 판 b072 — 지금 줄 수 있고 이 단추가 떠 있으면 몬스테라 물이 **엄지 자리**(맨 아래)다 · 시루 단추는 그 위로(§#stage.potFirst).
        ⛔ 엄지 자리는 늘 시루 단추라, 아래부터 누르면 체력이 시루에 먼저 다 갔고 손가락이 짚은 몬스테라 물은 «손이 다 떨어졌습니다» 뒤에 남았다(Day 150~152 사흘 놓침).
        ⚠ 자리만 바꾼다 — 체력 · 묶음 셈은 그대로. 촉촉한 날(done)은 예전 자리 */
-  { const sg = $('stage'); if (sg) sg.classList.toggle('potFirst', !!st.canWater && b.style.display !== 'none'); }
+  { const sg = $('stage'); if (sg) sg.classList.toggle('potFirst', !!st.canWater && !noteP && b.style.display !== 'none'); }   /* ★ 12-17 — 회색이면 엄지 자리를 안 가져간다 */
   /* ★ 마르기 **하루 전 경고는 안 한다**(박사님 확정) — 알림 따라가기가 되기 때문이다.
      대신 며칠 남았는지를 **늘 적어 둔다.** 재촉이 아니라 읽을 수 있는 상태다. */
   /* ★ D95 ① — 여럿이면 묶음 글(§batchLabel) · 하나면 예전 그대로 */
-  b.textContent = wl.length > 1 ? batchLabel('💧 몬스테라에 물 주기', batchReach('water', wl.length))
+  b.textContent = noteP ? staminaZeroBtnText('💧')   /* ★ 12-17 — 시루 물 단추와 같은 글(§staminaZeroBtnText) */
+    : wl.length > 1 ? batchLabel('💧 몬스테라에 물 주기', batchReach('water', wl.length))
     : st.dry
     ? `💧 몬스테라${nth}에 물 주기 (${st.dryDays - st.interval}일째 멈춰 있습니다)`
     : st.canWater
@@ -14761,6 +14767,7 @@ function refreshOverlays() {
      오늘 할 일이 있으면 아무 말도 안 얹는데, 그 판정이 위 둘과 같은 사실을 봐야 한다 */
   try { drawNext(); }   catch (e) { console.warn('[다음 날]', e && e.message); }
   try { drawPotWater(); } catch (e) { console.warn('[몬스테라 물주기]', e && e.message); }
+  try { tiredOne(); } catch (e) { console.warn('[C7 체력 0 단추]', e && e.message); }   /* ★ 12-17 — 회색 [몬스테라 물]도 센다(drawPotWater 가 위 tiredOne 뒤라) */
   try { drawCuttings(); } catch (e) { console.warn('[삽수]', e && e.message); }
   try { updateHint(); } catch (e) { console.warn('[안내]', e && e.message); }
 }
