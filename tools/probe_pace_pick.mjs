@@ -5,8 +5,8 @@
                 ㉢ 굶음 덮개 → [처음부터 다시] 위에 고르기 칸(난이도 · 보통 · 헬 + 한 줄씩) · 글 넘침 0
                    기본(총괄 12-16 13:35 ②): 보통 판 → 보통 · 헬을 «고른» 판(KEY=1 → localStorage byeot.pace 1) → 헬 · 고르기 전 옛 판(칸 · 표 없음) → 보통
                 ㉣ PICK(normal|hell)을 진짜 눌러 고르고 [처음부터 다시] → 다시 켠 새 판(Day 0)의 배수(보통 3 · 헬 = 칸 없음)
-   MODE=chapter ㉤ 장 끝(SAVE critic8 ready_d445 → 내 집 계약 → 진로 화면) [처음부터 다시] 첫 누름 = 되묻기 줄 + 고르기 칸(그림은 숨김) · [한 번 더] 화면 안
-                ㉥ PICK 을 누르고 [한 번 더 누르면 지웁니다] → 새 판 배수
+   MODE=chapter ㉤ 장 끝(SAVE critic8 ready_d445 → 내 집 계약 → 진로 화면) [처음부터 다시] 첫 누름 = 되묻기 줄 + 고르기 칸(그림은 숨김) · [다시 누르면 지웁니다] 화면 안
+                ㉥ PICK 을 누르고 [다시 누르면 지웁니다] → 새 판 배수
    예외 0 */
 import fs from 'node:fs';
 import { launch, sleep } from './test_cdp.mjs';
@@ -43,7 +43,7 @@ const askFit = (host) => J(`(()=>{ const a=document.getElementById('paceAsk'); i
   const card=document.querySelector(${JSON.stringify(host)} + ' .card'); const C=card.getBoundingClientRect(); const R=(id)=>{ const e=document.getElementById(id); const q=e.getBoundingClientRect(); return [Math.round(q.left),Math.round(q.top),Math.round(q.right),Math.round(q.bottom)]; };
   const opts=['paceNormal','paceHell'].map(id=>{ const b=document.getElementById(id); return { id, pressed:b.getAttribute('aria-pressed'), t:b.querySelector('b').textContent, say:b.querySelector('span').textContent, r:R(id), sw:b.scrollWidth, cw:b.clientWidth }; });
   return { shown:true, head:a.querySelector('.paHead').textContent, opts, card:[Math.round(C.left),Math.round(C.top),Math.round(C.right),Math.round(C.bottom)], ih: innerHeight, iw: innerWidth }; })()`);
-const askOk = (A, want) => !!(A && A.shown && A.head === '난이도' && A.opts[0].t === '보통' && A.opts[0].say === '처음이면 이것. 몬스테라가 알맞게 자랍니다.' && A.opts[1].t === '헬' && A.opts[1].say === '몬스테라 새 잎 하나에 몇 주가 걸립니다.'
+const askOk = (A, want, head = '난이도') => !!(A && A.shown && A.head === head && A.opts[0].t === '보통' && A.opts[0].say === '처음이면 이것. 몬스테라가 알맞게 자랍니다.' && A.opts[1].t === '헬' && A.opts[1].say === '몬스테라 새 잎 하나에 몇 주가 걸립니다.'
   && A.opts.every(o => o.sw <= o.cw + 1 && o.r[0] >= A.card[0] - 1 && o.r[2] <= A.card[2] + 1 && o.r[0] >= 0 && o.r[2] <= A.iw && o.r[3] <= A.ih)
   && (A.opts.find(o => o.pressed === 'true') || {}).id === (want === 3 ? 'paceNormal' : 'paceHell'));
 const afterWipe = async () => { await sleep(2500); await boot(); await dlg(); const p = await pace(); const s = await savedPace(); return { p, s }; };
@@ -89,12 +89,12 @@ if (MODE === 'fresh') {
     await tapEl('#chapterAgain', 800);
     const A = await askFit('#chapterEnd');
     const ask = await J(`(()=>{ const a=document.getElementById('chapterEndAsk'), ag=document.getElementById('chapterAgain'), art=document.getElementById('chapterEndArt'); const r=ag.getBoundingClientRect(); return { ask: a.style.display!=='none', askTxt:a.textContent, btn:(ag.textContent||'').trim(), btnIn: r.bottom <= innerHeight && r.top >= 0, artHidden: !art.offsetParent, day: window.__S().day }; })()`);
-    ok(askOk(A, wantDef) && ask.ask && ask.btn === '한 번 더 누르면 지웁니다' && ask.btnIn && ask.artHidden, `㉤ 첫 누름 = 되묻기 줄 + 고르기 칸(기본 ${wantDef === 1 ? '헬' : '보통'} · 그림 숨김) · [한 번 더] 화면 안`, JSON.stringify({ A, ask }));
+    ok(askOk(A, wantDef, '다시 할 때 난이도') && ask.ask && ask.btn === '다시 누르면 지웁니다' && ask.btnIn && ask.artHidden, `㉤ 첫 누름 = 되묻기 줄 + 고르기 칸(기본 ${wantDef === 1 ? '헬' : '보통'} · 그림 숨김) · [한 번 더] 화면 안`, JSON.stringify({ A, ask }));
     await shot('chapter_ask');
     await tapEl(PICK === 'hell' ? '#paceHell' : '#paceNormal', 500);
     const A2 = await askFit('#chapterEnd');
-    ok(A2.shown && (A2.opts.find(o => o.pressed === 'true') || {}).id === (PICK === 'hell' ? 'paceHell' : 'paceNormal') && (await J(`document.getElementById('chapterAgain').textContent.trim()`)) === '한 번 더 누르면 지웁니다',
-       `㉥ ${PICK === 'hell' ? '[헬]' : '[보통]'} 첫 누름에 골라짐 · 단추는 «한 번 더» 그대로`, JSON.stringify(A2.opts));
+    ok(A2.shown && (A2.opts.find(o => o.pressed === 'true') || {}).id === (PICK === 'hell' ? 'paceHell' : 'paceNormal') && (await J(`document.getElementById('chapterAgain').textContent.trim()`)) === '다시 누르면 지웁니다',
+       `㉥ ${PICK === 'hell' ? '[헬]' : '[보통]'} 첫 누름에 골라짐 · 단추는 «다시 누르면 지웁니다» 그대로`, JSON.stringify(A2.opts));
     await shot('chapter_pick');
     await tapEl('#chapterAgain', 300);
   }

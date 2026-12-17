@@ -4040,7 +4040,7 @@ const OPEN_SIRU = openSiruContractFromManifest(await manifestResponse.json());
        PACE_KEY 한 칸에 적어 다시 켠 부팅(아래 newState)에 건넨다. · 세이브에서 연 판은 세이브의 칸을 따른다(칸 없는 옛 세이브 = 1배).
      · 판 중간에는 못 바꾼다(세이브가 빛 이력을 배수로 다시 밟는다 — Growth §1). 기록 · 도감 · 업적엔 표시를 안 붙인다. */
 const PACE_NORMAL = 3, PACE_HELL = 1, PACE_KEY = 'byeot.pace';
-const PACE_KO = Object.freeze({ head: '난이도', normal: '보통', normalSay: '처음이면 이것. 몬스테라가 알맞게 자랍니다.',
+const PACE_KO = Object.freeze({ head: '난이도', headAgain: '다시 할 때 난이도' /* ★ 12-17 ④ — 장 끝 덮개만(Plan 21:39 ①) */, normal: '보통', normalSay: '처음이면 이것. 몬스테라가 알맞게 자랍니다.',
   hell: '헬', hellSay: '몬스테라 새 잎 하나에 몇 주가 걸립니다.', set: '난이도 {k} · 처음부터 다시 할 때 바꿉니다' });
 function paceBoot() { try { return localStorage.getItem(PACE_KEY) === String(PACE_HELL) ? PACE_HELL : PACE_NORMAL; } catch (e) { return PACE_NORMAL; } }
 let S = newState({ room: 'banjiha', mode: 'novice', firstPlay: true, firstPlayRules: FIRST_RULES, tutorialRules: TUT_RULES,
@@ -9320,7 +9320,7 @@ function drawLedgerBackBtn() {
   b.textContent = log.length ? `📒 가계부 다시 보기 (${log.length}달)` : '📒 가계부 다시 보기';
   if (h) h.textContent = log.length
     ? ''
-    : '월세를 처음 내는 날 첫 장부가 생깁니다 — 그때부터 여기서 다시 볼 수 있습니다';
+    : '월세를 처음 내는 날부터 여기서 장부를 다시 볼 수 있습니다';   /* ★ 12-17 ④ Plan 22:37 ① — 390 «… 있습니 / 다» 꺾임 */
 }
 $('ledgerBack').onclick = guard(() => { monthOpenAt(monthLogList().length - 1); });
 
@@ -9328,7 +9328,7 @@ $('ledgerBack').onclick = guard(() => { monthOpenAt(monthLogList().length - 1); 
    ⚠ 줄 고르기 · 글은 src/game/diary.js 한 곳(하네스와 같은 함수) — 여기는 쪽을 펴서 보이기만 한다.
    화면 글 넷 = plan 0d9e6176 F(제목 «일기» · ‹ 이전 주 · {n} / {m} · 다음 주 › · 빈 일기 한 줄 · 알겠습니다 · ✕) — 쪽 머리 철 = §seasonAt([나] «오늘» 줄과 같음) */
 const DIARY_UI = Object.freeze({ open: '📔 일기', title: '일기', prev: '‹ 이전 주', next: '다음 주 ›', head: 'Day {n} · {철}',
-  empty: '하루를 넘기면 그날 일이 한 줄 적힙니다 — 그때부터 여기서 넘겨 볼 수 있습니다' });
+  empty: '하루를 넘기면 그날 일이 여기에 적힙니다' });   /* ★ 12-17 ④ Plan 21:39 ③ — 390 «… 있습니 / 다» 꺾임 */
 let diaryOpen = false, diaryAt = 0;
 function diaryPages() { try { return DIARY.diaryPagesOf(S && S.diary); } catch (e) { console.warn('[일기 쪽]', e && e.message); return []; } }
 function drawDiaryPanel() {
@@ -9394,7 +9394,7 @@ function drawRecordsPanel() {
 }
 /* ★★ 12-16 도감 창(plan-dogam §1 · §4 · §8) — 칸 · 이름 · 셈은 src/game/dogam.js · 여기는 보이기만. ⚠ 세이브에서 온 글(who · 이름)은 textContent 로만 넣는다(덧일 1) */
 const DOGAM_UI = Object.freeze({ btn: '📖 도감 {n}/{m}', title: '📖 도감 {n}/{m}', tab: '{ko} {n}/{m}', done: '다 모음', shadow: '???', shadowSay: '아직 못 키웠습니다',
-  footFirst: '그림자 칸은 키우면 찹니다', monFirst: '잎이 자랄 때마다 한 칸씩', line: '📖 도감에 들었다 — {name} ›', dot: '📖 새 칸 {n}', dotOnly: '📖', fresh: '새',
+  footFirst: '그림자 칸은 키우면 찹니다', monFirst: '잎이 자랄 때마다 한 칸씩', varFirst: '새 무늬마다 한 칸 · 오래 모으는 쪽' /* ★ 12-17 ④ Plan 21:39 ④ */, line: '📖 도감에 들었다 — {name} ›', dot: '📖 새 칸 {n}', dotOnly: '📖', fresh: '새',
   first: '처음: Day {d}', firstUnknown: '처음: 날 모름', siru: '{n}번 시루', tray: '{n}번 판', harvests: '거둔 횟수 {n}', leaves: '본 잎 {n}장', matured: '다 자란 잎 {n}장',
   hint: Object.freeze({ 'bean:slightly_green': '빛을 본 시루에서' }) });
 /* 판마다 하나(세이브 · 칸 없는 판은 안 싣는다) — o: 처음 연 날 · m: 몬스테라 쪽 처음 봄 */
@@ -9450,12 +9450,12 @@ function dogamDotDraw() {
   m.classList.toggle('dgDot', !!t);
   if (t) m.setAttribute('data-dg', t); else m.removeAttribute('data-dg');
 }
-let dogamOpen = false, dogamTab = 'table', dogamFirstNow = false, dogamMonFirstNow = false, dogamFresh = new Set();
+let dogamOpen = false, dogamTab = 'table', dogamFirstNow = false, dogamMonFirstNow = false, dogamVarFirstNow = false, dogamFresh = new Set();
 function openDogam(opt = {}) {
   if (!S.dogam || typeof S.dogam !== 'object') S.dogam = {};
   const U = dogamUiOf();
   dogamFirstNow = !Number.isInteger(U.o); if (dogamFirstNow) U.o = S.day | 0;
-  dogamMonFirstNow = false;
+  dogamMonFirstNow = false; dogamVarFirstNow = false;
   const fresh = DOGAM.dogamNewKeys(S);
   dogamFresh = new Set(fresh);
   dogamTab = (opt.key && DOGAM.DOGAM_TAB_OF[opt.key]) || opt.tab || (fresh.length ? DOGAM.DOGAM_TAB_OF[fresh[0]] : null) || 'table';
@@ -9523,6 +9523,7 @@ function drawDogam() {
   $('dogamDone').textContent = tc.got === tc.all ? DOGAM_UI.done : '';
   const U = dogamUiOf();
   if (tab.id === 'monstera' && !U.m) { U.m = 1; dogamMonFirstNow = true; try { saveSoon(); } catch (e) { void e; } }
+  if (tab.id === 'varie' && !U.v) { U.v = 1; dogamVarFirstNow = true; try { saveSoon(); } catch (e) { void e; } }   /* ★ 12-17 ④ — 무늬 쪽 처음 봄 */
   const rows = $('dogamRows'); rows.textContent = '';
   const seenNow = [];
   for (const r of tab.rows) {
@@ -9549,8 +9550,9 @@ function drawDogam() {
   }
   for (const k of seenNow) dogamFresh.delete(k);
   if (seenNow.length) { DOGAM.dogamSeen(S, seenNow); try { saveSoon(); } catch (e) { void e; } }
-  $('dogamFoot').textContent = dogamFirstNow ? DOGAM_UI.footFirst : (tab.id === 'monstera' && dogamMonFirstNow ? DOGAM_UI.monFirst : '');
-  if (tab.id === 'monstera' && dogamMonFirstNow && dogamFirstNow) $('dogamFoot').textContent = DOGAM_UI.monFirst;
+  /* 쪽 첫눈(몬스테라 · 무늬)이 창 첫눈(footFirst)보다 앞선다 — 예전 두 줄과 같은 셈 + 무늬(★ 12-17 ④) */
+  { const tabFirst = tab.id === 'monstera' && dogamMonFirstNow ? DOGAM_UI.monFirst : tab.id === 'varie' && dogamVarFirstNow ? DOGAM_UI.varFirst : '';
+    $('dogamFoot').textContent = tabFirst || (dogamFirstNow ? DOGAM_UI.footFirst : ''); }
   dogamDotDraw();
 }
 $('dogamGo').onclick = guard(() => { closeDogam(); });
@@ -11995,7 +11997,8 @@ function drawPlantToday() {
     const ph = t.growthPhase;
     const pct = ph && ph.progress01 != null ? Math.round(ph.progress01 * 100) : null;
     el.textContent = `🌱 오늘 하루치 자랐습니다`
-      + (ph && ph.nextPhaseKo ? ` — ${ph.nextPhaseKo}까지${pct != null ? ` ${pct}%` : ''}` : '');
+      + (pct === 0 && ph && ph.phaseKo ? ` — 이제 ${ph.phaseKo}`   /* ★ 12-17 ④ m12 — 새 단계 첫날 «자랐는데 0%» 대신 */
+        : ph && ph.nextPhaseKo ? ` — ${ph.nextPhaseKo}까지${pct != null ? ` ${pct}%` : ''}` : '');
     return;
   }
   /* ★ 2026-08-11 — 여기서도 원시 DLI 가 샜다. 첫 플레이 동안은 숫자를 숨기기로 한 판이다
@@ -12755,7 +12758,7 @@ function drawLevelUps() {
   if (!ups.length) return;
   sfx.chime();                        /* ★ 체력이 늘었다 */
   banners(ups.map(u => ({
-    title: `✨ 체력이 늘었습니다 — 하루 ${u.max}번`,
+    title: `✨ 체력이 늘었습니다 — 하루\u00a0${u.max}번`,   /* ★ 12-17 ④ — 360 «하루 / 6번» 꺾임 · 붙여서 «—» 뒤에서 꺾이게 */
     sub: u.quest ? `할 일 — ${questKo(u.quest)}` : '돌본 만큼 늘었습니다'   /* ★ 12-16 ⑬ — 탭 · 칩 · 창이 다 «할 일» */
   })));
   ups.forEach(u => pushLog(S, `✨ 체력이 ${u.max} 로 늘었습니다` +
@@ -13413,7 +13416,7 @@ const HOME_READY_KO = Object.freeze({ chip: '🏠 자금이 모였습니다 — 
 function homeReadyNow() { try { if (endingDoneNow()) return false; const v = homeGoalOf(); return !!(v && v.ok); } catch (e) { return false; } }
 const CHAPTER_KO = Object.freeze({ locked: '먼저 진로를 고르세요', lockedSub: '[🏡 진로 고르기]를 누르면 고르는 화면이 열립니다',
   btn: '🏡 진로 고르기 ▸', finger: '둘러본 뒤 여기서 진로를 고릅니다', chip: '🏡 진로를 골라야 다음 날로 갑니다',
-  again: '처음부터 다시', againArmed: '한 번 더 누르면 지웁니다' });
+  again: '처음부터 다시', againArmed: '다시 누르면 지웁니다' });   /* ★ 12-17 ④ Plan 21:39 ② */
 function endingDoneNow() {
   try { return !!(S.story && S.story.ending && Number.isInteger(S.story.ending.doneOnDay)); } catch { return false; }
 }
@@ -13852,7 +13855,7 @@ function paceSetKo() { return PACE_KO.set.replace('{k}', paceNow() === PACE_HELL
 function paceAskDraw() {
   for (const [id, k] of [['paceNormal', PACE_NORMAL], ['paceHell', PACE_HELL]]) { const b = $(id); if (b) b.setAttribute('aria-pressed', String(paceNext === k)); }
 }
-function paceAskMount(host, before) {
+function paceAskMount(host, before, head) {
   if (!host) return null;
   let el = $('paceAsk');
   if (!el) {
@@ -13867,6 +13870,7 @@ function paceAskMount(host, before) {
     }
   }
   if (paceNext == null) paceNext = paceDefault();
+  { const h = el.querySelector('.paHead'); if (h) h.textContent = head || PACE_KO.head; }   /* ★ 12-17 ④ — 칸은 하나라 붙일 때마다 머리를 다시 */
   host.insertBefore(el, before || null); el.style.display = ''; paceAskDraw();
   return el;
 }
@@ -13883,7 +13887,7 @@ if ($('chapterLook')) $('chapterLook').onclick = () => { closeChapterEnd(); try 
 if ($('chapterAgain')) $('chapterAgain').onclick = () => {
   /* 첫 누름 — 되묻기 한 줄을 세우고 단추가 «한 번 더»가 된다 · 둘째 누름 — 게임오버 [처음부터 다시]와 같은 손 */
   if (!chapterAgainArmed) { chapterAgainArmed = true; $('chapterEndAsk').style.display = ''; $('chapterAgain').textContent = CHAPTER_KO.againArmed;
-    { const ce = $('chapterEnd'), pb = ce && ce.querySelector('.card .pbtns'); if (pb) { paceAskMount(pb.parentNode, pb); ce.classList.add('armed'); } }   /* ★ 12-16 A11 — 되묻기에 난이도 고르기 */
+    { const ce = $('chapterEnd'), pb = ce && ce.querySelector('.card .pbtns'); if (pb) { paceAskMount(pb.parentNode, pb, PACE_KO.headAgain); ce.classList.add('armed'); } }   /* ★ 12-16 A11 — 되묻기에 난이도 고르기 */
     return; }
   const ga = $('gameOverAgain'); if (ga && typeof ga.onclick === 'function') ga.onclick();
 };
@@ -15380,7 +15384,7 @@ function drawJourney() {
         /* 차례: 초반 사슬(D12) > 새로 열린 줄(P3 · 「새 」) > 「할 일」 */
         if (hb) hb.textContent = questChain
           ? `📜 첫걸음 ${questChain.index}/${questChain.total} · ${SHORT[questChain.id] || questChain.ko || ''}`   /* ★ D100 §5-1 — 판 머리 «끝낸 할 일»과 다른 수임을 말한다 */
-          : questFresh ? `📜 새 ${questFresh.ko || ''}`
+          : questFresh ? `📜 새 할 일 · ${questFresh.ko || ''}`   /* ★ 12-17 ④ m11 — «새 여덟까지 늘린다» → «새 할 일 · 여덟까지 늘린다» */
           : '📜 할 일'; }
       /* 「보이나」는 `offsetParent` 로 묻는다 — `style.display` 만 보면 부모가 감춘 것을 못 본다
          (바로 위 §plantsBox 가 쓰는 그 손과 같다). */

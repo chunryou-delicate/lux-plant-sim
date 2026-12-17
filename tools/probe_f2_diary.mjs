@@ -64,7 +64,7 @@ const nextDay = async () => {
 };
 const DI = `(window.__byeotDiary ? window.__byeotDiary() : null)`;
 const ME_BTN = `[...document.querySelectorAll('#dBtns button')].find(b => /📔/.test(b.textContent))`;
-const NOTE_KO = '하루를 넘기면 그날 일이 한 줄 적힙니다 — 그때부터 여기서 넘겨 볼 수 있습니다';
+const NOTE_KO = '하루를 넘기면 그날 일이 여기에 적힙니다';   /* ★ 12-17 ④ Plan 21:39 ③ */
 const NOTE = `(()=>{ const n=document.getElementById('dNote'); if (!n) return null; const r=n.getBoundingClientRect(); const b=[...document.querySelectorAll('#dBtns button')].find(x => /📔/.test(x.textContent)); const q=b ? b.getBoundingClientRect() : null;
   return { text: n.textContent, vis: !!n.offsetParent && r.height > 0, below: !!q && r.top >= q.bottom - 1 }; })()`;
 const PANEL_ON = `(()=>{ const p=document.getElementById('diaryPanel'); if (!p) return null; const r=p.querySelector('.popcard').getBoundingClientRect(); const t=document.elementFromPoint(r.left+r.width/2, r.top+30); return { on: p.classList.contains('on'), top: !!(t && p.contains(t)) }; })()`;

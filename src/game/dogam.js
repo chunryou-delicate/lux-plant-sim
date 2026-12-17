@@ -281,12 +281,13 @@ export function dogamSeen(S, keys) {
   return n;
 }
 
-/* 도감 창 칸(S.dogamUi) — o: 처음 연 날 · m: 몬스테라 쪽 처음 봄(1) · 없으면 null */
+/* 도감 창 칸(S.dogamUi) — o: 처음 연 날 · m: 몬스테라 쪽 처음 봄(1) · v: 무늬 쪽 처음 봄(1 · ★ 12-17 ④) · 없으면 null */
 export function packDogamUi(U) {
   if (!U || typeof U !== 'object' || Array.isArray(U)) return null;
   const out = {};
   if (isDay(U.o)) out.o = U.o;
   if (U.m) out.m = 1;
+  if (U.v) out.v = 1;
   return Object.keys(out).length ? out : null;
 }
 /* 세이브 — 모르는 열쇠 · 잘못된 값은 버린다 · 칸이 하나도 없으면 null(안 싣는다) */

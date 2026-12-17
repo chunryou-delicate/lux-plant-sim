@@ -14,7 +14,7 @@
      ㉶ 목표 줄이 늘어도 카드 셋 단추 · [방 둘러보기] · [처음부터 다시]가 굴림 없이 화면 안(plan §4 ㉮) · 390 · 360
      ㉸ (11-03 총괄) 진로 고르기 화면에서만 그림 200px(#chapterEnd.jobpick) — [가게를 연다]로 덮개가 닫히면 jobpick 이 빠지고 그림 자는 300px 그대로
         (진로 바꾸기 §openSwitchCards · 마지막 덮개 §openFinalCover 는 §resetChapterEnd 로 jobpick 을 뺀 뒤 연다) · 390
-     ㉷ [처음부터 다시]는 회색(ghost · primary 아님) · 첫 누름 되묻기 줄 «처음부터 다시 할까요? 지금 판은 지워집니다.» · 단추 «한 번 더 누르면 지웁니다» 그대로(㉯) · 390
+     ㉷ [처음부터 다시]는 회색(ghost · primary 아님) · 첫 누름 되묻기 줄 «처음부터 다시 할까요? 지금 판은 지워집니다.» · 단추 «다시 누르면 지웁니다» 그대로(㉯) · 390
      ㉳ 360 — [🏡 진로 고르기 ▸] 글이 안 잘림 · 예외 0 · J 단언엔 !탈 */
 import fs from 'node:fs';
 import { launch, sleep } from './test_cdp.mjs';
@@ -69,8 +69,8 @@ for (const W of [390, 360]) {
     await J(`(()=>{ document.getElementById('chapterAgain').click(); return 1; })()`); await sleep(500);
     const AA = await J(`(()=>{ const ag=document.getElementById('chapterAgain'), ask=document.getElementById('chapterEndAsk'); return { cls: ag.className, txt: (ag.textContent||'').trim(), ask: ask.style.display !== 'none' && !!ask.offsetParent, askTxt: (ask.textContent||'').trim(), saved: !!localStorage.getItem('byeot/save/1') }; })()`);
     ok(!CG.탈 && !AA.탈 && /(^| )ghost( |$)/.test(CG.again.cls) && !/(^| )primary( |$)/.test(CG.again.cls) && CG.again.txt === '처음부터 다시'
-       && AA.ask && AA.askTxt === '처음부터 다시 할까요? 지금 판은 지워집니다.' && AA.txt === '한 번 더 누르면 지웁니다' && AA.saved,
-       '㉷ [처음부터 다시] 회색(ghost) · 첫 누름 되묻기 줄 · «한 번 더 누르면 지웁니다» 그대로(판 안 지움)', JSON.stringify({ before: CG.again, after: AA }));
+       && AA.ask && AA.askTxt === '처음부터 다시 할까요? 지금 판은 지워집니다.' && AA.txt === '다시 누르면 지웁니다' && AA.saved,
+       '㉷ [처음부터 다시] 회색(ghost) · 첫 누름 되묻기 줄 · «다시 누르면 지웁니다» 그대로(판 안 지움)', JSON.stringify({ before: CG.again, after: AA }));
   }
   const ARTQ = `(()=>{ const ce=document.getElementById('chapterEnd'), a=document.getElementById('chapterEndArt'); const r=a.getBoundingClientRect();
     return { on: ce.classList.contains('on'), jobpick: ce.classList.contains('jobpick'), maxW: getComputedStyle(a).maxWidth, w: Math.round(r.width) }; })()`;
