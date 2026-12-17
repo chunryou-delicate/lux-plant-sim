@@ -6459,8 +6459,11 @@ const detail = {
       sub: p.slotId && !isFreeSlotId(p.slotId) ? slotLabel(p.slotId) + '에 있음'
          : (p.at || p.slotId) ? '방에 놓여 있음'
          : '가방 — 아직 안 놓았다',
-      body: `<div class="row"><span>지금 단계</span><b>${((tp && tp.growthPhase && tp.growthPhase.phaseKo)
-             || (pots.length > 1 ? null : (lastTurn && lastTurn.growthPhase && lastTurn.growthPhase.phaseKo))) || '—'}</b></div>`
+      /* ★ 12-17(총괄 · Plan 22:34) — «지금 단계» · «상태»는 값이 없으면 줄째 감춘다(«—» · «아직 없음» 빈칸 0 · 새 글 0).
+           둘 다 lastTurn(이번 접속에서 넘긴 하루)을 읽어, 불러온 뒤 첫 [다음 날] 전에는 비고 · 그루가 둘 넘으면 «상태»는 늘 비었다 */
+      body: (() => { const ph = (tp && tp.growthPhase && tp.growthPhase.phaseKo)
+             || (pots.length > 1 ? null : (lastTurn && lastTurn.growthPhase && lastTurn.growthPhase.phaseKo));
+             return ph ? `<div class="row"><span>지금 단계</span><b>${ph}</b></div>` : ''; })()
         + dliRow('오늘 받은 빛', dli, '아직 없음')
         /* ★★ 2026-08-17 — **「왜 안 자라나」를 여기 적는다.**
            박사님: *"새로 심은 몬스테라는 안 자라는 거 같어, 53%에서 멈춰 있어… 광량은 2.9인데."*
@@ -6486,8 +6489,8 @@ const detail = {
             let f = null; try { f = (pots.length === 1 && (p.slotId || p.at) && io.growth.canFenestrate) ? io.growth.canFenestrate(false) : null; } catch { }
             return f == null ? '' : `<div class="row"><span>잎 갈라짐</span><b>${f ? '이 자리 빛이면 새 잎이 갈라질 수 있습니다' : '이 자리 빛으로는 통잎으로 납니다 — 더 밝아야 갈라집니다'}</b></div>`;
           })()
-        + `<div class="row"><span>상태</span><b>${(tp && tp.slot && tp.slot.ko)
-             || (pots.length > 1 ? '아직 없음' : ((lastTurn && lastTurn.slot && lastTurn.slot.ko) || '아직 없음'))}</b></div>`
+        + (() => { const sk = (tp && tp.slot && tp.slot.ko) || (pots.length > 1 ? null : (lastTurn && lastTurn.slot && lastTurn.slot.ko));
+             return sk ? `<div class="row"><span>상태</span><b>${sk}</b></div>` : ''; })()   /* ★ 12-17 — 없으면 줄째 감춤 */
         + `<div class="row"><span>돌본 날</span><b>${p.daysPlanted || 0}일</b></div>`
         /* ★ 물 — **DLI 줄과 달리 첫 플레이에도 보인다.** 숨기는 것은 놓기 *전*에 답을 주는
            숫자(§showDli)이고, 이것은 이미 놓은 자리가 **되돌려주는 결과**다.
