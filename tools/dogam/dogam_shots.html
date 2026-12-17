@@ -25,7 +25,10 @@ renderer.setPixelRatio(1); renderer.setSize(SIZE, SIZE); renderer.setClearColor(
 /* 색 굽기 — 기본 'room' = 방(src/render3d/scene.js)과 같게 sRGB 출력 + ACES · 노출 1.1 (총괄 12-17 «선형 출력이라 짙음» 고침).
    'linear' = 12-16 첫 판(선형 출력 · 톤 없음) — ?cm=linear 로 옛 그림을 그대로 다시 찍는다. */
 const CM = (/[?&]cm=(\w+)/.exec(location.search) || [, 'room'])[1];
-if (CM === 'room') { renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1; }
+/* 노출 — 방은 1.1 이지만 방은 어두운 조명이라 덜 바랜다. 도감 판의 고른 빛엔 밝아 바랬다(총괄 12-17 22:06) → 도감 기본 EXP.
+   ?exp= 나 차림의 exposure 로 바꿔 찍을 수 있다. */
+const EXP = +((/[?&]exp=([\d.]+)/.exec(location.search) || [, '0.75'])[1]);   // 12-17 0.75 · 0.85 · 0.95 를 재서 고름(총괄 기준 넷)
+if (CM === 'room') { renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = EXP; }
 /* 품질 물들임은 «보이는 색» — 12-16 첫 판에서 Plan 이 본 색(옛 셈 그대로 섞은 값)을 방(furniture_pastel · room_materials linColor)처럼
    sRGB→선형으로 바꿔 넣는다. 물들이지 않은 GLB 몸(시루 · 판 · 화분 · 줄기)만 방 색으로 간다. linear 판은 옛 그대로.
    (12-17 처음엔 hex 만 바꿨더니 하얀 떡잎과 섞여 무순 셋이 갈리지 않았다 — 떡잎 색 차 77 → 19) */
@@ -198,20 +201,24 @@ function clusterUnit(n) {
 
 /* 품질 물들임 — 이름표(GLB 노드: stem · root · head-1 · head1 · cot-1 · cot1) */
 const GREEN = new THREE.Color(0x9ec08c);   // sprout_dicot 떡잎 초록 = GLB baseColor 계수(0.62,0.75,0.55) 그대로 — 바꾸지 않는다
+let MK = 1; const MK_ROOM = 1.8;   // 방 색 판의 무순 물들임 세기 — 1.0 · 1.4 · 1.8 을 재서 고름(무순 셋 색 차가 옛 판 77 · 33 · 73 이상)
 const TINTS = {
   bean_white: null,
   /* 12-16 Plan «256 에서 하양과 잘 안 갈림» → 한 단 올림(머리 0.55→0.8 · 줄기 0.28→0.5) */
   bean_lightgreen: (nm, c) => /head/.test(nm) ? mix(c, 0x9fc060, 0.8) : /stem/.test(nm) ? mix(c, GREEN, 0.5) : null,
   bean_darkgreen:  (nm, c) => /head/.test(nm) ? hexC(0x4f7a3a) : /stem/.test(nm) ? mix(c, 0x7fa86a, 0.55) : /root/.test(nm) ? mix(c, GREEN, 0.2) : null,
-  musun_fresh: (nm, c) => /cot/.test(nm) ? mix(c, 0x6faa3c, 0.35) : null,
-  musun_pale:  (nm, c) => /cot/.test(nm) ? mix(c, 0xd8e3b4, 0.55) : null,
-  musun_leggy: (nm, c) => /cot/.test(nm) ? hexC(0xd9d48a) : /stem/.test(nm) ? mix(c, 0xf0e6b0, 0.35) : null,
+  /* MK — 무순 물들임 세기 한 숫자(차림 tintK · 기본 MK_ROOM · linear 판은 늘 1). 1 = 12-16 첫 판 */
+  musun_fresh: (nm, c) => /cot/.test(nm) ? mix(c, 0x6faa3c, Math.min(1, 0.35 * MK)) : null,
+  musun_pale:  (nm, c) => /cot/.test(nm) ? mix(c, 0xd8e3b4, Math.min(1, 0.55 * MK)) : null,
+  musun_leggy: (nm, c) => /cot/.test(nm) ? hexC(0xd9d48a) : /stem/.test(nm) ? mix(c, 0xf0e6b0, Math.min(1, 0.35 * MK)) : null,
 };
 
 window.__shot = async function (recipe) {
   window.__done = false; window.__err = null; window.__png = null;
   try {
     const p = { ...recipe };
+    if (CM === 'room') renderer.toneMappingExposure = p.exposure ?? EXP;
+    MK = p.tintK ?? (CM === 'room' ? MK_ROOM : 1);
     if (p.tintName) p.tint = TINTS[p.tintName];
     if (p.bodyTintName) p.bodyTint = TINTS[p.bodyTintName];
     const obj = await R[p.kind](p);
