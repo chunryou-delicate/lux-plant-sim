@@ -480,6 +480,9 @@
 | 7 | `sale:cutting` · `sale:pot` | cutting_sold · plant_sold 가 선 날(첫 판매 날은 4가 이긴다) | 삽수가 팔렸다. · 몬스테라 화분이 팔렸다. |
 | 7 | `sell_crop` | 남는 채소를 판 날(crop_surplus_sold · pantry_crop_sold — state.js §sellCropSurplus · §sellPantryCrop) | 남는 채소를 팔았다. |
 | 8 | `harvest:{작물}` | 거둔 날(작물이 여럿이면 처음 거둔 것) | {작물}{을/를} 거뒀다. |
+| 8 | `busy:place_sow` | 오늘 새로 놓인 판(앞머리 사진 f 와 지금의 차) ≥ 2 이고 오늘 물을 받아 돌기 시작한 놓인 판(startedOnDay = 오늘) ≥ 2 · n = 둘 가운데 작은 수. {판} = 시루(콩나물 먼저) 또는 무순 판 · {n} = 둘 … 열 · 열하나부터 «{n}개» · R(7일 쉼) · 선 날은 quiet 를 안 넣는다 · (m14 12-17 · plan-critic10-text §2 — core 가 옮김) | {판} {n}{을/를} 새로 놓고 씨앗을 심어 물을 줬다. |
+| 8 | `busy:sow` | 오늘 돌기 시작한 놓인 판 ≥ 2(위가 안 선 날 · 거둔 뒤 다시 심은 것도 듦) · (m14 — core 가 옮김) | {판} {n}에 씨앗을 심고 물을 줬다. |
+| 8 | `busy:place` | 오늘 새로 놓인 판 ≥ 2(위 둘이 안 선 날 · 하루 중간에 연 판은 안 셈) · (m14 — core 가 옮김) | {판} {n}{을/를} 새로 놓았다. |
 | 9 | `sky:clear` · `sky:cloudy` · `sky:rain` | **원룸부터만** · io.light.skyFor(S.day, S.sim) 의 그날 날씨 | 하루 종일 맑았다. · 하루 종일 흐렸다. · 비가 왔다. |
 | 9 | `quiet:a` · `quiet:b` | 그날 후보가 모두 되풀이 열쇠(거둠 · 남는 채소 팔기 · 하늘 · 조용한 날)인 날 · 방을 안 가림 · 둘을 돌려 씀(F2-b 12-15 · plan-f2b-diary-repeat §1-4 · §4 — 옛 «반지하 · 짝수 날 a · 홀수 날 b»는 걷음) | 별일 없는 하루였다. · 조용히 지나간 하루였다. |
 

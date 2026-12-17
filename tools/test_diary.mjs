@@ -559,6 +559,62 @@ await check('㉰-2 F2-d 새 판 실제 첫 판(총괄 03:03) — 게임의 놓�
   ST.sowCrop(M, mp.id); close(M, 2);
   assert.deepEqual(M.diary.filter(e => e.k === 'first:sow:musun').map(e => e.d), [2], '⑤ 무순 심은 날 ' + JSON.stringify(M.diary));
 });
+await check('㉴ m14 바쁜 날 — A Day 15 꼴(놓기 3 · 심기 3 · 물 3) → busy:place_sow · 놓기만 → busy:place · 다시 심음 → busy:sow · 무순 · 12개 · 그날 quiet 0 · 쉬는 날도 바쁜 줄 · 4 무리 날은 R 뺌 · 하루 중간 판 · 옛 사진(pm 없음)', () => {
+  const PAST = { 'first:moni': -1, 'first:siru': -1, 'first:siru2': -1, 'first:sow:beansprout': -1, 'first:sow:musun': -1 };
+  const pot = (id, o = {}) => ({ id, slotId: 's_' + id, sown: true, ...o });
+  const mk = (bean = [], musun = []) => { const S = St({ bean, crops: musun.length ? [{ kind: 'musun', pots: musun }] : [] }); S.day = 15; const W = openDay(S); W.once = { ...PAST }; return S; };
+  const lineOf = S => S.diary.filter(e => e.d === S.diaryWork.wip.d - 1).map(e => [e.k, D.diaryTextOf(e)]);
+  /* ① A Day 15 꼴 — 시루 셋을 새로 놓고 심고 물(startedOnDay = 15) */
+  const A = mk();
+  for (const id of ['b1', 'b2', 'b3']) A.firstPlay.beansprout.pots.push(pot(id, { startedOnDay: 15 }));
+  const ca = cand(A); assert.ok(ca.includes('busy:place_sow') && !ca.some(k => k.startsWith('quiet:')), '① 후보 ' + ca.join(','));
+  D.diaryCloseDay(A, {}); assert.deepEqual(lineOf(A), [['busy:place_sow', '시루 셋을 새로 놓고 씨앗을 심어 물을 줬다.']]);
+  /* ② 놓기만 3 — busy:place · quiet 0 */
+  const B = mk(); for (const id of ['b1', 'b2', 'b3']) B.firstPlay.beansprout.pots.push(pot(id, { sown: false }));
+  const cb = cand(B); assert.ok(!cb.some(k => k.startsWith('quiet:')), '② quiet ' + cb.join(','));
+  D.diaryCloseDay(B, {}); assert.deepEqual(lineOf(B), [['busy:place', '시루 셋을 새로 놓았다.']]);
+  /* ③ 놓여 있던 시루 둘을 거둔 뒤 다시 심고 물 → busy:sow */
+  const C = St({ bean: [pot('b1', { harvested: false }), pot('b2')] }); C.day = 15; const WC = openDay(C); WC.once = { ...PAST };
+  C.firstPlay.beansprout.pots.forEach(p => { p.startedOnDay = 15; });
+  D.diaryCloseDay(C, {}); assert.deepEqual(lineOf(C), [['busy:sow', '시루 둘에 씨앗을 심고 물을 줬다.']]);
+  /* ④ 하나만 놓음 → 바쁜 줄 0 · 빈 날 줄 그대로 */
+  const E = mk(); E.firstPlay.beansprout.pots.push(pot('b1', { startedOnDay: 15 }));
+  D.diaryCloseDay(E, {}); assert.deepEqual(lineOf(E).map(x => x[0]), ['quiet:a'], '④ ' + JSON.stringify(lineOf(E)));
+  /* ⑤ 무순 판 셋(놓여 있던 것)에 심고 물 → «무순 판 셋에 씨앗을 심고 물을 줬다.»(21자) · 같은 날 시루 둘도 돌면 시루 줄이 먼저 */
+  const M = St({ crops: [{ kind: 'musun', pots: [pot('m1'), pot('m2'), pot('m3')] }] }); M.day = 15; const WM = openDay(M); WM.once = { ...PAST };
+  M.firstPlay.crops[0].pots.forEach(p => { p.startedOnDay = 15; });
+  D.diaryCloseDay(M, {}); assert.deepEqual(lineOf(M), [['busy:sow', '무순 판 셋에 씨앗을 심고 물을 줬다.']]);
+  assert.equal([...'무순 판 셋에 씨앗을 심고 물을 줬다.'].length, 21);
+  const M2 = St({ bean: [pot('b1'), pot('b2')], crops: [{ kind: 'musun', pots: [pot('m1'), pot('m2'), pot('m3')] }] }); M2.day = 15; const WM2 = openDay(M2); WM2.once = { ...PAST };
+  M2.firstPlay.beansprout.pots.forEach(p => { p.startedOnDay = 15; }); M2.firstPlay.crops[0].pots.forEach(p => { p.startedOnDay = 15; });
+  D.diaryCloseDay(M2, {}); assert.deepEqual(lineOf(M2), [['busy:sow', '시루 둘에 씨앗을 심고 물을 줬다.']], '⑤ 시루 먼저');
+  /* ⑥ 열둘 → «시루 12개를 새로 놓았다.» · 셈 말 */
+  const T = mk(); for (let i = 0; i < 12; i++) T.firstPlay.beansprout.pots.push(pot('t' + i, { sown: false }));
+  D.diaryCloseDay(T, {}); assert.deepEqual(lineOf(T), [['busy:place', '시루 12개를 새로 놓았다.']]);
+  assert.deepEqual([1, 2, 3, 8, 10, 11].map(D.diaryCountWord), [null, '둘', '셋', '여덟', '열', '11개']);
+  /* ⑦ 쉬는 날(어제 바쁜 줄) — 오늘 또 바쁘면 «별일 없는 하루» 대신 바쁜 줄(다 쉬면 가장 오래전) */
+  const R = mk(); for (const id of ['b1', 'b2']) R.firstPlay.beansprout.pots.push(pot(id, { startedOnDay: 15 }));
+  D.diaryCloseDay(R, {}); R.day = 16; for (const id of ['b3', 'b4']) R.firstPlay.beansprout.pots.push(pot(id, { startedOnDay: 16 }));
+  D.diaryCloseDay(R, {}); assert.deepEqual(R.diary.map(e => [e.d, e.k]), [[15, 'busy:place_sow'], [16, 'busy:place_sow']], '⑦ ' + JSON.stringify(R.diary));
+  /* ⑧ 4 무리 날(시루 둘째를 놓은 날 «시루가 둘이 됐다.») — R 은 뺀다 */
+  const F = mk(); F.diaryWork.once = { 'first:moni': -1, 'first:siru': -1, 'first:sow:beansprout': -1 };
+  for (const id of ['b1', 'b2']) F.firstPlay.beansprout.pots.push(pot(id, { startedOnDay: 15 }));
+  D.diaryCloseDay(F, {}); assert.deepEqual(lineOf(F).map(x => x[0]), ['first:siru2'], '⑧ ' + JSON.stringify(lineOf(F)));
+  /* ⑨ 하루 중간에 연 판(part) — 놓인 수는 안 셈(심고 물 준 수만) */
+  const P = mk(); P.diaryWork.wip.part = 1; for (const id of ['b1', 'b2', 'b3']) P.firstPlay.beansprout.pots.push(pot(id, { startedOnDay: 15 }));
+  D.diaryCloseDay(P, {}); assert.deepEqual(lineOf(P), [['busy:sow', '시루 셋에 씨앗을 심고 물을 줬다.']]);
+  const P2 = mk(); P2.diaryWork.wip.part = 1; for (const id of ['b1', 'b2', 'b3']) P2.firstPlay.beansprout.pots.push(pot(id, { sown: false }));
+  D.diaryCloseDay(P2, {}); assert.deepEqual(lineOf(P2), [], '⑨ 하루 중간 판 놓기만 ' + JSON.stringify(P2.diary));
+  /* ⑩ 옛 사진(pm 없는 f) — 놓여 있던 무순 판 셋이 «새로 놓았다»로 안 선다 · 왕복에 pm 이 실린다 */
+  const O = St({ crops: [{ kind: 'musun', pots: [pot('m1', { sown: false }), pot('m2', { sown: false }), pot('m3', { sown: false })] }] }); O.day = 15;
+  const WO = openDay(O); WO.once = { ...PAST }; delete WO.wip.snap.f.pm;
+  const back = D.unpackDiaryWork(JSON.parse(JSON.stringify(D.packDiaryWork(WO)))); assert.ok(!('pm' in back.wip.snap.f), '옛 사진 pm 지어냄');
+  O.diaryWork = back; D.diaryCloseDay(O, {}); assert.deepEqual(lineOf(O).map(x => x[0]), ['quiet:a'], '⑩ ' + JSON.stringify(lineOf(O)));
+  const WN = D.diaryEnsure(St()); WN.wip.snap = D.diarySnapOf(M);
+  assert.equal(D.unpackDiaryWork(JSON.parse(JSON.stringify(D.packDiaryWork(WN)))).wip.snap.f.pm, 3, '새 사진 pm 왕복');
+  /* ⑪ 세이브 줄 — 판 이름(p)이 packDiary 를 지나도 글이 선다 */
+  assert.deepEqual(D.packDiary([{ d: 15, k: 'busy:place', a: { p: '무순 판', n: 4 } }]).map(D.diaryTextOf), ['무순 판 넷을 새로 놓았다.']);
+});
 let fail = 0;
 for (const [st, name, msg] of results) { if (st === 'FAIL') fail++; console.log(`${st}  ${name}${msg ? '\n      → ' + msg : ''}`); }
 console.log(fail ? `\ntest_diary: 빨강 ${fail}` : '\ntest_diary: 다 통과');
