@@ -62,7 +62,7 @@ ROWS = [
        game=[(ART+'390_monstera_arrive_line3.png', (60, 690, 730, 1350), 0.5, '대화 중 · Day 11')],
        big=[(R+'assets/illust/ev_monstera_arrive_v2.png', None, 'fit', 'ev_monstera_arrive_v2')]),
   dict(n=10, title='앱 아이콘 — 볕 드는 몬이', where='브라우저 탭(16 · 32) · 홈 화면 · apk(48 · 192 · 512)',
-       flaw='16px 은 얼굴만 · game.html 에 매니페스트 줄이 아직 없다(아이콘 세 줄만 · play/index.html 은 넷 다)',
+       flaw='16px 은 얼굴만 보인다 · 매니페스트는 뜻한 대로 첫 쪽(play/)에만 둔다 — game.html 엔 아이콘 줄만(7b811a49)',
        game=[(R+'assets/icon/favicon-16.png', None, 1, '탭 16'), (R+'assets/icon/favicon-32.png', None, 1, '탭 32'),
              (R+'assets/icon/icon-48.png', None, 1, '홈 48'), (R+'assets/icon/icon-192.png', None, 0.5, '홈 96(192 의 ½)')],
        big=[(R+'assets/icon/icon-512.png', None, 'fit', '512'), (R+'assets/icon/maskable-512.png', None, 'fit', 'maskable 512')]),
