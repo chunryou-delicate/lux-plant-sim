@@ -785,6 +785,9 @@
     font-weight:700;font-size:11px;line-height:1.5}
   /* 거둔 채소 칸 — 초록 쪽으로 물들인다. 「살 것」과 「거둔 것」이 한 격자에 서므로 */
   .bagslot.crop{border-color:rgba(159,220,134,.34);background:rgba(159,220,134,.07)}
+  /* ★ 12-17 m17(비판 10 B/b67 · b144) — 무게 배지(bottom:3px · 높이 ≈21px)가 이름 «콩나물» 위에 얹혀 «콩|700g»으로 읽혔다
+       ⇒ 배지 자리는 그대로(칸 오른쪽 아래 · 08-16 박사님) · 칸 아래에 배지 몫을 비워 이름 밑으로 내린다 */
+  .bagslot.crop{padding-bottom:27px}
   #bagGrid .lotline{margin:6px 2px 0;font-size:10.5px;line-height:1.5;color:var(--dim);word-break:keep-all}
   #bagGrid .lotline b{color:rgba(255,255,255,.82);font-weight:700}
   #bagGrid .lotbtns{margin:7px 2px 2px}
