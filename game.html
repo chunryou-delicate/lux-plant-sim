@@ -6445,6 +6445,7 @@ const detail = {
                         catch { return null; } })();
     const dli = tp ? tp.dli : (pots.length > 1 ? null : (lastTurn && lastTurn.dli));
     const idx = pots.indexOf(p);
+    let mkNote = '';   /* ★ 12-17 m13 — 내놓기 막힘 까닭(단추 아래 한 줄 #dNote) */
     return {
       art: './assets/ui/item_monstera.png',
       title: potNameKo(p),   /* ★ 11-03 F3 — 이름이 있으면 이름(§potNameKo 한 곳) */
@@ -6523,13 +6524,17 @@ const detail = {
                      /* D22 → D100 ① — 상세 카드 길도 [상점] 단추와 같은 손(§sellPlantTap · 원천 0 이면 확인 창) */
                      go: () => sellPlantTap() });
         } else if (gate) {
-          out.push({ ko: `📮 ${gate.reason}`, go: () => sheetTo('shop') });
+          /* ★ 12-17 m13(비판 10 A/name2 · B/b149) — 까닭(«아직 내놓을 수 없습니다 — 내놓기는 잎 3장부터 · 지금 잎 1장»)을 단추 글에 다 넣어 360 에서 가운데 단추가 일곱 줄이었다.
+               ⇒ 단추는 열렸을 때와 같은 이름 «📮 중고에 내놓기»를 회색(못 누름)으로 두고, 까닭은 바로 아래 한 줄(#dNote)에 적는다 — 왜 못 하는지는 그대로 보인다(08-16 규율) */
+          out.push({ ko: '📮 중고에 내놓기', off: true, why: gate.reason, go: () => sheetTo('shop') });
+          mkNote = gate.reason;
         }
         /* ✂ 자르기는 [식물] 탭의 마디 목록이 맡는다 — 어느 마디를 자를지 고르는 일이라
            단추 하나로 못 줄인다. 여기서는 **그 자리로 데려다준다.** */
         out.push({ ko: '✂ 삽수 자르기', go: () => sheetTo('plants') });
         return out;
-      })()
+      })(),
+      note: mkNote   /* ★ 12-17 m13 — btns 를 지은 뒤에 읽는다(객체 글자 차례) */
     };
   }
 };
