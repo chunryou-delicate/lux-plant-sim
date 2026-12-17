@@ -1589,13 +1589,24 @@ export async function createRoomView(canvas, opts = {}) {
     box.min.y = 0; box.expandByVector(new THREE.Vector3(pad, 0, pad));
     return box;
   }
+  /* ★ 12-17 시야 돌림 중심(박사님 21:48 «시야돌림 기준이 좀 이상한데. 한쪽으로 치우쳐져 있어.») — 방 보기가 겨누는 점 한 곳.
+       frameRoom 과 settleCam(손 뗀 뒤)이 같이 쓴다. 대사 · 몸짓 카메라(camera_moves)가 겨눈 점을 옮긴 채 사람이 끌면
+       talkOut · act back 이 «사람이 잡았다»로 손을 떼(lost) 옮긴 점이 남았고, 그 뒤로 그 점을 축으로 돌았다(총괄 잼 −0.30, 1.01, +0.26) */
+  function frameTarget() {
+    const b = roomBox();
+    // 눈높이를 방 한가운데보다 조금 위로 — 선반 위 화분이 바닥에 묻히지 않는다
+    const area = homeArea();
+    return area ? new THREE.Vector3((area.min.x + area.max.x) / 2, b.h * 0.42, (area.min.z + area.max.z) / 2)
+                : new THREE.Vector3(0, b.h * 0.42, 0);
+  }
+  /* 가구 다가가기(§focusFurniture)는 «자리 확대»가 아니어도(focused = null) 그 가구를 겨눈 채 돈다 — 그동안만 겨눈 점을 지킨다 */
+  let furnHeld = false;
   function frameRoom(snap) {
     const b = roomBox();
     const az = windowAzimuth() + YAW_OFFSET + homeYaw() + userYaw;
-    // 눈높이를 방 한가운데보다 조금 위로 — 선반 위 화분이 바닥에 묻히지 않는다
     const area = homeArea();
-    const target = area ? new THREE.Vector3((area.min.x + area.max.x) / 2, b.h * 0.42, (area.min.z + area.max.z) / 2)
-                        : new THREE.Vector3(0, b.h * 0.42, 0);
+    const target = frameTarget();
+    furnHeld = false;
     const el = clamp(userEl == null ? defaultEl() : userEl, EL_MIN, EL_MAX);
     fitDist = fitDistance(target, az, el, area);
     const dist = clamp(fitDist * zoomK, fitDist * ZOOM_IN, fitDist * zoomOutK());
@@ -1645,7 +1656,8 @@ export async function createRoomView(canvas, opts = {}) {
     userYaw = snapped - base;
     userEl = el;
     zoomK = dist / (fitDist || dist);
-    setCam({ az: snapped, el, dist, target: cam.target }, false, SNAP_MS);
+    /* ★ 12-17 — 겨눈 점은 방 보기 가운데로 미끄러져 돌아온다(방위 · 턱 · 줌은 사람 것 그대로). 가구 다가가기 중이면 그 가구 그대로 */
+    setCam({ az: snapped, el, dist, target: furnHeld ? cam.target : frameTarget() }, false, SNAP_MS);
     /* 시점이 바뀌면 누가 무엇을 가리는지도 바뀐다. 카메라가 다 정돈된 뒤에 본다 —
        도는 중에 재면 매 프레임 다른 답이 나와 캐릭터가 안절부절못한다. */
     clearTimeout(settleCam._nudge);
@@ -10090,6 +10102,7 @@ export async function createRoomView(canvas, opts = {}) {
     if (!t) throw new Error(`모르는 슬롯: ${slotId} (방 ${roomId})`);
     const s = t.pos;
     focused = t.key;
+    furnHeld = false;
     const p = t.plant;
     /* 화분이 있으면 그 키에 맞춰 거리를 잡는다. 없으면 자리만 보여주면 된다.
        ★ 잎이 벌어진 몬스테라는 bbox 가 실제 키보다 훨씬 크게 나온다. 그대로 쓰면
@@ -10179,6 +10192,7 @@ export async function createRoomView(canvas, opts = {}) {
       want = wantV;
     }
     focused = null;                     /* 자리 확대가 아니다(창 크기가 바뀌어도 자리로 다시 안 들어간다) */
+    furnHeld = true;                    /* ★ 12-17 — 손 뗀 뒤(settleCam)에도 이 가구를 겨눈 채(방 가운데로 안 돌아감) */
     setCam({ az, el, dist, target }, !!snap);
     needsRender = true;
     return { want: +want.toFixed(3), dist: +dist.toFixed(3), el: +el.toFixed(3),
