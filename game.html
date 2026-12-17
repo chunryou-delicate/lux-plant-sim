@@ -5057,6 +5057,7 @@ let hintNoDim = false;
 /* ★ 12-16 Q39(박사님 12:50 «ㅇㅇ 계속해» · 총괄 12:54) — 첫 수확 뒤 «기다리는 날» 손가락([다음 날] · 가려진 [다음 날]을 여는 탭)은 덮개 · 울타리 없이 선다.
      손가락은 그대로 두고, 다른 곳 누름을 막지 않는다(막힌 줄도 없음). updateHint 가 그 걸음마다 정한다 — 다른 요소를 짚으면 예전대로 */
 let hintFenceFreeEl = null;
+let bagCellScrolled = null;   /* ★ 12-17 — 가방 칸을 짚으려 굴린 칸 id(가방이 열린 동안 한 번 · §updateHint bagCellSee) */
 let oneroomShadeSaid = false;   /* 원룸 첫 장면 ③ 「선반 아래가 어두워졌습니다」 — 이 판에서 한 번 */
 let oneroomFurnSeen = null;
 const GIVEN_FURNITURE = Object.freeze(['order_board', 'care_board', 'memo_board']);   /* C — 육종 첫날 메모판(house 3cda24bd)도 받은 물건 */   /* ★ 10-24 B — 돌봄 첫날 맡김판(house 0ddf6061 care_board)도 받은 물건 */   /* ★ 10-10 [plan] 받은 물건 — «첫 가구»·«놓은 가구» 셈에서 뺀다(가게 첫날 주문판) */     /* ★ 10-10 — 이 켬에서 처음 본 «놓인 가구 수»(0 에서 1 이 되는 «순간»만 ③ 을 띄운다) */
@@ -7500,6 +7501,12 @@ function updateHint() {
        ⛔ 접힌 시트(폰 · 화면 아래 850px)에서 칸을 굴리면 시트 밖 조상까지 굴러 칸이 «화면 안»이 되어, 손가락이 [가방] 문 대신 그 칸을 짚었다(probe_box ④).
        ⚠ `sheetOpen`(open 표) 으로 안 묻는다 — 넓은 화면은 표 없이 늘 펴져 있다(§sheetCovers 와 같은 까닭) */
   const sheetShown = () => { try { const r = $('sheet').getBoundingClientRect(); return r.height > 0 && r.top < innerHeight - 24; } catch { return false; } };
+  /* ★ 12-17(총괄 22:36 ① · Plan 22:37 ②) — 가방 칸(시루 · 무순 판 · 등)을 짚으려 굴리는 것은 «가방을 열 때마다 한 번».
+       ⛔ 반 초 지킴이(§HINT_WATCH_MS)가 부를 때마다 굴려, 사람이 아래로 굴린 가방(거둔 채소 · 가계부)이 0.5초마다 되돌아갔다.
+       ⛔ 굴린 가방에서 칸이 화면 밖이면 [가방] 레일(openBag)로 떨어져, 가방이 열린 채 «가방을 열어 보세요»를 짚었다 — bagTabOn 이면 레일은 건너뛴다 */
+  const bagTabOn = (() => { try { const t = $('tabBag'); return sheetShown() && !!t && t.getAttribute('aria-selected') === 'true'; } catch { return false; } })();
+  if (!bagTabOn) bagCellScrolled = null;
+  const bagCellSee = (cell) => { try { if (!bagTabOn || !cell || !cell.id || !cell.offsetParent) return cell; if (onScreen(cell)) { bagCellScrolled = cell.id; return cell; } if (bagCellScrolled !== cell.id) { cell.scrollIntoView({ block: 'center' }); bagCellScrolled = cell.id; } } catch { } return cell; };   /* 이미 한 번 보였으면(사람이 일부러 아래로 굴림) 안 굴린다 */
   /* ★ 2026-10-30 총괄 D90 버그 2 — «네모가 화면 안»이 아니라 «그 점에서 정말 그것이 잡히나».
        ⛔ 상점을 닫으면 시트가 접히며 상점 줄이 잘려 안 보이는데 네모는 화면 안에 남아, 손가락
          «여기서 씨앗을 주문합니다 — 하루 뒤에 옵니다»가 [다음 날] 위 빈 곳(허공)을 짚었다(총괄 판 막힘 ①).
@@ -8088,12 +8095,13 @@ function updateHint() {
   })();
   if (trayBagNow && !careActing && !staEmpty && !(S.tutorial && S.tutorial.movedOut)) {   /* ★ 12-17 m20 — 체력 0 이면 안 섬 */
     const cell = $('bagGrid') && $('bagGrid').querySelector('[id="musunThumb"]');
-    try { if (sheetShown() && cell && cell.offsetParent && !onScreen(cell)) cell.scrollIntoView({ block: 'center' }); } catch { }
+    bagCellSee(cell);   /* ★ 12-17 — 가방을 열 때마다 한 번 */
     if (cell && onScreen(cell) && !sheetCovers(cell)) return hintAt(cell, '끌거나 눌러서 방 안 그늘에');
     for (const [id, say] of [['tabBag', '가방에 무순 판이 있습니다'], ['openBag', '가방을 열어 보세요']]) {
       const el = $(id);
       if (!el || !onScreen(el) || sheetCovers(el)) continue;
       if (el.getAttribute && el.getAttribute('aria-selected') === 'true') continue;
+      if (id === 'openBag' && bagTabOn) continue;   /* ★ 12-17 — 가방이 이미 열려 있으면 레일 [가방]은 안 짚는다 */
       return hintAt(el, say);
     }
   }
@@ -8103,6 +8111,7 @@ function updateHint() {
   if ((!placedOne && fpLive) || (needPlaceSecond && fp && fp.enabled && !staEmpty && !(ts && ts.movedOut))) {   /* ★ 12-17 m20 — 둘째부터 놓기는 체력 0 이면 안 섬 */
     /* ★ 2026-08-10 — 가리키는 것은 이제 **가방 격자의 시루 칸**이다(id 는 그대로 `cropThumb`).
        칸이 없으면(빈 시루 0개) `onScreen(null)` 이 false 라 아래 [가방]으로 떨어진다. */
+    bagCellSee($('cropThumb'));   /* ★ 12-17 — 굴린 가방에서 시루 칸이 화면 밖이면 한 번 굴려 보이게(무순 판 · 등 갈래와 같은 손) */
     if (onScreen($('cropThumb'))) return hintAt($('cropThumb'), '끌거나 눌러서 방 안 어두운 자리에');
     /* ★ 2026-09-04 ㉲ — 넓은 판에서는 [가방] 문이 `openBag` 이 아니라 탭 `tabBag` 이다(시트가 늘 펴져 있다). 실측: 둘째 시루가
        가방에 온 d13 에 손가락이 «없었다». 몬스테라 가방 갈래(§bagPots)와 «같은» 문 고르기로 간다 — 이미 고른 탭은 안 짚는다. */
@@ -8110,6 +8119,7 @@ function updateHint() {
       const el = $(id);
       if (!el || !onScreen(el) || sheetCovers(el)) continue;
       if (el.getAttribute && el.getAttribute('aria-selected') === 'true') continue;
+      if (id === 'openBag' && bagTabOn) continue;   /* ★ 12-17 — 가방이 이미 열려 있으면 레일 [가방]은 안 짚는다 */
       return hintAt(el, say);
     }
     return hintAt(null);
@@ -8237,7 +8247,7 @@ function updateHint() {
       const cell = document.getElementById(BAG_LAMP_ID);
       /* 가방이 열렸는데 칸이 화면 밖(시트 아래로 밀림 · 등 칸은 거둔 채소 밑)이면 굴려서 보이게 한 뒤 짚는다 — 들고 온 삽수 갈래와 같은 손.
            ⛔ 안 굴리면 열린 [가방]을 또 짚는다(probe_lamp 390 · D40 판) */
-      try { if (sheetShown() && cell && cell.offsetParent && !onScreen(cell)) cell.scrollIntoView({ block: 'center' }); } catch { }
+      bagCellSee(cell);   /* ★ 12-17 — 가방을 열 때마다 한 번 */
       if (onScreen(cell) && !sheetCovers(cell)) return hintAt(cell, '여기를 눌러 보세요');
       /* 문 고르기는 가방 시루·몬스테라 갈래와 같은 손(이미 고른 탭은 안 짚는다) · 레일 단추는 cur·aria-current 로 열림을 적는다(§shopDoor 와 같게) */
       for (const [id, say] of [['tabBag', '가방에 식물등이 있습니다'], ['openBag', '가방을 열어 보세요']]) {
@@ -8342,7 +8352,7 @@ function updateHint() {
       let left = 0; try { const L = S.tutorial.lamp; left = Math.max(0, (L.owned || 0) - (L.placed || 0)); } catch { left = 0; }
       if (left > 0) {
         const cell = document.getElementById(BAG_LAMP_ID);
-        try { if (sheetShown() && cell && cell.offsetParent && !onScreen(cell)) cell.scrollIntoView({ block: 'center' }); } catch { }
+        bagCellSee(cell);   /* ★ 12-17 — 가방을 열 때마다 한 번 */
         if (onScreen(cell) && !sheetCovers(cell)) return hintAt(cell, '여기를 눌러 보세요');
         for (const [id, say] of [['tabBag', '가방에 식물등이 있습니다'], ['openBag', '가방을 열어 보세요']]) {
           const el = $(id);
