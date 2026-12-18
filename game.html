@@ -2157,6 +2157,10 @@
   .sirubtns button.harvest{background:linear-gradient(180deg,#ffd98f,#f0b45c);color:#3a2708}
   .sirubtns button.sow{background:linear-gradient(180deg,#a8e6a3,#78c97a);color:#12331a}
   .sirubtns button.sow.tired{opacity:.55;filter:saturate(.6)}   /* ★ 11-02 7C4 꼬리 — 물 줄 몫(바닥 회색 · 방 말풍선 흐림과 같은 결) */
+  /* ★ 12-18 core(총괄 b12 MINOR) — 씨앗 단추(🛒 씨앗 주문 · 🌱 씨앗 오는 중 · 🌱 씨앗 없음)가 선 줄은 두 단추가 «제 글 폭».
+       위 flex:1 1 0 은 칸(두 글 폭의 합)을 반씩 나눠 «📍 자리»보다 긴 글은 늘 잘렸다. 다른 줄(심기 · 물 · 거두기)은 그대로 반반 */
+  .siru > .sirubtns > button.seedq{flex:1 1 auto}
+  .siru > .sirubtns > button.seedq ~ button{flex:0 0 auto}
   .sirubtns button.ghost{background:rgba(255,255,255,.08);color:rgba(255,255,255,.72);
     box-shadow:none;font-weight:600}
   #siruCount{font-weight:700;font-size:11.5px;color:var(--dim);letter-spacing:0}
@@ -15952,11 +15956,13 @@ function siruRowHTML(row, frac) {
     const nm = sit ? String(sit.ko).replace(/\s*\([^)]*\)\s*$/, '') : '씨앗';
     return { seeds, coming, sid, sit, nm };
   })() : null;
+  /* ★ 12-18 core(총괄 b12 MINOR) — 글이 390 · 360 에서 «🛒 콩 씨앗 주…» · «🌱 콩 씨앗…»으로 잘렸다(오는 중이 안 보임).
+       글은 짧게 · 이름과 값은 title 과 사기 창에. .seedq 가 선 줄은 두 단추가 제 글 폭을 갖는다(§.sirubtns button.seedq) */
   const noSeedBtn = (q, act) => q.coming
-      ? `<button class="sow"${kd} data-act="${act}" disabled title="주문한 씨앗이 오는 중입니다">🌱 ${q.nm}이 오는 중</button>`
+      ? `<button class="sow seedq"${kd} data-act="${act}" disabled title="주문한 ${q.nm}이 오는 중입니다">🌱 씨앗 오는 중</button>`
       : q.sit
-      ? `<button class="sow"${kd} data-act="buyseed" data-item="${q.sid}">🛒 ${q.nm} 주문 · ${Number(q.sit.buyWon || 0).toLocaleString('ko-KR')}원</button>`
-      : `<button class="sow"${kd} data-act="${act}" disabled title="상점에서 씨앗을 먼저 주문하세요">🌱 씨앗 없음 — [상점]</button>`;
+      ? `<button class="sow seedq"${kd} data-act="buyseed" data-item="${q.sid}" title="${q.nm} · ${Number(q.sit.buyWon || 0).toLocaleString('ko-KR')}원 — 사기 창이 열립니다">🛒 씨앗 주문</button>`
+      : `<button class="sow seedq"${kd} data-act="${act}" disabled title="상점에서 씨앗을 먼저 주문하세요">🌱 씨앗 없음</button>`;
   if (row.needsSow)   btn.push(seedQ.seeds >= 1 ? `<button class="sow"${kd} data-act="plant">🌱 심기</button>` : noSeedBtn(seedQ, 'plant'));
   if (row.needsWater) btn.push(`<button class="water"${kd} data-act="water">💧 물 주기</button>`);
   if (row.ready)      btn.push(`<button class="harvest"${kd} data-act="harvest">🥣 거두기</button>`);
