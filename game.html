@@ -15090,6 +15090,12 @@ function ax1Position(view, x, bottom) {
     && !blocks.some(b => cx + half + 5 > b.left && cx - half - 5 < b.right
       && y + 6 > b.top && y - height - 6 < b.bottom);
   const choices = [[x, bottom]];
+  if (view.classList.contains('ax11Leaf')) {
+    /* 시루와 잎이 함께 변한 아침에는 시루가 제자리에 선다. 잎은 화분 위, 옆, 아래 순이다. */
+    blocks.push(...rects('.ax1Morning:not(.ax11Leaf), #siruBadges > *, #marks > *, #coach.on, #next, #resow, #waterCrop, #waterPot, #harvestCrop, #sellSurplusBtn'));
+    const side = half + 25;
+    choices.push([x - side, bottom + 50], [x + side, bottom + 50], [x, bottom + 50 + height]);
+  }
   if (hands.length) {
     const above = Math.min(...hands.map(b => b.top)) - gap;
     if (above < bottom) choices.push([x, above]);
@@ -15097,9 +15103,62 @@ function ax1Position(view, x, bottom) {
     const right = Math.max(...hands.map(b => b.right)) + gap + half;
     for (const side of [left, right].sort((a, b) => Math.abs(a - x) - Math.abs(b - x))) choices.push([side, bottom]);
   }
-  const pos = choices.find(clear);
+  const pos = choices.find(p => clear(p) && (!view.classList.contains('ax11Leaf') || p[1] <= innerHeight - 6));
   view.style.visibility = pos ? '' : 'hidden';
   if (pos) { view.style.left = pos[0] + 'px'; view.style.bottom = (innerHeight - pos[1]) + 'px'; }
+}
+/* ax11 · 도감 속 모주의 두 모습만 견준다. 실제로 말린 새순이 나온 단계도 같은 그림을 쓴다. */
+const AX11 = new URLSearchParams(location.search).get('ax11') !== '0';
+function ax11Image(phase) {
+  return DOGAM.dogamImgOf(phase === 'spear_furled' ? 'leaf:axis' : DOGAM.PHASE_CELL[phase]);
+}
+function ax11Before() {
+  if (!AX11) return null;
+  const p = pot0(S);
+  if (!p || !(p.slotId || p.at)) return null;
+  const ph = S.firstPlay?.monstera?.growthPhase?.phaseId;
+  return ph ? { id: p.id, phase: ph, day: S.day } : null;
+}
+function ax11After(prev, turn) {
+  if (!prev || prev.day + 1 !== S.day || pot0(S)?.id !== prev.id) return;
+  const row = turn?.plants?.find(r => r.potId === prev.id);
+  const ph = row?.growthPhase?.phaseId;
+  if (!ph || ph === prev.phase || row.inBag) return;
+  const before = ax11Image(prev.phase), now = ax11Image(ph);
+  if (!before || !now || before === now) return;
+  const state = S, day = S.day, view = ax1Morning(before, now);
+  view.classList.add('ax11Leaf');
+  const follow = () => {
+    if (!view.isConnected) return;
+    if (S !== state || S.day !== day || pot0(S)?.id !== prev.id ||
+        document.querySelector('#sheet.open, #stage.zoom, #stage.placing, html.homescene')) {
+      view.remove(); return;
+    }
+    /* 아침 대사와 사건 카드를 읽을 때는 재생 시간을 쓰지 않는다. */
+    if (document.querySelector('#stage.talking, .pop.on')) {
+      if (view.hidden) setTimeout(follow, 120); else view.remove();
+      return;
+    }
+    const plant = roomView?.plants?.().find(p => p.potId === prev.id);
+    const pt = plant && roomView.screenPosOf(plant.key);
+    const cr = $('roomCanvas').getBoundingClientRect();
+    if (!pt || pt.x < 0 || pt.x > cr.width || pt.y < 0 || pt.y > cr.height) { view.remove(); return; }
+    if (view.hidden) view.hidden = false;
+    ax1Position(view, cr.left + pt.x, cr.top + pt.y - 36);
+    requestAnimationFrame(follow);
+  };
+  requestAnimationFrame(follow);
+}
+function ax1Morning(before, now) {
+  const view = document.createElement('span'), arrow = document.createElement('span');
+  view.className = 'ax1Morning'; view.setAttribute('aria-hidden', 'true');
+  arrow.textContent = '→';
+  view.append(ax1Icon(before), arrow, ax1Icon(now));
+  for (const type of ['animationend', 'animationcancel']) view.addEventListener(type, () => view.remove(), { once: true });
+  /* 덮개와 같은 층에서 그 뒤에 그린다. 손가락(70)·창(84)이 더 높고 평소 표지는 제자리에 둔다. */
+  view.hidden = true;
+  $('hintDim').after(view);
+  return view;
 }
 function ax1Badge(el, row, prev) {
   el.classList.add('ax1Crop');
@@ -15108,14 +15167,7 @@ function ax1Badge(el, row, prev) {
   el.textContent = row.txt.replace(/^🌱 /, '');
   el.prepend(ax1Icon(row.image));
   if (!prev || prev.id !== row.id || +prev.ax1Day !== S.day - 1 || !prev.ax1 || prev.ax1 === row.image) return;
-  const view = document.createElement('span'), arrow = document.createElement('span');
-  view.className = 'ax1Morning'; view.setAttribute('aria-hidden', 'true');
-  arrow.textContent = '→';
-  view.append(ax1Icon(prev.ax1), arrow, ax1Icon(row.image));
-  for (const type of ['animationend', 'animationcancel']) view.addEventListener(type, () => view.remove(), { once: true });
-  /* 덮개와 같은 층에서 그 뒤에 그린다. 손가락(70)·창(84)이 더 높고 평소 표지는 제자리에 둔다. */
-  view.hidden = true;
-  $('hintDim').after(view);
+  const view = ax1Morning(prev.ax1, row.image);
   const follow = () => {
     if (!view.isConnected) return;
     if (!el.isConnected || +el.dataset.ax1Day !== S.day) { view.remove(); return; }
@@ -17237,7 +17289,8 @@ function showFirstPlayEvents(turn) {
        ⛔ 잡담 칸은 nudge_wait §varieSourceCount(등급 장부 · 삽수 무늬 잎까지)라 이사 창과 다른 수를 셀 수 있었다(한 낱말 두 자) · 못 세면 안 싣는다(대사 쪽 옛 셈) */
   try { const v = varieSourcesNow(); if (v && Number.isInteger(v.n)) turn.varieSourceN = v.n; } catch (e) { console.warn('[P2 원천]', e && e.message); }
   try { turn.unpackNoSpot = unpackStuckNow() === true; } catch { turn.unpackNoSpot = false; }   /* ★ 11-03 plan §12 ㉣ */
-  const ids = story.turn(turn, S);
+  const catOn = new URLSearchParams(location.search).get('ax10') !== '0';
+  const ids = story.turn(catOn ? turn : { ...turn, ax10: false }, S);
   if (ids.includes('nudgeSiruPush')) bjDeferPending('nudge');   /* ★ D98 ㉮ — 시루 재촉이 선 날 카드는 내일 */
   if (ids.length) dlgOpen(ids);
 }
@@ -17704,7 +17757,9 @@ const commitNextDay = guard((repeatMeal = false) => {
   /* ★ 2026-10-31 비판 셋째 판 MAJOR #4 덧 — 날이 넘어가면 고르기만 한 화분 메뉴는 닫는다(카메라 돌려놓기가 그 메뉴를 기다리다 날을 넘어 붙었다) */
   try { if (picked.slotId && !picked.mode && !drag.on) picked.clear(); } catch (e) { console.warn('[메뉴 닫기]', e && e.message); }
   recordsTickNow('하루 앞');   /* ★ 12-16 C 업적 — 그날 드러난 무늬(일기 쪽지)는 하루를 닫으면 사라진다 · 그날 일은 그날로 */
+  const yesterday = ax11Before();
   noteTurn(nextDay(S, io).turn);
+  try { ax11After(yesterday, lastTurn); } catch (e) { console.warn('[잎 자람]', e?.message); }
   /* ★ 2026-08-18 — 한 달 가계부. **배너·대사보다 먼저 세고 뜨기는 나중에** 뜬다.
      세는 것은 하루가 간 그 자리라야 하고(값이 휘발이다), 뜨는 것은 대사가 끝난
      뒤라야 한다(§openMonthWhenQuiet). 그래서 셈과 표시가 갈려 있다. */

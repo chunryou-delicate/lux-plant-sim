@@ -1539,6 +1539,10 @@ export const SCRIPTS = {
      ★ 그래서 줄은 «고른 그 순간»에 참이어야 한다 — 저녁에 일어날 일을 지난 일처럼 말하지 않는다(쪽지 갈래).
      ⚠ 몬이는 수를 말하지 않는다 — 김치 · 추석 음식 값은 이튿날 배너(§EVENT_CARDS.kimchi · side_dish)가 엔진 값으로 말한다.
      ⚠ 빛 낱말은 화면 낱말(빛 분포 · 어둠 · 그늘 · 밝음 · 아주 밝음 · §HEAT_BANDS_KO)만 쓴다. */
+  /* ax10 · 첫 방문을 기억하는 자취생의 아침 혼잣말. 사건을 새로 만들지 않는다. */
+  statusCatPaw:  [{ who: 'jachwi', face: 'happy', text: '창밖에 발자국이 있었다. 밤에 또 왔었나?' }],
+  statusCatLook: [{ who: 'jachwi', text: '오늘은 안 왔네. 멸치를 좋아하려나?' }],
+  statusCatMeow: [{ who: 'jachwi', text: '골목에서 야옹 소리가 났다. 걔인가?' }],
   /* E1 고양이 첫 방문 · 참: 반지하 창은 밖에서 골목 땅 높이다(house_rooms 뒷벽 띠창 · outside.js §반지하의 눈높이) */
   evCat1A: [
     { who: 'jachwi', face: 'happy', text: '먹고 갔다. 또 올까?' },
@@ -4447,6 +4451,10 @@ export const CHATTER = [
   /* ★ 11-03 plan §12 ㉣ — 짐 풀기 «자리 없음»을 들은 판(화면 §noteUnpackNoSpot · turn.unpackNoSpot)이면 같은 글을 gap 30 */
   { id: 'statusBagCropsNoSpot', status: true, gap: 30, sameAs: 'statusBagCrops', when: c => fin(c.bagCrops) && c.bagCrops > 0 && c.unpackNoSpot === true
                                                               && !(c.movedOut && fin(c.daysInOneroom) && c.daysInOneroom <= 7) },
+  /* ax10 · 가방 안내 뒤. 날이 겹치면 첫 방문에 대한 답부터. 횟수는 talk.lastDay가 기억한다. */
+  { id: 'statusCatPaw',  status: true, gap: 9999, when: c => c.catDays > 0 && c.catDays <= 5 && c.catFed },
+  { id: 'statusCatLook', status: true, gap: 9999, when: c => c.catDays > 0 && c.catDays <= 5 && !c.catFed },
+  { id: 'statusCatMeow', status: true, gap: 9999, when: c => c.catDays >= 4 && (c.day > 10 || c.diaryOpened) },
   /* ⓐ 창턱 — 반지하(novice)에서 몬스테라가 자라는 칸은 창턱 하나다(§movedInOneroom 08-15 표). 등이 오면(가을) 그 말이 낡으므로 등 전까지만 */
   { id: 'statusSill',     status: true, gap: 30, when: c => c.hasMonstera && !c.movedOut && !(c.lampOwned >= 1) && c.potOnSill === true
                                             && (c.band === 'mid' || c.band === 'bright') },
@@ -4628,8 +4636,15 @@ export function chatterContext(turn = {}, S = null) {
   const st = (S && S.story) || null;
   const movedInOnDay = st && st.movedInOnDay != null ? st.movedInOnDay : null;
   const dayNow = turn.day ?? null;
+  /* ax10 · 카드를 고르지 않은 판은 가만히 본 쪽이다. 사건 날에는 그 카드가 먼저다. */
+  const bj = ts?.bjEvents, visit = bj?.seen?.cat1;
+  const catDays = turn.ax10 !== false && Number.isInteger(visit) && Number.isInteger(dayNow)
+    && bj.seen.cat2 == null && !ts.movedOut && !ts.homeOwned && movedInOnDay == null
+    && bj.last !== dayNow && bj.card?.day !== dayNow && !turn.events?.some(e => e?.id === 'bj_event')
+    ? dayNow - visit : null;
   return {
     movedInOnDay,
+    catDays, catFed: bj?.choice?.cat1 === 0,
     daysInOneroom: (movedInOnDay != null && dayNow != null) ? dayNow - movedInOnDay : null,
     day: turn.day ?? null,
     weather: (turn.sky && turn.sky.weather) || null,
@@ -4882,7 +4897,13 @@ export function createStoryteller(opt = {}) {
       if (n) { history.push(n); note([n], day); return [n]; } }
     /* ★ 2026-10-08 [plan] 상태 줄 — 독촉 뒤 · 잡담 앞 · 조용한 날 세기 밖(§STATUS). 나면 잡담 박자는 0 부터 다시 센다 */
     { const st = pickStatus(chatterContext(turnObj || {}, S), lastDay);
-      if (st) { quiet = 0; history.push(st); note([st], day); return [st]; } }
+      if (st) {
+      /* ax10 · 첫 답 한 줄은 일기를 아직 못 본 판의 잡담 차례를 밀지 않는다.
+         여기서 조용한 날을 다시 세면 Day 9 일기 안내가 야옹 소리에 밀려 기한을 넘긴다. */
+      const catReply = st === 'statusCatPaw' || st === 'statusCatLook';
+      if (!catReply || day > 10 || Number.isFinite(S?.diaryOpenedDay)) quiet = 0;
+      history.push(st); note([st], day); return [st];
+    } }
     if (quiet <= quietMax) return [];
     const id = pickChatter(chatterContext(turnObj || {}, S), history, lastDay);
     if (!id) return [];
