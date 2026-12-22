@@ -523,12 +523,18 @@
      ⚠ 값어치를 치른다 — 상점 쪽이 390px 에서 78px 짧아진다. 시트 안은 **구르는 칸**이라
        못 보게 되는 것은 없고, 손이 더 구르는 것뿐이다. 안 보이는 표시보다 낫다. */
   #sheet{position:fixed;z-index:40;left:0;right:0;bottom:0;
-         max-height:min(78dvh, calc(100dvh - var(--safe-t) - 264px));
+         /* ★ 12-23 core — 레일이 다섯 칸이 된 뒤(할 일 · 2026-08-16)에도 네 칸 셈(264)이라 레일 맨 아래 칸이 시트의 «가방» 탭을 덮었다 ⇒ 칸 하나(45) 더: 65 + 8 + 227 + 9 */
+         max-height:min(78dvh, calc(100dvh - var(--safe-t) - 309px));
          transform:translateY(101%);transition:transform .3s cubic-bezier(.22,.9,.3,1);
          background:linear-gradient(180deg,#213326 0,#18241d 42%,#171421 100%);
          border-top:1px solid rgba(255,255,255,.12);border-radius:18px 18px 0 0;
          display:flex;flex-direction:column;box-shadow:0 -14px 40px rgba(0,0,0,.55)}
   #sheet.open{transform:translateY(0)}
+  /* ★ 12-23 core(총괄 ①) — 키 작은 폰(360×640)에선 시트를 낮추지 않는다(상점 첫 줄이 더 내려감 652 → 697) · 대신 탭 줄을 레일(8 + 48) 오른쪽에서 시작 */
+  @media (max-height:700px) and (max-width:899px){
+    #sheet{max-height:min(78dvh, calc(100dvh - var(--safe-t) - 264px))}
+    #sheet > .sheettabs{padding-left:62px}
+  }
   #sheetScrim{position:fixed;z-index:39;inset:0;background:rgba(0,0,0,.5);opacity:0;
          pointer-events:none;transition:opacity .3s}
   #sheetScrim.open{opacity:1;pointer-events:auto}
@@ -566,6 +572,8 @@
   #ledger{margin:8px 0 4px;font-size:12.5px}
   #ledger .lrow,.popcard .lrow{display:flex;justify-content:space-between;gap:8px;padding:4px 0;color:var(--dim)}
   #ledger .lrow b,.popcard .lrow b{font-weight:700;color:rgba(255,255,255,.88)}
+  #mealRows.ax3 .lrow > b{white-space:nowrap;flex-shrink:0}
+  #mealRows.ax3 .lrow.save > span{text-wrap:balance}
   #ledger .lrow.save b,.popcard .lrow.save b{color:var(--leaf)}
   #ledger .lrow.net,.popcard .lrow.net{border-top:1px solid rgba(255,255,255,.12);margin-top:3px;padding-top:6px}
   #ledger .lrow.net span,#ledger .lrow.net b,.popcard .lrow.net span,.popcard .lrow.net b{color:#fff}
@@ -1138,6 +1146,35 @@
   /* ★ 2026-10-08 시루 «N일» 표지 — 18px 알약 · 글 11px · 말풍선 바로 밑 층 · 바쁠 때(대사·옮기기·확대) 숨김 */
   #siruBadges{position:absolute;z-index:24;inset:0;pointer-events:none}
   #siruBadges.busy{display:none}
+  /* ax1 · 평소 표지의 높이는 18px 그대로. 어제와 오늘을 잇는 그림은 누름을 받지 않는다. */
+  #siruBadges .sbadge.ax1Crop{padding:0 9px 0 4px}
+  /* 한 시루일 때만 그림을 위로 늘린다. 표지 아래 실제 시루와 옆 표지는 비워 둔다. */
+  #siruBadges .sbadge.ax1Solo{padding:0 7px 0 34px}
+  #siruBadges .ax1Solo > img{position:absolute;left:-1px;bottom:-1px;width:32px;height:32px;
+    border:1px solid #fff2d4;box-sizing:border-box;box-shadow:0 1px 3px #14120d77}
+  .ax1Morning[hidden]{display:none}
+  .ax1Crop > img{vertical-align:top;width:16px;height:16px;background:#3d4837;border-radius:50%;margin-right:3px}
+  .ax1Morning{position:fixed;z-index:69;width:max-content;transform:translateX(-50%);
+    display:flex;align-items:center;gap:3px;padding:5px 7px;border-radius:16px;pointer-events:none;
+    background:#202c27f5;color:#ffcf77;border:1px solid #ffd694a1;box-shadow:0 4px 11px #090a0b66;
+    animation:ax1Grow 2.4s ease-out both}
+  .ax1Morning img{width:42px;height:42px}
+  .ax1Morning img:first-child{opacity:.72}
+  .ax1Morning img:last-child{filter:drop-shadow(0 0 4px #ffcd642e)}
+  .ax1Morning span{font-size:15px}
+  @keyframes ax1Grow{
+    0%{opacity:0;transform:translate(-50%,5px) scale(.94)}
+    12%,80%{opacity:1;transform:translate(-50%,0)}
+    100%{opacity:0;transform:translate(-50%,-5px)}}
+  #waterCrop.done.ax1Corner{background:#23322e;color:#fff1d5;border:1px solid #ffde9c70;opacity:1}
+  #waterCrop.ax1Corner::before{content:"";display:inline-block;vertical-align:middle;width:40px;height:40px;
+    margin-right:6px;background:var(--ax1-img) center / contain no-repeat}
+  #waterCrop.ax1Corner.ax1Compare::before{animation:ax1Compare 2.4s step-end both}
+  @keyframes ax1Compare{0%{background-image:var(--ax1-before)} 36%,100%{background-image:var(--ax1-img)}}
+  @media (prefers-reduced-motion:reduce){
+    .ax1Morning{animation-name:ax1Still}
+    #waterCrop.ax1Corner.ax1Compare::before{animation:none}}
+  @keyframes ax1Still{0%,100%{opacity:1}}
   html.homescene #siruBadges{visibility:hidden}
   #siruBadges .sbadge{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;height:18px;line-height:18px;
     padding:0 7px;border-radius:9px;font-size:11px;font-weight:700;white-space:nowrap;color:#1b1626;
@@ -1426,6 +1463,7 @@
   #dBody .row span{color:var(--dim)}
   #dBody .row b{font-weight:700;color:#fff;font-weight:400}
   #dBody p{margin:10px 0 0;color:rgba(255,255,255,.72)}
+  #dBody p.kw{word-break:keep-all;overflow-wrap:break-word}   /* ★ 12-23 plan(b15 §1-4) — «어두우 / 면» 안 갈림 */
   #dBody p.meAbout{word-break:keep-all;overflow-wrap:break-word}   /* ★ 12-16 총괄 06:28 — [나] 문단 «몬이뿐/이다.» 갈림(위 .dbtns 와 같은 까닭) */
   #dBody .todo{margin:10px 0 0;padding:0;list-style:none}
   #dBody .todo li{padding:5px 0 5px 22px;position:relative;color:var(--dim)}
@@ -1482,6 +1520,13 @@
      ⇒ 막는 일은 **문서 잡는 단계**로 옮긴다(§울타리). 거기서는 «밑에 무엇이 있나»를 보고
        가를 수 있다 — 끌 손잡이는 지나가게 두고 나머지만 삼킨다. */
   #hintDim.on{display:block}
+  /* ★ 12-23 core(비판 11판 m12) — 걷기 가르침 둘째 걸음의 바닥 표적. 발밑 고리가 표적처럼 보여 고리를 눌렀다 ⇒ 손가락 끝이 짚는 바닥 점에 고리를 세운다(바닥에 누운 타원 · 손짓 안 받음) */
+  #hintSpot{position:fixed;z-index:69;display:none;width:62px;height:34px;margin:-17px 0 0 -31px;border-radius:50%;pointer-events:none;
+    border:3px solid #ffd27a;box-shadow:0 0 0 2px rgba(60,34,6,.35),0 0 14px rgba(255,190,90,.75),inset 0 0 12px rgba(255,190,90,.45);background:rgba(255,196,104,.16)}
+  #hintSpot.on{display:block;animation:hintSpotPulse 1.2s ease-in-out infinite}
+  html:not(:has(#hint.on)) #hintSpot,#stage.zoom ~ #hintSpot{display:none}
+  @keyframes hintSpotPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.13)}}
+  @media (prefers-reduced-motion:reduce){#hintSpot.on{animation:none}}
   /* ★ 막힌 손짓에 대한 대답 — **말을 새로 안 짓는다.** 이미 짚고 있는 그 손가락이 한 번 뛴다 */
   #hint.knock{animation:hintKnock .3s ease}   /* ★ 11-03 U6 — 0.42 → 0.3초 · 말풍선 한 번 깜빡(아래) */
   #hint.knock .say{animation:hintSayBlink .3s ease}
@@ -1822,6 +1867,16 @@
   #waterCrop[data-walk]::after, #harvestCrop[data-walk]::after, #waterPot[data-walk]::after, #resow[data-walk]::after{content:attr(data-walk);display:block;font-size:11px;font-weight:600;opacity:.9}
   #waterCrop .btnTail, #harvestCrop .btnTail, #waterPot .btnTail, #resow .btnTail{display:block;font-size:11px;font-weight:600;
     opacity:.86;overflow:hidden;text-overflow:ellipsis}
+  /* ★ 12-23 core(비판 11판 m9 ㉢) — 좁은 폭(360)에서 «(4개 중 1개 · 체력 1 — 물 줄 체력 1 …)»로 잘리던 꼬리는 두 줄로 접는다(낱말 사이) · 단추 키는 글만큼 */
+  @media (max-width:480px){ #sellSurplusBtn{bottom:198px} }   /* ★ 12-23 p84 — 심기 단추(아래 128 + 여백 9 + 두 줄 54 = 191) 위로 7px 띄움 */
+  @media (min-width:390px) and (max-width:480px){   /* ★ 12-23 p81 — 390 도 꼬리 두 줄까지(글자 크기는 그대로) */
+    #waterCrop, #harvestCrop, #waterPot, #resow{height:auto;min-height:50px;padding-top:6px;padding-bottom:6px}
+    #waterCrop .btnTail, #harvestCrop .btnTail, #waterPot .btnTail, #resow .btnTail{white-space:normal;word-break:keep-all;overflow:visible;line-height:1.25}
+  }
+  @media (max-width:389px){
+    #waterCrop, #harvestCrop, #waterPot, #resow{height:auto;min-height:50px;padding-top:6px;padding-bottom:6px;max-width:62vw}
+    #waterCrop .btnTail, #harvestCrop .btnTail, #waterPot .btnTail, #resow .btnTail{white-space:normal;word-break:keep-all;overflow:visible;font-size:10.5px;line-height:1.25}
+  }
   /* 아이콘만 남은 말풍선 — 작고 동그랗다. 글자는 aria-label·title 에 그대로 있다(§drawMarks) */
   .mark.iconOnly{min-width:0;padding:6px 9px;font-size:19px;line-height:1}
   .hintTarget{position:relative;animation:hintGlow 1.4s ease-in-out infinite}
@@ -1995,6 +2050,7 @@
     border:1px solid rgba(255,255,255,.12)}
   .sparkleg{display:flex;gap:9px;flex-wrap:wrap;font-size:10px;margin-top:3px}
   /* ★ 이벤트 배너 — 갈라짐이 켜지는 순간. v0가 증명하려는 것이 이 한 줄이다 */
+  #buyPanel[data-nofinger="1"] #buyAll:enabled{border-color:#ffbc60;box-shadow:inset 0 0 0 1px #ffbc60;color:#ffdc9c}
   #buyAll{word-break:keep-all;line-height:1.15}   /* ★ 11-02 7C1 «모자란 만큼» — 좁은 칸(360 64px)에서 «모자란 / 만큼» 두 줄 */
   #event{position:absolute;left:50%;top:34px;transform:translate(-50%,-14px);z-index:9;
     opacity:0;transition:opacity .45s,transform .45s;pointer-events:none;max-width:88%;
@@ -2010,6 +2066,9 @@
     background:linear-gradient(#bff5b0,#7ce69a);padding:11px 22px;border-radius:16px;
     box-shadow:0 8px 26px rgba(0,0,0,.45);text-align:center;line-height:1.45}
   #event i{font-style:normal;display:block;font-size:12px;color:#2c4a22;margin-top:3px}
+  /* ★ 12-23 core(비판 11판 m10) — 안 된 손의 답(«여기엔 못 놓았습니다» 꼴 · §banner)은 초록이 아니라 붉은 살구색 */
+  #event b.bad{color:#3b1408;background:linear-gradient(#ffd6c0,#f29b7c)}
+  #event b.bad i{color:#6b2a16}
   /* 한 턴에 사건이 둘이면 위아래로 쌓인다 — Day 4 의 수확과 도착이 그렇다 */
   #event b+b{margin-top:7px}
   /* ★ 10-10 잎 카드(화풍 A · 512) — 그 등급을 처음 본 날의 ✨ 배너 왼쪽(plan 6d7665e0 ①) */
@@ -2514,6 +2573,7 @@
      ★ 「약간」이 가르침과 울타리를 가르는 낱말이다([Plan]) — 딴 데도 «있다»는 알되
        «여기»가 먼저임을 안다. 그래서 안 보이게가 아니라 «덜» 보이게다. -->
 <div id="hintDim"></div>
+<div id="hintSpot" aria-hidden="true"></div>
 <div id="hint"><span class="say"></span><span class="hand">👇</span></div>
 <!-- ══ 조작 안내판 — 모든 조작을 한 화면에 ══════════════════════════════ -->
 <div id="guide">
@@ -3105,7 +3165,7 @@
                비어 있으면 상자째 숨는다. -->
       <div class="box" id="plantBox" style="display:none">
         <h3>몬스테라 <span id="plantCount"></span></h3>
-        <div class="sub">그루마다 따로 놓고 · 따로 물을 주고 · 따로 팝니다.</div>
+        <div class="sub">그루마다 따로 놓고 · 따로 물을 줍니다.</div>
         <div id="plantList"></div>
       </div>
 
@@ -5066,6 +5126,13 @@ let hintFenceFreeEl = null;
      ⛔ 걷기를 건너뛰고 [심기] · [물 주기]로 간 사람은 Day 0~4 내내 이 손가락이 남아, 가방 · 상점 · [주문]마다 «여기 먼저 · 두 번 더 누르면 눌립니다»에 세 번씩 눌렀다.
      updateHint 가 걸음마다 끄고 걷기 갈래만 켠다(시트가 점을 가려 대신 서는 «닫는 문» 손가락도 같은 몫) */
 let hintPointFree = false;
+/* ★ 12-23 core(비판 11판 m12) — 걷기 가르침 둘째 걸음(고른 뒤 바닥)만 참 — 바닥 표적(#hintSpot) · 발밑 고리 흐림. updateHint 가 걸음마다 다시 정한다 */
+let hintWalkSpot = false;
+function walkSpotShow(cx, cy) {   /* cx 가 null 이면 걷는다 */
+  const on = cx != null, sp = $('hintSpot');
+  if (sp) { sp.classList.toggle('on', on); if (on) { sp.style.left = cx + 'px'; sp.style.top = cy + 'px'; } }
+  try { if (roomView && roomView.hushRing && walkSpotShow.was !== on) { walkSpotShow.was = on; roomView.hushRing(on); } } catch (e) { void e; }
+}
 let bagCellScrolled = null;   /* ★ 12-17 — 가방 칸을 짚으려 굴린 칸 id(가방이 열린 동안 한 번 · §updateHint bagCellSee) */
 let oneroomShadeSaid = false;   /* 원룸 첫 장면 ③ 「선반 아래가 어두워졌습니다」 — 이 판에서 한 번 */
 let oneroomFurnSeen = null;
@@ -5201,9 +5268,19 @@ function fenceKeyOf(el, say) {
          ⇒ 창이 손가락을 덮는 층이면 그 창 안 누름은 안 막는다(.pop 과 같은 까닭). 닫히면 display:none 이라 저절로 예전대로.
          ⚠ 손가락이 그 창 «안»을 짚고 있으면 지금 동작 그대로(구멍 밖은 막는다 · 지금은 그런 갈래 없음 · 총괄 꼴).
          ⚠ 시트(#sheet z 40)는 덮개 «밑»이라 안 넣었다(넓은 화면엔 늘 펴져 있다 · 11-02 C1 «시트만 막는다») — 총괄에게 따로 물음 */
+    /* ★ 12-23 core(비판 11판 m11) — 열린 시트의 «그 탭»(레일 .cur · 한 번 더 누르면 닫힌다)도 지나간다 — 닫는 길은 안 막는다.
+         ⛔ 첫 수확 전 손가락이 가방 칸을 짚는 동안 [가방]을 다시 눌러 닫으려면 두 번 막히고 세 번째에야 닫혔다(probe_b15 m11 ㉢) */
+    if (el.closest('#navbar button[data-tab].cur') && document.documentElement.classList.contains('sheetopen')) return true;
+    if (dlgInvitePasses(el)) return true;   /* ★ 12-23 m14 — 몬이가 방금 권한 곳(§dlgInvite) */
     const win = el.closest('#detail.on, #guide.on');
     if (win) { let t = null; try { t = hintTargetEl; } catch { t = null; } if (!(t && win.contains(t))) return true; }
     return false;
+  };
+  /* ★ 12-23 core(아스트라 화면 1 · 총괄) — 손가락이 [다음 날]을 짚는 날(기다리기만 하는 날)엔 얼굴 밑 책 표지(«📖 새 칸 n» · 얼굴 상자 아래로 삐져나온 몫)만 지나간다.
+       ⛔ Day 1 가계부 직후 «새 칸 1»을 누르면 두 번 막히고 세 번째에 도감이 열렸다(s044~s047). 얼굴 가운데 · 가방 · 상점은 예전 그대로(첫 안내) */
+  const dotPass = (e) => {
+    try { const m = e.target && e.target.closest && e.target.closest('#meChip.dgDot');
+          return !!(m && e.clientY > m.getBoundingClientRect().bottom && hintTargetEl && hintTargetEl.id === 'next'); } catch (x) { return false; }
   };
   for (const type of ['pointerdown', 'click']) {
     document.addEventListener(type, (e) => {
@@ -5227,7 +5304,7 @@ function fenceKeyOf(el, say) {
          ⇒ `isTrusted` 로 가른다. 사람이 누른 것과 코드가 부른 것은 다른 일이다. */
       if (!e.isTrusted) return;
       if (inHole(e.clientX, e.clientY)) return;
-      if (passes(e.target)) return;
+      if (passes(e.target) || dotPass(e)) return;
       /* ★★★★★ 2026-09-02 — **탈출구: 세 번 막히면 그 걸음에서 울타리를 «푼다».**
          ══════════════════════════════════════════════════════════════════
          박사님: *"첫 몬스테라 배치 후 ⇒ «뭘 할 수가 없어»"* — 손가락이 «허공»을 짚고,
@@ -5249,6 +5326,20 @@ function fenceKeyOf(el, say) {
   }
 }
 function dimOff() { const d = $('hintDim'); if (d) d.classList.remove('on'); }
+/* ★ 12-23 core(비판 11판 m14) — **대사가 권한 곳은 그날 울타리가 안 막는다.**
+     ⛔ Day 13 몬이가 «[식물]에서 자세히를 열고 ✎ 눌러 봐»라고 한 바로 뒤 [식물]을 누르면, 손가락이 [가방]을 짚고 있어 «두 번 더 누르면 눌립니다»가 떴다.
+     ⇒ 대사 줄에 선 «[이름]»을 읽어(§dlgPaint) 그 레일 단추 · 시트 탭 · 그 쪽 안을 지나가게 한다. 날이 바뀌면 지운다 · 손가락과 덮개는 그대로(가르침은 남는다) */
+const DLG_INVITE_TO = Object.freeze({ '가방': ['#openBag', '#tabBag', '#pageBag'], '식물': ['#navPlants', '#tabPlants', '#pagePlants'], '상점': ['#navShop', '#tabShop', '#pageShop'],
+  '방': ['#navRoom', '#tabRoom', '#pageRoom'], '할 일': ['#navQuest', '#tabQuest', '#pageQuest', '#questChip'], '나': ['#meChip'] });
+var dlgInvites = { day: null, sel: '' };   /* var — 부팅 대사가 이 줄보다 먼저 와도 «초기화 전»이 안 난다 */
+function dlgInviteNote(text) {
+  const day = S ? S.day : null; if (!dlgInvites || dlgInvites.day !== day) dlgInvites = { day, sel: '' };
+  if (/가방에서/.test(String(text || '')) && !dlgInvites.sel.includes('#openBag')) dlgInvites.sel += (dlgInvites.sel ? ', ' : '') + DLG_INVITE_TO['가방'].join(', ');   /* «가방에서 꺼내서 밝은 데 놓아 봐.» — 꺾쇠 없는 권함 */
+  for (const m of String(text || '').matchAll(/\[([가-힣 ]{1,4})\]/g)) { const to = DLG_INVITE_TO[m[1]]; if (to && !dlgInvites.sel.includes(to[0])) dlgInvites.sel += (dlgInvites.sel ? ', ' : '') + to.join(', '); }
+}
+function dlgInvitePasses(el) {
+  try { return !!(dlgInvites && dlgInvites.sel && S && dlgInvites.day === S.day && el.closest(dlgInvites.sel)); } catch (e) { return false; }
+}
 /* ★★★★ 2026-08-30 — **손가락 지킴이: 「지금 손가락이 «있어야 하나»」를 그때그때 다시 묻는다.**
    ══════════════════════════════════════════════════════════════════
    박사님: *"★ 대사 «끝나고» 손가락이 «나타나야지»."*
@@ -5323,6 +5414,7 @@ function hintAt(el, say) {
       if (pop && !pop.contains(el)) el = null;
     } catch { }
   }
+  walkSpotShow(null);   /* ★ 12-23 m12 — 요소를 짚거나 쉬면 바닥 표적을 걷는다 */
   /* ★ 짚는 것이 바뀌면 «막힌 셈»을 되돌린다 — 새 걸음에서는 울타리가 다시 선다(§FENCE_GIVE_UP)
        ★ 2026-10-30 — 같은 이름·같은 말이면 요소가 새로 그려졌어도 같은 걸음이다(§fenceKeyOf) */
   { const k = el ? fenceKeyOf(el, say) : null; if (k !== fenceKey) { fenceMiss = 0; fenceKey = k; } }
@@ -5345,8 +5437,17 @@ function hintAt(el, say) {
    ★ 그러니 점을 짚을 때는 **고리를 끈다.** 따라갈 «대상»이 없으므로 따라다닐 것도 없다.
    ⚠ 카메라를 돌리면 이 손가락은 안 따라간다 — 반 초 지킴이가 다시 놓는다(§HINT_WATCH_MS). */
 /* 놓기만 하는 몫 — 점 손가락도 요소 손가락처럼 «놓는 셈»과 «따라다니는 고리»를 가른다 */
+/* ★ 12-23 core(비판 11판 m9 ㉠) — 할 일 칩 글에서 «N일 남음 · N개 남음 · N일 뒤»를 한 덩이로(꺾지 않음). textContent 는 예전과 한 글자도 안 다르다 */
+function chipTextSet(el, text) {
+  const t = String(text == null ? '' : text);
+  if (el.textContent === t && (el.dataset.nw === '1' || !/\d+\S* (남음|뒤)/.test(t))) return;
+  const parts = t.split(/(\d+\S* (?:남음|뒤))/); el.textContent = '';
+  for (let i = 0; i < parts.length; i++) { if (!parts[i]) continue; if (i % 2) { const s = document.createElement('span'); s.style.whiteSpace = 'nowrap'; s.textContent = parts[i]; el.appendChild(s); } else el.appendChild(document.createTextNode(parts[i])); }
+  el.dataset.nw = parts.length > 1 ? '1' : '';
+}
 function placePointHint(cx, cy, say, r = 48) {
   const h = $('hint');
+  walkSpotShow(hintWalkSpot ? cx : null, cy);   /* ★ 12-23 m12 */
   hintRoomClear(null);   /* ★ 11-02 #13 — 상점 줄 위 틈(§hintRoomClear) */
   h.dataset.sayBase = say;   /* ★ 12-16 A4 ② */
   h.querySelector('.say').textContent = fenceSayOf(say, false);   /* ★ 12-16 A4 ② — 점 손가락은 가운데 말풍선 */
@@ -5425,7 +5526,7 @@ function placeHintAt(el, say) {
   const h = $('hint');
   let r = el.getBoundingClientRect();   /* ★ 11-02 #13 — 상점 줄 위에 틈을 내면 다시 읽는다 */
   if (!r.width || !r.height) { h.classList.remove('on'); dimOff(); hintRoomClear(null); return; }   // 안 보이는 것은 안 가리킨다
-  if (el === hintFenceFreeEl) dimOff();   /* ★ 12-16 Q39 */
+  if (el === hintFenceFreeEl || hintPointFree) dimOff();   /* ★ 12-16 Q39 · ★ 12-23 p83 걷기를 미룬 돌봄 손가락 */
   else dimAt(r.left + r.width / 2, r.top + r.height / 2, Math.max(r.width, r.height) / 2 + 16);
   const hand = h.querySelector('.hand');
   h.dataset.sayBase = say;   /* ★ 12-16 A4 ② — 원래 말(§fenceLineShow 가 되돌릴 것) */
@@ -5564,6 +5665,11 @@ function placeHintAt(el, say) {
       if (hb.bottom > gTop - 2) h.style.top = (r.top + r.height / 2 - (hb.bottom - (gTop - 2))) + 'px';
     }
   } catch (e) { void e; }
+  /* ★ 12-23 core(비판 11판 m9 ㉡) — 옆자리가 좁아(360 · 할 일 칩 옆) 이 긴 글이 세 줄을 넘으면 짧은 글로 다시 놓는다: 앞마디 «[다음 날]이 가려졌습니다»만 뺀 것(plan 의 같은 말) */
+  if (/^\[다음 날\]이 가려졌습니다/.test(String(say || ''))) {
+    const sy = h.querySelector('.say'), lh = parseFloat(getComputedStyle(sy).lineHeight) || 18;
+    if (sy.getBoundingClientRect().height > lh * 2 + 14) return placeHintAt(el, HINT_SHEET_DOOR);
+  }
   el.classList.add('hintTarget');
   hintTargetEl = el;
 }
@@ -6505,7 +6611,8 @@ const detail = {
           })()
         + (() => { const sk = (tp && tp.slot && tp.slot.ko) || (pots.length > 1 ? null : (lastTurn && lastTurn.slot && lastTurn.slot.ko));
              return sk ? `<div class="row"><span>상태</span><b>${sk}</b></div>` : ''; })()   /* ★ 12-17 — 없으면 줄째 감춤 */
-        + `<div class="row"><span>돌본 날</span><b>${p.daysPlanted || 0}일</b></div>`
+        /* ★ 12-23 plan(b15 §1-3) — «돌본 날» → «방에 둔 날»: 이 칸은 방에 놓인 채 넘긴 날만 센다(loop 가 가방 그루를 건너뜀) · 0 이면 줄째 감춘다 */
+        + (p.daysPlanted > 0 ? `<div class="row"><span>방에 둔 날</span><b>${p.daysPlanted}일</b></div>` : '')
         /* ★ 물 — **DLI 줄과 달리 첫 플레이에도 보인다.** 숨기는 것은 놓기 *전*에 답을 주는
            숫자(§showDli)이고, 이것은 이미 놓은 자리가 **되돌려주는 결과**다.
            오히려 이 줄이 「밝은 자리는 물이 자주 필요하다」를 가르치는 자리다. */
@@ -6517,10 +6624,26 @@ const detail = {
             const tail = w.dry ? ' · <span style="color:#f0a35f">말랐습니다</span>'
                        : w.canWater ? ' · 지금 줄 수 있습니다'
                        : (k != null ? ` · ${k}일 뒤에 줄 수 있습니다` : '');
+            /* ★ 12-23 plan(b15 §1-2) — 손으로 준 적 없음 = wateredOnDay === arrivedOnDay(온 날엔 물이 안 든다 — 주기가 짧아도 5일).
+                 선물은 «도착하자마자 목마르지 않게» 채운 값이고 씨앗은 심은 날이 물 준 날이다 · 가름은 arrivalGrowthDays(fromSeed 는 세이브에 안 실림) */
+            if (Number.isInteger(p.wateredOnDay) && p.wateredOnDay === p.arrivedOnDay) {
+              const seed = !(p.arrivalGrowthDays > 0);
+              const head = seed ? '심을 때 줬습니다' : (w.dry || w.canWater) ? '온 뒤로 안 줬습니다' : '올 때부터 촉촉합니다';
+              return `<div class="row"><span>물</span><b>${head}` + tail + '</b></div>';
+            }
             return `<div class="row"><span>물 준 지</span><b>${w.dryDays}일` + tail + '</b></div>';
           })()
-        + '<p>이미 자란 개체가 도착한 것이다. <b>밝은 자리</b>라야 새순이 오르고, 어두우면 날짜만 간다.</p>'
-        + '<p>흙이 마르면 <b>그날은 세어지지 않는다</b> — 죽지는 않고 날짜만 간다. '
+        /* ★ 12-23 plan(b15 §1-4) — «이미 자란 개체가 도착한 것이다.»(씨앗 그루에선 거짓 · 잎 한 장이라 어긋남) → 온 길 + 잎 수.
+             잎 수는 [식물] 탭 카드(§drawMonCard)와 같은 수 — 첫 화분만(그 수가 첫 화분 것) */
+        + (() => {
+            let n = null;
+            if (p === pot0(S)) { const lw = (lastTurn && lastTurn.leafWait) || null; n = lw && Number.isInteger(lw.leaves) ? lw.leaves : null;
+              if (n == null) { try { const st = io.growth.leafStats(); if (st && Number.isInteger(st.leaves)) n = st.leaves; } catch { n = null; } } }
+            return `<p class="kw">${p.arrivalGrowthDays > 0 ? '콩나물을 거두던 날 가방에 들어온 화분이다.' : '씨앗부터 키우는 그루다.'}`
+              + (n == null ? '' : n > 0 ? ` 지금 잎이 ${n}장이다.` : ' 지금은 잎이 없다.')
+              + ' <b>밝은 자리</b>라야 새순이 오르고, 어두우면 날짜만 간다.</p>';
+          })()
+        + '<p class="kw">흙이 마르면 <b>그날은 세어지지 않는다</b> — 죽지는 않고 날짜만 간다. '
         + '밝고 더운 자리일수록 빨리 마른다.</p>',
       /* ★★★ 2026-08-16 — **파는 길과 자르는 길을 이 카드에 놓는다** (박사님:
            *"식물 상세보기 칸에 해당 식물 당근에 올려 팔기 버튼이 거기 있으면 좋겠어.
@@ -6536,7 +6659,13 @@ const detail = {
         let ls = null; try { ls = io.growth.leafStats && io.growth.leafStats(); } catch { }
         let listed = null; try { listed = listingFor(S, p); } catch { }
         let gate = null; try { gate = ls ? marketGate(S, { leaves: ls.leaves }) : null; } catch { }
-        if (listed) {
+        /* ★ 12-23 core(plan b15 §5-3 · 총괄) — 내놓기는 «첫 화분»(pot0) 길 하나뿐이다(§sellPlantTap · quotePot · listPot). 둘째 카드에서 누르면 첫 화분이 나갔다
+             ⇒ 둘째부터는 회색(못 누름) + 까닭 한 줄. 첫 화분이 팔리면 둘째가 pot0 이 되어 이 카드의 단추도 살아난다 */
+        const p0 = pot0(S), notFirst = !!(p0 && p !== p0);
+        if (notFirst && !listed) {
+          out.push({ ko: '📮 중고에 내놓기', off: true, why: SECOND_POT_SELL_KO, go: () => { } });
+          mkNote = SECOND_POT_SELL_KO;
+        } else if (listed) {
           out.push({ ko: `📮 내놓는 중 · ${listed.won.toLocaleString()}원`, go: () => sheetTo('shop') });
         } else if (gate && gate.open && ls) {
           /* ★ 2026-11-01 D100 #2 (㉡) — 올릴 때와 같은 입력(§listQuoteArgs) */
@@ -7327,6 +7456,7 @@ function moveDropLabelKo() {
 function updateHint() {
   hintFenceFreeEl = null;   /* ★ 12-16 Q39 — 걸음마다 다시 정한다(아래 기다림 갈래만 켠다) */
   hintPointFree = false;    /* ★ 12-18 core — 같은 결(걷기 갈래만 켠다) */
+  hintWalkSpot = false;     /* ★ 12-23 m12 — 같은 결 */
   coachTick();
   /* ★ 쪽지가 떠 있으면 손가락은 쉰다 — 같은 순간에 두 안내가 뜨면 둘 다 안 읽힌다(§coach ⓑ) */
   if (coachNow) return hintAt(null);
@@ -7780,7 +7910,11 @@ function updateHint() {
       try { harvested = ((S.firstPlay && S.firstPlay.beansprout && S.firstPlay.beansprout.harvestCount) || 0) >= 1; } catch { }
       if (harvested) { try { coachMark('walk'); } catch { } }
     }
-    if (!learnedWalk && placedOne && roomView && roomView.screenPosOf
+    /* ★ 12-23 core p83(총괄) — 거둘 것이나 심고 물을 못 받은 판이 있고 체력이 있으면 걷기 손가락은 미룬다(아래 돌봄 갈래가 짚는다 · 울타리 없음).
+         ⛔ 걷기를 건너뛰고 심고 물 준 친구는 Day 5 에 다 자란 뒤에도 손가락이 Day 8 까지 «내 캐릭터를 눌러 보세요»였다(할 일은 «다 자란 콩나물을 거두세요») */
+    const careFirst = !learnedWalk && !staEmpty && cropRows.some(r => r && (r.ready || r.needsWater));
+    if (careFirst) hintPointFree = true;
+    if (!learnedWalk && !careFirst && placedOne && roomView && roomView.screenPosOf
         && !(((S.firstPlay && S.firstPlay.beansprout && S.firstPlay.beansprout.harvestCount) || 0) >= 1)) {
       const who = (() => {
         try { return (roomView.characters() || []).find(c => c && c.walkable) || null; }
@@ -7804,6 +7938,7 @@ function updateHint() {
           /* ★ 사람은 «걸어 다니고» 바닥 점은 캔버스가 «커지면» 움직인다 — 둘 다 따라간다(§hintAtPoint pointOf) */
           const whoId = who.id, chosen = !!sel;
           hintPointFree = true;   /* ★ 12-18 core(총괄 A8 B) — 걷기 가르침은 남고 막힘만 없앤다(§hintPointFree) */
+          hintWalkSpot = chosen;  /* ★ 12-23 m12 — 고른 뒤 바닥을 짚을 때만 */
           hintAtPoint(cr.left + gp.x, cr.top + gp.y,
                       sel ? '여기를 눌러 걸어가 보세요' : '내 캐릭터를 눌러 보세요', 52,   /* #7 — 「사람」 → 「내 캐릭터」([plan] ㉢) */
             () => { try {
@@ -8066,6 +8201,32 @@ function updateHint() {
   /* ★★ 2026-11-01 총괄 D100 #8 ㉠ — **심기의 짝(물)도 짚는다.** 작물 needsWater 는 «심고 아직 한 번도 물을 안 받은 판»뿐이다(물을 받으면 바퀴가 시작).
        ⛔ 비판 다섯째 판 Day 11: 손가락대로 «씨앗 심기» → 손가락이 곧장 «가방에 몬스테라»로 넘어가 💧 누름이 울타리에 막혔다 */
   const sowWaterNow = !pointStill && markLive('물');
+  /* ★ 12-23 core(아스트라 화면 5 · 총괄) — 첫 선물이 가방에 있고, 심은 뒤 물을 기다리는 판이 없으면 가방 손가락이 심기보다 먼저.
+       ⛔ Day 11 둘째 수확 뒤 몬이가 «가방에서 꺼내서 밝은 데 놓아 봐.»라고 한 직후 손가락은 [씨앗 심기]를 짚고 가방은 세 번째에 열렸다(s170~s175).
+       심고 물 줄 차례면 그 짝부터(D100 #8 ㉠) · 놓으면 원래 차례 · 이 걸음은 울타리 없음(심기를 먼저 골라도 된다) */
+  const giftBagFinger = (free) => {
+    const go = (el, say) => { if (free) hintFenceFreeEl = el; hintAt(el, say); return true; };
+    /* 세 걸음이다 — 시루가 쓰는 그 결 그대로: **칸 → 가방 탭 → [가방]**.
+       ⚠ 가운데 걸음을 빼면 **다른 탭이 열려 있을 때 손가락이 통째로 사라진다**
+         (실측 2026-08-21: [식물] 탭을 열어 둔 판에서 `손가락: null` 이었다).
+         칸은 가방 탭 안에 있어서 다른 탭에서는 `onScreen` 이 거짓이다. */
+    const cell = $('bagGrid') && $('bagGrid').querySelector('[data-potbag]');
+    if (onScreen(cell))
+      return go(cell, '끌거나 눌러서 방 안 밝은 자리에');   /* ⚠ hintAt 은 textContent 다 — 굵게가 안 먹는다 */
+    /* ⚠ 「시트가 열렸나」로 안 묻는다 — 넓은 화면에서는 시트가 «클래스 없이» 늘 펴져 있어
+       그 물음이 거짓이 된다. 실측(probe_force5 · 1770×1188): 선물이 온 Day 11 에 이 갈래가
+       통째로 죽고 손가락이 «상점»으로 갔다 — 그러면 그루가 가방에 남는다.
+       ⇒ 「지금 어느 문이 보이나」로 묻는다(§shopDoor 와 같은 손). 이미 열린 탭은 안 짚는다. */
+    for (const [id, say] of [['tabBag', '가방에 몬스테라가 있습니다'],
+                             ['openBag', '가방에 몬스테라가 있습니다 — 꺼내서 놓아 보세요']]) {
+      const el = $(id);
+      if (!el || !onScreen(el) || sheetCovers(el)) continue;
+      if (el.getAttribute && el.getAttribute('aria-selected') === 'true') continue;
+      return go(el, say);
+    }
+    return false;
+  };
+  if (!careActing && fpLive && bagPots().length && (S.pots || []).length === bagPots().length && !markLive('물') && giftBagFinger(true)) return;
   if (!careActing && (pointStill || sowNow || sowWaterNow) && $('marks')) {
     for (const el of $('marks').querySelectorAll('.mark')) {
       const ko = (el.getAttribute('aria-label') || el.textContent || '').replace(/^[^가-힣]+/, '');
@@ -8159,26 +8320,7 @@ function updateHint() {
        그루를 가리키는 줄이 먼저 걸려 손가락이 허공을 짚는다.
      ⚠ 가방이 닫혀 있으면 [가방] 을 먼저 가리킨다. 열려 있으면 **그 칸**을 짚는다 —
        시루가 쓰는 두 걸음(`cropThumb` → `openBag`)과 같은 결이다. */
-  if (bagPots().length && fpLive) {
-    /* 세 걸음이다 — 시루가 쓰는 그 결 그대로: **칸 → 가방 탭 → [가방]**.
-       ⚠ 가운데 걸음을 빼면 **다른 탭이 열려 있을 때 손가락이 통째로 사라진다**
-         (실측 2026-08-21: [식물] 탭을 열어 둔 판에서 `손가락: null` 이었다).
-         칸은 가방 탭 안에 있어서 다른 탭에서는 `onScreen` 이 거짓이다. */
-    const cell = $('bagGrid') && $('bagGrid').querySelector('[data-potbag]');
-    if (onScreen(cell))
-      return hintAt(cell, '끌거나 눌러서 방 안 밝은 자리에');   /* ⚠ hintAt 은 textContent 다 — 굵게가 안 먹는다 */
-    /* ⚠ 「시트가 열렸나」로 안 묻는다 — 넓은 화면에서는 시트가 «클래스 없이» 늘 펴져 있어
-       그 물음이 거짓이 된다. 실측(probe_force5 · 1770×1188): 선물이 온 Day 11 에 이 갈래가
-       통째로 죽고 손가락이 «상점»으로 갔다 — 그러면 그루가 가방에 남는다.
-       ⇒ 「지금 어느 문이 보이나」로 묻는다(§shopDoor 와 같은 손). 이미 열린 탭은 안 짚는다. */
-    for (const [id, say] of [['tabBag', '가방에 몬스테라가 있습니다'],
-                             ['openBag', '가방에 몬스테라가 있습니다 — 꺼내서 놓아 보세요']]) {
-      const el = $(id);
-      if (!el || !onScreen(el) || sheetCovers(el)) continue;
-      if (el.getAttribute && el.getAttribute('aria-selected') === 'true') continue;
-      return hintAt(el, say);
-    }
-  }
+  if (bagPots().length && fpLive && giftBagFinger(false)) return;   /* ★ 12-23 — 짚는 세 걸음은 위 §giftBagFinger 한 벌 */
   /* ★★★★ 2026-08-29 — **「놓은 «그 자리»인가」를 «했나»로 바꾼다** (박사님 ①⑥)
      ══════════════════════════════════════════════════════════════════
      박사님: *"① 가이드«하기전에» 시루를 옴기면 가이드«자체가 다 뻑이나는거같어»."*
@@ -10558,6 +10700,7 @@ function harvestedCropHTML() {
      두 화면이 서로 다른 말을 한다(§drawBag 의 그 규칙과 같다). */
 /* 시트를 그 탭으로 연다 — `openSheet` 는 **인라인 스크립트 안**에 있어 이 모듈에서 안 보인다.
    창구(`window.__byeotSheet`)가 그 일을 하라고 있는 것이다. 던지면 조용히 지나간다. */
+const SECOND_POT_SELL_KO = '중고에는 먼저 온 화분부터 내놓을 수 있습니다';   /* ★ 12-23 총괄 글(plan b15 §5-3) */
 function sheetTo(tab) { try { window.__byeotSheet.open(tab); } catch (e) { console.warn('[시트]', e && e.message); } }
 /* ★ 2026-11-01 총괄 D100 #8 ㉡ — [방](아래 띠 · 시트 탭)을 사람이 한 번 열면 «여기서 살림을 봅니다» 손가락을 거둔다(세이브 tutorial.roomTabSeen) */
 function markRoomTabSeen() { try { const ts = S && S.tutorial; if (ts && !ts.roomTabSeen) { ts.roomTabSeen = true; } } catch (e) { console.warn('[D100 #8]', e && e.message); } }
@@ -11581,6 +11724,14 @@ function drawBuyPanel() {
   $('buyGo').disabled = maxQty < 1;
   $('buyGo').textContent = maxQty < 1
     ? '주문' : `${buyQty}개 주문 · ${totalWon.toLocaleString()}원`;
+  /* ax5 · 씨앗을 더 고른 동안만 손 대신 [모자란 만큼]의 테두리로 알린다. */
+  if (new URLSearchParams(location.search).get('ax5') !== '0') {
+    const over = !!sn && buyQty > sn.need && !$('buyAll').disabled;
+    if (over !== (panel.dataset.nofinger === '1')) {
+      panel.dataset.nofinger = over ? '1' : '';
+      repickHint();
+    }
+  }
 }
 
 /* ⚠⚠ 2026-08-17 — 이 창을 열고 닫을 때 **손가락을 다시 고른다.**
@@ -11765,8 +11916,9 @@ function drawMonCard() {
   let leaves = lw && Number.isInteger(lw.leaves) ? lw.leaves : null, varie = null;
   try { const st = io.growth.leafStats(); if (leaves == null && st && Number.isInteger(st.leaves)) leaves = st.leaves;
         if (st && Number.isInteger(st.variegatedLeaves)) varie = st.variegatedLeaves; } catch { }
-  $('mcLeaves').textContent = leaves == null ? '몬스테라'
-    : `몬스테라 · 잎 ${leaves}장` + (varie ? ` (무늬 ${varie}장)` : '');
+  const mcKo = NICK.nickOf(p) || '몬스테라';   /* ★ 12-23 m4 — 붙인 이름 */
+  $('mcLeaves').textContent = leaves == null ? mcKo
+    : `${mcKo} · 잎 ${leaves}장` + (varie ? ` (무늬 ${varie}장)` : '');
   $('mcPhase').textContent = (ph && ph.phaseKo) || '자라는 중';
   $('mcNext').textContent = ph && ph.nextPhaseKo ? `→ ${ph.nextPhaseKo}까지 ${pct}%` : '';
   $('mcFill').style.width = `${pct}%`;
@@ -12525,12 +12677,13 @@ const SOW_OWED_KO = Object.freeze({
 function resowOwedNow() {
   try { return !staminaBlockNote('sow') && !!sowMixReach(0, 1).short; } catch (e) { return false; }
 }
-function sowMixLabel(base, b) {
+/* ★ 12-23 plan §11(q1) — newN 새로 놓은 빈 용기 수 · boxKo 시루 | 재배판: 섞였고 체력이 나갈 때만 «새로 놓은 시루는 0»(첫 심기 state §sowCrop 0 · 다시 심기 §resowCrop 1) */
+function sowMixLabel(base, b, newN = 0, boxKo = '시루') {
   if (!b || b.n <= 1) return base;
   if (b.one) return `${base} (1개 · 물은 내일)`;
   if (b.m <= 0) return base;
   const keep = b.keep > 0 ? ` — 물 줄 체력 ${b.keep} 남김` : '';
-  const sp = b.spend > 0 ? ` · 체력 ${b.spend}` : '';   /* [plan] §14 — 실제로 나갈 체력의 합 · 0 이면 뺀다 */
+  const sp = b.spend > 0 ? ` · 체력 ${b.spend}` + (newN >= 1 ? ` · 새로 놓은 ${josa(boxKo, '은', '는')} 0` : '') : '';   /* [plan] §14 — 실제로 나갈 체력의 합 · 0 이면 뺀다 */
   return b.m >= b.n ? `${base} (${b.n}개${sp}${keep})` : `${base} (${b.n}개 중 ${b.m}개${sp}${keep})`;
 }
 function sowPairLabel(base, b) {
@@ -12598,7 +12751,9 @@ function twoLine(el) {
   const m = /^(.*\S) (\([^()]*\))$/.exec(el.textContent || '');
   if (!m) return;
   el.textContent = m[1];
-  const s = document.createElement('small'); s.className = 'btnTail'; s.textContent = ' ' + m[2];
+  const s = document.createElement('small'); s.className = 'btnTail';
+  for (const [i, q] of (' ' + m[2]).split(/(물 줄 체력 \d+ 남김)/).entries()) {   /* ★ 12-23 — 이 마디만 안 꺾는다(«물 / 줄» 갈림) · 글자는 그대로 */
+    if (!q) continue; if (i % 2) { const k = document.createElement('span'); k.style.whiteSpace = 'nowrap'; k.textContent = q; s.appendChild(k); } else s.appendChild(document.createTextNode(q)); }
   el.appendChild(s);
 }
 
@@ -12769,7 +12924,7 @@ function drawSow() {
     : sowShort ? `${sowHead} (${SOW_OWED_KO.tail})`   /* ★ 11-02 7C4 — 남은 체력이 다 물 줄 몫 */
     : (need > 1 && seeds < need && seeds <= sowMixReach(pick.newN, pick.harvN).m)
       ? `${sowHead} (빈 ${boxKo} ${need}개 중 ${seeds}개 · 씨앗 ${seeds}봉지)`
-      : sowMixLabel(sowHead, sowMixReach(pick.newN, pick.harvN));   /* ★ D100 #7 — «물 줄 체력 M 남김» · ★ C8 — 새 시루 섞임(§sowMixReach) */
+      : sowMixLabel(sowHead, sowMixReach(pick.newN, pick.harvN), pick.newN, boxKo);   /* ★ D100 #7 — «물 줄 체력 M 남김» · ★ C8 — 새 시루 섞임(§sowMixReach) */
   btn.classList.toggle('tired', !!(seeds >= 1 && !buyIt && (staminaBlockNote('sow') || sowShort)));   /* ★ D100 #17 · ★ 7C4 물 몫 */
   if (sowShort) btn.dataset.owed = (() => { try { const k = (cropWaterStatus(S).byKind || []).find(x => x && x.needsWater); return k ? k.kind : 'beansprout'; } catch { return 'beansprout'; } })();
   else delete btn.dataset.owed;
@@ -14154,7 +14309,8 @@ function drawWater() {
     : (hvW && hvW.harvestedCount > 0) ? '💧 다시 심기 먼저'
     : (hvW && hvW.ready) ? '💧 거두기 먼저'
     : '💧 작물은 전부 자라는 중';
-  twoLine(b);   /* ★ D95 ① */
+  twoLine(b);
+  if (AX1 === 'corner') ax1Corner(b);   /* ★ D95 ① */
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -14910,6 +15066,88 @@ function drawMarks() {
    ⚠ 그림이다 — 판정·자리·값은 하나도 안 바꾼다. */
 const SIRU_BADGE_RIM = 0.09, SIRU_BADGE_UP = 0.12;
 let siruBadgeTick = null;
+/* ax1 · 같은 시루의 어제와 오늘. 첫 진입·불러오기에는 현재 그림만 보인다. */
+const AX1 = new URLSearchParams(location.search).get('ax1');
+function ax1Image(row) {
+  if (!row.growing || !['beansprout', 'musun'].includes(row.kind || 'beansprout')) return '';
+  const stage = DOGAM.cropStageOf((row.ageDays || 0) / Math.max(1, row.harvestDays || 1));
+  return DOGAM.dogamImgOf((row.kind === 'musun' ? 'musun:' : 'bean:') + stage);
+}
+function ax1Icon(src) {
+  const img = document.createElement('img');
+  img.alt = ''; img.src = src; img.draggable = false;
+  return img;
+}
+/* 손이 나중에 나타날 수도 있어 비교가 보이는 동안만 위치를 다시 잰다.
+   먼저 손과 말풍선 위, 그곳을 할 일 등이 차지했으면 두 옆 중 가까운 곳. */
+function ax1Position(view, x, bottom) {
+  const half = view.offsetWidth / 2, height = view.offsetHeight, gap = 10;
+  const rects = sel => Array.from(document.querySelectorAll(sel), e => e.getBoundingClientRect())
+    .filter(r => r.width > 0 && r.height > 0);
+  const hands = rects('#hint.on .say, #hint.on .hand');
+  const blocks = hands.concat(rects('#questChip, #event.on, #navbar'));
+  const clear = ([cx, y]) => cx - half >= 4 && cx + half <= innerWidth - 4 && y - height >= 78
+    && !blocks.some(b => cx + half + 5 > b.left && cx - half - 5 < b.right
+      && y + 6 > b.top && y - height - 6 < b.bottom);
+  const choices = [[x, bottom]];
+  if (hands.length) {
+    const above = Math.min(...hands.map(b => b.top)) - gap;
+    if (above < bottom) choices.push([x, above]);
+    const left = Math.min(...hands.map(b => b.left)) - gap - half;
+    const right = Math.max(...hands.map(b => b.right)) + gap + half;
+    for (const side of [left, right].sort((a, b) => Math.abs(a - x) - Math.abs(b - x))) choices.push([side, bottom]);
+  }
+  const pos = choices.find(clear);
+  view.style.visibility = pos ? '' : 'hidden';
+  if (pos) { view.style.left = pos[0] + 'px'; view.style.bottom = (innerHeight - pos[1]) + 'px'; }
+}
+function ax1Badge(el, row, prev) {
+  el.classList.add('ax1Crop');
+  el.dataset.ax1 = row.image;
+  el.dataset.ax1Day = S.day;
+  el.textContent = row.txt.replace(/^🌱 /, '');
+  el.prepend(ax1Icon(row.image));
+  if (!prev || prev.id !== row.id || +prev.ax1Day !== S.day - 1 || !prev.ax1 || prev.ax1 === row.image) return;
+  const view = document.createElement('span'), arrow = document.createElement('span');
+  view.className = 'ax1Morning'; view.setAttribute('aria-hidden', 'true');
+  arrow.textContent = '→';
+  view.append(ax1Icon(prev.ax1), arrow, ax1Icon(row.image));
+  for (const type of ['animationend', 'animationcancel']) view.addEventListener(type, () => view.remove(), { once: true });
+  /* 덮개와 같은 층에서 그 뒤에 그린다. 손가락(70)·창(84)이 더 높고 평소 표지는 제자리에 둔다. */
+  view.hidden = true;
+  $('hintDim').after(view);
+  const follow = () => {
+    if (!view.isConnected) return;
+    if (!el.isConnected || +el.dataset.ax1Day !== S.day) { view.remove(); return; }
+    /* 새순 대사가 먼저 뜬 아침에는 대사를 다 읽고 나서 딱 한 번 시작한다. */
+    if ($('stage').classList.contains('talking') && view.hidden) { requestAnimationFrame(follow); return; }
+    const r = el.getBoundingClientRect(), x = r.left + r.width / 2;
+    const bottom = r.top - (el.classList.contains('ax1Solo') ? 18 : 4);
+    if (!r.width || x < 65 || x > innerWidth - 65 || bottom < 170 || bottom > innerHeight
+        || document.querySelector('.pop.on, #sheet.open, #stage.talking, #stage.zoom, html.homescene')) {
+      view.remove(); return;
+    }
+    if (view.hidden) view.hidden = false;
+    ax1Position(view, x, bottom);
+    requestAnimationFrame(follow);
+  };
+  requestAnimationFrame(follow);
+}
+/* ?ax1=corner · 같은 그림을 회색 물 단추에서 비교하는 안 */
+function ax1Corner(b) {
+  const rows = b.textContent === '💧 작물은 전부 자라는 중' ? cropPotList(S.firstPlay, S.day).filter(r => r.placed) : [];
+  const src = rows.length === 1 && ax1Image(rows[0]);
+  b.classList.toggle('ax1Corner', !!src);
+  if (!src) { b.classList.remove('ax1Compare'); b.dataset.ax1 = ''; return; }
+  const r = rows[0], prev = b.dataset;
+  if (prev.ax1 && prev.ax1 !== src && prev.ax1Id === r.id && +prev.ax1Day === S.day - 1) {
+    b.style.setProperty('--ax1-before', 'url("' + prev.ax1 + '")');
+    b.classList.add('ax1Compare');
+  } else if (+prev.ax1Day !== S.day) b.classList.remove('ax1Compare');
+  b.dataset.ax1 = src; b.dataset.ax1Id = r.id; b.dataset.ax1Day = S.day;
+  b.style.setProperty('--ax1-img', 'url("' + src + '")');
+  b.textContent = (r.kind === 'musun' ? '무순' : '콩나물') + ' 자라는 중';
+}
 function siruBadgeRows() {
   const fp = S && S.firstPlay;
   if (!fp || !roomView || !roomView.plants) return [];
@@ -14927,7 +15165,8 @@ function siruBadgeRows() {
               : null;
     if (!txt) continue;
     const st = r.ready ? 'ready' : r.harvested ? 'empty' : r.needsSow ? 'sow' : r.needsWater ? 'water' : 'grow';   /* ★ 10-31 묶음 글(§siruGroupText)이 센다 */
-    out.push({ id: r.id, kind: r.kind || 'beansprout', key: pl.key, pos: pl.pos, txt, st });
+    const image = AX1 !== '0' && AX1 !== 'corner' && st === 'grow' && ax1Image(r);
+    out.push({ id: r.id, kind: r.kind || 'beansprout', key: pl.key, pos: pl.pos, txt, st, image });
   }
   return out;
 }
@@ -14938,6 +15177,7 @@ function drawSiruBadges() {
   const want = SIRU_BADGE_ON ? siruBadgeRows() : [];
   const sig = want.map(b => b.id + '|' + b.txt + '|' + b.st).join(',');
   if (box.dataset.sig !== sig) {
+    const prev = want.length === 1 && want[0].image && box.childElementCount === 1 ? box.firstElementChild.dataset : null;
     box.dataset.sig = sig;
     box.innerHTML = '';
     for (const b of want) {
@@ -14946,6 +15186,10 @@ function drawSiruBadges() {
       el.dataset.id = b.id; el.dataset.key = b.key; el.dataset.kind = b.kind; el.dataset.st = b.st;
       el.textContent = b.txt;
       el.setAttribute('aria-label', `시루 — ${b.txt}`);
+      if (b.image) {
+        if (want.length === 1 && AX1 !== 'small') el.classList.add('ax1Solo');
+        ax1Badge(el, b, prev);
+      }
       el.addEventListener('click', (e) => { e.stopPropagation(); openSiruRow(b.id); });
       box.appendChild(el);
     }
@@ -14966,7 +15210,7 @@ function placeSiruBadges() {
        ⚠ 말풍선 사각형과 겹치는 것으로 가리면 안 된다 — 사람이 시루 옆에 서 있으면 「내 캐릭터를 눌러 보세요」가 며칠 내내 표지를 지웠다(걸어서 잼) */
   const hintOn = (() => { const h = $('hint'); return !!(h && h.classList.contains('on')); })();
   const hintKey = hintOn && hintTargetEl && hintTargetEl.dataset ? (hintTargetEl.dataset.key || null) : null;
-  const hole = (() => { if (!hintOn) return null; const d = $('hintDim'); const v = String((d && d.dataset.hole) || '').split(',').map(Number);
+  const hole = (() => { if (!hintOn || (hintTargetEl && !($('hintDim') && $('hintDim').classList.contains('on')))) return null; /* ★ 12-23 — 덮개 없이 단추를 짚으면 구멍 자리는 옛것 */ const d = $('hintDim'); const v = String((d && d.dataset.hole) || '').split(',').map(Number);
                         return v.length === 3 && v.every(Number.isFinite) ? { x: v[0], y: v[1], r: v[2] } : null; })();
   const cr = $('roomCanvas').getBoundingClientRect(), sr = $('stage').getBoundingClientRect();
   /* ① 보일 표지와 그 화면 자리 */
@@ -14981,7 +15225,12 @@ function placeSiruBadges() {
     if (sp.x < -8 || sp.y < -8 || sp.x > cr.width + 8 || sp.y > cr.height + 8) { el.style.display = 'none'; continue; }
     /* 손가락 구멍이 그 시루 위면 그 표지만 숨긴다(시루 발밑 화면 점과 구멍 가운데 거리로) */
     if (hole && p) { let base = null; try { base = roomView.worldToScreen(p.x, p.y, p.z); } catch { }
-      if (base && Math.hypot(cr.left + base.x - hole.x, cr.top + base.y - hole.y) <= hole.r + 10) { el.style.display = 'none'; continue; } }
+      /* ★ 12-23 core p82 — 덮개(#hintDim.on)가 없는 손가락(걷기 · M1 ①)은 손가락 «끝»이 표지나 시루에 정말 겹칠 때만. 24px 안이면 숨김 · 숨은 것은 34px 넘어야 다시 섬 */
+      const dimOn = !!($('hintDim') && $('hintDim').classList.contains('on'));
+      const near = base ? Math.min(Math.hypot(cr.left + base.x - hole.x, cr.top + base.y - hole.y), dimOn ? Infinity : Math.hypot(cr.left + sp.x - hole.x, cr.top + sp.y - 9 - hole.y)) : Infinity;
+      const hide = near <= (dimOn ? hole.r + 10 : el.dataset.tip === '1' ? 34 : 24);
+      if (!dimOn) el.dataset.tip = hide ? '1' : '';
+      if (hide) { el.style.display = 'none'; continue; } }
     items.push({ el, x: cr.left - sr.left + sp.x, y: cr.top - sr.top + sp.y });
   }
   /* ② 한 자리(가로 44px · 세로 20px 안 — 아래 «겹치면 위로» 와 같은 자)에 모인 것끼리 묶는다
@@ -14998,15 +15247,30 @@ function placeSiruBadges() {
   let gi = 0;
   const placed = [];
   const bw = box.clientWidth || innerWidth;
+  /* ★ 12-23 core(비판 11판 m9 ㉣) — 바닥 단추(거두기 · 물 · 다시 심기 · 남는 채소 · [다음 날])가 덮는 자리는 비킨다: 위로와 오른쪽 가운데 덜 움직이는 쪽 · 76px 넘게 가야 하면 그대로 둔다 */
+  const btnR = [...BOTTOM_LEFT_BTNS, 'next'].map(id => $(id)).filter(b => b && b.style.display !== 'none' && b.offsetParent)
+    .map(b => b.getBoundingClientRect()).filter(q => q.width > 1).map(q => ({ l: q.left - sr.left, r: q.right - sr.left, t: q.top - sr.top, b: q.bottom - sr.top }));
   const put = (el, x0, y0) => {
     el.style.display = '';
     /* ★ 2026-11-01 비판 넷째 판 b113 — 표지는 가운데 기준이라 가장자리 묶음은 폭 반이 화면 밖으로 나갔다(«· 재배판 3 · 🌱 자라는 중» 왼쪽 밖).
          ⇒ 폭을 재서 가로를 안으로 당긴다(양쪽 4px) · 겹침(위로 22px)은 당긴 자리로 잰다 */
     const hw = (el.offsetWidth || 0) / 2;
-    const x = hw > 0 ? Math.min(Math.max(x0, hw + 4), Math.max(hw + 4, bw - hw - 4)) : x0;
+    let x = hw > 0 ? Math.min(Math.max(x0, hw + 4), Math.max(hw + 4, bw - hw - 4)) : x0;
     let y = y0;
-    for (const q of placed) if (Math.abs(q.x - x) < 44 && Math.abs(q.y - y) < 20) y = q.y - 22;   /* 겹치면 뒤엣것을 위로 22px */
-    placed.push({ x, y });
+    const eh = el.offsetHeight || 20;   /* y 는 표지 «아래 끝»(CSS translate −100%) */
+    for (let k = 0; k < 3; k++) {   /* ★ 12-23 m9 ㉣ — 위 단추로 옮겨 앉으면 한 번 더 */
+      let hit = false;
+      for (const q of btnR) {
+        if (x + hw <= q.l || x - hw >= q.r || y <= q.t || y - eh >= q.b) continue;
+        const up = y - q.t + 3, right = q.r - (x - hw) + 4;
+        if (Math.min(up, right) > 76) continue;   /* ★ 12-23 p85 — 60 + p84 가 올린 12 + 여유 4 */
+        if (up <= right || x + right + hw > bw - 4) y -= up; else x += right;
+        hit = true;
+      }
+      if (!hit) break;
+    }
+    for (const q of placed) if (Math.abs(q.x - x) < Math.max(44, hw + (q.hw || 0) + 2) && Math.abs(q.y - y) < 20) y = q.y - 22;   /* 겹치면 뒤엣것을 위로 22px · ★ 12-23 — 넓은 표지(«🫘 심기»)는 제 폭으로 */
+    placed.push({ x, y, hw });
     el.style.left = x + 'px'; el.style.top = y + 'px';
   };
   for (const c of clusters) {
@@ -15433,7 +15697,7 @@ function drawJourney() {
         : (!movedOutNow && moveLive) ? MOVE_ROUTE_KO.chip   /* ★ C2 — 새 줄(할 손이 있는 줄)은 그대로 앞 */
         : movedOutNow ? (questGoal || livingGoal || jobLine || '')
         : (questGoal || livingGoal || (justMoved ? '' : quest[fp.phase]) || (justMoved ? line : '') || '');
-      ct.textContent = chipBody;
+      chipTextSet(ct, chipBody);   /* ★ 12-23 m9 ㉠ — «4일 남음»이 «4일 / 남음»으로 안 갈라진다(글은 그대로) */
       /* ★ 켜는 셈은 **저쪽 한 벌**을 부른다(§syncQuestChip) — 여기서 다시 짓지 않는다.
          ⚠ 글자를 먼저 넣고 나서 물어야 한다. 그 함수가 「글자가 있나」부터 보기 때문이다. */
       try { window.__byeotQuestChipShould
@@ -16174,7 +16438,7 @@ function drawPlantMore() {
       /* ★ 2026-11-01 [plan] #16 — 목록 줄도 같은 셈(§potWaterWaitDays) · «물 준 지 d/i일» 걷음 */
       if (w) bits.push(w.dry ? '💧 말랐습니다' : w.canWater ? '💧 물 줄 수 있습니다' : `물은 ${potWaterWaitDays(w)}일 뒤`);
     } catch { }
-    if (Number.isFinite(p.daysPlanted)) bits.push(`돌본 날 ${p.daysPlanted}일`);
+    if (p.daysPlanted > 0) bits.push(`방에 둔 날 ${p.daysPlanted}일`);   /* ★ 12-23 plan(b15 §1-3) — 자세히 창과 같은 말 · 0 이면 감춤 */
     /* ★★ 2026-08-17 — **단계 진행 막대** (박사님). 값은 **그 그루의 턴 줄**에서 읽는다 —
        `turn.plants[].growthPhase` 가 `{phaseKo, progress01}` 을 이미 싣고 있다.
        ⚠ 화면이 다시 세지 않는다(§2.8). 못 읽으면 막대를 아예 안 그린다 — 0%로 그리면
@@ -16199,7 +16463,9 @@ function drawPlantMore() {
                + `<button class="ghost" data-plantwhere="${esc(p.id)}">📍 자리</button>`
                + `<button class="ghost" data-plantbig="${esc(p.id)}">🔍 확대</button>`
                + `<button class="ghost" data-plantzoom="${esc(p.id)}">📋 자세히</button>`;
-    return `<div class="siruRow${w && w.dry ? ' thirsty' : ''}"><div class="nm">몬스테라 ${i + 1}` +
+    /* ★ 12-23 core(비판 11판 m4) — 붙인 이름이 있으면 이름 · 번호는 작은 글 앞에(«초록이» · «몬스테라 1 · 창턱 …») */
+    const nk = NICK.nickOf(p); if (nk) bits.unshift(`몬스테라 ${i + 1}`);
+    return `<div class="siruRow${w && w.dry ? ' thirsty' : ''}"><div class="nm">${nk ? esc(nk) : `몬스테라 ${i + 1}`}` +
            `<small>${esc(bits.join(' · '))}</small>${gauge}</div>` +
            `<span class="rowbtns">${btns}</span></div>`;
   }).join('');
@@ -16311,9 +16577,18 @@ const siruPlant = guard((id, kind) => {
   banner(`${ko} 씨앗을 심었습니다`, `씨앗 ${r.seedsUsed}봉지 · 물을 주면 자라기 시작합니다`);
   syncRoom(); checkQuests(lastTurn); draw();   /* 심은 그 순간에 할 일 줄을 넘긴다(§afterPlace 와 같은 까닭) */
 });
+/* ax6 · 콩나물 수확 한 번이 남았을 때만 두 물 주기 경로에서 같은 알림 한 장. */
+function ax6WaterNotice(kind, days, fromMark) {
+  const nextGift = new URLSearchParams(location.search).get('ax6') !== '0'
+    && kind === 'beansprout' && !S.firstPlay?.monstera?.arrived
+    && monsteraArrivalLeft(S.firstPlay)?.harvestsLeft === 1;
+  if (!fromMark && !nextGift) return;
+  banner('물을 줬습니다', `오늘부터 셉니다 — ${days || ''}일 뒤에 거둡니다`
+    + (nextGift ? '<br>다음 수확 때 새로운 화분이 옵니다' : ''));
+}
 const siruWater = guard((id, kind) => {
   const r = waterSiru(S, id, { kind });
-  if (r.watered) banner('물을 줬습니다', `오늘부터 셉니다 — ${r.harvestDays || ''}일 뒤에 거둡니다`);
+  if (r.watered) ax6WaterNotice(kind, r.harvestDays, true);
   checkQuests(lastTurn); draw();               /* ★ #2 — 물 준 순간 「세기 시작」을 본다. 두 번 불러도 안전(§checkQuests) */
 });
 /* ══ 잉여가 생긴 날 — **배너 한 줄** (2026-08-15 · guideaudit §1-8 ①) ═══════
@@ -17057,6 +17332,8 @@ function evChoose(k) {
   if (!r.ok) { banner('고르지 못했습니다', r.err || ''); if (!r.stamina) closeEvCard(); return; }
   closeEvCard();
   /* 빛 지도를 켜 본다(트럭 첫 단추) — 있는 [빛 분포 보기] 손잡이 그대로 */
+  /* ★ 12-23 core(비판 11판 m5) — 확대 화면(🔍)에서 골랐으면 확대부터 닫는다(빛 분포는 방에 그린다 · 확대 창에선 안 보였다) */
+  if (e.key === 'truck' && r.choice === 0) { try { if (window.__byeotZoom && window.__byeotZoom.isOpen()) window.__byeotZoom.close(); } catch { } }
   if (e.key === 'truck' && r.choice === 0) { try { const b = $('lightHeat'); if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); } catch { } }
   const evs = (r.events || []).map(x => ({ ...e, ...x, id: x.id }));
   let opened = false;
@@ -17158,9 +17435,13 @@ function drawMealPanel() {
      「하루에 300g까지」라는 고정된 수가 아니다 — 콩나물만 있으면 300g, 무순까지 있으면 500g 이다.
      ★★ 2026-08-18 — 이 수를 **제목에서 부제로 내렸다.** 제목에 붙였더니 360px 에서 두 줄로
        접혔고(실측), 접히고도 「왜 500g 인가」를 안 말했다. 그 까닭은 아래 몫 줄이 말한다. */
-  $('mealSub').textContent =
-    `보유 채소 ${formatGram(ms.pantryGrams)} 가운데 ${formatGram(ms.capGrams)}이 오늘 상에 오릅니다` +
-    ' · 먼저 거둔 것부터 밥이 됩니다';
+  /* ax3 · 실제 고른 양과 남는 양. ‘최대’와 ‘0g’, 작물별 조절 모두 같은 견적을 읽는다. */
+  const ax3 = new URLSearchParams(location.search).get('ax3') !== '0';
+  $('mealRows').classList.toggle('ax3', ax3);
+  $('mealSub').textContent = ax3
+    ? `보유 ${formatGram(ms.pantryGrams)} · 오늘 ${formatGram(ms.grams)} · 남음 ${formatGram(ms.restGrams)}`
+    : `보유 채소 ${formatGram(ms.pantryGrams)} 가운데 ${formatGram(ms.capGrams)}이 오늘 상에 오릅니다` +
+      ' · 먼저 거둔 것부터 밥이 됩니다';
   /* 무엇이 언제 거둔 것인지 — 먼저 거둔 것부터 나간다(먹는 순서) */
   /* ★ 2026-08-16 — 날짜별 가르기를 걷었다(§lotsBriefKo) */
   $('mealLots').textContent = lotsBriefKo(ms.list) || '보유 채소가 없습니다';
@@ -17398,7 +17679,28 @@ $('mealNone').onclick = guard(() => {
      곳은 아래 `commitNextDay` 한 곳뿐이다.
    ⚠ `guard` 로 따로 감싼다 — 연출이 끝난 **뒤에** 부르므로 바깥 `guard` 의 try 는 이미
      빠져나간 상태다. 안 감싸면 하루가 터졌을 때 오류 상자가 안 뜬다(= 조용한 실패). */
-const commitNextDay = guard(() => {
+/* ax2 · 같은 밥상 알림 하나를 정산 뒤로 옮긴다. 이번에 꺼낸 양과 절약액은 막 끝난 턴에서 읽는다. */
+function ax2DrawBannerRows(el, uniq) {
+  const MAX = 3;
+  const shown = uniq.slice(0, MAX);
+  const rest = uniq.length - shown.length;
+  el.innerHTML = shown.map(e => `<b${e.bad ? ' class="bad"' : ''}>${e.img ? `<img class="bcard" src="${e.img}" alt="" onerror="this.remove()">` : ''}${e.title}${e.sub ? `<i>${e.sub}</i>` : ''}</b>`).join('')
+               + (rest > 0 ? `<b><i>…외 ${rest}개</i></b>` : '');
+  return shown;
+}
+/* 어제의 누계만 빼고 함께 온 알림의 차례와 남은 시간을 그대로 둔다. */
+function ax2EndMeal() {
+  if (heldBanners?.some(e => e.ax2Meal)) heldBanners = heldBanners.filter(e => !e.ax2Meal);
+  const el = $('event');
+  if (!el?.classList.contains('on') || !el._list?.some(e => e.ax2Meal)) return;
+  el._list = el._list.filter(e => !e.ax2Meal);
+  if (!el._list.length) { el.onclick(); return; }
+  const shown = ax2DrawBannerRows(el, el._list);
+  dogamBannerButtons(el, shown);
+  bannerFit(el);
+}
+const commitNextDay = guard((repeatMeal = false) => {
+  try { ax2EndMeal(); } catch (e) { console.warn('[밥상 알림]', e?.message); }
   /* ★ 2026-10-31 비판 셋째 판 MAJOR #4 덧 — 날이 넘어가면 고르기만 한 화분 메뉴는 닫는다(카메라 돌려놓기가 그 메뉴를 기다리다 날을 넘어 붙었다) */
   try { if (picked.slotId && !picked.mode && !drag.on) picked.clear(); } catch (e) { console.warn('[메뉴 닫기]', e && e.message); }
   recordsTickNow('하루 앞');   /* ★ 12-16 C 업적 — 그날 드러난 무늬(일기 쪽지)는 하루를 닫으면 사라진다 · 그날 일은 그날로 */
@@ -17407,6 +17709,14 @@ const commitNextDay = guard(() => {
      세는 것은 하루가 간 그 자리라야 하고(값이 휘발이다), 뜨는 것은 대사가 끝난
      뒤라야 한다(§openMonthWhenQuiet). 그래서 셈과 표시가 갈려 있다. */
   try { monthNoteDay(lastTurn); } catch (e) { console.warn('[가계부]', e && e.message); }
+  if (repeatMeal === true) {
+    const ate = lastTurn?.firstPlayEvent, total = S.firstPlay?.food?.totalFoodSavedWon;
+    if (ate?.savedGrams > 0 && Number.isFinite(ate.foodSavedWon) && Number.isFinite(total)) {
+      const won = n => Math.round(n).toLocaleString('ko-KR') + '원';
+      banners([{ ax2Meal: true, title: `지금까지 아낀 식비 ${won(total)}`,
+        sub: `같은 밥상 ${formatGram(ate.savedGrams)} · ${won(ate.foodSavedWon)}을 아꼈습니다` }]);
+    }
+  }
   showFirstPlayEvents(lastTurn);
   /* ★★★ 2026-08-18 — **하루가 간 직후. 여기가 제일 중요하다**(확정문 §5-ⓒ②).
      ①②는 수확에 걸리지만 ③④⑤ 는 잎·삽수·판매라 수확이 안 건드린다.
@@ -17462,7 +17772,7 @@ function mealLastWrite() {
     localStorage.setItem(MEAL_LAST_KEY, JSON.stringify({ day: S.day, sig: mealSigOf(ms), asDefault: mealG == null && mealBy == null }));
   } catch { }
 }
-function goNextDay() {
+function goNextDay(repeatMeal = false) {
   if (dayAnimRunning) return;                 // 연출 중 겹쳐 부르지 않는다(건너뛰기는 따로다)
   try { errBox.clear(); } catch { }           /* 중반 M3 — 하루가 가면 어제의 오류 상자는 치운다 */
   mealLastWrite();                            /* D13 — 오늘 넘긴 상을 적는다(고른 g 을 비우기 «전») */
@@ -17471,7 +17781,7 @@ function goNextDay() {
   /* ★ 2026-10-31 D93 ④ m8 — 하루가 가면 빛 분포를 끈다: 켤 때의 날씨 · 계절(지난 턴)로 잰 값이라 다음 날엔 낡는다 ·
        켜 둔 채 며칠 방을 덮었다(비판 둘째 판 Day 27~32). 다시 보려면 다시 켠다(그날 조건으로 다시 잰다) */
   lightHeatOff();
-  runDayAnim(commitNextDay);
+  runDayAnim(repeatMeal === true ? () => commitNextDay(true) : commitNextDay);
 }
 /* ★ 그만두기 — **하루가 안 간다.** 고른 값도 디폴트로 되돌린다.
    ⚠ 열 때 `planMeal(디폴트)` 를 이미 적어 뒀으므로 닫을 때 되돌려 놓지 않으면,
@@ -17517,8 +17827,9 @@ $('next').onclick = guard((ev) => {
       if (last && last.asDefault && last.day === S.day - 1 && last.sig === mealSigOf(ms) && !mealShortOf(ms)) {
         mealG = null; mealBy = null;
         try { planMeal(S, ms.defaultGrams); } catch { }
-        banner('오늘 밥상 — 어제와 같습니다', `${formatGram(ms.defaultGrams)} · 식비 ${Math.round(ms.savedWon || 0).toLocaleString('ko-KR')}원을 아낍니다`);
-        goNextDay();
+        const showTotal = new URLSearchParams(location.search).get('ax2') !== '0';
+        if (!showTotal) banner('오늘 밥상 — 어제와 같습니다', `${formatGram(ms.defaultGrams)} · 식비 ${Math.round(ms.savedWon || 0).toLocaleString('ko-KR')}원을 아낍니다`);
+        goNextDay(showTotal);
         return;
       }
       mealOpen = true;
@@ -17784,6 +18095,7 @@ function dlgPaint() {
       : `url(${dir}/portrait_${name}.webp), url(${dir}/portrait_${base}.webp)`;
   } else $('dlgFace').style.backgroundImage = '';   /* ★식물신 — CSS 의 빛이 드러나야 한다 */
   try { const ev0 = $('event'); if (ev0 && ev0.classList.contains('on')) bannerSawTalk = true; } catch (e) { void e; }   /* ★ #9 — 떠 있는 배너는 대사가 닫힌 뒤 더 둔다(§bannerArm) */
+  try { dlgInviteNote(line.text); } catch (e) { void e; }   /* ★ 12-23 m14 — 이 줄이 권한 곳은 그날 울타리 밖(§dlgInviteNote) */
   $('stage').classList.add('talking');
   /* ★대화가 열리고 닫힐 때 곉화면을 다시 그린다. draw() 는 턴이 돌 때만 도는데
      대화는 그 사이에 열리고 닫힌다 — 그러면 손가락과 말풍선이 대화 직전 상태로 멈춰 있다.
@@ -20618,6 +20930,29 @@ function plantMenuFollow(on) {
 const PLACE_CANCEL_KO = Object.freeze({ cancel: '취소', toBag: '가방에 넣기' });
 /* ★ 11-04 U2-a — 확인 바와 함께 서는 배너 제목(세 길: 가방 몬스테라 · 새 종 · 시루) · §placeConfirm.clearBanner 가 이 제목인 칸만 숨긴다 */
 const PLACE_ASK_KO = '여기에 둘까요?';
+/* ax9 · [확인]으로 끝난 질문만 걷는다. 다른 알림은 다시 띄우지 않아 차례와 남은 시간이 그대로다. */
+function ax9EndPlaceAsk() {
+  const ask = e => e?.title === PLACE_ASK_KO;
+  if (heldBanners?.some(ask)) heldBanners = heldBanners.filter(e => !ask(e));
+  const el = $('event');
+  if (!el?.classList.contains('on') || !el._list?.some(ask)) return;
+  const key = el._list.find(e => ask(e) && e.dogam)?.dogam;
+  el._list = el._list.filter(e => !ask(e));
+  if (!el._list.length) {
+    el.textContent = '';
+    el.onclick();
+    /* 도감만 따로 띄우지 않는다. 곧 오는 알림이 받거나 [나]에 점으로 남는다. */
+    if (key && (!dogamLinePend || Date.now() - dogamLinePend.at >= 1500)) dogamHandLine([key]);
+    return;
+  }
+  if (key && !el._list.some(e => e.dogam === key)) {
+    const i = el._list.findIndex(e => !e.dogam);
+    if (i >= 0) el._list[i] = { ...el._list[i], dogam: key };
+  }
+  const shown = ax2DrawBannerRows(el, el._list);
+  dogamBannerButtons(el, shown);
+  bannerFit(el);
+}
 const placeConfirm = {
   on: false,
   show() {
@@ -21015,7 +21350,7 @@ function sowEmptyPot(id) {
                                potAsset: ep.potAsset || null, usePot: false });
   } catch (e) { banner('심지 못했습니다', (e && e.message) || ''); return; }
   removeEmptyPot(S, id);
-  banner('🪴 몬스테라를 심었습니다', '씨앗부터라 오래 걸립니다 — 물을 주고 밝은 자리에 두세요');
+  banner('🪴 몬스테라를 심었습니다', '씨앗부터라 오래 걸립니다 — 밝은 자리에 두세요');
   draw();
   /* ★ 2026-11-01 총괄 D100 ③ — 심은 그 자리에서 할 일을 본다(«씨앗부터 다시 키운다» 끝 · 다른 손과 같게) */
   checkQuests(lastTurn);
@@ -22254,6 +22589,8 @@ function reachWarningFor(potId, key = null) {
    ★ 경고가 떠 있어도 **막지 않는다**(박사님 2026-08-09: "막는거 경고는 해주되,
      막히면 뭐 재배치하면 되지 그 식물을"). 경고는 알림이지 문이 아니다. */
 function placeConfirmOk() {
+  try { if (new URLSearchParams(location.search).get('ax9') !== '0') ax9EndPlaceAsk(); }
+  catch (e) { console.warn('[놓기 알림]', e?.message); }
   const spBefore = (picked.before && picked.before.species && picked.before.fresh) ? picked.before.potId : null;   /* ★ 11-03 plan §18 */
   const warn = reachWarningFor(picked.potId || (picked.potInRoom && picked.potInRoom.id) || picked.emptyPotId || (picked.before && picked.before.potId) || null, picked.slotId);   /* ★ 11-03 8C4 · ★ 11-04 U2-b before.potId */
   if (warn) pushLog(S, '⚠ ' + warn);          // 눌러 넘긴 경고도 기록에는 남는다
@@ -23914,6 +24251,7 @@ const reallyWater = guard(() => {
   if (nDone) {
     const ko = target ? target.kindKo : '콩나물';
     const days = (target && target.harvestDays) || S.firstPlay.rules.harvestDays;
+    ax6WaterNotice(kind, days, false);
     pushLog(S, nDone > 1
       ? `💧 ${ko} ${kind === 'musun' ? '재배판' : '시루'} ${nDone}개에 물을 줬습니다 — 오늘이 0일차입니다 (${days}일 뒤 거둡니다)`
       : `💧 ${ko}에 물을 줬습니다 — 오늘이 0일차입니다 (${days}일 뒤 거둡니다)`);
@@ -24228,6 +24566,12 @@ function drawPantrySale() {
       (lowCash ? '지금은 월세가 먼저입니다.' : '다음 수확 전에 밥상이 빌 수 있습니다.')
     : `${sayWon} ${formatGram(leftG)}은 그대로 둡니다.`;
   $('pantryGo').disabled = !ps.canSell;
+  /* ax4 · 창이 열린 뒤 ‘전부’와 ‘−’로 잔량이 바뀌어도 같은 경고와 같은 손을 쓴다. */
+  if (new URLSearchParams(location.search).get('ax4') !== '0') {
+    const wasAll = panel.dataset.nofinger === '1';
+    panel.dataset.nofinger = leftG ? '' : '1';
+    if (!leftG || wasAll) repickHint();
+  }
   try { drawSellNoAsk(); } catch (e) { console.warn('[C12]', e && e.message); }
 }
 
@@ -25083,12 +25427,8 @@ function banners(events) {
   }
   if (dogamLinePend) { const pd = dogamLinePend; dogamLinePend = null;   /* ★ 12-16 도감 — 그 손에서 찬 칸의 📖 줄(1.5초 안에 선 배너 첫 칸 · §dogamHandLine) */
     if (Date.now() - pd.at < 1500 && uniq.length && !uniq.some(e => e && e.dogam)) { uniq[0] = { ...uniq[0], dogam: pd.k }; (window.__dogamLines ||= []).push({ day: S.day, key: pd.k, host: String(uniq[0].title || '').replace(/<[^>]*>/g, '').slice(0, 40), how: 'pend' }); } }
-  const MAX = 3;
-  const shown = uniq.slice(0, MAX);
-  const rest = uniq.length - shown.length;
   const el = $('event');
-  el.innerHTML = shown.map(e => `<b>${e.img ? `<img class="bcard" src="${e.img}" alt="" onerror="this.remove()">` : ''}${e.title}${e.sub ? `<i>${e.sub}</i>` : ''}</b>`).join('')
-               + (rest > 0 ? `<b><i>…외 ${rest}개</i></b>` : '');
+  const shown = ax2DrawBannerRows(el, uniq);
   el.classList.add('on');
   el._list = uniq.slice(); el._at = Date.now();   /* ★ #16 — 같은 순간 합치기 */
   try { dogamBannerButtons(el, shown); } catch (e) { console.warn('[도감 줄]', e && e.message); }   /* ★ 12-16 도감 — 📖 줄 단추 */
@@ -25126,7 +25466,10 @@ function bannerFit(el) {
        ⇒ 대신 칩 밑 [🔆 빛 분포 보기](#lightHeatOff · 배너보다 위 층)는 센다 — 보일 때 배너 아래 끝이 그 단추 윗머리에 걸렸다(638164fe 같은 장면) */
   /* ★ 11-04 U11 꼬리 둘째(총괄 ㉠) — 🔆(#lightHeatOff)은 이제 «?» 왼쪽 윗줄이고 배너가 떠 있는 동안 숨는다(CSS #stage:has(#event.on)) ⇒ 칩처럼 안 센다
        (세면 배너 오른쪽 끝이 🔆 앞으로 41px 좁아져 제목이 두 줄 — critic6_e ㉲) */
-  const obs = [vis($('navbar')), guideQ, hOn ? vis(h.querySelector('.say')) : null, handG, vis($('sheet'))].filter(Boolean);
+  /* ★ 12-23 core(비판 11판 m8) — 지난번에 내려 세운 높이는 먼저 되돌리고 잰다 */
+  if (el._drop) { if (el.style.top === el._dropTop) el.style.top = el._dropWas || ''; el._drop = false; }   /* 그사이 새 배너가 높이를 새로 정했으면 그대로 */
+  const hintObs = [hOn ? vis(h.querySelector('.say')) : null, handG].filter(Boolean);
+  const obs = [vis($('navbar')), guideQ, ...hintObs, vis($('sheet'))].filter(Boolean);
   const cap = sq.width * 0.88;
   let L = sq.left + 8, R = sq.right - 8;
   for (let k = 0; k < 3; k++) {
@@ -25138,6 +25481,27 @@ function bannerFit(el) {
     for (const o of obs) { if (o.bottom <= top || o.top >= bot) continue; if (o.right <= mid) L2 = Math.max(L2, o.right + 8); else if (o.left >= mid) R2 = Math.min(R2, o.left - 8); }
     if (L2 === L && R2 === R) break;
     L = L2; R = R2;
+  }
+  /* ★ 12-23 core(비판 11판 m8) — 손가락 말풍선 때문에 MIN_W 보다 좁아졌으면, 옆에 끼워 세우지 않고 말풍선 · 손 «밑»으로 내려 넓게 세운다.
+       ⛔ Day 15 아침 «📦 주문한 것이 왔습니다»가 [가방] 말풍선과 [?] 사이 120px 에 껴 일곱 줄이 됐다(390 · probe_b15 m8). 세로로 화면 반을 넘으면 예전 자리 그대로 */
+  const MIN_W = 240;   /* 이보다 좁으면 말풍선 밑으로(390 120px 네 줄 · 360 201px 두 줄이던 «주문한 것이 왔습니다»가 한 줄) · 함수 안 — 부팅 중 배너가 먼저 와도 «초기화 전» 오류 없음 */
+  if (hintObs.length && R - L < MIN_W) {
+    const was = el.style.top, wasL = el.style.left, wasW = el.style.maxWidth;
+    const under = Math.max(...hintObs.map(o => o.bottom)) - sq.top + 10;
+    let L3 = sq.left + 8, R3 = sq.right - 8;
+    el.style.top = Math.round(under) + 'px';
+    for (let k = 0; k < 3; k++) {
+      const w = Math.max(120, Math.min(cap, R3 - L3));
+      el.style.maxWidth = Math.floor(w) + 'px'; el.style.left = Math.round((L3 + R3) / 2 - sq.left) + 'px';
+      const q = el.getBoundingClientRect(), top = q.top - 16, bot = q.bottom + 16, mid = (L3 + R3) / 2;
+      let L4 = L3, R4 = R3;
+      for (const o of obs) { if (hintObs.includes(o) || o.bottom <= top || o.top >= bot) continue; if (o.right <= mid) L4 = Math.max(L4, o.right + 8); else if (o.left >= mid) R4 = Math.min(R4, o.left - 8); }
+      if (L4 === L3 && R4 === R3) break;
+      L3 = L4; R3 = R4;
+    }
+    const q = el.getBoundingClientRect();
+    if (R3 - L3 > R - L && q.bottom <= sq.top + sq.height * 0.6) { el._drop = true; el._dropWas = was; el._dropTop = el.style.top; }
+    else { el.style.top = was; el.style.left = wasL; el.style.maxWidth = wasW; }
   }
 }
 /* ★ 11-04 U2-d(총괄) — 배너가 떠 있는 동안 둘레(손가락 · 말풍선 · 시트 · 화면 폭)가 바뀌면 §bannerFit 을 다시 부른다(좁은 기둥으로 남지 않게).
@@ -25160,7 +25524,13 @@ function bannerRefitWatch(el) {
     if (k !== e._fitKey) { e._fitKey = k; try { bannerFit(e); } catch (x) { void x; } }
   }, 250);
 }
-function banner(title, sub) { banners([{ title, sub }]); }
+/* ★ 12-23 core(비판 11판 m10) — 한 손의 답이 실패인가. 제목 끝말로 가른다(«못 놓았습니다» · «옮기지 못했습니다» · «빈 자리가 없습니다» · «할 수 없습니다»).
+     ⚠ «🪴 삽수를 놓았습니다 — 밝은 빈자리가 없습니다»처럼 된 일에 덧붙인 말(« — » 뒤)은 실패가 아니다 · 아침 소식(banners 로 바로 가는 묶음)은 안 건드린다 */
+function banner(title, sub) {
+  const BAD = /(못했습니다|(^|\s)못 [^\s]+(습니다|니다)|없습니다)$/;   /* 함수 안 — 부팅 중 배너가 먼저 와도 «초기화 전» 오류 없음 */
+  const t = String(title || ''), bad = !/ — /.test(t) && BAD.test(t.replace(/<[^>]*>/g, '').trim());
+  banners([bad ? { title, sub, bad: true } : { title, sub }]);
+}
 window.__byeotBannerTest = (list) => { banners(list); return (($('event') || {}).innerText || ''); };   /* 재는 손잡이(#16 합치기) */
 window.__byeotNeighborBanner = (won, o) => neighborOrderBannerOf([{ id: 'neighbor_order', won, ...(o || {}) }]);   /* 재는 손잡이(#17 · §17 글 — o: { lastDay, takenLots }) */
 

@@ -8217,6 +8217,10 @@ export async function createRoomView(canvas, opts = {}) {
     const ring = makeSelectRing(0.26, 0.34);
     ring.position.y = 0.02;
     root.add(ring);
+    /* ★ 12-23 core(비판 11판 m12 · m13) — «골랐다»(picked)와 «고리가 보인다»를 가른다. hush: null 보임 · 'dim' 흐림(걷기 가르침 — 표적은 바닥 점 하나) ·
+         'off' 감춤(눕기 · 앉기 — 고리는 root 의 자식이라 누운 몸 허리 · 의자 높이에 떠서 몸을 둘렀다) · 고르기 판정은 하나도 안 바뀐다 */
+    let picked = false, ringHush = null;
+    const paintRing = () => { ring.visible = picked && ringHush !== 'off'; ring.material.opacity = ringHush === 'dim' ? 0.2 : 0.9; needsRender = true; };
     const pick = makePickBox(0.62, 1.55, 0.62, 0.78);
     root.add(pick);
     /* ★ 접지 그림자 — 발밑에 깔린다. root 의 자식이라 걸으면 저절로 따라간다.
@@ -8550,8 +8554,11 @@ export async function createRoomView(canvas, opts = {}) {
                  clips: Object.fromEntries(groundOf) };
       },
       get pickTarget() { return pick; },
-      get selected() { return ring.visible; },
-      setSelected(v) { ring.visible = !!v; needsRender = true; },
+      get selected() { return picked; },
+      setSelected(v) { picked = !!v; paintRing(); },
+      setRingHush(h) { const v = h || null; if (v === ringHush) return; ringHush = v; paintRing(); },   /* ★ 12-23 m12 · m13 */
+      get ringHush() { return ringHush; },
+      get ringShown() { return ring.visible ? (ringHush === 'dim' ? 'dim' : true) : false; },
       get walking() { return path.length > 0; },
       get idleSince() { return path.length ? 0 : performance.now() - arriveAt; },
       get manualHold() { return performance.now() < manualUntil; },
@@ -9664,6 +9671,7 @@ export async function createRoomView(canvas, opts = {}) {
       try { const st = surfaceTopAt(t.pos.x, t.pos.z); top = (st && Number.isFinite(st.y)) ? st.y : 0; topWhy = st ? (st.onUid || 'no-owner') : 'null'; }
       catch (e) { top = 0; topWhy = 'throw:' + (e && e.message); }
       const lift = Math.max(0, top - (spec.sink || 0));
+      if (person.c.setRingHush) person.c.setRingHush('off');   /* ★ 12-23 m13 — 가구 위로 오르는 그 순간부터(일어나면 §standUp 이 되돌린다) */
       root.position.set(t.pos.x, before.y + lift, t.pos.z);
       if (g) root.rotation.y = g.rotation.y || 0;
       needsRender = true;
@@ -9672,6 +9680,7 @@ export async function createRoomView(canvas, opts = {}) {
       const done = await person.c.holdClip(clip, spec.sec, p01 => prog(p01, 'act'));
       if (token.cancelled || !done) {
         root.position.set(before.x, before.y, before.z); root.rotation.y = before.rot; needsRender = true;
+        if (person.c.setRingHush) person.c.setRingHush(null);   /* ★ 12-23 m13 */
         return bail(token.cancelled ? token.reason : '동작이 끊겼습니다');
       }
       /* ★ 2026-09-06 ([char] 9dcc158) — **앉기는 «골반»을 좌석 면에 맞춘다.** sit 클립은 이미 「발은 바닥 · 골반 0.408」인 자세라
@@ -9793,6 +9802,7 @@ export async function createRoomView(canvas, opts = {}) {
     const c = chars.get(r.charId);
     if (c) {
       try { c.abortAct(reason || '일어났습니다'); } catch (e) { fail(e); }
+      if (c.setRingHush) c.setRingHush(null);   /* ★ 12-23 m13 — 일어나면 고리가 돌아온다 */
       c.root.position.set(r.before.x, r.before.y, r.before.z);
       c.root.rotation.y = r.before.rot;
     }
@@ -10870,10 +10880,12 @@ export async function createRoomView(canvas, opts = {}) {
          'jachwi'(자취생 1.40m) · 'moni'(마스코트 0.375m) · null(전부 치우기)
        GLB 를 싣느라 Promise 를 돌려준다. .catch 를 붙이십시오. */
     setCharacter(id, opt) { return setCharacter(id, opt || {}); },
+    /* ★ 12-23 core(비판 11판 m12) — 걷기 가르침이 바닥 점을 짚는 동안 고리를 흐리게(on) · 되돌림(off) · 누운 · 앉은 동안의 감춤은 안 건드린다 */
+    hushRing(on) { for (const c of chars.values()) if (c.setRingHush && c.ringHush !== 'off') c.setRingHush(on ? 'dim' : null); },
     characters() {
       return [...chars].map(([id, c]) => ({
         id, kind: c.kind, assetId: c.assetId, walkable: !!c.walkable,
-        selected: id === selChar, walking: !!c.walking,
+        selected: id === selChar, walking: !!c.walking, ring: c.ringShown ?? null,   /* ★ 12-23 — 고르기 고리(true · 'dim' · false · 읽기) */
         pos: { x: c.root.position.x, y: c.root.position.y, z: c.root.position.z },
         yaw: c.root.rotation.y,
         hipsY: (c.hipsY ?? null),      /* ★ [char] 청 — Hips 월드 y(읽기만) */
