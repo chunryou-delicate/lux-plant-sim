@@ -136,7 +136,7 @@ for (let i = 0; i < DAYS; i++) {
 const meals = rows.filter(r => r.popped || /오늘 밥상/.test(r.banner));
 /* ★ 12-16 core(회귀 b10all217) — 다른 창(사건 카드 evPanel · 06faa0c3 부터 첫 수확 뒤)이 먹은 누름은 뺀다 — 아래 «날이 매번 하루씩 간다»와 같은 자.
      안 빼면 카드가 선 날(d7→d7 · 배너는 전날 것이 남음)을 «넘긴 날»로 세어 빨강이 났다 */
-const skipped = rows.filter(r => !r.popped && !r.other && /어제와 같습니다/.test(r.banner));
+const skipped = rows.filter(r => !r.popped && !r.other && /어제와 같습니다|지금까지 아낀 식비 [\d,]+원 \/ 같은 밥상/.test(r.banner));
 ok('D13 처음 밥상 날은 팝업이다', meals.length > 0 && meals[0].popped === true, JSON.stringify(meals[0] || null));
 ok('D13 어제와 같은 날은 팝업 없이 배너 한 줄로 넘어간다(한 번 이상)', skipped.length >= 1 && skipped.every(r => r.d1 === r.d0 + 1),
    `넘긴 날 ${skipped.length} · ${JSON.stringify(skipped.slice(0, 3))}`);

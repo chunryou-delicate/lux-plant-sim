@@ -78,9 +78,9 @@ export const DIARY_KO = Object.freeze({
   'first:siru': '처음으로 시루를 방에 놓았다.',
   'first:sow:beansprout': '처음으로 콩 씨앗을 심었다.',
   'first:rent': '처음으로 월세가 나갔다.',
+  'first:harvest': '처음으로 콩나물을 거뒀다.',   /* ★ 12-25 core p91 — 주문보다 먼저(거둔 날 저녁에 주문한다) */
   'first:order': '처음으로 상점에 주문했다.',
   'first:siru2': '시루가 둘이 됐다.',
-  'first:harvest': '처음으로 콩나물을 거뒀다.',
   'first:monstera': '몬스테라가 왔다.',
   'first:nick': '처음으로 이름을 붙였다 — {이름}.',   /* 이름은 붙인 그대로(조사 없음) · 화면 §commitNick 쪽지 */
   'first:sow:musun': '처음으로 무 씨앗을 심었다.',

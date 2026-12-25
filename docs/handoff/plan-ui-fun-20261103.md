@@ -450,9 +450,9 @@
 | 4 | `first:siru` | 할 일 place_siru 끝(quest_done) · (F2-d 12-16 · plan-friend-b §3) | 처음으로 시루를 방에 놓았다. |
 | 4 | `first:sow:beansprout` | 콩나물 그릇이 처음 sown 이 된 날 · (F2-d 12-16 · plan-friend-b §3) | 처음으로 콩 씨앗을 심었다. |
 | 4 | `first:rent` | 사건 rent 의 first(tutorial.js 749 paidCount 0 → 1 · 754 first) · (F2-d 12-16 · plan-friend-b §3) | 처음으로 월세가 나갔다. |
+| 4 | `first:harvest` | 콩나물을 처음 거둔 날(turn.cropNow.harvestTotal 이 처음 1 이상 — ts.learned.harvest 는 작물을 안 가린다) | 처음으로 콩나물을 거뒀다. |
 | 4 | `first:order` | shop.seq 0 → 1(shop.js 970 · 주문 번호) · (F2-d 12-16 · plan-friend-b §3) | 처음으로 상점에 주문했다. |
 | 4 | `first:siru2` | 방에 놓인 콩나물 시루가 처음 둘이 된 날(가방에 든 시루는 안 셈) · (F2-d 12-16 · plan-friend-b §3) | 시루가 둘이 됐다. |
-| 4 | `first:harvest` | 콩나물을 처음 거둔 날(turn.cropNow.harvestTotal 이 처음 1 이상 — ts.learned.harvest 는 작물을 안 가린다) | 처음으로 콩나물을 거뒀다. |
 | 4 | `first:monstera` | fp.monstera.arrived false → true(first_play.js 3493 · loop.js 1833) · (F2-d 12-16 · plan-friend-b §3) | 몬스테라가 왔다. |
 | 4 | `first:nick` | setNick 이 changed · 새 이름 있음(nick.js 51) 첫 번 — 화면이 diaryNote 로 그날 쪽지 · 지운 뒤 다시 붙인 것은 안 적음 · (F2-d 12-16 · plan-friend-b §3) | 처음으로 이름을 붙였다 — {이름}. |
 | 4 | `first:sow:musun` | 무순 그릇이 처음 sown 이 된 날 · (F2-d 12-16 · plan-friend-b §3) | 처음으로 무 씨앗을 심었다. |

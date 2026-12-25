@@ -10276,6 +10276,23 @@ export async function createRoomView(canvas, opts = {}) {
        (키 큰 가구의 옆면을 잡았을 때) 이것으로 잡는다. 읽기만 한다. 방 밖·못 맞으면 null. */
     floorPointAt(px, py) { try { const f = floorAt(px, py); return f ? { x: f.x, z: f.z } : null; } catch (e) { throw fail(e); } },
     /* ★ [char] 청(2026-09-06) — 세계점 → 화면점(캔버스 기준 px · 읽기만). screenPosOf 가 쓰는 slotScreenPos 그대로. 키를 재려면 두 점이 필요하다. */
+    /* ★ 12-25 core p87 — 그 자리(시루) 둘레에서 사람이 «설 수 있고 걸어서 닿는» 바닥 점들(세계 좌표 · 읽기만 · 가까운 고리부터) */
+    walkSpotsNear(slotId, charId) {
+      try {
+        const t = resolveKey(slotId), c = charId && chars.get(charId); if (!t || !c || !built) return [];
+        const b = roomBox(), from = { x: c.root.position.x, z: c.root.position.z }, out = [];
+        for (const r of [0.8, 1.0, 1.2, 1.45]) for (let k = 0; k < 24; k++) {
+          const a = (k / 24) * Math.PI * 2, x = t.pos.x + Math.sin(a) * r, z = t.pos.z + Math.cos(a) * r;
+          if (Math.abs(x) > b.w / 2 || Math.abs(z) > b.d / 2 || nav.blocked(x, z, BODY_R)) continue;
+          const e = walkEndOf(from, x, z);
+          if (!e || Math.hypot(e.x - x, e.z - z) > 0.35) continue;
+          out.push({ x, z, r, walk: Math.hypot(x - from.x, z - from.z) });
+        }
+        return out;
+      } catch (e) { console.warn('[걷기 표적]', e && e.message); return []; }
+    },
+    /* ★ 12-25 core p87 — 그 점(뷰포트)을 누르면 무엇이 잡히나(§resolveTap 그대로 · 읽기만) — 'floor' | 'character' | 'plant' | 'slot' | 'lamp' | null */
+    tapKindAt(cx, cy) { try { const h = resolveTap(cx, cy); return h ? (h.type === 'floor' && !(h.target && h.target.ok) ? null : h.type || 'slot') : null; } catch (e) { return null; } },
     worldToScreen(x, y, z) { try { const p = slotScreenPos({ x: +x, y: +y, z: +z }); return p ? { x: p.x, y: p.y } : null; } catch (e) { throw fail(e); } },
     /* ★ 2026-09-07 ([growth] 청 ㉡) — 「방이 «지금 그리는» 그림이 몇 번인가」. 확대 창의 같은 물음(io.growth.leafSkinUsedAll)과
        «맞대야» 「방과 확대가 같은 그림인가」가 나온다 — 그 둘이 갈린 사고가 두 번 있었다(bf5dd20 · 7b573cb).
