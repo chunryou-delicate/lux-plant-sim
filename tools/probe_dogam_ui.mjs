@@ -144,7 +144,7 @@ if (MODE === 'tap') {
   await fit('밥상'); await shot('tap_dogam_table');
   const sh = (d1.cells || []).find(c => c.shadow);
   await tapEl(`#dogamRows .dgCell[data-k="${sh.k}"]`, 500);
-  ok((await D()).say === '아직 못 키웠습니다', `㉲ 그림자 칸 첫 누름 — ${sh.k}`, (await D()).say);
+  ok(/^아직 못 키웠습니다.{8,}/.test((await D()).say), `㉲ 그림자 칸 첫 누름 — ${sh.k}`, (await D()).say);
   await tapEl(`#dogamRows .dgCell[data-k="${hk.k}"]`, 500);
   const sy = (await D()).say; ok(/처음: Day 5/.test(sy) && /거둔 횟수 1/.test(sy), `㉲ 찬 칸 첫 누름 — ${hk.k}`, sy);
   { const v = await J(`(()=>{ const e=document.getElementById('dogamSay'); const r=e.getBoundingClientRect(); return r.height>0 && r.top>=0 && r.bottom<=innerHeight; })()`); ok(v === true, '㉲ 칸 누른 말이 화면 안(밑 띠)', JSON.stringify(v)); }

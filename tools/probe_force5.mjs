@@ -129,6 +129,9 @@ for (let i = 0; i < 60 * GOAL; i++) {
   { const ev = await page.eval(`(()=>{ const p=document.getElementById('evPanel'); if(!p||!p.classList.contains('on')) return ''; const a=document.getElementById('evA'), b=document.getElementById('evB');
       const go = (a && !a.disabled) ? a : (b && getComputedStyle(b).display!=='none' ? b : a); const key=(window.__byeotEvCard&&window.__byeotEvCard().shown)||'?'; go && go.click(); return key + ':' + (go===a?'a':'b'); })()`);
     if (ev) { log.push(`Day ${String(st.날).padStart(2)} · 사건 카드 ${ev} — 눌렀다`); await sleep(1200); continue; } }
+  /* ★ 12-25 x5 — 저절로 열린 도감(몬스테라를 들인 날 · 첫 무늬 잎)은 [알겠습니다]로 닫는다 */
+  { const dg = await page.eval(`(()=>{ const p=document.getElementById('dogamPanel'); if(!p||!p.classList.contains('on')) return ''; document.getElementById('dogamGo').click(); return document.getElementById('dogamTitle').textContent; })()`);
+    if (dg) { log.push(`Day ${String(st.날).padStart(2)} · 도감이 저절로 열림 「${dg}」 — 닫았다`); await sleep(600); continue; } }
   if ((st.거둔횟수 || 0) >= 2 && !JSON.parse(await fingerAt())) dry++; else dry = 0;
   if (dry >= 3) {
     log.push(`Day ${String(st.날).padStart(2)} · ✔ 안내가 끝났다 — 두 바퀴를 거두면 손가락을 뗀다(뜻대로)`);

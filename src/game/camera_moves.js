@@ -126,6 +126,9 @@ export function createCameraMoves(opt = {}) {
   }
   /* 누구를 담나 + 몸의 크기(위·아래·옆 m) — 칸 안에 «몸이 통째로» 들어가게 */
   function talkFocus(v, who) {
+    /* ★ 12-25 x3 — 사건 카드를 고른 뒤에는 말하는 이 대신 «그 일이 난 곳»(그루 · 시루 · 창)을 본다. 없으면 예전 그대로 */
+    let g = null; try { g = opt.focus ? opt.focus(v) : null; } catch { g = null; }
+    if (g && Number.isFinite(g.x) && Number.isFinite(g.y) && Number.isFinite(g.z)) return g;
     if (who === 'god') {                   // 식물신 — 방의 몬스테라(화분이 있는 그루)
       let ps = null; try { ps = v.plants(); } catch { }
       const p = (ps || []).find(x => x.potId) || (ps || [])[0];
@@ -167,7 +170,8 @@ export function createCameraMoves(opt = {}) {
      «당긴 뒤 이 점이 화면 어디에 찍히나»를 정확히 셀 수 있다(보는 점을 옮겨도 깊이는 안 바뀐다) */
   function talkGoal(v, home, f) {
     const T = CAM_MOVES.talk;
-    const fallback = () => toward(home, f, T.closer, T.shift);
+    const closer = Number.isFinite(f.closer) ? f.closer : T.closer;   /* 12-25 x3 — 본 곳마다 다가가는 만큼 */
+    const fallback = () => toward(home, f, closer, T.shift);
     let three = null; try { three = v.three; } catch { }
     const cam = three && three.cam, cv = three && three.renderer && three.renderer.domElement;
     if (!cam || !cam.matrixWorld || !cv || !cv.getBoundingClientRect) return fallback();
@@ -176,7 +180,7 @@ export function createCameraMoves(opt = {}) {
     const e = cam.matrixWorld.elements;
     const R = { x: e[0], y: e[1], z: e[2] }, U = { x: e[4], y: e[5], z: e[6] }, B = { x: e[8], y: e[9], z: e[10] };
     const tanV = Math.tan(cam.fov * Math.PI / 360);
-    const d1 = home.dist * T.closer;
+    const d1 = home.dist * closer;
     const D = { x: Math.cos(home.el) * Math.sin(home.az), y: Math.sin(home.el), z: Math.cos(home.el) * Math.cos(home.az) };
     const P = { x: f.x - (home.target.x + D.x * d1), y: f.y - (home.target.y + D.y * d1), z: f.z - (home.target.z + D.z * d1) };
     const xc = dot(P, R), yc = dot(P, U), zc = -dot(P, B);
@@ -188,10 +192,12 @@ export function createCameraMoves(opt = {}) {
     const hi = { x: fr.x1 - x.w * ppm - 10, y: fr.y1 - x.down * ppm - 8 };
     const want = { x: lo.x <= hi.x ? clamp(p0.x, lo.x, hi.x) : (fr.x0 + fr.x1) / 2,
                    y: lo.y <= hi.y ? clamp(p0.y, lo.y, hi.y) : (lo.y + hi.y) / 2 };
-    want.x += ((fr.x0 + fr.x1) / 2 - want.x) * T.center;
-    want.y += ((fr.y0 + fr.y1) / 2 - want.y) * T.center;
-    const dx = clamp(want.x - p0.x, -T.capX * cw, T.capX * cw);
-    const dy = clamp(want.y - p0.y, -T.capY * ch, T.capY * ch);
+    /* 12-25 x3 — 사건이 난 곳은 빈칸 한가운데로 데려온다(말하는 이는 예전처럼 조금만) */
+    const k = f.look ? { center: 0.85, capX: 0.7, capY: 0.5 } : T;
+    want.x += ((fr.x0 + fr.x1) / 2 - want.x) * k.center;
+    want.y += ((fr.y0 + fr.y1) / 2 - want.y) * k.center;
+    const dx = clamp(want.x - p0.x, -k.capX * cw, k.capX * cw);
+    const dy = clamp(want.y - p0.y, -k.capY * ch, k.capY * ch);
     /* 화면에서 dx 만큼 옮기려면 카메라(=보는 점)는 반대로 간다. 화면 y 는 아래가 + */
     const a = -dx / ppm, b = dy / ppm;
     const t = home.target;

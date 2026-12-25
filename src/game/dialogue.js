@@ -1624,6 +1624,89 @@ export const SCRIPTS = {
     { who: 'jachwi', face: 'think', text: '괜히 폐 끼치는 것 같아서.' },
     { who: 'moni',   face: 'calm',  text: '다음엔 받아도 돼.' }
   ],
+  /* ═══ ★ 2026-12-25 [plan] 새 사건 열한 장(ev2) — 고른 «뒤» 대사 · 카드 글은 §EVENT_CARDS ═══
+     ⚠ 반지하 아침은 늘 맑다(novice · skyFor). 게임에 있는 비는 «밤비»뿐이라(ambience §rainyNight) «지금 비가 온다 · 낮이 흐렸다»를 말하지 않는다.
+     ★ 뒤 카드(photo2 · trygreen2 · snail2 · catgift)는 앞에서 고른 것을 다시 떠올리게 한다. */
+  /* 사진 · a 는 photo2 로 이어진다(약속은 안 한다 — «재밌겠다»까지만) */
+  evPhoto1A: [
+    { who: 'jachwi', face: 'happy', text: '찰칵. 잘 나왔다.' },
+    { who: 'moni',   face: 'calm',  text: '나중에 꺼내 보면 재밌겠다.' }
+  ],
+  evPhoto1B: [
+    { who: 'jachwi', text: '이런 건 눈으로 봐야지.' },
+    { who: 'moni',   face: 'calm',  text: '매일 보는 사람만 아는 게 있어.' }
+  ],
+  /* 참: photo1 a 뒤에 새 잎이 하나 이상 더 펴진 판에만 온다([core] 조건) */
+  evPhoto2: [
+    { who: 'jachwi', face: 'surprise', text: '이게 그 몬스테라라고?' },
+    { who: 'jachwi', face: 'curious',  text: '그새 이만큼 컸네.' },
+    { who: 'moni',   face: 'calm',     text: '매일 보면 몰라. 사진은 알지.' },
+    { who: 'jachwi', face: 'happy',    text: '나, 꽤 잘 키웠구나.' }
+  ],
+  /* 초록 콩나물 · 참: 품질은 도는 동안 받은 빛의 평균(crisp_white ≤ 0.3 = 빛 분포 «어둠») · 거둠은 하얀 것이 가장 많다(first_play 품질 표)
+       «빈칸이 하나 차» = 살짝 초록 · 초록 쓴맛이 둘 다 빈 판에만 온다([core] 조건) */
+  evTrygreenA: [
+    { who: 'jachwi', face: 'curious', text: '시루 하나만 초록으로 키워 볼까?' },
+    { who: 'moni',   face: 'teach',   text: '심을 때부터 어둠 아닌 칸에 둬 봐.' },
+    { who: 'moni',   face: 'calm',    text: '적게 거두는 대신 빈칸이 하나 차.' }
+  ],
+  evTrygreenB: [
+    { who: 'jachwi', text: '하얀 콩나물이 제일 많이 나오잖아.' },
+    { who: 'moni',   face: 'calm',  text: '그것도 맞아. 빈칸은 어디 안 가.' }
+  ],
+  evTrygreen2: [
+    { who: 'jachwi', face: 'happy', text: '해 보자던 걸 진짜 해 봤네.' },
+    { who: 'moni',   face: 'cheer', text: '빛 하나로 맛이 바뀌었어.' },
+    { who: 'jachwi', face: 'think', text: '하얀 것도 초록도 다 콩나물이구나.' }
+  ],
+  /* 비 그친 아침 · 참: 반지하 창은 골목 땅 높이다 */
+  evRain1A: [
+    { who: 'jachwi', face: 'happy', text: '젖은 흙냄새다. 비 그친 냄새.' },
+    { who: 'moni',   face: 'calm',  text: '땅이 가까운 창이라 잘 들어와.' }
+  ],
+  evRain1B: [
+    { who: 'jachwi', face: 'curious', text: '방울마다 골목이 거꾸로 들어 있다.' },
+    { who: 'moni',   face: 'cheer',   text: '작은 창이 잔뜩 생겼네.' }
+  ],
+  evSnail1A: [
+    { who: 'jachwi', text: '창밖 풀잎에 올려 줬다. 잘 가.' },
+    { who: 'moni',   face: 'calm',  text: '느려도 갈 데는 다 가더라.' }
+  ],
+  evSnail1B: [
+    { who: 'jachwi', face: 'curious', text: '한참 봤는데 겨우 한 뼘 갔다.' },
+    { who: 'moni',   face: 'calm',    text: '바쁜 게 하나도 없는 얼굴이야.' },
+    { who: 'jachwi', face: 'happy',   text: '나도 좀 천천히 할까.' }
+  ],
+  /* 참: 풀잎에 놓아준 판에만 온다 */
+  evSnail2: [
+    { who: 'jachwi', face: 'curious', text: '풀잎에 놔준 그 달팽이일까?' },
+    { who: 'moni',   face: 'calm',    text: '밤새 들렀다 갔나 봐.' },
+    { who: 'jachwi', face: 'happy',   text: '인사도 천천히 하네.' }
+  ],
+  evTwin: [
+    { who: 'jachwi', face: 'surprise', text: '쌍둥이다. 콩은 하나인데.' },
+    { who: 'moni',   face: 'cheer',    text: '이런 건 좀처럼 안 나와.' },
+    { who: 'jachwi', face: 'happy',    text: '이건 맨 마지막에 먹자.' }
+  ],
+  /* 참: «볕이»는 evCat3 에서 지은 이름 · 멸치를 한 번이라도 준 판에만 온다([core] 조건) */
+  evCatgift: [
+    { who: 'jachwi', face: 'surprise', text: '볕이가 두고 간 건가?' },
+    { who: 'moni',   face: 'cheer',    text: '멸치 답례인가 봐.' },
+    { who: 'jachwi', face: 'happy',    text: '받았으니 잘 간직해야지.' }
+  ],
+  /* 가을바람(가을이 된 뒤 1~12일 · 날을 못박는 말 ×) · 빛 얘기는 안 한다(반지하 빛은 철을 안 탄다) */
+  evColdwindA: [
+    { who: 'jachwi', text: '신문지를 접어 끼웠다. 아늑하다.' },
+    { who: 'moni',   face: 'calm',  text: '몬스테라도 찬 바람은 안 좋아해.' }
+  ],
+  evColdwindB: [
+    { who: 'jachwi', face: 'happy', text: '여름 냄새가 다 빠졌다.' },
+    { who: 'moni',   face: 'calm',  text: '여름이 갔네. 너도 화분도 잘 있고.' }
+  ],
+  evFirstlight: [
+    { who: 'jachwi', face: 'happy', text: '따뜻하다. 창이 작아도 볕은 볕이네.' },
+    { who: 'moni',   face: 'cheer', text: '조용히 잔 다음 날이라 더 그래.' }
+  ],
 
   /* ★반지하 구간의 끝이자 감정의 정점.
      지킨 것 넷:
@@ -3643,6 +3726,14 @@ export const EVENT_SCRIPT = Object.freeze({
   ev_grandma: 'evGrandma', ev_grandma_pale: 'evGrandmaPale',
   ev_kids1_a: 'evKids1A', ev_kids1_b: 'evKids1B', ev_kids2: 'evKids2',
   ev_chuseok_a: 'evChuseokA', ev_chuseok_b: 'evChuseokB',
+  /* ★ 2026-12-25 [plan] 새 사건 열한 장(ev2) — 단추 둘이면 _a · _b, 하나면 이름 그대로 */
+  ev_photo1_a: 'evPhoto1A', ev_photo1_b: 'evPhoto1B', ev_photo2: 'evPhoto2',
+  ev_trygreen_a: 'evTrygreenA', ev_trygreen_b: 'evTrygreenB', ev_trygreen2: 'evTrygreen2',
+  ev_rain1_a: 'evRain1A', ev_rain1_b: 'evRain1B',
+  ev_snail1_a: 'evSnail1A', ev_snail1_b: 'evSnail1B', ev_snail2: 'evSnail2',
+  ev_twin: 'evTwin', ev_catgift: 'evCatgift',
+  ev_coldwind_a: 'evColdwindA', ev_coldwind_b: 'evColdwindB',
+  ev_firstlight: 'evFirstlight',
   moved_out:           'movedOut',
   /* ★ 2026-08-11 — ③ 원룸의 첫 장면. `oneroom.moveIntoOneroom` 이 `moved_out` **다음에**
      내는 사건이고, game.html 의 이사 버튼이 둘을 한 번에 `story.events` 로 넘긴다. */
@@ -3816,6 +3907,19 @@ export const EVENT_CARDS = Object.freeze({
   kids2: Object.freeze({ text: '그 아이들이 또 왔다. 창에 대고 "안녕!"', a: '손을 흔든다' }),
   /* E8 추석 · Day 55~80(가을) · ⚠ 정정: 고아 주인공이라 «엄마 전화» 대신 윗집 할머니(§SCRIPTS evChuseokA 주석) */
   chuseok: Object.freeze({ face: 'elder', text: '윗집 할머니가 문을 두드리셨다.\n"추석에 혼자면, 전 부치거든 좀 갖다줄게."', a: '고맙습니다', b: '괜찮아요' }),
+  /* ═══ ★ 2026-12-25 [plan] 새 사건 열한 장(ev2) · 글만 읽어도 알게(밤비 소리는 못 들은 사람이 많다) · «지금 비가 온다 · 낮이 흐렸다» × ═══ */
+  photo1: Object.freeze({ text: '몬스테라 새 잎을 한참 들여다봤다.\n지금 이 모습은 오늘뿐이다.', a: '사진을 찍는다', b: '눈에 담는다' }),
+  photo2: Object.freeze({ text: '휴대폰을 넘기다가\n그날 찍은 몬스테라 사진을 찾았다.', a: '지금 모습과 견줘 본다' }),
+  /* 고르기 전에 값을 말한다(초록이 되고 적게 거둔다) · 단추는 마음먹기까지다 — 시루는 안 옮겨진다 */
+  trygreen: Object.freeze({ text: '도감 «콩나물 맛»에 빈칸이 있다.\n밝은 데서 키우면 초록빛이 돌고 적게 거둔다.', a: '하나만 해 보기로 한다', b: '하던 대로 키운다' }),
+  trygreen2: Object.freeze({ text: '도감 «콩나물 맛»에 새 칸이 찼다.\n초록빛이 도는 콩나물이다.', a: '들여다본다' }),
+  rain1: Object.freeze({ text: '간밤에 비가 왔다. 아침이 되니 그쳤다.\n창에 물방울이 조롱조롱 맺혀 있다.', a: '창을 조금 연다', b: '물방울을 들여다본다' }),
+  snail1: Object.freeze({ text: '간밤에 비가 왔다.\n몬스테라 화분에 달팽이 한 마리가 붙어 있다.', a: '풀잎 위에 놓아준다', b: '어디로 가나 지켜본다' }),
+  snail2: Object.freeze({ text: '간밤에 또 비가 왔다.\n창 유리에 은빛 길이 구불구불 나 있다.', a: '손끝으로 따라가 본다' }),
+  twin: Object.freeze({ text: '시루를 들여다보다가 눈이 멈췄다.\n한 콩에서 줄기가 둘 올라왔다.', a: '가까이 들여다본다' }),
+  catgift: Object.freeze({ text: '창밖에 깃털 하나가 얌전히 놓여 있다.\n그 옆에 고양이 발자국이 있다.', a: '깃털을 주워 온다' }),
+  coldwind: Object.freeze({ text: '창틈으로 가을바람이 들어온다.\n팔에 소름이 살짝 돋는다.', a: '창틈을 막는다', b: '바람을 쐰다' }),
+  firstlight: Object.freeze({ text: '밤마다 오던 비가 간밤에는 안 왔다.\n아침 볕이 창으로 곧게 들어온다.', a: '볕에 손을 대 본다' }),
   /* 뒷일 배너 · 참: [core] 가 그날 아침 지갑에 won(= 밥 한 몫 값 rules.mealCostWon)을 넣는다 — «굳었다»는 그 뜻
        side_dish 는 이틀 뒤 · 사흘 뒤 두 번 뜬다 — 두 날 다 참인 말(«왔습니다» ×) */
   kimchi:    Object.freeze({ title: '🥬 윗집 할머니가 김치를 주셨습니다', sub: '밥 한 몫 값이 굳었습니다 (+{won}원)' }),

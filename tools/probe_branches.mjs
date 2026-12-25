@@ -43,7 +43,7 @@ import { makeGrowth, makeSwitchingLight, questSnapshotOf, atOf, RULES, TUT_RULES
 import { newState, pot0, setPotSlot, resowCrop, waterCrop, waterPot, sellCropSurplus, sellPantryCrop, placedItems } from '../src/game/state.js';
 import { nextDay, harvestCrop } from '../src/game/loop.js';
 import { placeBeansprout, moveMonstera, beansproutReady, pantrySaleQuote, pantryKeepStatus, setPantryLegacyRule } from '../src/game/first_play.js';
-import { setBanjihaEventsOn, applyBjChoice, deferBjCard } from '../src/game/events_banjiha.js';   /* ★ D96 반지하 사건 — 첫 단추가 기본 · --ev=0 끔 · --ev-choice=b 둘째 */
+import { setBanjihaEvents2On, setBanjihaEventsOn, applyBjChoice, deferBjCard } from '../src/game/events_banjiha.js';   /* ★ D96 반지하 사건 — 첫 단추가 기본 · --ev=0 끔 · --ev-choice=b 둘째 */
 import { orderItem, stockOf, incomingOf, listCutting, listPot, dealListing, marketStatus, marketGate, listingFor,
          SELLABLE_CUTTING_STATUS, assignPotLeafGrades, installVarieGrades } from '../src/game/shop.js';
 import { useStock, creditSpeciesSale, furnitureItemIdOf } from '../src/game/shop.js';
@@ -1426,6 +1426,7 @@ export async function play(name, seed, opt = {}) {
 if (arg('one', null)) {
   const o = JSON.parse(arg('one'));
   if (o.legacyPantry) setPantryLegacyRule(true);   /* ★ D93 ⑤ 옛 곳간 규칙(14끼 · 앞에서부터)과 견주기 */
+  if (o.ev2 === 0) setBanjihaEvents2On(false);   /* 12-25 x1 --ev2=0 — 새 사건 열한 장만 끔 */
   if (o.ev === 0) setBanjihaEventsOn(false);   /* ★ D96 --ev=0 — 반지하 사건 끔 */
   const r = await play(o.name, o.seed, o);
   process.stdout.write(JSON.stringify(r) + '\n');
@@ -1459,7 +1460,7 @@ const tasks = NAMES.flatMap(name => SEEDS.map(seed => ({ name, seed, targets: TA
                                                          ...(Number.isFinite(PACE) ? { pace: PACE } : {}),
                                                          ...(LEGACY_SEAT ? { legacySeat: true } : {}),
                                                          ...(LEGACY_PANTRY ? { legacyPantry: true } : {}),
-                                                         ...(EV_OFF ? { ev: 0 } : {}), ...(EV_CHOICE === 'b' ? { evChoice: 'b' } : {}) })));
+                                                         ...(EV_OFF ? { ev: 0 } : {}), ...(process.argv.includes('--ev2=0') ? { ev2: 0 } : {}), ...(EV_CHOICE === 'b' ? { evChoice: 'b' } : {}) })));
 const results = [];
 let next = 0;
 async function worker() {

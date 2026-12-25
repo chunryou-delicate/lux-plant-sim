@@ -1597,10 +1597,21 @@ function nextDayBody(S, io) {
   const done = attachEvents(S, turn, fpBefore);
   /* ★ 2026-10-31 총괄 D96 — 반지하 사건(events_banjiha) · 다른 사건이 다 실린 «뒤»에 부른다(그날 사건 대사 · 월세 · 굶음이 섰으면 카드를 미룬다) ·
        카드 하나와 예약된 뒷일(김치 · 반찬 택배)이 같은 turn.events 에 실린다 · 하네스도 같은 길 · ?ev=0 · --ev=0 이면 끔 */
-  try { stepBanjihaEvents(S, done); } catch (e) { done.bjError = (e && e.message) || String(e); pushLog(S, `⚠ 반지하 사건 — ${done.bjError}`); }
+  try { stepBanjihaEvents(S, done, { ctx: bjLeafCtxOf(S, done, io) }); } catch (e) { done.bjError = (e && e.message) || String(e); pushLog(S, `⚠ 반지하 사건 — ${done.bjError}`); }
   /* ★ 12-15 F2 — 밤사이 그루 단계가 바뀐 것을 새 날 일기 몫으로(diary §diaryTurn) */
   try { diaryTurn(S, done); } catch (e) { pushLog(S, `⚠ 일기 — ${(e && e.message) || e}`); }
   return { S, turn: done };
+}
+
+/* ★ 12-25 x1 — 새 사건(photo1 · photo2)이 볼 잎: 온 뒤에 난 잎 가운데 «펴진» 것의 수 · 맨 새 잎이 펴져 있나. 못 세면 거짓(카드가 안 선다) */
+function bjLeafCtxOf(S, turn, io) {
+  try {
+    const p = pot0(S), id = turn && turn.growthPhase && turn.growthPhase.phaseId;
+    if (!p || typeof id !== 'string' || !io.growth || typeof io.growth.leafState !== 'function') return { leafNew: 0, leafOpen: false };
+    const open = /^leaf_/.test(id), from = Number.isFinite(p.arrivalGrowthDays) ? p.arrivalGrowthDays : Infinity;
+    const born = (io.growth.leafState() || []).filter(r => r && !r.dropped && r.leafBirth > from).length;
+    return { leafNew: Math.max(0, open ? born : born - 1), leafOpen: open, leafFresh: /^leaf_(young|mid)$/.test(id) };
+  } catch { return { leafNew: 0, leafOpen: false }; }
 }
 
 function cutOpenCountOf(S, io) {

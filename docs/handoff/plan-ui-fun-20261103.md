@@ -439,6 +439,22 @@
 | 2 | `ev:kids1:a` · `ev:kids1:b` | kids1 | 등굣길 아이들에게 손을 흔들었다. · 등굣길 아이들이 창 앞에 앉았다 갔다. |
 | 2 | `ev:kids2` | kids2 | 그 아이들이 또 와서 인사했다. |
 | 2 | `ev:chuseok:a` · `ev:chuseok:b` | chuseok | 윗집 할머니가 추석 음식을 갖다주신다고 했다. · 윗집 할머니의 추석 음식을 사양했다. |
+| 2 | `ev:photo1:a` | x2d · 되풀이 줄(one · quiet · busy · harvest · sell_crop · sky)이 설 날에만 대신 · 대신한 열쇠는 a.x | 몬스테라 새 잎을 사진으로 남겼다. |
+| 2 | `ev:photo1:b` | x2d · 되풀이 줄(one · quiet · busy · harvest · sell_crop · sky)이 설 날에만 대신 · 대신한 열쇠는 a.x | 몬스테라 새 잎을 한참 들여다봤다. |
+| 2 | `ev:photo2` | x2d · 되풀이 줄(one · quiet · busy · harvest · sell_crop · sky)이 설 날에만 대신 · 대신한 열쇠는 a.x | 그날 사진을 찾았다. 몬스테라가 그새 많이 컸다. |
+| 2 | `ev:trygreen:a` | x2d · 되풀이 줄(one · quiet · busy · harvest · sell_crop · sky)이 설 날에만 대신 · 대신한 열쇠는 a.x | 시루 하나는 초록으로 키워 보기로 했다. |
+| 2 | `ev:trygreen:b` | x2d · 되풀이 줄(one · quiet · busy · harvest · sell_crop · sky)이 설 날에만 대신 · 대신한 열쇠는 a.x | 콩나물은 하던 대로 키우기로 했다. |
+| 2 | `ev:trygreen2` | x2d · 되풀이 줄(one · quiet · busy · harvest · sell_crop · sky)이 설 날에만 대신 · 대신한 열쇠는 a.x | 해 보자던 초록 콩나물을 정말 키워 냈다. |
+| 2 | `ev:rain1:a` | x2d · 되풀이 줄(one · quiet · busy · harvest · sell_crop · sky)이 설 날에만 대신 · 대신한 열쇠는 a.x | 비 그친 아침에 창을 조금 열었다. |
+| 2 | `ev:rain1:b` | x2d · 되풀이 줄(one · quiet · busy · harvest · sell_crop · sky)이 설 날에만 대신 · 대신한 열쇠는 a.x | 창에 맺힌 물방울을 한참 들여다봤다. |
+| 2 | `ev:snail1:a` | x2d · 되풀이 줄(one · quiet · busy · harvest · sell_crop · sky)이 설 날에만 대신 · 대신한 열쇠는 a.x | 화분에 붙은 달팽이를 풀잎에 놓아줬다. |
+| 2 | `ev:snail1:b` | x2d · 되풀이 줄(one · quiet · busy · harvest · sell_crop · sky)이 설 날에만 대신 · 대신한 열쇠는 a.x | 달팽이가 한 뼘 가는 걸 지켜봤다. |
+| 2 | `ev:snail2` | x2d · 되풀이 줄(one · quiet · busy · harvest · sell_crop · sky)이 설 날에만 대신 · 대신한 열쇠는 a.x | 창 유리에 달팽이가 지나간 길이 있었다. |
+| 2 | `ev:twin` | x2d · 되풀이 줄(one · quiet · busy · harvest · sell_crop · sky)이 설 날에만 대신 · 대신한 열쇠는 a.x | 한 콩에서 줄기가 둘 난 콩나물을 봤다. |
+| 2 | `ev:catgift` | x2d · 되풀이 줄(one · quiet · busy · harvest · sell_crop · sky)이 설 날에만 대신 · 대신한 열쇠는 a.x | 창밖에 깃털이 하나 놓여 있었다. 볕이였을까? |
+| 2 | `ev:coldwind:a` | x2d · 되풀이 줄(one · quiet · busy · harvest · sell_crop · sky)이 설 날에만 대신 · 대신한 열쇠는 a.x | 가을바람이 들어와 창틈을 막았다. |
+| 2 | `ev:coldwind:b` | x2d · 되풀이 줄(one · quiet · busy · harvest · sell_crop · sky)이 설 날에만 대신 · 대신한 열쇠는 a.x | 창틈으로 드는 가을바람을 쐬었다. |
+| 2 | `ev:firstlight` | x2d · 되풀이 줄(one · quiet · busy · harvest · sell_crop · sky)이 설 날에만 대신 · 대신한 열쇠는 a.x | 창으로 아침 볕이 곧게 들어왔다. |
 | 2 | `ev:kimchi` | 뒷일 bj_followup(key kimchi)이 선 날 — parcel a 이튿날 아침(events_banjiha §stepBanjihaEvents ①) | 윗집 할머니가 김치를 주셨다. |
 | 2 | `ev:side_dish` | 뒷일 bj_followup(key side_dish)이 선 날 — chuseok a 뒤 이틀 · 사흘(두 번) | 할머니가 준 추석 음식을 먹었다. |
 | 2 | `ev:neighbor_order` | 사건 neighbor_order 가 선 날(loop.js §neighborOrderStep — 수확 길 · Day 110 결산 길 둘 다) | 아랫길 반찬가게 사장님이 우리 채소를 사 가셨다. |

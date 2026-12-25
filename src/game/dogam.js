@@ -18,6 +18,7 @@
    옛 세이브(칸 없음 · Day > 0) §dogamEnsure — 지금 참인 것을 'unknown' 으로 채운다(배너 · 새 띠 없음 · 지어내지 않는다).
    ⛔ 값 · 돈 · 자람은 건드리지 않는다. 이 모듈은 읽기만 하고 S.dogam · S.album 만 쓴다. */
 import { leafCardOf, leafSkinsFor } from './shop.js';
+import { cropQualityOf } from './first_play.js';
 
 /* 쪽 셋 · 줄 · 칸(차례가 곧 화면 차례) — img 는 그림 자리(없으면 화면이 회색 네모 + 이름 · §6 «그림이 늦으면») */
 const DG = 'assets/illust/dogam/';
@@ -269,6 +270,95 @@ export function dogamCountOf(S, tabId = null) {
   const B = (S && S.dogam) || {};
   const keys = tabId ? DOGAM_KEYS.filter(k => DOGAM_TAB_OF[k] === tabId) : DOGAM_KEYS;
   return { got: keys.filter(k => B[k]).length, all: keys.length };
+}
+/* ★★ 12-25 x4 — «다음 목표» 한 칸과 칸마다 «어떻게 하면 볼 수 있나» 한 줄.
+     ★ 그림자 칸의 이름은 안 말한다(이름은 ??? 그대로) — 길만 말한다. 운이 드는 무늬 칸은 «나올 때 찹니다»까지만(어느 무늬라고 약속하지 않는다) */
+export const DOGAM_HOW_KO = Object.freeze({
+  'bean:s': '시루를 놓고 콩을 심으면 볼 수 있습니다',
+  'bean:m': '심은 콩나물에 물을 주고 며칠 키우면 볼 수 있습니다',
+  'bean:l': '콩나물이 다 자랄 무렵 볼 수 있습니다',
+  'bean:crisp_white': '어두운 자리에서 키운 콩나물을 거두면 볼 수 있습니다',
+  'bean:slightly_green': '시루 하나를 조금 밝은 자리에서 키워 거두면 볼 수 있습니다',
+  'bean:green_bitter': '시루 하나를 볕이 잘 드는 자리에서 키워 거두면 볼 수 있습니다. 먹을 몫은 줄어듭니다',
+  'musun:s': '새싹 재배판을 놓고 무 씨앗을 심으면 볼 수 있습니다',
+  'musun:m': '심은 무순에 물을 주고 며칠 키우면 볼 수 있습니다',
+  'musun:l': '무순이 다 자랄 무렵 볼 수 있습니다',
+  'musun:green_crisp': '밝은 자리에서 키운 무순을 거두면 볼 수 있습니다',
+  'musun:pale_green': '조금 어두운 자리에서 키운 무순을 거두면 볼 수 있습니다',
+  'musun:leggy_bland': '아주 어두운 자리에서 키운 무순을 거두면 볼 수 있습니다. 먹을 몫은 줄어듭니다',
+  'siru:5': '콩나물 시루를 다섯 개 놓으면 볼 수 있습니다',
+  'siru:8': '콩나물 시루를 여덟 개 놓으면 볼 수 있습니다',
+  'mon:home': '집에 온 몬스테라를 다른 자리로 옮겨 주면 볼 수 있습니다',
+  'leaf:axis': '몬스테라에 새순이 올라오면 볼 수 있습니다',
+  'leaf:opening': '몬스테라의 새순이 펴지기 시작하면 볼 수 있습니다',
+  'leaf:young': '몬스테라의 새순이 다 펴지면 볼 수 있습니다',
+  'leaf:mid': '몬스테라의 어린잎이 더 자라면 볼 수 있습니다',
+  'leaf:mature': '몬스테라 잎이 다 자라면 볼 수 있습니다',
+  card_mon_plain: '무늬 없이 난 잎이 다 자라면 볼 수 있습니다'
+});
+export const DOGAM_LUCK_KO = '키우다 보면 새 잎에 무늬가 나올 때가 있습니다. 어떤 무늬일지는 펴져 봐야 압니다';
+export function dogamHowOf(key) { return KEYSET.has(key) ? (DOGAM_HOW_KO[key] || DOGAM_LUCK_KO) : null; }
+const KIND_KO = Object.freeze({ beansprout: '콩나물', musun: '무순' });
+/* 지금 할 수 있는 빈 칸 가운데 가장 가까운 것 — { key, how, n, kindKo } | null. 읽기만 하고 아무것도 안 적는다.
+     rows = first_play §cropPotList · opt = { homed, arrived, plant(그루나 삽수가 있나), phase(모주 phaseId), banjiha, bag:{ beansprout, musun }(가방의 빈 용기 수),
+       cash, siruWon(시루 한 개 값), musunWon(재배판 + 씨앗 값), musunOpen(상점에 무순이 보이나) }
+     가까움 = 어림한 날수(안 보이는 수 · 화면에는 자라는 작물의 남은 날만 말한다):
+       크는 작물 · 다 자란 작물 → 놓기 · 심기 · 몬스테라 옮기기 → 자리를 바꿔 한 번 더 키우기 → 시루 · 재배판 사기 → 잎 단계 → 다 자란 잎 → 무늬
+     ⛔ 못 하는 것은 안 고른다: 용기가 없으면 심기를, 돈이 모자라면 사기를, 몬스테라가 안 왔으면 잎을 내지 않는다.
+        시루 다섯 · 여덟과 «자리를 바꿔 키우기»는 반지하에서만(원룸부터는 콩나물 자리가 한 칸이다) */
+export function dogamGoal(S, rows, opt = {}) {
+  const B = (S && S.dogam) || {}, lack = k => KEYSET.has(k) && !B[k];
+  const list = (Array.isArray(rows) ? rows : []).filter(Boolean), out = [];
+  const add = (key, days, how, x = {}) => { if (lack(key)) out.push({ key, days, how, ...x }); };
+  const cash = Number.isFinite(opt.cash) ? opt.cash : 0, bag = opt.bag || {};
+  for (const [kind, head] of Object.entries(CROP_HEAD)) {
+    const mine = list.filter(r => r.kind === kind && !r.moveBox), put = mine.filter(r => r.placed), kindKo = KIND_KO[kind];
+    const quals = kind === 'beansprout' ? ['slightly_green', 'crisp_white', 'green_bitter'] : ['green_crisp', 'pale_green', 'leggy_bland'];
+    for (const r of put) {
+      if (r.harvested || !r.started) continue;
+      const hd = Math.max(1, r.harvestDays || 1), age = r.ageDays || 0, left = r.ready ? 0 : Math.max(0, hd - age);
+      [['s', 0], ['m', CROP_STAGE_CUT[0]], ['l', CROP_STAGE_CUT[1]]].forEach(([st, cut]) => {
+        const n = Math.ceil(cut * hd - 1e-9) - age;
+        if (n > 0) add(`${head}:${st}`, n, 'grow', { n, kindKo });
+      });
+      if (Number.isFinite(r.dliSoFar)) add(`${head}:${cropQualityOf(kind, r.dliSoFar).id}`, left, left > 0 ? 'keep' : 'reap', { n: left, kindKo });
+    }
+    const has = mine.length > 0 || (bag[kind] || 0) > 0;
+    const buy = !has && kind === 'musun' && !!opt.musunOpen && Number.isFinite(opt.musunWon) && cash >= opt.musunWon;
+    if (!has && !buy) continue;
+    const base = has ? 0 : 3;   /* 사서 오는 날 */
+    ['s', 'm', 'l'].forEach((st, i) => add(`${head}:${st}`, base + 0.5 + i * 2, 'sow', { kindKo }));
+    if (opt.banjiha) quals.forEach((q, i) => add(`${head}:${q}`, base + 5 + i * 0.1, 'spot', { kindKo }));
+  }
+  if (opt.banjiha) {
+    const n = list.filter(r => r.kind === 'beansprout' && r.placed).length, b = bag.beansprout || 0;
+    for (const need of [5, 8]) {
+      const k = need - n; if (k <= 0) continue;
+      if (b >= k) add(`siru:${need}`, 0.6, 'put', { n: k });
+      else if ((opt.coming || 0) >= k - b) continue;   /* x7 — 오는 시루로 찬다 */
+      else if (Number.isFinite(opt.siruWon) && cash >= opt.siruWon * (k - b - (opt.coming || 0))) add(`siru:${need}`, 2 + k, 'buy', { n: k - b - (opt.coming || 0), has: b });
+    }
+  }
+  if (opt.arrived && !opt.homed) add('mon:home', 0.4, 'move');
+  if (opt.arrived && opt.plant) {
+    const PH = ['axis_rising', 'spear_opening', 'leaf_young', 'leaf_mid', 'leaf_mature'], cur = PH.indexOf(opt.phase);
+    PH.slice(0, 4).forEach((p, i) => { const step = (i - cur + 5) % 5 || 5; add(PHASE_CELL[p], 8 * (cur < 0 ? i + 1 : step), 'leaf'); });
+    add('leaf:mature', 45, 'leaf'); add('card_mon_plain', 46, 'leaf');
+    for (const r of DOGAM_TABS[2].rows) for (const k of r.keys) add(k, 60, 'luck');
+  }
+  let best = null;
+  for (const g of out) if (!best || g.days < best.days || (g.days === best.days && DOGAM_KEYS.indexOf(g.key) < DOGAM_KEYS.indexOf(best.key))) best = g;
+  return best;
+}
+/* 목표 한 줄 — 남은 날을 아는 것(크는 작물)과 개수를 아는 것(시루)만 수를 말하고, 나머지는 칸의 길(§dogamHowOf) 그대로 */
+export function dogamGoalKo(g) {
+  if (!g) return '';
+  if (g.how === 'grow') return `지금 크는 ${g.kindKo}이 ${g.n === 1 ? '내일이면' : `${g.n}일 뒤면`} 이 모습입니다`;
+  if (g.how === 'reap') return `다 자란 ${g.kindKo}을 거두면 볼 수 있습니다`;
+  if (g.how === 'keep') return `지금 크는 ${g.kindKo}을 그 자리에 두고 ${g.n === 1 ? '내일' : `${g.n}일 뒤`} 거두면 볼 수 있습니다`;
+  if (g.how === 'put') return `가방의 시루를 ${g.n}개 더 놓으면 볼 수 있습니다`;
+  if (g.how === 'buy') return g.has > 0 ? `시루를 ${g.n}개 더 사서 가방의 시루와 함께 놓으면 볼 수 있습니다` : `시루를 ${g.n}개 더 사서 놓으면 볼 수 있습니다`;
+  return dogamHowOf(g.key) || '';
 }
 export function dogamNewKeys(S) {
   const B = (S && S.dogam) || {};

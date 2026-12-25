@@ -65,6 +65,23 @@ export const DIARY_KO = Object.freeze({
   'ev:kids2': '그 아이들이 또 와서 인사했다.',
   'ev:chuseok:a': '윗집 할머니가 추석 음식을 갖다주신다고 했다.',
   'ev:chuseok:b': '윗집 할머니의 추석 음식을 사양했다.',
+  /* ★ 12-25 x2d 새 사건 열한 장 — 되풀이 줄이 설 날에만 대신 선다(§diaryEv2Line) */
+  'ev:photo1:a': '몬스테라 새 잎을 사진으로 남겼다.',
+  'ev:photo1:b': '몬스테라 새 잎을 한참 들여다봤다.',
+  'ev:photo2': '그날 사진을 찾았다. 몬스테라가 그새 많이 컸다.',
+  'ev:trygreen:a': '시루 하나는 초록으로 키워 보기로 했다.',
+  'ev:trygreen:b': '콩나물은 하던 대로 키우기로 했다.',
+  'ev:trygreen2': '해 보자던 초록 콩나물을 정말 키워 냈다.',
+  'ev:rain1:a': '비 그친 아침에 창을 조금 열었다.',
+  'ev:rain1:b': '창에 맺힌 물방울을 한참 들여다봤다.',
+  'ev:snail1:a': '화분에 붙은 달팽이를 풀잎에 놓아줬다.',
+  'ev:snail1:b': '달팽이가 한 뼘 가는 걸 지켜봤다.',
+  'ev:snail2': '창 유리에 달팽이가 지나간 길이 있었다.',
+  'ev:twin': '한 콩에서 줄기가 둘 난 콩나물을 봤다.',
+  'ev:catgift': '창밖에 깃털이 하나 놓여 있었다. 볕이였을까?',
+  'ev:coldwind:a': '가을바람이 들어와 창틈을 막았다.',
+  'ev:coldwind:b': '창틈으로 드는 가을바람을 쐬었다.',
+  'ev:firstlight': '창으로 아침 볕이 곧게 들어왔다.',
   'ev:kimchi': '윗집 할머니가 김치를 주셨다.',
   'ev:side_dish': '할머니가 준 추석 음식을 먹었다.',
   'ev:neighbor_order': '아랫길 반찬가게 사장님이 우리 채소를 사 가셨다.',   /* plan 0d9e6176 D — 결산 길 «오늘» 거짓 · 대사 neighborOrder 첫 줄 */
@@ -149,9 +166,12 @@ export const DIARY_ALT = Object.freeze({
   'one:order': Object.freeze(['필요한 것을 상점에서 주문했다.'])
 });
 const SOW_KEYS = new Set(['busy:sow', 'one:sow']);
+/* ★ 12-25 x2d — 새 사건 열한 장(ev2) · 그 줄이 대신한 되풀이 열쇠는 a.x(있던 저장 칸)에 산다 */
+const EV2_KEYS = Object.freeze(['photo1', 'photo2', 'trygreen', 'trygreen2', 'rain1', 'snail1', 'snail2', 'twin', 'catgift', 'coldwind', 'firstlight']);
+const ev2Hid = e => (e && typeof e.k === 'string' && EV2_KEYS.includes(e.k.split(':')[1]) && e.k.startsWith('ev:') && e.a && typeof e.a.x === 'string') ? e.a.x : null;
 /* 오늘 심은 것이라야 참인 꼴(«씨앗을 심고 …») — 0 · 2 · 나머지 1 · 3 은 어제 심고 오늘 물만 준 날에도 참이다 */
 const SOW_NEEDS_TODAY = Object.freeze([true, false, true, false]);
-const lastVariantOf = (log, keys) => { for (let i = (log || []).length - 1; i >= 0; i--) { const e = log[i]; if (e && keys.has(e.k)) return (e.a && Number.isInteger(e.a.v)) ? e.a.v : 0; } return null; };
+const lastVariantOf = (log, keys) => { for (let i = (log || []).length - 1; i >= 0; i--) { const e = log[i]; if (e && (keys.has(e.k) || keys.has(ev2Hid(e)))) return (e.a && Number.isInteger(e.a.v)) ? e.a.v : 0; } return null; };
 /* busy:sow · one:sow 가 «같이» 쓰는 차례 — 앞 줄의 다음 번호 · 오늘 심은 것이 아니면 1 · 3 만 */
 export function diarySowVariant(log, sownToday) {
   const last = lastVariantOf(log, SOW_KEYS); let v = last == null ? 0 : (last + 1) % 4;
@@ -394,7 +414,7 @@ export function diaryCandidatesOf(S, wip, once = {}, opt = {}) {
   /* 2 사건 카드 — 단추 둘이면 고른 단추가 있어야(안 고르고 넘긴 날은 글이 거짓) · 단추 하나는 뜬 날 */
   const B = ts.bjEvents;
   if (B && B.seen) for (const key of BJ_KEYS) {
-    if (B.seen[key] !== d) continue;
+    if (B.seen[key] !== d || EV2_KEYS.includes(key)) continue;   /* x2d — 새 열한 장은 §diaryEv2Line */
     if (bjChoicesOf(key) >= 2) { const c = B.choice && B.choice[key]; if (c === 0 || c === 1) add(`ev:${key}:${c === 0 ? 'a' : 'b'}`); }
     else add(`ev:${key}`);
   }
@@ -561,6 +581,7 @@ function diaryRecentKeys(log, d, days = DIARY_REST_DAYS) {
     if (!e || !Number.isInteger(e.d)) continue;
     if (e.d < d - days) break;
     if (e.d < d && !(m.get(e.k) >= e.d)) m.set(e.k, e.d);
+    const h = ev2Hid(e); if (h && e.d < d && !(m.get(h) >= e.d)) m.set(h, e.d);   /* x2d */
   }
   return m;
 }
@@ -616,6 +637,18 @@ export function diaryCatLine(S, picks, d) {
   return [{ k: 'see:cat_meow' }];
 }
 
+/* ★ 12-25 x2d — 새 사건이 선 날, 고른 줄이 되풀이 줄 하나뿐이면 사건 줄로 바꾼다(처음 · 고비 · 무늬 · 관찰 줄은 안 밀어낸다).
+     단추 둘은 고른 판만 · 대신한 열쇠와 꼴 번호를 a 에 남겨 다음 날 줄이 그대로 선다 */
+export function diaryEv2Line(S, picks, d) {
+  const B = S && S.tutorial && S.tutorial.bjEvents;
+  if (!B || !B.seen || picks.length !== 1 || !/^(one|quiet|busy|harvest|sky):|^sell_crop$/.test(picks[0].k)) return picks;
+  const key = EV2_KEYS.find(k => B.seen[k] === d); if (!key) return picks;
+  const c = B.choice && B.choice[key], k = DIARY_KO[`ev:${key}`] ? `ev:${key}` : (c === 0 || c === 1) ? `ev:${key}:${c === 0 ? 'a' : 'b'}` : null;
+  if (!k) return picks;
+  const v = picks[0].a && picks[0].a.v;
+  return [{ k, a: { x: picks[0].k, ...(v > 0 ? { v } : {}) } }];
+}
+
 /* ★ 하루 닫기 — 그날(S.day) 한 줄을 적고 다음 날 칸을 연다. loop §nextDay 가 날짜를 올리기 바로 앞에 부른다.
    돌려줌: 적은 (첫) 줄 { d, k, a? } 또는 null(그날 줄이 이미 있음 · 쓸 줄 없음) · 1 무리가 여럿이면 S.diary 에 같은 d 로 여럿 */
 export function diaryCloseDay(S, opt = {}) {
@@ -627,7 +660,7 @@ export function diaryCloseDay(S, opt = {}) {
   if (!S.diary.some(e => e && e.d === d)) {
     /* 1 무리(이사 · 내 집 · 진로)는 그날 선 줄을 표 차례대로 다 적는다 — 엔딩 날은 진로를 고를 때까지 날이 잠겨 셋이 늘 한 날(plan 0d9e6176 C) · 같은 d 줄 여럿
        ★ F2-b — 4 무리(처음 · 고비)도 그날 다 적는다 · 나머지는 되풀이 거름으로 한 줄(§diaryPickDay) */
-    const picks = diaryCatLine(S, diaryPickDay(cands, S.diary, d), d);
+    const picks = diaryEv2Line(S, diaryCatLine(S, diaryPickDay(cands, S.diary, d), d), d);
     for (const c of picks) { const e = { d, k: c.k }; if (c.a) e.a = { ...c.a }; S.diary.push(e); }
     line = picks.length ? S.diary[S.diary.length - picks.length] : null;
   }

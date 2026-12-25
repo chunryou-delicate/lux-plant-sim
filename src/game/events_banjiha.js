@@ -39,6 +39,7 @@
 import { u01 } from '../growth/species_growth.js';
 import { cropPotList, cropQualityOf } from './first_play.js';
 import { canAct as canActStamina, spend as spendStamina } from './stamina.js';
+import { seasonAt, seasonDayAt } from './tutorial.js';
 import { EVENT_SCRIPT } from './dialogue.js';   /* 그날 «대사가 서는» 사건(막는 날 가르기) — 대사 표가 정본 */
 
 const SALT = 0xb5e7;
@@ -58,8 +59,31 @@ export const BJ_EVENTS = Object.freeze([
   Object.freeze({ key: 'chuseok', plan: 'E8', choices: 2, until: 80, when: c => c.day >= 55 && c.day <= 80 })
 ]);
 const REPEAT = Object.freeze({ cat2: 2, cat3: 1, kids2: 1 });   /* 되풀이 카드의 단추 수 */
-export const BJ_KEYS = Object.freeze([...BJ_EVENTS.map(e => e.key), ...Object.keys(REPEAT)]);
+
+/* ══ ★★ 12-25 x1 — 새 사건 열한 장(박사님 «이벤트를 많이 늘려라 · 매일 쏟아내 정신없게 하지 마라») ══
+   ★ 있던 카드의 날은 한 날도 안 바뀐다 — 있던 차례를 다 정한 «뒤» 빈 날에만 선다. B.last · B.next · cat.due · kids.due 를 읽기만 한다.
+   ★ 완급 — Day 16 부터 · 어느 카드든 앞 카드와 나흘 이상(판에 따라 4~6일) · 곧 설 수 있는 있던 카드와 사흘 이상 · 하루 한 장 · 막는 날 규칙 그대로.
+   ★ 비 — 반지하의 빛은 맑음에 못박혀 있다(state SIM_MODES.novice). 비는 방 소리의 밤비(ambience §rainyNight)를 읽는다 → 소리와 글이 맞는다.
+   ★ 판마다 다르게 — 게임의 sim.seed 는 늘 0 이고 밤비 날도 모든 판이 같다. 첫 고양이 · 트럭의 날과 고른 것(세이브에 있는 값)을 섞어 가른다.
+   ★ 새 세이브 칸 0 — 본 날 · 고른 것은 있던 seen · choice 에 담는다(옛 판은 모르는 열쇠를 버릴 뿐이다). 끄기 ?ev2=0 · --ev2=0 */
+let EV2_ON = true;
+export function setBanjihaEvents2On(on) { EV2_ON = !!on; }
+export function banjihaEvents2On() { return EV2_ON; }
+const NEW_CHOICES = Object.freeze({ photo1: 2, photo2: 1, trygreen: 2, trygreen2: 1, rain1: 2, snail1: 2, snail2: 1, twin: 1, catgift: 1, coldwind: 2, firstlight: 1 });
+export const BJ_NEW_KEYS = Object.freeze(Object.keys(NEW_CHOICES));
+const isNewKey = k => Object.prototype.hasOwnProperty.call(NEW_CHOICES, k);
+const NEW_FROM = 16, NEW_GAP = 4, NEW_AHEAD = 3, NEW_EARLY = 60, NEW_EARLY_MAX = 6;   /* Day 60 앞에는 새 카드 여섯 장까지 — 뒤(이사 전)에도 남긴다(총괄 21:18) */
+/* 간밤에 비 소리가 났나 — ambience.js §rainyNight(day-1) 과 같은 식(Growth 12-25 · 2,999일 견줌) · 0.45 = AMB.rain.chance */
+export function rainedLastNight(day) {
+  if (!(day >= 1)) return false;
+  let s = ((0x9e3779b1 ^ ((day - 1) * 2654435761 >>> 0)) >>> 0) || 1;
+  s ^= s << 13; s ^= s >>> 17; s ^= s << 5;
+  return (s >>> 0) / 4294967296 < 0.45;
+}
+
+export const BJ_KEYS = Object.freeze([...BJ_EVENTS.map(e => e.key), ...Object.keys(REPEAT), ...BJ_NEW_KEYS]);
 export function bjChoicesOf(key) {
+  if (isNewKey(key)) return EV2_ON ? NEW_CHOICES[key] : 0;
   const e = BJ_EVENTS.find(x => x.key === key);
   return e ? e.choices : (REPEAT[key] || 0);
 }
@@ -119,6 +143,8 @@ export function bjContextOf(S) {
   try { pale = bean.some(r => Number.isFinite(r.dliSoFar) && ((cropQualityOf('beansprout', r.dliSoFar) || {}).meals || 3) < 3); } catch { pale = false; }
   const sillCrop = placedRows.some(isSill), sillPot = (S.pots || []).some(p => p && isSill(p));
   return { day, onSill, sillCrop, sillPot, hasBeansprout: bean.length > 0, pale,
+           monHome: (S.pots || []).some(p => p && (p.slotId || p.at)),
+           beanGrowing: bean.some(r => r.growing && Number.isInteger(r.startedOnDay) && day - r.startedOnDay >= 2),
            staminaLeft: S.stamina ? S.stamina.left : null };
 }
 
@@ -141,6 +167,64 @@ function earlyCardOf(S, B, c) {
     if (taken.includes('monstera_home')) return 'truck';
   }
   return null;
+}
+
+/* ── 12-25 x1 새 사건 ── */
+/* 판을 가르는 수 — 세이브에 있는 값만(다시 켜도 같다) */
+function mixOf(S, B) {
+  const n = v => (Number.isInteger(v) ? v + 1 : 0);
+  return ((((S.sim && S.sim.seed) >>> 0) ^ SALT ^ 0x25d1) + n(B.seen.cat1) * 7919 + n(B.choice.cat1) * 104729 + n(B.seen.truck) * 1299709 + n(B.choice.truck) * 15485863) >>> 0;
+}
+/* 있던 카드가 day 다음 d 날에 설 «수» 있나(막는 날은 모른 채로 · 넉넉히) */
+function oldCardMayStand(S, B, c, d) {
+  if (Number.isInteger(B.last) && d - B.last < MIN_GAP) return false;
+  const cd = { ...c, day: d };
+  let next = B.next, open = B.open != null;
+  if (!open && d >= 35) { const fp = S.firstPlay; if (fp && (fp.completed || !fp.enabled) && fp.monstera && fp.monstera.arrived) { open = true; next = 35 + gapOf(S, 35, 1, 1, 3); } }
+  if (!open && earlyCardOf(S, B, cd)) return true;
+  if (B.seen.cat1 != null && B.seen.cat3 == null && Number.isInteger(B.cat.due) && d >= B.cat.due) return true;
+  if (B.seen.kids1 != null && B.seen.kids2 == null && Number.isInteger(B.kids.due) && d >= B.kids.due) return true;
+  return open && Number.isInteger(next) && d >= next && BJ_EVENTS.some(e => B.seen[e.key] == null && e.when(cd));
+}
+/* 콩나물을 거둔 횟수(시루 전부의 합 · 줄지 않는다) */
+const beanHarvests = S => { const b = S.firstPlay && S.firstPlay.beansprout; return (b && b.harvestCount) || 0; };
+const greenCells = S => ['bean:slightly_green', 'bean:green_bitter'].map(k => (S.dogam && typeof S.dogam === 'object') ? S.dogam[k] : null).filter(Boolean);
+/* 오늘 조건이 맞는 새 카드들 — 앞에 적은 것이 먼저(뒷이야기 · 창이 좁은 것) · 끝의 셋은 판에 따라 고른다 */
+function newCardsOf(S, B, c, mix) {
+  const day = c.day, seen = B.seen, ch = B.choice, ts = S.tutorial, out = [];
+  const no = k => seen[k] == null, rain = rainedLastNight(day), half = k => u01(mix, day, k) < 0.5;
+  const photo = no('photo1') && c.monHome && c.leafOpen && c.leafFresh !== false && c.leafNew >= 1;
+  if (no('trygreen2') && ch.trygreen === 0 && greenCells(S).some(e => Number.isInteger(e.d) && e.d >= seen.trygreen && e.d < day)) out.push('trygreen2');
+  if (no('coldwind') && c.monHome) { let k = null; try { k = seasonAt(ts, day) === 'autumn' ? seasonDayAt(ts, day) : null; } catch { k = null; } if ( k >= 1 && k <= 12) out.push('coldwind'); }
+  if (photo && day < 30) out.push('photo1');
+  if (no('trygreen') && day >= 22 && day <= 48 && c.hasBeansprout && greenCells(S).length === 0) out.push('trygreen');
+  if (no('photo2') && ch.photo1 === 0 && day - seen.photo1 >= 10 && c.monHome && c.leafOpen
+      && (Array.isArray(S.diary) ? S.diary : []).some(e => e && e.k === 'phase:spear_opening' && Number.isInteger(e.d) && e.d > seen.photo1 && e.d < day)) out.push('photo2');   /* 일기에 «새순이 펴지기 시작했다»가 사진 뒤에 적힌 판만 — 정말 새 잎이 는 판 */
+  if (no('catgift') && seen.cat3 != null && ch.cat3 === 0 && (ch.cat1 === 0 || ch.cat2 === 0) && day - seen.cat3 >= 5) out.push('catgift');
+  if (no('snail2') && ch.snail1 === 0 && rain && c.monHome) out.push('snail2');
+  if (photo && day >= 30) out.push('photo1');
+  if (no('firstlight') && !rain && rainedLastNight(day - 1) && rainedLastNight(day - 2)) out.push('firstlight');
+  if (out.length) return out;
+  const some = [];
+  if (no('rain1') && rain && half(21)) some.push('rain1');
+  if (no('snail1') && rain && c.monHome && half(22)) some.push('snail1');
+  if (no('twin') && beanHarvests(S) >= 3 && c.beanGrowing && u01((mix + beanHarvests(S) * 31) >>> 0, day, 23) < 0.05) some.push('twin');
+  return some.length > 1 ? [some[Math.floor(u01(mix, day, 24) * some.length) % some.length]] : some;
+}
+function newCardOf(S, B, c, blocked) {
+  const day = c.day;
+  if (!EV2_ON || blocked || B.card || day < NEW_FROM) return null;
+  if (day < NEW_EARLY && BJ_NEW_KEYS.filter(k => B.seen[k] != null).length >= NEW_EARLY_MAX) return null;
+  if (B.open == null && B.seen.cat1 != null && B.seen.truck == null && day <= 20) return null;   /* x6 — 화분을 창턱에 놓는 순간 트럭 카드가 이튿날 설 수 있다 */
+  const mix = mixOf(S, B);
+  const lastAny = Object.values(B.seen).reduce((a, d) => (Number.isInteger(d) && d > a ? d : a), -99);
+  const list = newCardsOf(S, B, c, mix); if (!list.length) return null;
+  const key = list[0];
+  /* 창이 좁거나 뒷이야기인 것은 나흘이면 서고, 나머지는 판에 따라 나흘~엿새를 쉰다(조용한 날) */
+  const calm = ['rain1', 'snail1', 'twin', 'firstlight'].includes(key) ? NEW_GAP + Math.floor(u01(mix, lastAny + 200, 25) * 3) : NEW_GAP;
+  if (day - lastAny < calm) return null;
+  for (let d = day + 1; d < day + NEW_AHEAD; d++) if (oldCardMayStand(S, B, c, d)) return null;
+  return key;
 }
 
 /* ★ 아침 한 번 — 뒷일(김치 · 반찬)을 치르고, 오늘 카드 하나를 고른다. turn.events 에 싣고 그 사건들을 돌려준다.
@@ -212,6 +296,14 @@ export function stepBanjihaEvents(S, turn, opt = {}) {
                /* 갈래 맥락(plan 대사 · 카드 글) */
                onSill: c.onSill, sillCrop: c.sillCrop, sillPot: c.sillPot, pale: c.pale,
                staminaShort: (BJ_STAMINA_CHOICE[card] != null) && Number.isFinite(c.staminaLeft) ? c.staminaLeft < 1 : false });
+  } else {
+    /* ⑥ 12-25 x1 — 있던 차례가 아무것도 안 낸 날에만 · B.last · B.next 는 안 건드린다 */
+    const nk = newCardOf(S, B, c, blocked);
+    if (nk) {
+      B.seen[nk] = day; B.card = { key: nk, day };
+      out.push({ id: 'bj_event', key: nk, choices: bjChoicesOf(nk), day,
+                 onSill: c.onSill, sillCrop: c.sillCrop, sillPot: c.sillPot, pale: c.pale, staminaShort: false });
+    }
   }
   return finish(turn, out);
 }
@@ -230,6 +322,7 @@ export function deferBjCard(S) {
   const key = B.card.key;
   delete B.seen[key];
   B.card = null;
+  if (isNewKey(key)) return key;       /* 12-25 x1 — 새 카드는 있던 시계를 안 건드린다(내일 조건이 맞으면 다시) */
   B.last = null;                       /* 오늘 카드는 쉼(MIN_GAP)을 지나 섰다 — 그 앞 카드는 이미 그만큼 멀다 */
   if (BJ_EVENTS.some(e => e.key === key)) B.next = S.day + 1;
   if (key === 'cat1') B.cat.due = null;

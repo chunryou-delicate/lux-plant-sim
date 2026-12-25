@@ -12,11 +12,15 @@
      I 옛 세이브 채움 — Day 0 은 빈 칸 · 칸이 있으면 안 건드림 · 거둔 판 → 꼴 셋 unknown · 품질 · 시루 · 내 몬스테라 · 첫 새순 날 · album · 삽수 잎
      J 이름 — 장부에 있는 그루는 지금 이름으로 덮고 없으면 마지막 이름 그대로
      K 세이브 — 칸 없는 판은 «dogam» 키가 글에 없다 · 있으면 싣고 모르는 열쇠 · 깨진 값은 버린다 · nw 도 싣는다
+     L 다음 목표(12-25 x4) — 지금 할 수 있는 것 가운데 가장 가까운 칸 · 못 하는 것은 안 고름 · 아무것도 안 적음
+     M 칸 마흔 어디를 눌러도 «어떻게 하면 볼 수 있나» 한 줄 · 이름은 안 새고 · 무늬 칸은 약속하지 않는다
+     N 어떤 판이든 목표가 가리키는 칸은 빈 칸이고, 목표를 채우면 다음 목표로 넘어간다
      node tools/test_dogam.mjs
 ============================================================ */
 import fs from 'node:fs';
 import { DOGAM_TABS, DOGAM_KEYS, DOGAM_NAME_KO, DOGAM_TAB_OF, cropStageOf, dogamNote, dogamSweep, dogamHarvest, dogamPhase, dogamLeaves,
-         dogamMemoReset, cuttingLeafCardsOf, cuttingLeafCardOf, dogamEnsure, dogamTouchWho, packDogam, dogamCountOf, dogamNewKeys, dogamSeen, dogamImgOf } from '../src/game/dogam.js';
+         dogamMemoReset, cuttingLeafCardsOf, cuttingLeafCardOf, dogamEnsure, dogamTouchWho, packDogam, dogamCountOf, dogamNewKeys, dogamSeen, dogamImgOf,
+         dogamGoal, dogamGoalKo, dogamHowOf, DOGAM_LUCK_KO } from '../src/game/dogam.js';
 import { leafCardOf, leafSkinsFor, bestLeafCardOf } from '../src/game/shop.js';
 import { newState } from '../src/game/state.js';
 import { serialize } from '../src/game/save.js';
@@ -157,6 +161,55 @@ check('K 세이브 — 칸 없으면 키 없음 · 있으면 싣고 거른다', 
   eq(st.dogam, { 'bean:s': { d: 0, pot: 'crop_01', who: null, n: 1, nw: 1 }, 'bean:l': { d: 2, pot: null, who: null, n: 0 },
                  'leaf:mature': { d: 'unknown', pot: null, who: null, n: 0 } });
   eq(packDogam(null), null); eq(packDogam([]), null); eq(packDogam({}), null);
+});
+
+const GR = (id, kind, age, o = {}) => { const hd = kind === 'musun' ? 7 : 5;
+  return { id, kind, placed: true, sown: true, started: true, harvested: false, ageDays: age, harvestDays: hd, ready: age >= hd, dliSoFar: null, ...o }; };
+const BOOK = (...ks) => Object.fromEntries(ks.map(k => [k, { d: 1, pot: null, who: null, n: 1 }]));
+const BEAN6 = ['bean:s', 'bean:m', 'bean:l', 'bean:crisp_white', 'bean:slightly_green', 'bean:green_bitter'];
+const pick = (book, rows, opt) => { const S = { ...ST(20), dogam: BOOK(...book) }, a = JSON.stringify(S), g = dogamGoal(S, rows, opt); eq(JSON.stringify(S), a, '읽기만'); return g; };
+check('L 다음 목표 — 크는 작물 · 거둘 작물 · 자리 바꾸기 · 시루 사기 · 몬스테라 차례', () => {
+  const R = { banjiha: true, cash: 100000, siruWon: 5000 };
+  let g = pick(['bean:s'], [GR('c1', 'beansprout', 1)], R);
+  eq([g.key, g.how, g.n], ['bean:m', 'grow', 1]); eq(dogamGoalKo(g), '지금 크는 콩나물이 내일이면 이 모습입니다');
+  g = pick(['bean:s', 'bean:m', 'bean:l'], [GR('c1', 'beansprout', 5, { dliSoFar: 0.1 })], R);
+  eq([g.key, g.how], ['bean:crisp_white', 'reap'], '다 자란 시루를 거두면 나올 품질');
+  g = pick(['bean:s', 'bean:m', 'bean:l', 'bean:crisp_white'], [GR('c1', 'beansprout', 3, { dliSoFar: 0.5 })], R);
+  eq([g.key, g.how, g.n], ['bean:slightly_green', 'keep', 2]); eq(dogamGoalKo(g), '지금 크는 콩나물을 그 자리에 두고 2일 뒤 거두면 볼 수 있습니다'); eq(dogamGoalKo({ ...g, n: 1 }), '지금 크는 콩나물을 그 자리에 두고 내일 거두면 볼 수 있습니다');
+  g = pick(['bean:s', 'bean:m', 'bean:l', 'bean:crisp_white', 'siru:5', 'siru:8'], [GR('c1', 'beansprout', 3, { dliSoFar: 0.1 })], R);
+  eq([g.key, g.how], ['bean:slightly_green', 'spot'], '시루가 있고 살짝 초록이 비면 그것');
+  g = pick(BEAN6, [1, 2, 3].map(i => GR('c' + i, 'beansprout', 1)), { ...R, bag: { beansprout: 2 } }); eq([g.key, g.how, g.n], ['siru:5', 'put', 2]);
+  g = pick(BEAN6, [1, 2, 3].map(i => GR('c' + i, 'beansprout', 1)), { ...R, bag: { beansprout: 1 } }); eq([g.key, g.how, g.n], ['siru:5', 'buy', 1]); eq(dogamGoalKo(g), '시루를 1개 더 사서 가방의 시루와 함께 놓으면 볼 수 있습니다');
+  eq(pick(BEAN6, [1, 2, 3].map(i => GR('c' + i, 'beansprout', 1)), { ...R, cash: 14999, coming: 2 }), null, 'x7 오는 시루 둘이면 다섯은 안 권한다(여덟은 돈이 모자람)');
+  g = pick([...BEAN6, 'siru:5', 'siru:8'], [GR('c1', 'beansprout', 1)], { ...R, arrived: true, homed: false, plant: true, phase: 'leaf_young' }); eq(g.key, 'mon:home');
+  g = pick([...BEAN6, 'siru:5', 'siru:8', 'mon:home'], [GR('c1', 'beansprout', 1)], { ...R, arrived: true, homed: true, plant: true, phase: 'leaf_mid' }); eq([g.key, g.how], ['leaf:axis', 'leaf']);
+});
+check('L 못 하는 것은 안 고른다 — 돈 · 용기 · 상점 · 몬스테라 · 방', () => {
+  const three = [1, 2, 3].map(i => GR('c' + i, 'beansprout', 1));
+  eq(pick(BEAN6, three, { banjiha: true, cash: 9999, siruWon: 5000 }), null, '시루 둘 값이 없다');
+  eq(pick(BEAN6, three, { banjiha: false, cash: 999999, siruWon: 5000 }), null, '원룸에서는 시루 다섯을 안 낸다');
+  eq(pick(BEAN6.slice(0, 4), three, { banjiha: false, cash: 999999, siruWon: 5000 }), null, '원룸에서는 자리 바꾸기를 안 낸다');
+  eq(pick([], [], { banjiha: true, cash: 999999, siruWon: null }), null, '용기도 상점도 없다');
+  eq(pick(BEAN6, [], { banjiha: true, cash: 999999, musunOpen: false, musunWon: 5000 }), null, '무순이 아직 상점에 없다');
+  eq(pick(BEAN6, [], { banjiha: true, cash: 4000, musunOpen: true, musunWon: 5000 }), null, '무순 살 돈이 없다');
+  eq(pick(BEAN6, [], { banjiha: true, cash: 5000, musunOpen: true, musunWon: 5000 }).key, 'musun:s');
+  eq(pick([...BEAN6, 'siru:5', 'siru:8'], three, { banjiha: true, arrived: false, plant: true, phase: 'leaf_young' }), null, '몬스테라가 안 왔다');
+  eq(pick([...BEAN6, 'siru:5', 'siru:8', 'mon:home'], three, { banjiha: true, arrived: true, homed: true, plant: false }), null, '그루가 없다');
+  eq(pick(DOGAM_KEYS, three, { banjiha: true, arrived: true, plant: true, cash: 1e6, siruWon: 5000 }), null, '다 모음');
+  eq(dogamGoalKo(null), '');
+});
+check('M 칸 마흔마다 길 한 줄 · 이름이 안 샌다 · 무늬는 약속하지 않는다', () => {
+  for (const k of DOGAM_KEYS) { const h = dogamHowOf(k); ok(h && [...h].length <= 52, `길 ${k}`); ok(!h.includes(DOGAM_NAME_KO[k]), `이름이 샘 ${k}`); }
+  for (const r of DOGAM_TABS[2].rows) for (const k of r.keys) eq(dogamHowOf(k), DOGAM_LUCK_KO, k);
+  eq(dogamHowOf('radish:s'), null);
+});
+check('N 목표는 늘 빈 칸 · 채우면 다음 칸으로 · 마흔에서 끝난다', () => {
+  const S = ST(30); S.dogam = {};
+  const rows = [GR('c1', 'beansprout', 2, { dliSoFar: 0.1 }), GR('m1', 'musun', 2, { dliSoFar: 0.5 })];
+  const opt = { banjiha: true, cash: 1e6, siruWon: 5000, musunWon: 5000, musunOpen: true, arrived: true, homed: false, plant: true, phase: 'leaf_young' };
+  const seen = [];
+  for (let g; (g = dogamGoal(S, rows, opt)); ) { ok(!S.dogam[g.key], `이미 찬 칸 ${g.key}`); ok(dogamGoalKo(g), `빈 글 ${g.key}`); seen.push(g.key); dogamNote(S, g.key); ok(seen.length <= 40, '안 끝남'); }
+  eq(seen.length, 40, '마흔을 다 돈다'); ok(seen.indexOf('bean:slightly_green') < seen.indexOf('leaf:mature'), '가까운 것 먼저');
 });
 
 let fail = 0;

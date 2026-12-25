@@ -15,9 +15,10 @@
    ⚠ 판은 가짜 S(최소 칸)다 — 게임 판 걸음은 하네스(probe_branches · out.bjEvents)와 core probe_d96_ev(화면)가 잰다.
 ============================================================ */
 import assert from 'node:assert';
-import { setBanjihaEventsOn, stepBanjihaEvents, applyBjChoice, bjEventsSnapshot, BJ_KEYS, bjChoicesOf, createBjEvents, deferBjCard } from '../src/game/events_banjiha.js';
+import { BJ_NEW_KEYS, rainedLastNight, setBanjihaEvents2On, setBanjihaEventsOn, stepBanjihaEvents, applyBjChoice, bjEventsSnapshot, BJ_KEYS, bjChoicesOf, createBjEvents, deferBjCard } from '../src/game/events_banjiha.js';
 import { createStaminaState } from '../src/game/stamina.js';
 
+setBanjihaEvents2On(false);   /* A~I 는 있던 카드만 잰다 · 새 사건 열한 장은 J 에서 켠다 */
 let pass = 0, fail = 0;
 const ok = (name, cond, got) => { if (cond) pass++; else fail++; console.log(`${cond ? '  OK' : 'FAIL'}  ${name}${got == null || got === '' ? '' : '  → ' + got}`); };
 
@@ -218,6 +219,63 @@ console.log('== I ★ 12-16 friend ㉢ 첫 두 장 당김 · 되풀이 시계(pl
       if (!(gaps.every(g => g >= 6) && BJ_KEYS.every(k => keys.filter(x => x === k).length <= 1) && keys.includes('parcel'))) bad.push(seed + ' ' + fmt(a));
     }
     ok('I-9 열린 뒤(Day 40) 큰 차례가 이어 선다 · 사이 엿새 · 사건마다 한 번(씨앗 여덟)', bad.length === 0, bad.join(' | ')); }
+}
+
+console.log('== J ★ 12-25 x1 새 사건 열한 장 ==');
+{
+  const NEW = new Set(BJ_NEW_KEYS), old = a => a.filter(x => !NEW.has(x.key)), nw = a => a.filter(x => NEW.has(x.key));
+  const fmt = a => a.map(x => (NEW.has(x.key) ? '+' : '') + x.day + ':' + x.key).join(' ');
+  /* 첫 플레이부터 걷는 판 — 콩나물 시루 하나가 늘 자라고 · 잎은 Day 23 부터 펴져 있고 · Day 40 새순 줄 · 도감은 opt.green 날에 «살짝 초록» */
+  const run = (seed, o = {}) => {
+    setBanjihaEvents2On(o.on !== false);
+    const S = makeS(seed, { taken: [], day: 0 });
+    S.tutorial.rules = { mealCostWon: 2500, startSeason: 'summer', startSeasonDay: 45 }; S.dogam = {}; S.diary = [];
+    S.firstPlay = { enabled: true, completed: false, beansprout: { harvestCount: 0 }, monstera: { arrived: false } };
+    const log = [], snaps = [];
+    for (let d = 1; d <= (o.days || 130); d++) {
+      S.day = d; S.stamina.left = S.stamina.max;
+      if (d > 5) S.firstPlay.beansprout.harvestCount = Math.floor(d / 5);
+      if (d === 10) S.stamina.questsTaken.push('monstera_home');
+      if (d === 20) { S.firstPlay.completed = true; S.firstPlay.monstera.arrived = true; }
+      if (d === 40) S.diary.push({ d: 40, k: 'phase:spear_opening' });
+      if (o.green === d) S.dogam['bean:slightly_green'] = { d, n: 1 };
+      const turn = { events: (o.block && o.block(d)) ? [{ id: 'rent' }] : [] };
+      for (const e of stepBanjihaEvents(S, turn, { ctx: { hasBeansprout: true, beanGrowing: true, leafOpen: d >= 23, leafNew: d >= 23 ? 1 : 0, ...(o.ctx || {}) } })) {
+        if (e.id !== 'bj_event') continue;
+        if (o.defer && o.defer(e)) { deferBjCard(S); log.push({ day: d, key: e.key, deferred: true }); continue; }
+        const r = applyBjChoice(S, e.key, o.b ? 1 : 0); log.push({ day: d, key: e.key, ids: r.events.map(x => x.id), choice: r.choice });
+      }
+      if (o.reload) S.tutorial.bjEvents = bjEventsSnapshot(JSON.parse(JSON.stringify(S.tutorial.bjEvents)));
+    }
+    setBanjihaEvents2On(false); return { S, log };
+  };
+  const seeds = Array.from({ length: 40 }, (_, i) => i);
+  { const bad = []; for (const s of seeds) for (const b of [false, true]) { const x = fmt(old(run(s, { b }).log)), y = fmt(run(s, { b, on: false }).log); if (x !== y) bad.push(`${s}${b} ${x} | ${y}`); }
+    ok('J-1 있던 카드의 날은 한 날도 안 바뀐다(씨앗 마흔 × 두 단추 · 끔 대 켬)', bad.length === 0, bad[0]); }
+  { const bad = []; let least = 99, most = 0;
+    for (const s of seeds) for (const b of [false, true]) { const a = run(s, { b }).log, D = a.map(x => x.day);
+      a.forEach((x, i) => { if (!NEW.has(x.key)) return; if (x.day < 16) bad.push(`${s} Day16앞 ${x.day}`); if (i && x.day - a[i - 1].day < 4) bad.push(`${s} 앞과 ${x.day - a[i - 1].day}일 ${x.key}`); if (a[i + 1] && a[i + 1].day - x.day < 3) bad.push(`${s} 뒤와 ${a[i + 1].day - x.day}일 ${x.key}→${a[i + 1].key}`); });
+      if (new Set(D).size !== D.length) bad.push(`${s} 하루 두 장`); if (new Set(a.map(x => x.key)).size !== a.length) bad.push(`${s} 같은 카드 두 번`);
+      if (nw(a).filter(x => x.day < 60).length > 6) bad.push(`${s} Day 60 앞 여섯 장 넘음`);
+      for (const d of D) { const n = D.filter(y => y >= d && y < d + 10).length; if (n > 3) bad.push(`${s} 열흘에 ${n}장`); }
+      least = Math.min(least, nw(a).length); most = Math.max(most, nw(a).length); }
+    ok('J-2 하루 한 장 · 앞 카드와 나흘 · 다음 카드와 사흘 · Day 16 부터 · 열흘에 석 장까지 · Day 60 앞 여섯 장까지', bad.length === 0, bad.slice(0, 3).join(' / ') || `새 카드 ${least}~${most}장`); }
+  { const a = run(3, { block: d => d >= 16 && d % 2 === 0 }).log; ok('J-3 막는 날(짝수 날 월세)엔 새 카드도 안 선다', nw(a).length > 0 && nw(a).every(x => x.day % 2 === 1), fmt(nw(a))); }
+  { const bad = []; for (const s of seeds.slice(0, 12)) if (fmt(run(s, { reload: true }).log) !== fmt(run(s).log)) bad.push(s);
+    ok('J-4 날마다 저장하고 다시 켜도 같은 날 같은 카드', bad.length === 0, bad.join(' ')); }
+  { const B = run(3).S.tutorial.bjEvents, sn = bjEventsSnapshot(JSON.parse(JSON.stringify(B)));
+    ok('J-5 새 열쇠의 본 날 · 고른 것이 왕복한다 · 새 칸 0', BJ_NEW_KEYS.some(k => sn.seen[k] != null) && JSON.stringify(sn.seen) === JSON.stringify(B.seen) && JSON.stringify(Object.keys(sn).sort()) === JSON.stringify(Object.keys(createBjEvents()).sort())); }
+  { const a = run(3).log, bb = run(3, { b: true }).log, has = (l, k) => l.some(x => x.key === k);
+    ok('J-6 뒷이야기는 첫 단추를 고른 판만(photo2 · snail2 · catgift)', has(a, 'photo2') && has(a, 'snail2') && has(a, 'catgift') && !has(bb, 'photo2') && !has(bb, 'snail2') && !has(bb, 'catgift'), fmt(nw(a)));
+    const p1 = a.find(x => x.key === 'photo1'), p2 = a.find(x => x.key === 'photo2'); ok('J-7 photo2 는 열흘 넘고 새순 줄(Day 40) 뒤', p2.day - p1.day >= 10 && p2.day > 40, `${p1.day} → ${p2.day}`);
+    ok('J-8 고른 뒤 id — ev_<열쇠>_a|b · 단추 하나면 ev_<열쇠>', [...a, ...bb].every(x => x.ids[0] === (bjChoicesOfOn(x.key) >= 2 ? `ev_${x.key}_${x.choice ? 'b' : 'a'}` : `ev_${x.key}`))); }
+  { const t = run(3).log.find(x => x.key === 'trygreen'); const g = run(3, { green: t.day + 6 }).log.find(x => x.key === 'trygreen2'), none = run(3).log.some(x => x.key === 'trygreen2'), early = run(3, { green: 12 }).log;
+    ok('J-9 trygreen2 는 고른 뒤 정말 초록을 거둔 판만 · 이미 본 판엔 trygreen 도 없음', !!g && g.day > t.day + 6 && !none && !early.some(x => /^trygreen/.test(x.key)), `${t.day} → ${g && g.day}`); }
+  { let n = 0; const a = run(3, { defer: e => NEW.has(e.key) && n++ === 0 }).log; ok('J-10 새 카드를 미뤄도 있던 카드의 날은 그대로 · 민 카드는 나중에 선다', fmt(old(a)) === fmt(run(3, { on: false }).log) && a.filter(x => x.key === a.find(y => y.deferred).key).length === 2, fmt(a.slice(0, 5))); }
+  ok('J-11 간밤 비 — Day 16 온 뒤 · Day 20 갠 아침(ambience §rainyNight 과 같은 식)', rainedLastNight(16) && rainedLastNight(18) && rainedLastNight(19) && !rainedLastNight(20) && !rainedLastNight(0));
+  { const rainy = new Set(['rain1', 'snail1', 'snail2']), a = seeds.flatMap(s => [...run(s, { days: 160 }).log, ...run(s, { days: 160, block: d => d >= 44 && d <= 60 }).log]); ok('J-12 비 카드는 간밤에 비 온 날 · 갠 볕은 갠 날 · coldwind 는 가을 1~12일(Day 46~57)만 — 가을에 못 선 판도 겨울(Day 136~147)엔 안 선다', a.filter(x => rainy.has(x.key)).every(x => rainedLastNight(x.day)) && a.filter(x => x.key === 'firstlight').every(x => !rainedLastNight(x.day) && rainedLastNight(x.day - 1) && rainedLastNight(x.day - 2)) && a.filter(x => x.key === 'coldwind').every(x => x.day >= 46 && x.day <= 57)); }
+  ok('J-13 끄면(?ev2=0) 새 열쇠의 단추 수 0 · 카드 0', BJ_NEW_KEYS.every(k => bjChoicesOf(k) === 0) && nw(run(3, { on: false }).log).length === 0);
+  function bjChoicesOfOn(k) { setBanjihaEvents2On(true); const n = bjChoicesOf(k); setBanjihaEvents2On(false); return n; }
 }
 
 console.log(`\n${fail === 0 ? '✅' : '❌'} 통과 ${pass} · 실패 ${fail}`);
