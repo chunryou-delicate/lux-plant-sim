@@ -78,9 +78,9 @@ export const DIARY_KO = Object.freeze({
   'first:siru': '처음으로 시루를 방에 놓았다.',
   'first:sow:beansprout': '처음으로 콩 씨앗을 심었다.',
   'first:rent': '처음으로 월세가 나갔다.',
+  'first:harvest': '처음으로 콩나물을 거뒀다.',   /* ★ 12-25 core p91 — 주문보다 먼저(거둔 날 저녁에 주문한다) */
   'first:order': '처음으로 상점에 주문했다.',
   'first:siru2': '시루가 둘이 됐다.',
-  'first:harvest': '처음으로 콩나물을 거뒀다.',
   'first:monstera': '몬스테라가 왔다.',
   'first:nick': '처음으로 이름을 붙였다 — {이름}.',   /* 이름은 붙인 그대로(조사 없음) · 화면 §commitNick 쪽지 */
   'first:sow:musun': '처음으로 무 씨앗을 심었다.',
@@ -98,10 +98,10 @@ export const DIARY_KO = Object.freeze({
   'first:care_return': '처음으로 맡은 화분을 돌려줬다.',
   'first:breed_name': '처음으로 품종 이름을 지었다.',
   /* 5 생일 · 백일(F3 · 이름 붙인 그루만) */
-  'bday:pot': '오늘은 {이름} 생일이다. 온 지 {n}년.',
-  'bday:cut': '오늘은 {이름} 생일이다. 자른 지 {n}년.',
-  'day100:pot': '오늘은 {이름} 백일이다.',
-  'day100:cut': '오늘은 {이름} 백일이다.',
+  'bday:pot': '{이름} 생일이다. 온 지 {n}년.',
+  'bday:cut': '{이름} 생일이다. 자른 지 {n}년.',
+  'day100:pot': '{이름} 백일이다.',
+  'day100:cut': '{이름} 백일이다.',
   /* 6 새 종 · 단계 */
   'species:arrive': '{종}{을/를} 들였다.',
   'phase:spear_opening': '{그루} 새순이 펴지기 시작했다.',
@@ -135,6 +135,8 @@ export const DIARY_KO = Object.freeze({
   'see:bean_l': '시루가 콩나물로 빽빽해졌다.',
   'see:musun_m': '무순 떡잎이 촘촘하게 올라왔다.',
   'see:musun_l': '무순이 판을 가득 채웠다.',
+  /* 9 고양이 소식(12-25 mw1 · plan-b15-text §13-8) — 첫 방문 나흘 뒤부터 둘째 방문 전까지 · 판에 한 번 · 되풀이 줄(one:* · quiet:*)이 설 날에만 갈아 끼운다(§diaryCatLine) */
+  'see:cat_meow': '골목에서 야옹 소리가 났다. 그 고양이였을까?',
   'quiet:a': '별일 없는 하루였다.',
   'quiet:b': '조용히 지나간 하루였다.'
 });
@@ -604,6 +606,16 @@ function diaryCountDay(S, W, prev, now) {
   if (n > W.best) W.best = n;   /* 하루 중간에 연 날은 아래로 잡힌 수 — 최고를 낮추지 않으니 «가장 많이»를 지어내지 않는다 */
 }
 
+/* ★ 12-25 mw1 — 첫 고양이에게 «또 올까?»라고 묻고 둘째 방문까지 13~14일 답이 없던 사이의 한 줄.
+     고른 줄(picks)이 되풀이 줄 하나일 때만 바꾼다 — 거둠 · 사건 · 처음 · 바쁜 날 줄은 안 밀어낸다. «한 번»은 일기 줄 자신이 기억한다(새 세이브 칸 0) */
+export function diaryCatLine(S, picks, d) {
+  const ts = (S && S.tutorial) || {}, seen = (ts.bjEvents && ts.bjEvents.seen) || {};
+  if (!Number.isInteger(seen.cat1) || seen.cat2 != null || d - seen.cat1 < 4 || ts.movedOut || ts.homeOwned) return picks;
+  if (picks.length !== 1 || !/^(one|quiet):/.test(picks[0].k)) return picks;
+  if ((S.diary || []).some(e => e && e.k === 'see:cat_meow')) return picks;
+  return [{ k: 'see:cat_meow' }];
+}
+
 /* ★ 하루 닫기 — 그날(S.day) 한 줄을 적고 다음 날 칸을 연다. loop §nextDay 가 날짜를 올리기 바로 앞에 부른다.
    돌려줌: 적은 (첫) 줄 { d, k, a? } 또는 null(그날 줄이 이미 있음 · 쓸 줄 없음) · 1 무리가 여럿이면 S.diary 에 같은 d 로 여럿 */
 export function diaryCloseDay(S, opt = {}) {
@@ -615,7 +627,7 @@ export function diaryCloseDay(S, opt = {}) {
   if (!S.diary.some(e => e && e.d === d)) {
     /* 1 무리(이사 · 내 집 · 진로)는 그날 선 줄을 표 차례대로 다 적는다 — 엔딩 날은 진로를 고를 때까지 날이 잠겨 셋이 늘 한 날(plan 0d9e6176 C) · 같은 d 줄 여럿
        ★ F2-b — 4 무리(처음 · 고비)도 그날 다 적는다 · 나머지는 되풀이 거름으로 한 줄(§diaryPickDay) */
-    const picks = diaryPickDay(cands, S.diary, d);
+    const picks = diaryCatLine(S, diaryPickDay(cands, S.diary, d), d);
     for (const c of picks) { const e = { d, k: c.k }; if (c.a) e.a = { ...c.a }; S.diary.push(e); }
     line = picks.length ? S.diary[S.diary.length - picks.length] : null;
   }

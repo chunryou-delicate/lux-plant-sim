@@ -18,13 +18,13 @@ const fhWait = (pots) => {
   assert.equal(it.state, 'open', 'first_harvest 가 안 열렸다(판이 틀렸다)');
   return it.waitWhat;
 };
-check('㉮ 남은 4일 → «시루가 익기를 · 4일 남음»', () => { const t = fhWait([bean({ daysLeft: 4 })]); assert.equal(t, '시루가 익기를 · 4일 남음'); return t; });
-check('㉮ 남은 1일 → «시루가 익기를 · 내일»', () => { const t = fhWait([bean({ daysLeft: 1 })]); assert.equal(t, '시루가 익기를 · 내일'); return t; });
-check('㉮ 여럿이면 가장 이른 것(3 · 2 → 2일)', () => { const t = fhWait([bean({ daysLeft: 3 }), bean({ daysLeft: 2 })]); assert.equal(t, '시루가 익기를 · 2일 남음'); return t; });
+check('㉮ 남은 4일 → «콩나물이 자라기를 · 4일 남음»', () => { const t = fhWait([bean({ daysLeft: 4 })]); assert.equal(t, '콩나물이 자라기를 · 4일 남음'); return t; });
+check('㉮ 남은 1일 → «콩나물이 자라기를 · 내일»', () => { const t = fhWait([bean({ daysLeft: 1 })]); assert.equal(t, '콩나물이 자라기를 · 내일'); return t; });
+check('㉮ 여럿이면 가장 이른 것(3 · 2 → 2일)', () => { const t = fhWait([bean({ daysLeft: 3 }), bean({ daysLeft: 2 })]); assert.equal(t, '콩나물이 자라기를 · 2일 남음'); return t; });
 check('㉮ 가방 시루 · 물 안 받은 시루 · 익은 시루(0)는 안 센다 → 표 글', () => {
   const t = fhWait([bean({ placed: false, daysLeft: 2 }), bean({ growing: false, watered: false, daysLeft: 5 }), bean({ ready: true, daysLeft: 0 })]);
-  assert.equal(t, '시루가 익기를'); return t; });
-check('㉮ daysLeft 칸이 없는 옛 칸 → 표 글(던지지 않음)', () => { const t = fhWait([bean({})]); assert.equal(t, '시루가 익기를'); return t; });
+  assert.equal(t, '콩나물이 자라기를'); return t; });
+check('㉮ daysLeft 칸이 없는 옛 칸 → 표 글(던지지 않음)', () => { const t = fhWait([bean({})]); assert.equal(t, '콩나물이 자라기를'); return t; });
 const q5 = questOf('siru5_cycle5');
 const s5 = (o) => ({ ...emptySnapshot(), cropPots: [bean({}), bean({}), bean({ placed: false })], ...o });
 check('㉯ 가방 2 → «가방의 시루를 방에 놓으세요 · 지금 3/5»', () => { const t = questTodo(q5, s5({ siruBag: 2, siruIncoming: 0 })); assert.equal(t, '가방의 시루를 방에 놓으세요 · 지금 3/5'); return t; });
@@ -48,7 +48,7 @@ check('㉰ 하네스 할 일 칸 — daysLeft · siruBag · siruIncoming', () =>
   return JSON.stringify({ daysLeft: p.daysLeft, siruBag: s.siruBag, siruIncoming: s.siruIncoming });
 });
 check('㉱ 칩 글 길이 ≤ 30(«기다리는 중 — » 포함 · 할 일 줄)', () => {
-  const L = ['기다리는 중 — 시루가 익기를 · 9일 남음', '기다리는 중 — 시루가 익기를 · 내일', '가방의 시루를 방에 놓으세요 · 지금 4/5', '시킨 시루가 오는 중 · 지금 4/5'].map(t => [t, [...t].length]);
+  const L = ['기다리는 중 — 콩나물이 자라기를 · 9일 남음', '기다리는 중 — 콩나물이 자라기를 · 내일', '콩나물이 자라는 중 · 9일 남음', '콩나물이 자라는 중 · 내일 거둡니다', '가방의 시루를 방에 놓으세요 · 지금 4/5', '시킨 시루가 오는 중 · 지금 4/5'].map(t => [t, [...t].length]);
   assert.ok(L.every(([, n]) => n <= 30), JSON.stringify(L)); return JSON.stringify(L.map(x => x[1])); });
 let fail = 0;
 for (const [st, name, msg] of results) { if (st === 'FAIL') fail++; console.log(`${st}  ${name}${msg ? '  → ' + msg : ''}`); }

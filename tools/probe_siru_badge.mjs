@@ -47,7 +47,7 @@ async function walk(q, tag) {
     const why = { busy: box && box.classList.contains('busy'), all, hintOn: !!(h && h.classList.contains('on')), hintSay: h ? ((h.querySelector('.say')||{}).textContent||'').trim().slice(0,20) : null,
                   stage: document.getElementById('stage').className.slice(0,80) };
     return { day: window.__S().day, marks: mk, why,
-             badges: b.map(e=>{ const r=e.getBoundingClientRect(); return { t:(e.textContent||'').trim(), inCanvas: r.left>=c.left && r.right<=c.right && r.top>=c.top && r.bottom<=c.bottom }; }) }; })()`);
+             badges: b.map(e=>{ const r=e.getBoundingClientRect(); const im=e.querySelector('img'); return { t:(e.textContent||'').trim(), img: !!(im && im.complete && im.naturalWidth>0), inCanvas: r.left>=c.left && r.right<=c.right && r.top>=c.top && r.bottom<=c.bottom }; }) }; })()`);
   const rowAct = async (act) => {
     for (let i = 0; i < 24; i++) {
       const r = await J(`(()=>{ try { window.__byeotSheet.open('plants'); } catch(e){} const b=[...document.querySelectorAll('button[data-act="${act}"]')].find(x=>!x.disabled); if(!b) return false; b.click(); return true; })()`);
@@ -93,7 +93,7 @@ async function walk(q, tag) {
 }
 
 const A = await walk('', 'on');
-const growDays = A.ages.filter(r => r.badges.length && /^🌱 \d+\/\d+$/.test(r.badges[0].t));
+const growDays = A.ages.filter(r => r.badges.length && (/^🌱 \d+\/\d+$/.test(r.badges[0].t) || (/^\d+\/\d+$/.test(r.badges[0].t) && r.badges[0].img)))   /* 12-23 — 아스트라 ax1: 🌱 글자 대신 시루 그림(실제로 실린 것만) */;
 ok(growDays.length >= 2, `① 자라는 날 표지 「🌱 n/5」 — ${A.ages.map(r => `d${r.day}:${r.badges.map(b => b.t).join('|') || '-'}`).join(' ')}`);
 const ageOf = r => +r.badges[0].t.match(/(\d+)\//)[1];
 ok(growDays.every((r, i) => i === 0 || ageOf(r) >= ageOf(growDays[i - 1])), '① 나이가 날마다 는다(줄 값 그대로)');

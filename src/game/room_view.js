@@ -828,6 +828,7 @@ export async function createRoomView(canvas, opts = {}) {
      광선에 안 맞는다(카메라가 층 1 을 켠다). 끄기 ?v2furn=0 · 머리말은 furniture_dress.js */
   const furnDress = createFurnitureDress({ cam: ctx.cam, renderer: ctx.renderer, loadGLB,
     furnK: () => (lightPolicy === 'house' ? 1 : FURN_DIM),
+    propGate: () => heroGate,   /* ★ 12-25 h1 — 급하지 않은 소품은 주인공 · 몬이 파일 뒤에(아래 §heroGate) */
     onChange: (why) => { furnDressChanged(); if (why === 'props') { try { restandOffProps(); } catch (e) { /* 그림만 */ } } },   /* ★ 10-10 소품 GLB 가 늦게 서도(입간판) 겹침을 다시 본다 */
     presets: () => (Object.keys(furnNames).length ? furnNames : null) });   // v2: 색 변형이 바탕 옷을 찾는 표([house] 10-09)
 
@@ -1092,6 +1093,10 @@ export async function createRoomView(canvas, opts = {}) {
      ★ 가구를 옮기면 light_adapter.moveFurniture 가 이미 방을 다시 지었다. 그걸 안 받으면
        여기서 buildHouse 를 **한 번 더** 돌게 된다(재조립은 비싸다 — 손 뗄 때 한 번뿐이어야 한다). */
   let heroWarmed = false;          // 12-16 A2 — warmHero 를 한 번만(이사로 다시 지을 때는 이미 받았다)
+  /* ★ 12-25 h1([house]) — heroGate: 주인공 · 몬이 파일이 다 오면(못 받아도) 풀리는 약속. 소품은 이것을 기다린다(furniture_dress §later) ·
+       하나가 매달려도 소품이 영영 안 오지 않게 20초면 푼다. warmHero 를 안 켠 호스트는 null = 예전 그대로 · moniWarm: 미리 받은 몬이 한 벌(makeMascot 이 한 번 쓴다) */
+  let heroGate = null, moniWarm = null;
+  const HERO_GATE_MS = 20000;
   async function assemble(id, opt = {}) {
     /* 이전 방 정리 */
     disposePreview();
@@ -1131,7 +1136,12 @@ export async function createRoomView(canvas, opts = {}) {
     /* ★ 12-16 A2(core) — warmHero: 주인공 원본 GLB 를 **지금** 받기 시작한다. 이 뒤 방 짓기는 CPU 라 회선이 빈다.
          예전에는 방이 선 뒤(setCharacter)에야 받기 시작해 소품 GLB 와 회선을 나눴다(20Mbps 에서 방 9.7초 → 주인공 15.4초).
          만든 한 벌은 버린다 — 나중 setCharacter 가 같은 원본(v2_hero §loadSource 캐시)으로 새로 짓는다. 못 받아도 조용히(그때 setCharacter 가 다시 묻는다) */
-    if (O.warmHero && !heroWarmed) { heroWarmed = true; try { if (v2Hero.heroOn()) v2Hero.makeHero().catch(() => { }); } catch (e) { void e; } }
+    if (O.warmHero && !heroWarmed) {
+      heroWarmed = true;
+      let heroP = null; try { if (v2Hero.heroOn()) heroP = v2Hero.makeHero(); } catch (e) { void e; }
+      moniWarm = charLoad(`${CHAR_MESH}/char_mascot_sprout.glb`); moniWarm.catch(() => { });
+      heroGate = Promise.race([Promise.allSettled([heroP, moniWarm]), new Promise(r => setTimeout(r, HERO_GATE_MS))]);   /* ★ 12-25 h1 */
+    }
     let wins;
     if (opt.prebuilt && opt.prebuilt.built) {
       /* 이미 지어진 것을 받았다 — 두 번 짓지 않는다 */
@@ -1210,6 +1220,7 @@ export async function createRoomView(canvas, opts = {}) {
 
     frameRoom(true);
     applyDaylight();
+    if (ctx.sunLight.castShadow) ctx.sunLight.shadow.needsUpdate = true;   /* ★ 12-25 h7 — 새로 지은 방은 해가 그대로여도 그림자를 새로 굽는다 */
     needsRender = true;
 
     /* ★ 빛 분포를 켜 둔 채 방을 다시 지었으면 **다시 잰다** (2026-08-16).
@@ -5342,6 +5353,9 @@ export async function createRoomView(canvas, opts = {}) {
       needsRender = true;
       return l0;
     }
+    /* ★ 12-25 h7([house]) — 아직 안 구운 표시를 기억해 둔다. 아래에서 표시를 다 내렸다가 «해가 움직였을 때만» 다시 올리는데,
+         그리기 전에 이 함수가 두 번 불리면(방 조립 → 시작 시각) 둘째에는 해가 안 움직여 굽기가 통째로 사라졌다 ⇒ 벽이 해를 못 막아 방이 허옇게 떴다 */
+    const sunPending = ctx.sunLight.shadow.needsUpdate;
     const label = updateLight(ctx, daylightT * 100, isDay ? 2 : 0);
 
     /* ★★ 밤은 **천장등 하나가 만드는 웅덩이**여야 한다 (2026-08-03 · 박사님 "밤에 등이 아직도 너무 밝다")
@@ -5404,7 +5418,7 @@ export async function createRoomView(canvas, opts = {}) {
     if (ctx.sunLight.castShadow) {
       const d = ctx.sunLight.position;
       const moved = _lastSunDir.lengthSq() === 0 || _lastSunDir.angleTo(d) > 0.004;
-      if (moved) { ctx.sunLight.shadow.needsUpdate = true; _lastSunDir.copy(d); }
+      if (moved || sunPending) { ctx.sunLight.shadow.needsUpdate = true; _lastSunDir.copy(d); }   /* ★ 12-25 h7 */
       if (shadowMode === 'full') {
         ctx.ceilingBulb.shadow.needsUpdate = true;
         for (const sp of (ctx.skyPortals || [])) if (sp.castShadow) sp.shadow.needsUpdate = true;
@@ -8691,7 +8705,8 @@ export async function createRoomView(canvas, opts = {}) {
   }
 
   async function makeMascot() {
-    const g = await charLoad(`${CHAR_MESH}/char_mascot_sprout.glb`);
+    const w = moniWarm; moniWarm = null;   /* ★ 12-25 h1 — 미리 받은 것이 있으면 그것(한 번만 · 치울 때 기하를 버리므로 나눠 안 쓴다) · 없거나 실패면 예전처럼 */
+    const g = (w && await w.catch(() => null)) || await charLoad(`${CHAR_MESH}/char_mascot_sprout.glb`);
     const model = g.scene;
     /* 몬이도 0.375m 가 GLB 에 구워져 있다. 리깅이 없어 트랜스폼만 움직인다. */
     /* ★몬이 채도를 한 눈금 낮춘다 (2026-08-03).
@@ -10276,6 +10291,23 @@ export async function createRoomView(canvas, opts = {}) {
        (키 큰 가구의 옆면을 잡았을 때) 이것으로 잡는다. 읽기만 한다. 방 밖·못 맞으면 null. */
     floorPointAt(px, py) { try { const f = floorAt(px, py); return f ? { x: f.x, z: f.z } : null; } catch (e) { throw fail(e); } },
     /* ★ [char] 청(2026-09-06) — 세계점 → 화면점(캔버스 기준 px · 읽기만). screenPosOf 가 쓰는 slotScreenPos 그대로. 키를 재려면 두 점이 필요하다. */
+    /* ★ 12-25 core p87 — 그 자리(시루) 둘레에서 사람이 «설 수 있고 걸어서 닿는» 바닥 점들(세계 좌표 · 읽기만 · 가까운 고리부터) */
+    walkSpotsNear(slotId, charId) {
+      try {
+        const t = resolveKey(slotId), c = charId && chars.get(charId); if (!t || !c || !built) return [];
+        const b = roomBox(), from = { x: c.root.position.x, z: c.root.position.z }, out = [];
+        for (const r of [0.8, 1.0, 1.2, 1.45]) for (let k = 0; k < 24; k++) {
+          const a = (k / 24) * Math.PI * 2, x = t.pos.x + Math.sin(a) * r, z = t.pos.z + Math.cos(a) * r;
+          if (Math.abs(x) > b.w / 2 || Math.abs(z) > b.d / 2 || nav.blocked(x, z, BODY_R)) continue;
+          const e = walkEndOf(from, x, z);
+          if (!e || Math.hypot(e.x - x, e.z - z) > 0.35) continue;
+          out.push({ x, z, r, walk: Math.hypot(x - from.x, z - from.z) });
+        }
+        return out;
+      } catch (e) { console.warn('[걷기 표적]', e && e.message); return []; }
+    },
+    /* ★ 12-25 core p87 — 그 점(뷰포트)을 누르면 무엇이 잡히나(§resolveTap 그대로 · 읽기만) — 'floor' | 'character' | 'plant' | 'slot' | 'lamp' | null */
+    tapKindAt(cx, cy) { try { const h = resolveTap(cx, cy); return h ? (h.type === 'floor' && !(h.target && h.target.ok) ? null : h.type || 'slot') : null; } catch (e) { return null; } },
     worldToScreen(x, y, z) { try { const p = slotScreenPos({ x: +x, y: +y, z: +z }); return p ? { x: p.x, y: p.y } : null; } catch (e) { throw fail(e); } },
     /* ★ 2026-09-07 ([growth] 청 ㉡) — 「방이 «지금 그리는» 그림이 몇 번인가」. 확대 창의 같은 물음(io.growth.leafSkinUsedAll)과
        «맞대야» 「방과 확대가 같은 그림인가」가 나온다 — 그 둘이 갈린 사고가 두 번 있었다(bf5dd20 · 7b573cb).

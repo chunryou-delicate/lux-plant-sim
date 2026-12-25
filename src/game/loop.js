@@ -1568,7 +1568,7 @@ function nextDayBody(S, io) {
     if (headMsg !== q._lastHeadBlock) {
       if (headMsg) pushLog(S, `📏 ${tag}${headMsg}`);
       else if (q._lastHeadBlock !== undefined && q._lastHeadBlock !== null)
-        pushLog(S, `▶ ${tag}위가 트였습니다 — 다시 자랍니다 (유효 진행 ${f.effectiveGrowthDays}일)`);
+        pushLog(S, `▶ ${tag}위가 트였습니다 — 다시 자랍니다`);
       q._lastHeadBlock = headMsg;
     }
     /* ★ 마름 정지 — 머리공간과 **같은 모양**으로 바뀔 때만 남긴다.
@@ -1576,15 +1576,16 @@ function nextDayBody(S, io) {
     if (f.potDry !== q._lastDry) {
       if (f.potDry) pushLog(S, `⏸ ${tag}${f.potDry} — 물을 주면 다시 자랍니다`);
       else if (q._lastDry !== undefined && q._lastDry !== null)
-        pushLog(S, `▶ ${tag}흙이 촉촉합니다 — 다시 자랍니다 (유효 진행 ${f.effectiveGrowthDays}일)`);
+        pushLog(S, `▶ ${tag}흙이 촉촉합니다 — 다시 자랍니다`);
       q._lastDry = f.potDry;
     }
     /* 정지 사유는 바뀔 때만 남긴다 — 매일 찍으면 기록이 같은 줄로 덮인다 */
-    if (f.growthBlocked !== q._lastBlock) {
-      if (f.growthBlocked) pushLog(S, `⏸ ${tag}형태 정지 — ${f.growthBlocked}`);
-      else if (q._lastBlock !== undefined) pushLog(S, `▶ ${tag}다시 자랍니다 (유효 진행 ${f.effectiveGrowthDays}일)`);
-      q._lastBlock = f.growthBlocked;
+    const blockHead = v => v ? String(v).split(' — ')[0] : v;   /* ★ 12-25 w3 — 글 속 평균 수는 날마다 다르다. 까닭 이름으로 견준다 */
+    if (blockHead(f.growthBlocked) !== blockHead(q._lastBlock)) {
+      if (f.growthBlocked) pushLog(S, `⏸ ${tag}자라기를 멈췄습니다 — ${blockHead(f.growthBlocked)}`);
+      else if (q._lastBlock !== undefined) pushLog(S, `▶ ${tag}다시 자랍니다`);
     }
+    q._lastBlock = f.growthBlocked;
   }
 
   turn.tutorial = stepTutorial(S, turn, io);
@@ -1672,7 +1673,7 @@ export function harvestCrop(S, io, opt = {}) {
       st && st.nextReadyInDays != null
         ? `[수확] 아직 ${st.nextReadyInDays}일 더 자라야 합니다 (${b.ageDays}/${b.harvestDays}일)`
         : (st && st.idleCount
-            ? `[수확] 아직 물을 안 준 시루가 ${st.idleCount}개 있습니다 — 물을 줘야 회전이 시작됩니다`
+            ? `[수확] 아직 물을 안 준 시루가 ${st.idleCount}개 있습니다 — 물을 줘야 자라기 시작합니다`
             : '[수확] 이미 거둔 시루입니다 — 다시 심어야 또 거둡니다'));
     e.tutorialInput = true; throw e;
   }

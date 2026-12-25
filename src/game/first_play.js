@@ -2460,7 +2460,7 @@ export function harvestBeansprout(fp, opt = {}) {
         ? `[수확] 아직 ${Math.min(...growing)}일 더 자라야 합니다 ` +
           `(${b.ageDays}/${b.harvestDays}일)`
         : idle
-          ? `[수확] 아직 물을 안 준 시루가 ${idle}개 있습니다 — 물을 줘야 회전이 시작됩니다`
+          ? `[수확] 아직 물을 안 준 시루가 ${idle}개 있습니다 — 물을 줘야 자라기 시작합니다`
           : '[수확] 이미 거둔 시루입니다 — 다시 심어야 또 거둡니다');
     e.tutorialInput = true;                 // 안내지 고장이 아니다
     throw e;

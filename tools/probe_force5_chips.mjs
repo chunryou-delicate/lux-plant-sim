@@ -481,7 +481,7 @@ console.log('■ 끝 —', await now());
         console.log('=== ★ 일기 줄 ==='); for (const l of JSON.parse(dj)) console.log('  diary ' + l); } catch (e) { console.log('  diary 못 읽음 ' + (e && e.message)); }
   console.log('=== ★ 칩 글(바뀐 때) ===');
   for (const c of chipLog) console.log('  d' + c);
-  const re1 = /^기다리는 중 — 시루가 익기를 · (\d+일 남음|내일)$/;
+  const re1 = /^콩나물이 자라는 중 · (\d+일 남음|내일 거둡니다)$/;
   const ds = chipLog.map(c => c.split('|')).filter(([, t]) => re1.test(t)).map(([d, t]) => ({ d: +d, n: /내일/.test(t) ? 1 : +t.match(/(\d+)일/)[1] }));
   const mono = ds.every((x, i) => i === 0 || x.d <= ds[i - 1].d || x.n < ds[i - 1].n);
   const cat1 = log.find(l => /사건 카드 cat1/.test(l));
@@ -489,7 +489,7 @@ console.log('■ 끝 —', await now());
   const n5 = chipLog.map(c => c.split('|')[1]).filter(t => /지금 \d+\/5/.test(t));
   const re5 = /^(가방의 시루를 방에 놓으세요|시킨 시루가 오는 중) · 지금 [0-5]\/5$/;
   const extra = [
-    ['㉠ 칩 «시루가 익기를 · n일 남음 | 내일» 이 선다', ds.length > 0, JSON.stringify(ds)],
+    ['㉠ 칩 «콩나물이 자라는 중 · n일 남음 | 내일 거둡니다» 가 선다', ds.length > 0, JSON.stringify(ds)],
     ['㉠ 남은 날이 날마다 준다', mono, JSON.stringify(ds)],
     ['㉡ 사건 카드 cat1 이 선다(첫 수확 뒤)', cat1Day != null, cat1 || '(안 섬)'],
     ['㉢ «지금 n/5» 칩 꼴(보였으면)', n5.every(t => re5.test(t)), JSON.stringify(n5.slice(0, 6))],

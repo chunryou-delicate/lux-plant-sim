@@ -19,7 +19,7 @@ export const RECORD_KEYS = Object.freeze(['first:order', 'first:harvest', 'first
   'first:delivery', 'first:care_return', 'first:breed_name', 'count:harvest30']);
 /* 화면 글 — plan-ui-fun §C 열쇠 표 «화면 이름» 그대로 · 아래 줄은 같은 열쇠의 F2 일기 글(DIARY_KO) · 무늬 셋과 첫 이름만 업적 표가 갖는다 */
 export const RECORD_KO = Object.freeze({
-  name: Object.freeze({ 'first:order': '첫 주문', 'first:harvest': '첫 거둠', 'first:monstera': '몬스테라가 옴', 'first:nick': '첫 이름',
+  name: Object.freeze({ 'first:order': '첫 주문', 'first:harvest': '첫 거둠', 'first:monstera': '첫 몬스테라', 'first:nick': '첫 이름',
     'first:spear': '첫 새순', 'first:varie': '첫 무늬 잎', 'first:halfmoon': '첫 하프문', 'first:fullmoon': '첫 풀문', 'first:root': '첫 뿌리',
     'first:sale': '첫 판매', 'move:oneroom': '원룸 이사', 'home:buy': '내 집', 'first:delivery': '첫 납품', 'first:care_return': '첫 돌려줌',
     'first:breed_name': '첫 품종', 'count:harvest30': '거둠 서른 번' }),

@@ -100,8 +100,9 @@ function leafKeyIndex(fn) {
 export function createGrowthAdapter(iframe) {
   const win = () => (iframe && iframe.contentWindow) || null;
   const fn = (name) => {
-    const w = win();
-    return w && typeof w[name] === 'function' ? w[name] : null;
+    /* ★ 12-25 h2([house]) — 받다 끊기면 iframe 이 브라우저 오류 쪽(다른 출처)이 되어 w[name] 을 읽는 것만으로 던진다.
+         그 자리가 ready() 의 타이머 안이라 약속이 영영 안 끝났다 ⇒ «없다»로 읽는다(must · assertContract 는 예전처럼 없으면 던진다) */
+    try { const w = win(); return w && typeof w[name] === 'function' ? w[name] : null; } catch (e) { return null; }
   };
   let setGrowthCalls = 0;          // ★ 일일 루프에서 0회여야 한다(감시용)
   /* 프롤로그 보장(아래 setGrowth 참고) — 자동으로 한 번만 켠다 · 호스트가 직접 켜면 손을 뗀다 */

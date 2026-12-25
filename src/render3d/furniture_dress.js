@@ -235,6 +235,14 @@ export function createFurnitureDress(opt = {}) {
        ⇒ 그동안은 조도가 실제로 보는 상자를 보여 준다. on(사람이 켠 v2)과 따로 둔다 — 끄면 그대로 되돌린다. */
   let held = false;
 
+  /* ★ 12-25 h1([house]) — 급하지 않은 옷 · 소품(5.6MB)은 주인공 파일(3.6MB) 뒤에 받는다. 같이 받으면 회선을 나눠 덮개가 그만큼 늦게 걷혔다.
+       호스트가 propGate() 로 «주인공이 다 왔다» 약속을 주면 propDelayMs 와 그 약속이 둘 다 지난 뒤 부른다 · 안 주면(재는 자 · 썸네일) 예전 그대로 */
+  const gateNow = () => { try { return (opt.propGate && opt.propGate()) || null; } catch (e) { return null; } };
+  function later(fn) {
+    const g = gateNow();
+    setTimeout(() => { if (g) g.then(fn, fn); else fn(); }, opt.propDelayMs ?? 1200);
+  }
+
   const hidden = () => hideMat || (hideMat = new T.MeshBasicMaterial({ visible: false }));
   /* ★ 2026-10-10 — 벽(문·창) 대리는 숨김 재질을 따로 쓴다. 벽 컷어웨이(house.js setShadowOnly)는 벽 아래 재질의 colorWrite 를
        끄고 켠다 — 가구 대리와 한 벌이면 가구 대리까지 꺼져 받침 광선이 진열대를 건너뛰었다(core b5d1885d · tools/test_cutaway_shared_mat.mjs).
@@ -860,13 +868,17 @@ export function createFurnitureDress(opt = {}) {
     /* 아직 못 받은 옷이 있으면 받는 대로 입히고 알린다(옛 방이면 안 입힌다)
        ★ 2026-10-09 — 방에 놓인 것만 받는다. 가구점 옷이 13벌 늘어, 전부 받으면 소파 하나 사도 5MB 를 받는다([house]). */
     if (missing) {
-      const go = () => Promise.all([...[...need].map(load), ...[...needTex].map(loadTopTex)]).then(() => {
+      const again = () => {
         if (disposed || !on || held || cur.built !== built) return;
         dress(built, roomDef);
         onChange('furniture');
-      });
+      };
+      const go = () => Promise.all([...[...need].map(load), ...[...needTex].map(loadTopTex)]).then(again);
       /* 못 받은 것이 «나중 받기»뿐이면 소품처럼 조금 뒤에 받는다(첫 화면을 안 다툰다) */
-      if (bootFiles().every(f => tpl.has(f))) setTimeout(go, opt.propDelayMs ?? 1200); else go();
+      if (bootFiles().every(f => tpl.has(f))) later(go);
+      /* ★ 12-25 h1 — 느린 회선(4초 안에 큰 가구 여섯을 못 받음): 여섯이 오면 그것부터 입고, 나머지는 그때 위 갈래(주인공 뒤)로 간다 */
+      else if (gateNow()) Promise.all(bootFiles().map(load)).then(again);
+      else go();
     }
     return n;
   }
@@ -1059,11 +1071,11 @@ export function createFurnitureDress(opt = {}) {
     /* 소품은 부팅을 안 막는다 — 방이 뜬 뒤 천천히 받는다 */
     if (need.length) {
       const g0 = propGroup;
-      setTimeout(() => Promise.all([...new Set(need)].map(load)).then(() => {
+      later(() => Promise.all([...new Set(need)].map(load)).then(() => {   /* ★ 12-25 h1 — 주인공 뒤(§later) */
         if (disposed || !on || propGroup !== g0) return;
         props(parent, built, roomId);
         onChange('props');
-      }), opt.propDelayMs ?? 1200);
+      }));
     }
     return propList.length;
   }

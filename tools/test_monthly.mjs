@@ -210,7 +210,7 @@ console.log('\n== B~G. ★★ 월세 낸 날 가계부가 뜬다 ==');
      g.y >= 0 && g.x >= 0 && g.y + g.h <= g.vh && g.x + g.w <= g.vw,
      `x${g.x} y${g.y} ${g.w}×${g.h} / ${g.vw}×${g.vh}`);
   ok('  가로로 안 넘친다', g.scrollW <= g.vw, `${g.scrollW} <= ${g.vw}`);
-  ok('★ 가계부 줄이 여럿이다 (살림 장부와 같은 `.lrow`)', g.rows >= 8, `${g.rows}줄`);
+  ok('★ 가계부 줄이 여럿이다 (살림 장부와 같은 `.lrow` · 12-25 mw7 0원 줄은 안 선다)', g.rows >= 4, `${g.rows}줄`);
 
   /* ── 화면 글자 ── */
   const sum = await txt('#monthSum'), rows = await txt('#monthRows'), sub = await txt('#monthSub');
@@ -229,7 +229,7 @@ console.log('\n== B~G. ★★ 월세 낸 날 가계부가 뜬다 ==');
      `화면 ${sn[2]} · 코어 ${cashNow}`);
   ok('★★★ 「이번 달 ±얼마」가 그 둘의 차와 같다', sn[0] === Math.abs(cashNow - snapBefore),
      `화면 ${sn[0]} · 코어 ${Math.abs(cashNow - snapBefore)}`);
-  ok('★ 첫 달이라 견줄 것이 없다고 말한다', /첫 달/.test(sum), sum);
+  ok('★ 첫 달은 견주는 말을 안 한다(12-25 mw7)', !/지난달|견줄/.test(sum), sum);
 
   /* D — 월세 줄 · 주기.
      ⚠ **줄을 글자로 찾지 않는다** — `textContent` 는 이름과 값이 **붙어서** 나온다
@@ -248,7 +248,7 @@ console.log('\n== B~G. ★★ 월세 낸 날 가계부가 뜬다 ==');
     return mm ? (mm[1] ? -1 : 1) * +mm[2].replace(/,/g, '') : null;
   };
   const rent = val('월세'), living = val('식비 · 공과금'), power = val('식물등 전기') || 0,
-        bought = val('상점에서 산 것'), veg = val('채소 판 것'), plant = val('식물 판 것'),
+        bought = val('상점에서 산 것') || 0, veg = val('채소 판 것') || 0, plant = val('식물 판 것') || 0,   /* 12-25 mw7 — 0원 줄은 안 선다 */
         gapShown = val('장부에 안 잡힌 것') || 0;
   ok('★★ 월세 줄이 **규칙값과 같다**', rent === before.rentWon,
      `화면 ${rent} · 코어 ${before.rentWon}`);
@@ -267,8 +267,10 @@ console.log('\n== B~G. ★★ 월세 낸 날 가계부가 뜬다 ==');
      /^[\d,]+원 → [\d,]+원$/.test(cells['이번 달 지갑'] || ''), cells['이번 달 지갑']);
   /* ★ 2026-10-08 (총괄 중반 M5) — 초록 «−»가 «나간 돈»으로 읽혔다 ⇒ 「+N원 아낌」. «아낌»이 붙어 더할 돈(들어온 돈)으로 안 읽힌다 —
        옛 자의 뜻(나간 돈에서 이미 빠진 값을 또 더하지 않는다)은 «아낌» 꼬리가 지킨다 */
-  ok('  아낀 밥값을 「+N원 아낌」으로 적는다(더할 돈이 아니라 덜 나간 돈)',
-     /^\+[\d,]+원 아낌$/.test(cells['밥으로 아낀 식비'] || ''), cells['밥으로 아낀 식비']);
+  const saved0 = st.foodSaved - (snap0.foodSaved || 0);
+  ok('  아낀 밥값은 있을 때만 「+N원 아낌」으로 적는다(12-25 mw7 · 더할 돈이 아니라 덜 나간 돈)',
+     saved0 > 0 ? /^\+[\d,]+원 아낌$/.test(cells['밥으로 아낀 식비'] || '') : cells['밥으로 아낀 식비'] === undefined, `코어 ${saved0} · 화면 ${cells['밥으로 아낀 식비']}`);
+  ok('  0원인 줄이 하나도 없다(12-25 mw7)', !Object.values(cells).some(v => /^[+−-]?0원/.test(v)), JSON.stringify(cells));
   /* ⚠ **월초 스냅샷과 견준다** — `before` 는 마지막 하루 **전**이라 그 하루가 빠진다.
      이 자를 잘못 잡아 한 번 헛짚었다(START-HERE §2 — 재는 자를 먼저 의심하라). */
   ok('  아낀 밥값이 **코어 누적의 차**와 같다',
@@ -323,10 +325,11 @@ console.log('\n== H. ★★ 둘째 달은 지난달과 견준다 ==');
       if (k && v) o[(k.textContent||'').trim()] = (v.textContent||'').trim();
     } return o;})()`);
   console.log('      줄   :', JSON.stringify(cells2, null, 0));
+  ok('★ 둘째 달 아낀 밥값은 「+N원 아낌」이다', /^\+[\d,]+원 아낌$/.test(cells2['밥으로 아낀 식비'] || ''), cells2['밥으로 아낀 식비']);
   ok('★ 먹은 것을 **작물별 g** 으로 적는다',
      /^[가-힣]+ [\d,.]+ ?[gkK]/.test(cells2['밥이 된 것'] || ''), cells2['밥이 된 것']);
   ok('★ 거둔 것을 g 과 회전 수로 적는다',
-     /[가-힣]+ [\d,.]+ ?[gkK].*\(\d+회전\)/.test(cells2['거둔 것'] || ''), cells2['거둔 것']);
+     /[가-힣]+ [\d,.]+ ?[gkK].*\(\d+번\)/.test(cells2['거둔 것'] || ''), cells2['거둔 것']);
   const sum = await txt('#monthSum'), sub = await txt('#monthSub');
   console.log('      머리 :', sub);
   console.log('      요약 :', sum);

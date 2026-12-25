@@ -553,12 +553,12 @@ export const SCRIPTS = {
   ],
   lampBought: [
     { who: 'jachwi', face: 'happy', text: '샀다. 생각보다 작네.' },
-    { who: 'moni',   face: 'happy', text: '켜 봐.' },
-    { who: 'jachwi', face: 'surprise', text: '어… 방이 좀 밝아진 것 같기도 하고.' },
+    /* ★ 12-25 s4 — 산 등은 가방에 있다(아직 안 켜졌다) — «켜 봐 · 좀 밝아진 것 같기도»는 거짓이었다 */
+    { who: 'moni',   face: 'happy', text: '가방에 넣었어. 꺼내서 달아 봐.' },
+    { who: 'jachwi', face: 'think', text: '이거 하나면 방이 다 밝아지나.' },
     /* ★등이 자리를 이기지 못한다 — 이 게임의 뼈대다(story_arc.md §4).
        설명이 아니라 **플레이어가 이미 본 것**으로 짚는다. */
-    { who: 'moni',   face: 'teach', text: '방이 아니라 **그 자리**가 밝아진 거야. 등 밑에 있는 것만.' },
-    { who: 'moni',   text: '어두운 구석에 두고 켜면 아무 일도 안 일어나. 그건 전에 봤지?' }
+    { who: 'moni',   face: 'teach', text: '아니, **등 밑에** 있는 것만 밝아져.' }
   ],
   /* ★★ 2026-10-30 [plan] 총괄 D90 ②ⓑ — **«안 단 등»** 독촉으로 다시 썼다(사건 id 는 그대로 lamp_skipped).
      있던 말: 「등은 아직 안 샀네.」/「이사 자금에 보태려고.」/「그것도 답이야. 창턱이 버텨 주는 동안은.」
@@ -1542,7 +1542,6 @@ export const SCRIPTS = {
   /* ax10 · 첫 방문을 기억하는 자취생의 아침 혼잣말. 사건을 새로 만들지 않는다. */
   statusCatPaw:  [{ who: 'jachwi', face: 'happy', text: '창밖에 발자국이 있었다. 밤에 또 왔었나?' }],
   statusCatLook: [{ who: 'jachwi', text: '오늘은 안 왔네. 멸치를 좋아하려나?' }],
-  statusCatMeow: [{ who: 'jachwi', text: '골목에서 야옹 소리가 났다. 걔인가?' }],
   /* E1 고양이 첫 방문 · 참: 반지하 창은 밖에서 골목 땅 높이다(house_rooms 뒷벽 띠창 · outside.js §반지하의 눈높이) */
   evCat1A: [
     { who: 'jachwi', face: 'happy', text: '먹고 갔다. 또 올까?' },
@@ -2927,6 +2926,14 @@ export const SCRIPTS = {
     { who: 'jachwi', face: 'surprise', text: '…이번 주는 돈이 안 줄었어. 처음이야.' },
     { who: 'moni',   face: 'proud', text: '이렇게 돌면 모이는 거야. 버티는 게 아니라.' }
   ],
+  statusVarieWait: [
+    { who: 'jachwi', face: 'think', text: '무늬 섞였다던 잎, 어떤 무늬일까?' },
+    { who: 'moni', face: 'calm', text: '다 자라면 보여. 나도 궁금해.' }
+  ],
+  statusSpearAgain: [
+    { who: 'jachwi', face: 'curious', text: '말린 새순이 또 올라왔다.' },
+    { who: 'moni', face: 'calm', text: '날마다 들여다봐. 어느 날 풀려 있어.' }
+  ],
   statusWallet: [
     { who: 'jachwi', face: 'tired', text: '돈은 매일 줄고 잎은 그대로다.' },
     { who: 'moni',   face: 'calm', text: '잎은 줄지는 않아. 쌓이는 중이야.' }
@@ -3477,8 +3484,10 @@ export function createDialogue(seen = new Set()) {
   function clear() { queue = []; idx = 0; }
   function seenList() { return [...seen]; }
   function recentList() { return [...history]; }
+  /* ★ 12-25 — 지금 줄부터 끝까지, 아직 다 안 읽은 대본. 본 것(seen)은 «큐에 넣는 순간» 서므로 세이브에는 이것을 빼고 싣는다(game.html §talkNow) */
+  function restIds() { return [...new Set(queue.slice(idx).map(l => l.scriptId))]; }
 
-  return { push, current, next, skip, isOpen, clear, seenList, recentList,
+  return { push, current, next, skip, isOpen, clear, seenList, recentList, restIds,
            get length() { return queue.length; },
            get index() { return idx; } };
 }
@@ -3955,7 +3964,7 @@ function scriptOf(ev, S = null) {
   if (id === 'rent_soon') {
     const paid = S && S.tutorial && S.tutorial.rent && S.tutorial.rent.paidCount;
     /* ★ 2026-11-01 [plan] 총괄 D100 ⑤ — 세 벌 돌림(낸 달 수 % 3 · 모르면 첫 벌) */
-    const k = Number.isFinite(paid) ? paid % 3 : 0;
+    const k = Number.isFinite(paid) ? Math.max(0, paid - 1) % 3 : 0;   /* ★ 12-25 t1 — 첫 예고(낸 달 1)가 둘째 벌 «또 달력을 본다»였다 */
     return k === 1 ? 'rentSoon2' : k === 2 ? EVENT_SCRIPT.rent_soon3 : 'rentSoon';
   }
   /* ★ 2026-08-30 [Plan] — 파산도 «첫 번»과 «그다음»이 다르다(위 §brokeTalkAgain).
@@ -4157,6 +4166,10 @@ function ownNudgeToday(c) {
 }
 /* ★ U2-f ① 덧 · ④ — 범용 셋이 서도 되는 날: 새 줄(fresh0)이 화면 칩을 쥐지 않았고 · 제 줄이 오늘 칸에 없다 */
 const genericNudgeOk = c => c.nudgeFresh !== true && !ownNudgeToday(c);
+/* ax17 · 보통 판에서는 첫 무늬 잎이 중간잎일 때 아직 스무 날이 안 됐다. 등급을 아직 모르는 중간잎만 기다린다. */
+const varieWaiting = c => c.giftFirst && !c.movedOut && Number.isFinite(c.luckyOn) && c.phaseId === 'leaf_mid' && c.varieMatured === 0 &&
+  (c.ax17 === false ? (Number.isFinite(c.leafWaitDays) && c.leafWaitDays >= 20) :
+    c.pendingPattern && c.day - c.luckyOn >= 3 && Number.isFinite(c.phaseDays) && c.phaseDays >= 1);
 export const CHATTER = [
   /* 첫 플레이 — 수확 전 사흘. ★날짜를 딱 집어 걸지 않는다(`===` 로 걸었더니
      조용한 날 세기와 어긋나 셋 다 못 나오는 날이 있었다). 둘 중 안 나온 쪽이 먼저 나온다. */
@@ -4454,7 +4467,6 @@ export const CHATTER = [
   /* ax10 · 가방 안내 뒤. 날이 겹치면 첫 방문에 대한 답부터. 횟수는 talk.lastDay가 기억한다. */
   { id: 'statusCatPaw',  status: true, gap: 9999, when: c => c.catDays > 0 && c.catDays <= 5 && c.catFed },
   { id: 'statusCatLook', status: true, gap: 9999, when: c => c.catDays > 0 && c.catDays <= 5 && !c.catFed },
-  { id: 'statusCatMeow', status: true, gap: 9999, when: c => c.catDays >= 4 && (c.day > 10 || c.diaryOpened) },
   /* ⓐ 창턱 — 반지하(novice)에서 몬스테라가 자라는 칸은 창턱 하나다(§movedInOneroom 08-15 표). 등이 오면(가을) 그 말이 낡으므로 등 전까지만 */
   { id: 'statusSill',     status: true, gap: 30, when: c => c.hasMonstera && !c.movedOut && !(c.lampOwned >= 1) && c.potOnSill === true
                                             && (c.band === 'mid' || c.band === 'bright') },
@@ -4484,7 +4496,8 @@ export const CHATTER = [
      첫 기다림(반지하)을 채우려고 지은 줄인데, 원룸에선 모주가 드물게 잎을 내 조건이 늘 참이라 판당 14~29번 되풀이됐다([core] 6ebd882e). */
   /* ★ 2026-10-30 D90 ③ — «돈은 매일 줄고»는 지난 이레가 마이너스일 때만(오르는 판에선 «멀어진다»로 읽힌다 · plan 하네스 D118 +6.2만에 떴다).
        walletWeekDelta 를 모르면(null · core 배선 전) 예전 그대로 */
-  { id: 'statusWallet',   status: true, gap: 90, when: c => c.hasMonstera && fin(c.leafWaitDays) && c.leafWaitDays >= 20
+  { id: 'statusVarieWait', status: true, gap: 9999, when: varieWaiting },
+  { id: 'statusWallet',   status: true, gap: 90, sameAs: 'statusVarieWait', when: c => c.hasMonstera && fin(c.leafWaitDays) && c.leafWaitDays >= 20
                                             && !(fin(c.walletWeekDelta) && c.walletWeekDelta >= 0) },
   /* ★ 2026-10-30 D90 ③ — 첫 달 끝 «들이는 달»(한 번) */
   { id: 'statusFirstMonth', status: true, gap: 9999, when: c => !c.movedOut && fin(c.day) && c.day >= 29 && c.day <= 45
@@ -4510,6 +4523,9 @@ export const CHATTER = [
                                                                 && fin(c.day) && c.day >= 60 },
   { id: 'statusHarvest30',      status: true, gap: 9999, when: c => fin(c.harvestTotal) && c.harvestTotal >= 30 },
   { id: 'statusHarvest10',      status: true, gap: 9999, when: c => fin(c.harvestTotal) && c.harvestTotal >= 10 && c.harvestTotal < 30 },
+  /* ax17 · 첫 새순이 닷새째 그대로일 수도 있다. 이번 단계에 든 날이 그때보다 뒤여야 '또'다. */
+  { id: 'statusSpearAgain', status: true, gap: 9999, when: c => c.hasMonstera && !c.movedOut && c.phaseId === 'spear_furled' && Number.isFinite(c.spearOn) && c.day - c.spearOn >= 5
+      && (c.ax17 === false || (Number.isInteger(c.phaseDays) && c.phaseDays >= 0 && c.day - c.phaseDays > c.spearOn)) },
   { id: 'statusOneroomYear',    status: true, gap: 400, when: c => c.movedOut && !c.movedHome && fin(c.daysInOneroom) && c.daysInOneroom >= 365 },
   /* ★ 2026-10-09 [plan] D51 — 네 마디 · 문턱은 quest.js HOME_MARKS 하나(칩 글과 같은 자) */
   { id: 'statusHomeNear',       status: true, gap: 400, when: c => c.movedOut && !c.movedHome && fin(c.homeTarget) && c.homeTarget > 0 && fin(c.cashWon)
@@ -4644,6 +4660,13 @@ export function chatterContext(turn = {}, S = null) {
     ? dayNow - visit : null;
   return {
     movedInOnDay,
+    giftFirst: !!(S && Array.isArray(S.pots) && S.pots[0] && S.pots[0].arrivalGrowthDays > 0),
+    ax17: turn.ax17 !== false,
+    pendingPattern: (() => {
+      const p = S?.pots?.[0], w = fp?.monstera?.watch;
+      return !!(p && w && p.id === w.potId && Number.isFinite(w.birthTop) &&
+        p.leafGrades?.[w.birthTop] && !Object.values(p.leafGradesSeen || {}).some(Boolean));
+    })(),
     catDays, catFed: bj?.choice?.cat1 === 0,
     daysInOneroom: (movedInOnDay != null && dayNow != null) ? dayNow - movedInOnDay : null,
     day: turn.day ?? null,
@@ -4879,6 +4902,19 @@ export function createStoryteller(opt = {}) {
   };
   const quietMax = Number.isFinite(opt.quietDays) ? opt.quietDays : QUIET_DAYS_BEFORE_CHATTER;
   let quiet = 0;
+  /* ax15 · 첫 열흘. 말 없는 이틀을 날마다 다시 켜도 잇는다.
+     행동 뒤 대사와 아침 대사는 저장에서 못 가르므로 둘 다 말한 날로 센다.
+     단, 고양이 첫 답은 아래 turn과 같이 아직 일기 귀띔을 기다릴 땐 빼고 센다. */
+  if (Number.isInteger(opt.resumeDay) && opt.resumeDay > 0 && opt.resumeDay < 10) {
+    let last = null;
+    for (const [id, day] of Object.entries(lastDay)) {
+      if (!Number.isInteger(day) || day < 0 || day > opt.resumeDay) continue;
+      if ((id === 'statusCatPaw' || id === 'statusCatLook') &&
+          !(Number.isFinite(opt.diaryOpenedDay) && opt.diaryOpenedDay <= day)) continue;
+      last = Math.max(last ?? 0, day);
+    }
+    if (last != null) quiet = Math.min(quietMax, opt.resumeDay - last);
+  }
 
   /* 한 턴 → 이번에 띄울 대사 id 목록(순서 그대로). 빈 배열이면 조용한 날이다. */
   /* ★ 2026-10-09 [plan] D43 — 턴 밖 사건(§events)도 판(S)을 봐야 갈리는 줄이 있다(이사 날 가방 삽수 §movedInBagCuttings).
@@ -4896,7 +4932,7 @@ export function createStoryteller(opt = {}) {
     { const n = pickNudge(chatterContext(turnObj || {}, S), lastDay);
       if (n) { history.push(n); note([n], day); return [n]; } }
     /* ★ 2026-10-08 [plan] 상태 줄 — 독촉 뒤 · 잡담 앞 · 조용한 날 세기 밖(§STATUS). 나면 잡담 박자는 0 부터 다시 센다 */
-    { const st = pickStatus(chatterContext(turnObj || {}, S), lastDay);
+    { const st = pickStatus({ ...chatterContext(turnObj || {}, S), luckyOn: lastDay.varieLucky ?? null, spearOn: lastDay.spearFurled ?? null }, lastDay);
       if (st) {
       /* ax10 · 첫 답 한 줄은 일기를 아직 못 본 판의 잡담 차례를 밀지 않는다.
          여기서 조용한 날을 다시 세면 Day 9 일기 안내가 야옹 소리에 밀려 기한을 넘긴다. */

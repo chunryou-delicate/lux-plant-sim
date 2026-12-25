@@ -450,9 +450,9 @@
 | 4 | `first:siru` | 할 일 place_siru 끝(quest_done) · (F2-d 12-16 · plan-friend-b §3) | 처음으로 시루를 방에 놓았다. |
 | 4 | `first:sow:beansprout` | 콩나물 그릇이 처음 sown 이 된 날 · (F2-d 12-16 · plan-friend-b §3) | 처음으로 콩 씨앗을 심었다. |
 | 4 | `first:rent` | 사건 rent 의 first(tutorial.js 749 paidCount 0 → 1 · 754 first) · (F2-d 12-16 · plan-friend-b §3) | 처음으로 월세가 나갔다. |
+| 4 | `first:harvest` | 콩나물을 처음 거둔 날(turn.cropNow.harvestTotal 이 처음 1 이상 — ts.learned.harvest 는 작물을 안 가린다) | 처음으로 콩나물을 거뒀다. |
 | 4 | `first:order` | shop.seq 0 → 1(shop.js 970 · 주문 번호) · (F2-d 12-16 · plan-friend-b §3) | 처음으로 상점에 주문했다. |
 | 4 | `first:siru2` | 방에 놓인 콩나물 시루가 처음 둘이 된 날(가방에 든 시루는 안 셈) · (F2-d 12-16 · plan-friend-b §3) | 시루가 둘이 됐다. |
-| 4 | `first:harvest` | 콩나물을 처음 거둔 날(turn.cropNow.harvestTotal 이 처음 1 이상 — ts.learned.harvest 는 작물을 안 가린다) | 처음으로 콩나물을 거뒀다. |
 | 4 | `first:monstera` | fp.monstera.arrived false → true(first_play.js 3493 · loop.js 1833) · (F2-d 12-16 · plan-friend-b §3) | 몬스테라가 왔다. |
 | 4 | `first:nick` | setNick 이 changed · 새 이름 있음(nick.js 51) 첫 번 — 화면이 diaryNote 로 그날 쪽지 · 지운 뒤 다시 붙인 것은 안 적음 · (F2-d 12-16 · plan-friend-b §3) | 처음으로 이름을 붙였다 — {이름}. |
 | 4 | `first:sow:musun` | 무순 그릇이 처음 sown 이 된 날 · (F2-d 12-16 · plan-friend-b §3) | 처음으로 무 씨앗을 심었다. |
@@ -467,8 +467,8 @@
 | 4 | `count:harvest30` | 거둔 수(turn.cropNow.harvestTotal · loop.js 904 · 콩나물 시루 거둔 횟수 합)가 30 이 된 날 | 콩나물을 서른 번 거뒀다. |
 | 4 | `count:harvest` | 작물마다 거둔 횟수가 고비를 넘은 날 — 그날 앞머리 수 < n ≤ 지금 수. n = 50 · 100 · 200 · 300 · 500, 그 뒤 500마다. 콩나물 30 은 `count:harvest30` 그대로 · (F2-b 12-15 — core 가 옮김) | {작물}{을/를} {n}번째 거뒀다. |
 | 4 | `first:delivery` · `first:care_return` · `first:breed_name` | 첫 order_done(job_shop.js 593) · 첫 care_return(job_care.js 277) · 첫 breed_register(job_breed.js 274) | 처음으로 주문을 납품했다. · 처음으로 맡은 화분을 돌려줬다. · 처음으로 품종 이름을 지었다. |
-| 5 | `bday:pot` · `bday:cut` | F3 생일(이름 붙인 그루만) | 오늘은 {이름} 생일이다. 온 지 {n}년. · 오늘은 {이름} 생일이다. 자른 지 {n}년. |
-| 5 | `day100:pot` · `day100:cut` | 온 날 · 자른 날 뒤 100일(이름 붙인 그루만) | 오늘은 {이름} 백일이다. |
+| 5 | `bday:pot` · `bday:cut` | F3 생일(이름 붙인 그루만) | {이름} 생일이다. 온 지 {n}년. · {이름} 생일이다. 자른 지 {n}년. |
+| 5 | `day100:pot` · `day100:cut` | 온 날 · 자른 날 뒤 100일(이름 붙인 그루만) | {이름} 백일이다. |
 | 6 | `species:arrive` | 새 종을 들인 날(새 종 그루 origin shop · trade 의 gotDay — 맡은 그루 care · 자른 윗부분 cut · 심은 구근 corm 은 안 셈) | {종}{을/를} 들였다. |
 | 6 | `phase:spear_opening` | 몬스테라 그루의 turn.plants[].growthPhase.phaseId(plant_grow §phaseAt · 가장 새 잎)가 spear_opening 이 된 날 | {그루} 새순이 펴지기 시작했다. |
 | 6 | `phase:leaf_mature` | leaf_mature 가 된 날 | {그루} 잎 하나가 다 자랐다. |
@@ -489,6 +489,7 @@
 | 9 | `one:order` | 오늘 주문 번호(shop.seq)가 늘었다 · R · 꼴 둘을 돌려 씀(12-23 — core 가 옮김) | 상점에 주문을 넣었다. · 필요한 것을 상점에서 주문했다. |
 | 9 | `one:hand` | 위가 안 서고 오늘 쓴 체력 > 0 · R(12-23 — core 가 옮김) | 할 일을 조금 하고 하루가 갔다. |
 | 9 | `see:bean_m` · `see:bean_l` · `see:musun_m` · `see:musun_l` | 손을 안 쓴 날(`busy:*` · `one:*` 0)이 도감 자람 칸이 처음 찬 날(`S.dogam['bean:m' · 'bean:l' · 'musun:m' · 'musun:l'].d` === 오늘) · R(12-23 plan-b15-text §7 — core 가 옮김) | 콩나물 줄기가 제법 길어졌다. · 시루가 콩나물로 빽빽해졌다. · 무순 떡잎이 촘촘하게 올라왔다. · 무순이 판을 가득 채웠다. |
+| 9 | `see:cat_meow` | 첫 고양이(`bjEvents.seen.cat1`) 나흘 뒤부터 둘째 방문 · 이사 전까지 · 그날 줄이 `one:*` · `quiet:*` 하나일 때만 갈아 끼움 · 판에 한 번(12-25 plan-b15-text §13-8 — 총괄이 옮김) | 골목에서 야옹 소리가 났다. 그 고양이였을까? |
 | 9 | `quiet:a` · `quiet:b` | 그날 후보가 모두 되풀이 열쇠(거둠 · 남는 채소 팔기 · 하늘 · 조용한 날)인 날 · 방을 안 가림 · 둘을 돌려 씀(F2-b 12-15 · plan-f2b-diary-repeat §1-4 · §4 — 옛 «반지하 · 짝수 날 a · 홀수 날 b»는 걷음) | 별일 없는 하루였다. · 조용히 지나간 하루였다. |
 
 - [12-15 엔진 대조 · HEAD 959d92f5 코드 · 총괄 청 ②] 표의 «그날 일어난 일(엔진)» 칸을 지금 코드와 줄마다 댔다. 고친 줄은 위 표에 넣었다. core 몫 정리는 plan-to-core-f2-20261215.md 다.
@@ -822,7 +823,7 @@
 |---|---|---|---|
 | `first:order` | 첫 주문 | 상점 주문 번호 shop.seq 가 0 → 1 이 된 날(shop.js §orderItem 970 · 12-16 더함) | shop.seq ≥ 1 이면 'unknown' |
 | `first:harvest` | 첫 거둠 | 처음 거둔 날(first_play.js §harvestBeansprout 2428 · turn.cropNow.harvestTotal 이 0 → 1 · loop.js 904) | 거둔 수 ≥ 1 이면 'unknown' |
-| `first:monstera` | 몬스테라가 옴 | fp.monstera.arrived 가 false → true 가 된 날(first_play.js §markMonsteraArrived 3493 · loop.js 1833 · 12-16 더함) | arrived 면 'unknown' |
+| `first:monstera` | 첫 몬스테라 | fp.monstera.arrived 가 false → true 가 된 날(first_play.js §markMonsteraArrived 3493 · loop.js 1833 · 12-16 더함) | arrived 면 'unknown' |
 | `first:nick` | 첫 이름 | 그루 · 삽수에 처음 이름을 붙인 날(nick.js §setNick 51 이 changed · 새 이름 있음 · 12-16 더함) | 이름 붙은 그루 · 삽수가 있으면 'unknown' |
 | `first:spear` | 첫 새순 | ts.learned.spear 가 선 날(tutorial.js 884) | learned.spear 면 'unknown' |
 | `first:varie` | 첫 무늬 잎 | 무늬 잎이 처음 드러난 날(F2 leaf:* 와 같은 자리 — §revealUnfurl tap · §flushUnfurl · 펼치기 끔 · 프롤로그 곧장 배너 길. §notePotLeafGrades 의 `assigned` 는 잎이 난 날이라 안 쓴다 · 12-15) | leafGradesSeen 에 무늬 잎이 있으면 'unknown' |

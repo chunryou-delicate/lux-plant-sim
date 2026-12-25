@@ -427,7 +427,7 @@ const FIRST_PLAY_CHAIN = Object.freeze([
     speaks: true,
     reward: '몬스테라가 옵니다',
     teaches: ['거둬야 다음 회전이 돈다'],
-    why: '다 자라도 거두기 전에는 다음 회전이 시작되지 않습니다. 거두는 것도 손입니다.',
+    why: '다 자라도 거두기 전에는 다시 심을 수 없습니다. 거두는 데도 체력이 듭니다.',
     after: 'water_siru',
     opens: (s, ctx) => !!(ctx && ctx.doneIds.includes('water_siru')),
     /* ★ 2026-09-25 [plan] #2 — 이 줄은 물 준 그 순간(D0)에 열린다. 그날부터 D4 까지 「다 자란 콩나물을
@@ -444,6 +444,14 @@ const FIRST_PLAY_CHAIN = Object.freeze([
       if (!ds.length) return null;
       const d = Math.min(...ds);
       return `${QUEST_WAIT_WHAT.cropGrowing} · ${d === 1 ? '내일' : d + '일 남음'}`;
+    },
+    /* ★ 12-25 mw2(총괄) — 칩은 «기다리는 중 — 시루가 익기를 · 3일 남음»(두 줄 · 말이 끊김)이었다. 남은 날을 알면 한 줄로 바로 말한다 · 모르면 null(표 글 그대로) */
+    waitDoOf: (q, s, key) => {
+      if (key !== 'cropGrowing') return null;
+      const ds = potsOfKind(s, 'beansprout').filter(p => yes(p.placed) && yes(p.growing) && Number.isInteger(p.daysLeft) && p.daysLeft >= 1).map(p => p.daysLeft);
+      if (!ds.length) return null;
+      const d = Math.min(...ds);
+      return d === 1 ? '콩나물이 자라는 중 · 내일 거둡니다' : `콩나물이 자라는 중 · ${d}일 남음`;
     },
     done:  s => num(s.cropHarvestTotal) >= 1
   }),
@@ -466,7 +474,7 @@ const FIRST_PLAY_CHAIN = Object.freeze([
     speaks: true,
     reward: '시루가 안 끊기고 돕니다',
     teaches: ['주문한 것은 그날 안 온다', '떨어지기 전에 시켜 둔다'],
-    why: '주문한 것은 그날 오지 않습니다. 시루가 비기 전에 시켜 둬야 회전이 안 끊깁니다.',
+    why: '주문한 것은 그날 오지 않습니다. 시루가 비기 전에 시켜 둬야 바로 다시 심을 수 있습니다.',
     /* ★ 세 바퀴 — 갖고 있던 한 봉지로는 두 바퀴가 끝이다(§씨앗 주문). 산 씨앗이라야 돈다 */
     need: Object.freeze({ cycles: 3 }),
     /* ⚠ 이 줄은 **세 바퀴가 찰 때까지** 서 있는다. 그 사이에 주문은 이미 끝나 있을 수
@@ -481,7 +489,7 @@ const FIRST_PLAY_CHAIN = Object.freeze([
          ⇒ 씨앗이 오는 중 · 시루가 익는 중이면 정본 수(cropHarvestTotal · 끝 규칙과 같은 수) 그대로 진행 줄 · 익은 시루가 있으면 null(«익은 시루부터 거두세요» 그대로) */
     waitDoOf: (q, s, key) => (key === 'seedComing' || key === 'cropGrowing')
       /* ★ 12-16 S1(plan cff199a2 §4) — «거둔 횟수»는 제목(씨앗 주문)과 다른 것을 세는 줄로 읽혔다(비판 9) ⇒ 끝 규칙(cropHarvestTotal ≥ cycles)을 그대로 말한다 · 수 낱말은 cycles 에서 */
-      ? `${ORDINAL_KO[q.need.cycles] || `${q.need.cycles}번째`} 수확까지 ${Math.min(num(s && s.cropHarvestTotal), q.need.cycles)}/${q.need.cycles} — ${key === 'seedComing' ? '씨앗이 오는 중' : '시루가 익는 중'}`
+      ? `${ORDINAL_KO[q.need.cycles] || `${q.need.cycles}번째`} 수확까지 ${Math.min(num(s && s.cropHarvestTotal), q.need.cycles)}/${q.need.cycles} — ${key === 'seedComing' ? '씨앗이 오는 중' : '콩나물이 자라는 중'}`
       : null,
     after: 'first_harvest',
     opens: (s, ctx) => !!(ctx && ctx.doneIds.includes('first_harvest')),
@@ -1756,8 +1764,8 @@ function closeVarieQuests(S, s) {
    후보: ㉠ 다 기다림이면 칩을 숨김 · ㉡ 첫 줄을 «기다리는 중 — …»으로(택함 — 할 것이 없다는 것도 알려 줄 말이다) · ㉢ 예전 할 일 글 그대로 */
 export const QUEST_WAIT_WHAT = Object.freeze({
   leaf:          '새 잎이 나기를',
-  cropGrowing:   '시루가 익기를',
-  cropReady:     '익은 시루를 거둔 뒤에',
+  cropGrowing:   '콩나물이 자라기를',
+  cropReady:     '다 자란 콩나물을 거둔 뒤에',
   seedComing:    '씨앗이 오기를',
   cutRooting:    '꽂은 삽수가 뿌리내리기를',
   cutClosed:     '자를 마디가 나기를',
@@ -1775,7 +1783,7 @@ export const QUEST_WAIT_WHAT = Object.freeze({
    (order_seed 는 익은 시루가 있으면 씨앗 주문을 미룬다) 칩이 «기다리는 중»이라 말하면 손가락([거두기])과 어긋난다.
    ⇒ 칩·할 일 줄은 `waitDo` 가 있으면 «기다리는 중 — …» 대신 이 글을 그대로 쓴다(기울이지 않는다). */
 export const QUEST_WAIT_DO = Object.freeze({
-  cropReady: '익은 시루부터 거두세요'
+  cropReady: '다 자란 콩나물부터 거두세요'
 });
 /* 참/거짓만 받았을 때(isWaiting) 쓰는 열쇠 — nudge_wait 에서 까닭이 하나뿐인 줄만. 까닭이 둘 이상인 줄(order_seed · first_cut ·
    oneroom_settle_cutting)은 `grow` — 정확한 말은 [core] 가 waitReason 을 낼 때 선다 */

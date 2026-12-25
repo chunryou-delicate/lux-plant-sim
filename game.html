@@ -24,7 +24,9 @@
      ⚠ 못 받아 와도 게임은 돈다(아래 CSS 의 대체 목록으로 떨어진다). 그래서 preconnect 만 걸고
        `display=swap` 성격의 동적 서브셋을 쓴다 — 글씨 때문에 첫 화면이 늦으면 안 된다. -->
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" as="style" crossorigin
+<!-- ★ 12-25 h3([house]) — media="print" 로 싣고 다 오면 켠다. 평범한 stylesheet 는 다 오거나 실패할 때까지 첫 그리기와 그 뒤 스크립트를 다 막아,
+     글씨 서버가 매달리면 덮개도 25초 안내도 안 떴다. -->
+<link rel="stylesheet" crossorigin media="print" onload="this.media='all'"
       href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <title>볕 · 첫 플레이</title>
 
@@ -114,6 +116,10 @@
     max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:clip}
   #topbar .r-food b{font-size:clamp(11px, 3.2vw, 14px)}
   #topbar .r-food b{color:var(--gold)}
+  #topbar .r-food:has(.ax12Gain){position:relative;padding:2px 4px 8px;
+    background:#20362d;border-color:#92db9459}
+  #topbar .r-food .ax12Gain{position:absolute;bottom:2px;white-space:nowrap;
+    font-size:10px;font-weight:700;line-height:12px;color:#aceda5;font-variant-numeric:tabular-nums}
   #topbar .r-sta b{color:#ff6b63;letter-spacing:1px}
   /* ★ 게이지 — 남은 만큼 붉게 찬다. 줄어드는 쪽(바닥)은 어둡게 남겨 "얼마나 썼나"도 보인다.
      ⚠ 폭을 %로 준다. 칸 너비는 화면마다 다르고 px 로 박으면 좁은 폰에서 삐져나온다. */
@@ -178,6 +184,7 @@
   #growth{position:absolute;inset:0;z-index:30;opacity:0;pointer-events:none;
           transition:opacity .28s ease;background:#0f0c16}
   #stage.zoom #growth{opacity:1;pointer-events:auto}
+  #stage.zoom #event{z-index:31}   /* ★ 12-25 core p92 — ⛔ «📦 주문한 것이 왔습니다»가 확대창 뒤에서 떴다 사라졌다(확대한 채 [다음 날]) · 돌아가기 단추(층 60)보다는 아래 */
   /* ★ 2026-09-06 아침(박사님 폰 Day 36: 「확대 아주 좋아 — 근데 시야 돌아가기 버튼이 없네」) — ✕ 하나가 오른쪽 위에 있었는데 폰에서는
      위 띠(#topbar · position:absolute)에 «가려» 안 보였다. ⇒ 글자 있는 알약 「↩ 시야 돌아가기」를 왼쪽 아래(아래 띠 위)에, 띠보다 위(z 60)에 둔다. */
   #closeZoom{position:absolute;z-index:60;left:calc(var(--safe-l) + 12px);bottom:calc(var(--safe-b) + 78px);display:none;
@@ -431,6 +438,10 @@
   /* 음악 단추는 좁게 — 매 턴 누르는 것이 아니라 한 번 켜 두는 것이다 */
   .actionbar button#btnMusic{flex:0 0 var(--tap);font-size:17px;opacity:.5;padding:0}
   .actionbar button#btnMusic[aria-pressed=true]{opacity:1;color:var(--leaf)}
+  /* ★ 12-25 mw3(총괄) — 어제 일기 한 줄(♪ 오른쪽 빈 자리 · 두 줄까지 · 없으면 안 보임) */
+  #bottom .actionbar button#lastDiary{flex:1 1 0;min-width:0;display:none;white-space:normal;text-align:left;font-weight:500;font-size:12.5px;line-height:1.35;color:rgba(242,238,248,.86);background:rgba(255,255,255,.05);border:0;box-shadow:inset 2px 0 0 rgba(255,180,84,.55);border-radius:4px 10px 10px 4px;padding:0 8px 0 10px;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
+  #bottom .actionbar button#lastDiary.on{display:block}
+  #lastDiary span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 
   /* ── 늘 보이는 탭 줄 — **방 위에 세로로 떠 있다** (2026-08-15) ──────────
      ══════════════════════════════════════════════════════════════════════
@@ -578,6 +589,15 @@
   #ledger .lrow.net,.popcard .lrow.net{border-top:1px solid rgba(255,255,255,.12);margin-top:3px;padding-top:6px}
   #ledger .lrow.net span,#ledger .lrow.net b,.popcard .lrow.net span,.popcard .lrow.net b{color:#fff}
   #ledger .lrow.cash b,.popcard .lrow.cash b{color:var(--gold)}
+  #ledger .ax13Days{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);
+    gap:3px;margin:7px 0;align-items:stretch;text-align:center;font-size:11px;line-height:1.45}
+  #ledger .ax13Days span{padding:5px 0;color:#b5c1bb;background:#13171570;border-radius:7px}
+  #ledger .ax13Days b{display:block;font-size:12px}
+  #ledger .ax13Days strong{align-self:center;font-size:12px;color:#edf0e7}
+  #ledger .ax13Days .ax13Due{color:#d8eccf;background:#33493b}
+  #ledger .ax13Days .ax13Due b{color:#bdf795}
+  #ledger .ax13Days .ax13Soon{background:#e5b165;color:#402b10}
+  #ledger .ax13Days .ax13Soon b{color:inherit}
   /* 묶음 머리 — 「나간 돈」·「들어온 돈」. 가계부의 갈래를 나눈다 */
   .popcard .lhead{margin:9px 0 1px;font-size:11.5px;font-weight:700;color:var(--gold);opacity:.9}
   .popcard .lrow.dim b{color:var(--dim);font-weight:400}
@@ -1118,6 +1138,7 @@
        예전에 드래그를 반대했던 이유가 그거였는데, 시작점을 UI 로 두면 사라진다.
      손가락 밑에 유령을 띄우고, 방 위로 오면 놓을 수 있는 자리가 빛난다. */
   .draggable{cursor:grab;touch-action:none}
+  img,.draggable{-webkit-touch-callout:none;-webkit-user-drag:none}   /* ★ 12-25 c2 — 아이폰 사진 메뉴 · 그림 자체 끌기가 가방 끌기를 끊었다 */
   .draggable:active{cursor:grabbing}
   #dragGhost{position:fixed;z-index:60;width:72px;height:72px;margin:-36px 0 0 -36px;
     pointer-events:none;display:none;background:center/contain no-repeat;
@@ -1677,9 +1698,11 @@
   /* ★ 2026-10-24 (plan d_B_switched · core 걸음) — 배너(#event)는 6초에 꺼진 뒤 0.45초 동안 사라지는데, 칩은 감춤 규칙(§#stage:has(#event.on))이 풀리는 즉시 돌아와
        그 사이 둘이 겹쳐 보였다. 칩이 «돌아올 때»만 배너가 다 사라진 뒤(0.45초)에 온다 — 감출 때는 위 규칙 그대로 바로 */
   #questChip{transition:opacity .2s ease .45s,visibility 0s linear .45s}
+  #questChip b{word-break:keep-all;text-wrap:balance}   /* ★ 12-25 w4 */
+  #questChip>span,#event b,#event i{text-wrap:balance}   /* ★ 12-25 mw4(총괄) — 끝 낱말 하나만 둘째 줄에 떨어지던 것 · mw6 «>» — 안쪽 «N일 남음» 덩이(§chipTextSet)까지 칸으로 서서 늘 두 줄이던 것 */
   #questChip b{display:block;font-size:10.5px;font-weight:700;color:var(--gold);
     letter-spacing:.02em;margin-bottom:2px}
-  #questChip span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+  #questChip>span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
     overflow:hidden;font-size:11.5px;line-height:1.35;color:var(--ink);
     word-break:keep-all;overflow-wrap:break-word}   /* ★ 2026-10-31 MINOR ③ — «뿌리내리기 / 를»처럼 낱말이 글자에서 끊기던 것 */
   /* ══ ★★★ **게임오버 — 굶어 쓰러졌다** (2026-08-17 · 박사님: *"돈 0원 되고 10일 지나면
@@ -1783,6 +1806,13 @@
   #hangPick .hp{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;padding:0;min-height:0;
     border:2px solid rgba(255,214,140,.95);background:rgba(255,190,110,.24);box-shadow:0 0 0 4px rgba(0,0,0,.22);pointer-events:auto;cursor:pointer}
   #hangPick .hp:hover,#hangPick .hp:focus-visible{background:rgba(255,190,110,.5)}
+  /* ★ 12-25 c4 — 가로로 눕힌 폰(폭 560 이상 · 높이 480 이하 · 손가락). orientation 으로 안 건다 — 세로에서 자판이 올라오면 창이 납작해져 거짓으로 걸린다.
+     글을 치는 동안(자판)은 안 덮는다 · 나누기 화면 같은 데서는 [이대로 하기]로 걷는다(§clockHeldByHands 가 같은 조건을 본다) */
+  #rotateAsk{display:none;position:fixed;inset:0;z-index:98;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px;
+    background:#14101c;color:#f2eef8;font-size:17px;font-weight:700;text-align:center;word-break:keep-all}
+  #rotateAsk button{min-height:44px;padding:0 20px;font-size:14px}
+  @media (min-width:560px) and (max-height:480px) and (pointer:coarse){ html:not(.rotateok) #rotateAsk{display:flex} }
+  body:has(input:focus,textarea:focus) #rotateAsk{display:none!important}
   #orderBoard .oface{flex:0 0 auto;width:36px;height:44px;object-fit:cover;object-position:50% 6%;border-radius:8px;background:rgba(255,255,255,.06)}
   .cface{float:left;width:64px;height:80px;object-fit:cover;object-position:50% 6%;margin:0 10px 4px 0;border-radius:10px;background:rgba(255,255,255,.06)}
   #gameOver{position:fixed;inset:0;z-index:95;display:none;
@@ -1796,6 +1826,12 @@
   #gameOver p{font-size:13px;line-height:1.6;color:var(--dim);margin:0 0 6px}
   #gameOver b{color:var(--ink)}
   #gameOver button{margin-top:16px;width:100%;min-height:48px;font-weight:800;font-size:15px}
+  /* ★ 12-25 c1 — 화면보다 긴 카드(360×560 게임오버 ≈632px)는 위아래가 똑같이 잘리고 굴릴 길이 없었다(나가는 단추가 화면 밖).
+     ⇒ 덮개가 구른다. 카드 margin:auto 는 자리가 남으면 가운데, 모자라면 맨 위부터 선다(align-items:center 는 위를 잘라 먹는다).
+     위아래 여백은 카드가 갖는다 — 덮개 padding 은 넘칠 때 맨 아래에서 사라진다 */
+  #reliefBox,#chapterEnd,#gameOver{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-top:0;padding-bottom:0}
+  #reliefBox>.card,#chapterEnd>.card,#gameOver>.card{margin:auto;
+    padding-top:max(24px,env(safe-area-inset-top));padding-bottom:max(24px,env(safe-area-inset-bottom))}
   /* ★ 12-16 A11 난이도 고르기 칸(§paceAskMount) — 장 끝 되묻기 · 게임 오버 카드가 같은 칸 하나를 옮겨 쓴다 */
   .paceAsk{margin:12px 0 2px;text-align:left}
   .paceAsk .paHead{font-size:12px;font-weight:800;color:var(--dim);margin:0 0 6px}
@@ -1849,6 +1885,20 @@
   /* ★ 2026-11-01 #11 — 체력이 막은 마른 몬스테라 말풍선도 같은 흐림(알림은 남기되 «지금 누르라»로 안 보이게) */
   #marks .mark.tired{ opacity:.55; filter:saturate(.6) }
   #waterCrop  { bottom:12px }
+  #waterCrop.done.ax14Plan{height:50px;width:min(200px,58vw);padding:0 10px;
+    border-radius:17px;border:1px solid #b1d1ba50;background:#21322df7;color:#eff3e9;
+    animation:none;box-shadow:none}
+  #waterCrop.ax14Plan ~ #next .nx-sub{display:none}
+  .ax14Plan .ax14Row{display:flex;align-items:center;gap:6px;line-height:22px;font-size:12px}
+  .ax14Plan img{width:21px;height:21px;object-fit:contain}
+  .ax14Plan .ax14Row:only-child img{width:32px;height:32px}
+  .ax14Plan .ax14Tomorrow{color:#ffcf7e}
+  .ax14Plan small{margin-left:auto;font-size:11px;color:#c2d7ca}
+  @media(max-width:340px){
+    #waterCrop.done.ax14Plan{padding:0 7px}
+    .ax14Plan .ax14Row{gap:4px;font-size:11px}
+    .ax14Plan .ax14Row:only-child img{width:25px;height:25px}
+  }
   #harvestCrop{ bottom:12px }
   #waterPot   { bottom:70px }
   /* ★ 2026-11-01 비판 넷째 판 b072 — 몬스테라에 지금 물을 줄 수 있으면 그 단추가 엄지 자리 · 시루 단추가 한 칸 위(§drawPotWater potFirst) */
@@ -2560,6 +2610,7 @@
            띠에서 옮겨 온 이유가 「방을 안 줄이려고」인데 거기서 방을 갉으면 뜻이 뒤집힌다.
          ⚠ 44px 고정이라 [다음 날]은 이 줄의 나머지를 통째로 쓴다(실측은 인계 문서). -->
       <button id="btnMusic" class="ghost" aria-pressed="false" title="배경 음악">♪</button>
+      <button id="lastDiary" class="ghost" type="button" title="일기 열기"><span></span></button>
     </div>
   </nav>
 </div>
@@ -2584,6 +2635,9 @@
 <!-- ══ 상세 창 — 나 · 아이템 · 식물이 한 틀을 나눠 쓴다 ═══════════════════
      ★셋을 따로 만들지 않는다. 폰에서 창이 늘어나면 어디서 무엇을 보는지 안 잡힌다.
        내용만 바뀌고 여는 손버릇(탭 → 뜸 → 아무 데나 눌러 닫음)은 하나다. -->
+<!-- ★ 12-25 c4 — 가로로 눕힌 폰 안내(CSS §rotateAsk 가 띄운다) -->
+<div id="rotateAsk" role="status"><div>휴대폰을 세로로 세워 주세요</div>
+  <button class="ghost" type="button" onclick="document.documentElement.classList.add('rotateok')">이대로 하기</button></div>
 <div id="detail" aria-hidden="true">
   <div class="dcard" role="dialog" aria-labelledby="dTitle">
     <button id="dClose" aria-label="닫기">✕</button>
@@ -3434,7 +3488,7 @@
      셋을 밖에서 잡아 한 줄이라도 띄운다. 진행 버튼은 원래 잠긴 채이므로 여기서 건드리지 않는다. -->
 <script>
 (function () {
-  var shown = false, box = null;
+  var shown = false, box = null, lost = false;   /* lost = 파일을 못 받은 것이 드러났다(느린 것과 다르다) · ★ 12-25 h4 */
   /* ★늦게라도 부팅이 끝나면 배너를 걷는다 (2026-08-03).
      폰에서 실제로 났다 — 부팅이 20초를 넘겨 배너가 떴는데, 그 뒤 정상적으로
      부팅이 끝나 방까지 그려졌는데도 "불러오지 못했습니다"가 계속 남았다.
@@ -3442,29 +3496,39 @@
   function retract() {
     if (box && box.parentNode) box.parentNode.removeChild(box);
     box = null; shown = false;
+    if (lost) { lost = false; var tt = document.getElementById('bootTitle'); if (tt) tt.textContent = '볕'; }   /* 헛경보였다 — 단추 · 글은 §bootMeter 가 제 것으로 되돌린다 */
   }
   var poll = setInterval(function () {
     if (!window.__byeotBooted) return;
     clearInterval(poll); retract();
   }, 500);
-  function say(why) {
-    if (shown || window.__byeotBooted) return;
+  function say(why, slow) {
+    if (window.__byeotBooted || (shown && (slow || lost))) return;   /* «느립니다» 뒤에 «못 받았습니다»가 오면 바꿔 쓴다 */
+    if (box && box.parentNode) box.parentNode.removeChild(box);
     shown = true;
+    /* ★ 12-25 h4([house]) — 못 받은 것이 드러났으면 **바로** 단추와 말을 바꾼다. 예전에는 가운데 글이 «불러오는 중…»인 채 25초(실제 27초)를 기다려야 [다시 받기]가 떴다 */
+    if (!slow) {
+      lost = true; window.__byeotSlowSaid = true;
+      var stg = document.getElementById('stage'); if (stg) stg.classList.add('boot-stalled');
+      var tt = document.getElementById('bootTitle'); if (tt) tt.textContent = '게임을 다 불러오지 못했습니다';
+      var mm = document.getElementById('bootMsg'); if (mm) mm.textContent = '인터넷이 잠깐 끊긴 것 같습니다 — [다시 받기]를 눌러 주세요';
+    }
     /* ★폰 세로로 바뀌며 #side 가 없어졌다. 하단 액션바 위에 띄운다 —
        화면 밖으로 밀리면 "버튼이 안 눌린다"만 남고 이유는 안 보인다. */
     var host = document.getElementById('bottom') || document.body;
     box = document.createElement('div');
     box.className = 'err';
     box.style.marginBottom = '8px';
-    box.innerHTML = '⛔ 게임 코드를 불러오지 못했습니다 — 진행 버튼은 잠긴 채로 둡니다<br>' +
-      String(why) +
-      '<br>파일을 직접 연 것이라면 <code>python tools/serve.py</code> 로 띄운 주소에서 열어 주세요.';
+    box.innerHTML = (slow ? '⏳ 오래 걸리고 있습니다 — 조금 더 기다리거나 위의 [다시 받기]를 눌러 주세요'
+                          : '⛔ 계속 안 되면 이 화면을 찍어서 보내 주세요') +
+      '<br><small>' + String(why).replace(/</g, '&lt;') + '</small>' +
+      (location.protocol === 'file:' ? '<br>파일을 직접 연 것이라면 <code>python tools/serve.py</code> 로 띄운 주소에서 열어 주세요.' : '');
     host.insertBefore(box, host.firstChild);
   }
   /* 자원(script/모듈) 로드 실패는 버블링하지 않는다 — 캡처 단계에서만 잡힌다 */
   window.addEventListener('error', function (e) {
     if (e && e.target && e.target !== window && e.target.tagName === 'SCRIPT')
-      say('모듈 파일을 읽지 못했습니다 — ' + (e.target.src || '경로 미상'));
+      say('게임 코드 파일을 읽지 못했습니다' + (e.target.src ? ' — ' + e.target.src : ''));
   }, true);
   /* top-level await 안에서 던진 것(fetch 실패·HTTP 오류)은 여기로 온다 */
   window.addEventListener('unhandledrejection', function (e) {
@@ -3472,7 +3536,7 @@
   });
   /* ★폰은 느리다. 20초는 데스크톱 기준이었고 실제로 오탐이 났다 —
      3D 엔진 · 방 데이터 · plant_grow(211KB) · GLB 수십 장을 다 받아야 한다. */
-  setTimeout(function () { say('40초 안에 부팅이 끝나지 않았습니다'); }, 40000);
+  setTimeout(function () { say('40초 안에 부팅이 끝나지 않았습니다', true); }, 40000);
 
   /* ★★ 2026-08-14 — **「느린 것」과 「멈춘 것」을 화면에서 가른다** (박사님 폰 사진).
      ------------------------------------------------------------
@@ -3487,6 +3551,7 @@
     if (window.__byeotBooted === true) { clearInterval(tick); return; }
     var el = document.getElementById('bootMsg');
     if (!el) { clearInterval(tick); return; }
+    if (lost) return;   /* ★ 12-25 h4 — 끝난 일이다. 초를 올리면 아직 받는 줄 안다 */
     var s = Math.round((Date.now() - t0) / 1000);
     /* ⚠ 앞말은 **매번 지금 글에서 다시 딴다.** 한 번 기억해 두면 `bootProgress` 가
        바꿔 쓴 말(「방을 준비하는 중…」)을 내가 도로 덮어써서, 어디까지 왔는지가 사라진다. */
@@ -3506,7 +3571,7 @@
       var t = document.getElementById('bootTitle');
       if (t) t.textContent = '잘 안 불러와집니다';
       var stg = document.getElementById('stage'); if (stg) stg.classList.add('boot-stalled');   /* ★ 12-16 A2 — [다시 받기] 단추 */
-      el.textContent = '한 번 새로고침 해 주세요 — 파일 하나를 못 받으면 여기서 멈춥니다 · ' + s + '초째';
+      el.textContent = '오래 걸리고 있습니다 — [다시 받기]를 눌러 보세요 · ' + s + '초째';
     }
   }, 3000);
 })();
@@ -3884,7 +3949,7 @@ import { createDialogue, createStoryteller, SPEAKERS,
 import { createMusic } from './src/game/music.js';
 /* ★ 2026-10-31 총괄 D96 — 반지하 사건 카드. 글(카드 · 뒷일 배너)은 plan 몫 dialogue §EVENT_CARDS — 아직 없을 수 있어 «통째로» 받는다(이름을 꺼내 가져오면 없는 이름에서 부팅이 멎는다) */
 import * as DIALOGUE_ALL from './src/game/dialogue.js';
-import { setBanjihaEventsOn, applyBjChoice, bjChoicesOf, BJ_STAMINA_CHOICE, deferBjCard, bjBlockedBy } from './src/game/events_banjiha.js';
+import { setBanjihaEventsOn, banjihaEventsOn, applyBjChoice, bjChoicesOf, bjContextOf, BJ_STAMINA_CHOICE, deferBjCard, bjBlockedBy } from './src/game/events_banjiha.js';
 /* ★ 2026-10-10 남녀·캐릭터 «추후 분기»의 길(plan-branch-job-gender §3) — 성별을 읽는 곳은 heroGenderNow() 하나 */
 import { heroGenderOf, portraitNameOf } from './src/game/hero_branch.js';
 import { setHeroGender as setHeroGenderV2 } from './src/game/v2_hero.js';
@@ -4044,6 +4109,13 @@ const errBox = (() => {
 
 /* ---- 데이터 (house = 구조·에셋 / balance = plan 소유 튜닝값) ---- */
 const j = (p, fb) => fetch(p).then(r => r.json()).catch(() => fb);
+/* ★ 12-25 h6([house]) — 아래에서 하나씩 await 하던 것을 **여기서 한꺼번에 부르기만** 한다(왕복 여섯 번 → 한 번). 기다리는 자리와 못 받았을 때 하는 일은 그대로다.
+     ⚠ .catch 를 빼면 기다리기 전에 난 거절이 부팅 감시(unhandledrejection)에 걸린다 */
+const okJson = (p) => fetch(p).then(r => r.ok ? r.json() : null).catch(() => null);
+const staminaP = okJson('./data/balance/stamina.json'), varieP = okJson('./data/balance/varie_grades.json'), homesP = okJson('./data/balance/homes.json');
+const charsP = fetch('./data/balance/characters.json'), manifestP = fetch('./assets/manifest.json');
+charsP.catch(() => { }); manifestP.catch(() => { });
+import('./src/game/room_view.js').catch(() => { });   /* 미리 받기만 — 쓰는 자리(§bootRoomView)가 다시 부르고 실패도 거기서 말한다 */
 const [houseRooms, winPresets, doorPresets, finishes, furnPresets, lightPresets, shadePresets,
        lightTh, weatherBalance] = await Promise.all([
   j('./data/house_rooms.json', { rooms: {} }),
@@ -4067,7 +4139,7 @@ const io = {
    ⚠ **없어도 게임은 돌아야 한다** — `staminaRulesFrom(null)` 이 밑값을 낸다.
      밸런스 파일 하나 때문에 방이 안 열리면 그것이 더 큰 고장이다. */
 const STAMINA_RULES_NOW = staminaRulesFrom(
-  await fetch('./data/balance/stamina.json').then(r => r.ok ? r.json() : null).catch(() => null));
+  await staminaP);
 
 /* ★★ 무늬 등급 표 (2026-08-16 · data/balance/varie_grades.json).
    갈래 묶음(산반/하프문/풀문) · 잎 1장 값 · 빛이 정하는 확률이 전부 저기 있다 —
@@ -4076,14 +4148,14 @@ const STAMINA_RULES_NOW = staminaRulesFrom(
      `shop.js` 가 열릴 때 스스로 한 번 읽어 보므로 이 줄은 「다른 밸런스 파일과 같은 자리에
      보이게」 하는 값어치가 크다. 못 읽으면 밑값으로 돈다. */
 installVarieGrades(
-  await fetch('./data/balance/varie_grades.json').then(r => r.ok ? r.json() : null).catch(() => null));
+  await varieP);
 /* ★ 2026-10-09 D9 — 엔딩 목표 금액(§ENDING_NOW). 깃발이 없을 때만 정본을 읽는다 · 못 읽으면 «목표 없음» 그대로(지어내지 않는다) */
 if (ENDING_URL == null) {
-  try { ENDING_NOW = endingRulesFromHomes(await fetch('./data/balance/homes.json').then(r => r.ok ? r.json() : null).catch(() => null)); }
+  try { ENDING_NOW = endingRulesFromHomes(await homesP); }
   catch (e) { console.warn('[엔딩] 목표 금액을 못 읽었습니다 —', e && e.message); }
 }
 
-const balanceResponse = await fetch('./data/balance/characters.json');
+const balanceResponse = await charsP;
 if (!balanceResponse.ok) throw new Error(`[첫 플레이] characters.json HTTP ${balanceResponse.status}`);
 const CHARS_JSON = await balanceResponse.json();
 const FIRST_RULES = firstPlayRulesFromBalance(CHARS_JSON);
@@ -4091,9 +4163,9 @@ const FIRST_RULES = firstPlayRulesFromBalance(CHARS_JSON);
      새 판(newState tutorialRules)과 이어하기(save.loadFrom rules) 둘 다 이 객체를 받는다 — 둘이 다르면 이어하기에서 월세가 바뀐다.
      못 읽으면 TUTORIAL_RULES 그대로(원룸도 반지하 값) */
 const TUT_RULES = tutorialRulesFromHomes(
-  await fetch('./data/balance/homes.json').then(r => r.ok ? r.json() : null).catch(() => null),
+  await homesP,
   { dailyFoodWon: CHARS_JSON && CHARS_JSON._meta ? CHARS_JSON._meta.dailyFoodPerPerson : null });
-const manifestResponse = await fetch('./assets/manifest.json');
+const manifestResponse = await manifestP;
 if (!manifestResponse.ok) throw new Error(`[첫 플레이] assets/manifest.json HTTP ${manifestResponse.status}`);
 const OPEN_SIRU = openSiruContractFromManifest(await manifestResponse.json());
 /* ★ 수확 뒤에 썸네일을 콩나물 낱개(`crops/thumbs/beansprout_l`)로 바꿔 봤다가 되돌렸다 —
@@ -4944,6 +5016,11 @@ function buildRoom(id) {
    실제로 그 표엔 seed·sprout 가 빠져 조용히 '도착함' 으로 떨어지고 있었다.
    phaseKo 가 없는 옛 growth 면 phaseId 키를 그대로 보여준다(조용히 비우지 않는다). */
 const phaseLabel = (gp) => (gp && (gp.phaseKo || gp.phaseId)) || null;
+/* ★ 12-25 mw5(총괄) — 다음 단계까지 얼마나 왔나를 말하는 글 한 곳. 이름이 «…하는 중»이라 뒤에 «까지»를 그냥 붙이면 «새순이 펴지는 중까지 40%»가 됐다.
+     이름표는 growth 가 갖는다 — 여기는 그 이름을 «언제까지» 꼴로 바꾸기만 하고, 모르는 이름이면 전처럼 «{이름}까지» */
+const UNTIL_KO = Object.freeze({ '새 줄기가 올라오는 중': '새 줄기가 올라올 때까지', '새 축이 올라오는 중': '새 줄기가 올라올 때까지', '말린 새순을 준비하는 중': '새순 준비를 시작할 때까지',
+  '말린 새순 등장': '말린 새순이 나올 때까지', '새순이 펴지는 중': '새순이 펴지기 시작할 때까지' });
+const untilPhaseKo = (gp) => UNTIL_KO[gp.nextPhaseKo] || `${gp.nextPhaseKo}까지`;
 
 /* ══ 손가락 안내 (박사님 2026-08-03: "어디 터치해야 되는지 각 버튼마다 가이드") ══
    버튼이 넷인데 화면이 무엇을 눌러야 하는지 말해 주지 않았다.
@@ -5133,6 +5210,43 @@ function walkSpotShow(cx, cy) {   /* cx 가 null 이면 걷는다 */
   if (sp) { sp.classList.toggle('on', on); if (on) { sp.style.left = cx + 'px'; sp.style.top = cy + 'px'; } }
   try { if (roomView && roomView.hushRing && walkSpotShow.was !== on) { walkSpotShow.was = on; roomView.hushRing(on); } } catch (e) { void e; }
 }
+/* ★ 12-25 core p87(총괄 · 아스트라 3회) — 걷기 표적을 할 일 글(«시루까지 걸어가 …»)이 말하는 시루 곁 바닥에 세운다.
+     ⛔ 화면 비율로 박은 점(42% · 66%)이라 시루와 반대편을 짚었다. 고른 점은 세계 좌표로 붙들어 시점이 돌아도 그 바닥을 따라간다 */
+let walkGoal = null, walkGoalMiss = -1e9;   /* { pot, x, z } · 못 찾은 때(3초 쉼) */
+const markRects = () => [...document.querySelectorAll('#marks .mark')].map(e => e.getBoundingClientRect()).filter(q => q.width > 1);
+/* 걷기 말풍선(점 위 56~90px)이 시루 표지(🌱 · 💧)를 덮으면 옆으로 민다 — 손은 말풍선 폭 안에 남는다(§placePointHint). 돌려줌: 말풍선 가운데 x */
+function walkSayX(cx, cy, hw, marks) {
+  const fit = x => Math.min(innerWidth - 8 - hw / 2, Math.max(hw / 2 + 8, x)), g0 = fit(cx);
+  const over = x => marks.some(m => m.top < cy - 54 && m.bottom > cy - 92 && m.left < x + hw / 2 + 4 && m.right > x - hw / 2 - 4);
+  if (!over(g0)) return g0;
+  for (let d = 6; d <= hw / 2 - 12; d += 6) for (const x of [fit(cx - d), fit(cx + d)]) if (!over(x)) return x;
+  return g0;
+}
+function walkGoalPoint(potId, whoId) {   /* 화면 점(뷰포트) 또는 null */
+  try {
+    const rv = roomView; if (!rv || !rv.walkSpotsNear || !rv.tapKindAt || !rv.worldToScreen || !potId) return null;
+    const cv = $('roomCanvas'), cr = cv.getBoundingClientRect();
+    const at = p => { const q = rv.worldToScreen(p.x, 0, p.z); return q ? { x: cr.left + q.x, y: cr.top + q.y } : null; };
+    /* 표적 안을 누르면 «걷는다»여야 한다 — 단추 · 표지에 가렸거나 시루 · 사람 · 자리가 먼저 잡히면 뺀다 */
+    const clear = (q, pts) => !!q && pts.every(([dx, dy]) => document.elementFromPoint(q.x + dx, q.y + dy) === cv && rv.tapKindAt(q.x + dx, q.y + dy) === 'floor');
+    if (walkGoal && walkGoal.pot === potId) { const q = at(walkGoal); if (clear(q, [[0, 0]])) return q; }
+    walkGoal = null; if (performance.now() - walkGoalMiss < 3000) return null;
+    const marks = markRects(), body = rv.screenPosOf(whoId);
+    const list = [];
+    for (const p of rv.walkSpotsNear(potId, whoId)) {
+      const q = at(p); if (!q) continue;
+      const sx = walkSayX(q.x, q.y, 150, marks);
+      const say = marks.some(m => m.top < q.y - 54 && m.bottom > q.y - 92 && m.left < sx + 79 && m.right > sx - 79);
+      const hand = marks.some(m => m.top < q.y - 8 && m.bottom > q.y - 56 && m.left < q.x + 18 && m.right > q.x - 18);
+      const me = !!body && Math.abs(cr.left + body.x - sx) < 88 && cr.top + body.y > q.y - 104 && cr.top + body.y < q.y - 44;
+      list.push({ p, q, s: -p.r - (say ? 1.5 : 0) - (hand ? 1.5 : 0) - (me ? 0.5 : 0) - (p.walk < 0.6 ? 1.5 : 0) - p.walk * 0.15 });
+    }
+    const best = list.sort((a, b) => b.s - a.s).find(c => clear(c.q, [[0, 0], [-16, 0], [16, 0], [0, -9], [0, 9]]));
+    if (!best) { walkGoalMiss = performance.now(); return null; }
+    walkGoal = { pot: potId, x: best.p.x, z: best.p.z };
+    return best.q;
+  } catch (e) { console.warn('[걷기 표적]', e && e.message); return null; }
+}
 let bagCellScrolled = null;   /* ★ 12-17 — 가방 칸을 짚으려 굴린 칸 id(가방이 열린 동안 한 번 · §updateHint bagCellSee) */
 let oneroomShadeSaid = false;   /* 원룸 첫 장면 ③ 「선반 아래가 어두워졌습니다」 — 이 판에서 한 번 */
 let oneroomFurnSeen = null;
@@ -5261,7 +5375,7 @@ function fenceKeyOf(el, say) {
     /* ★ 2026-11-02 총괄 C1(비판 6판 #1 · d10_002 · d11_002) — 게임이 띄운 바닥 단추(거두기 · 물 · 다시 심기 · 🛒 씨앗 미리 주문 · 남는 채소 팔기)도 지나간다.
          ⛔ Day 10 «🛒 콩 씨앗 주문 (내일 심을 씨앗이 모자랍니다)»이 손가락이 [다음 날]을 짚는 동안 두 번 말없이 안 먹히고 셋째(§FENCE_GIVE_UP)에 열렸다 ·
            Day 11 손가락이 시루 말풍선을 짚는 동안 «🥣 콩나물 거두기»도 안 먹혔다. ⇒ 울타리는 방 바닥 · 레일 · 시트만 막는다(id 는 §BOTTOM_LEFT_BTNS 와 같은 다섯) */
-    if (el.closest('.draggable, [data-potbag], .pop, #next, #hint, #waterCrop, #harvestCrop, #waterPot, #resow, #sellSurplusBtn, #eventDogam, .evDogam')) return true;   /* ★ 12-16 도감 📖 줄(§8-1 ① — 손가락이 다른 데를 짚어도 첫 누름에 열린다) */
+    if (el.closest('.draggable, [data-refetch], [data-potbag], .pop, #next, #lastDiary, #hint, #waterCrop, #harvestCrop, #waterPot, #resow, #sellSurplusBtn, #eventDogam, .evDogam, #event.on')) return true;   /* ★ 12-16 도감 📖 줄(§8-1 ① — 손가락이 다른 데를 짚어도 첫 누름에 열린다) */
     /* ★ 12-16 비판 10 MAJOR ① J1(총괄 07:44 · probe_fence_inwin) — 덮개 «위» 층 창 둘도 지나간다: #detail([나] · 몬이 · 식물 자세히 · z 82) · #guide(도움말 · z 80).
          ⛔ .pop 만 지나가서, 손가락이 [다음 날]을 짚는 날 [나] 창 안 [의견 보내기] · [일기] · ✕ 와 도움말 ✕ 가 두 번씩 헛눌렸다(작업 전 빨강 7).
            창이 열리면 hintAt(null) 이어도 지킴이(§HINT_WATCH_MS)가 0.5초 안에 손가락을 다시 세워 덮개가 창 밑에서 다시 선다 · 막힌 까닭 줄은 창 뒤에 가려 안 보였다.
@@ -5271,6 +5385,8 @@ function fenceKeyOf(el, say) {
     /* ★ 12-23 core(비판 11판 m11) — 열린 시트의 «그 탭»(레일 .cur · 한 번 더 누르면 닫힌다)도 지나간다 — 닫는 길은 안 막는다.
          ⛔ 첫 수확 전 손가락이 가방 칸을 짚는 동안 [가방]을 다시 눌러 닫으려면 두 번 막히고 세 번째에야 닫혔다(probe_b15 m11 ㉢) */
     if (el.closest('#navbar button[data-tab].cur') && document.documentElement.classList.contains('sheetopen')) return true;
+    if (el.closest('#rotateAsk')) return true;   /* ★ 12-25 c4 — 첫날 울타리가 [이대로 하기]를 두 번 삼켰다(360×640 자) */
+    if (el.closest('#gameOver.on, #chapterEnd.on, #reliefBox.on')) return true;   /* ★ 12-25 c7 — 덮개(z 69)보다 위 층(z 94 · 95)이다. .pop 과 같은 까닭으로 안 막는다 */
     if (dlgInvitePasses(el)) return true;   /* ★ 12-23 m14 — 몬이가 방금 권한 곳(§dlgInvite) */
     const win = el.closest('#detail.on, #guide.on');
     if (win) { let t = null; try { t = hintTargetEl; } catch { t = null; } if (!(t && win.contains(t))) return true; }
@@ -5465,7 +5581,7 @@ function placePointHint(cx, cy, say, r = 48) {
   /* ★ 가로도 물린다 — §placeHintAt «위에 선다»와 같은 셈: 말풍선은 화면 안(가장자리 8px) · 민 만큼 손을 되밀어 손은 그 점 위(말풍선 밖까지는 안 나감) */
   { const hw = h.getBoundingClientRect().width;
     if (hw > 0) {
-      const got = Math.min(innerWidth - 8 - hw / 2, Math.max(hw / 2 + 8, cx));
+      const got = hintWalkSpot ? walkSayX(cx, cy, hw, markRects()) : Math.min(innerWidth - 8 - hw / 2, Math.max(hw / 2 + 8, cx));   /* ★ 12-25 p87 */
       h.style.left = got + 'px';
       hand.style.left = Math.max(-(hw / 2 - 8), Math.min(hw / 2 - 8, cx - got)).toFixed(1) + 'px';
     } }
@@ -6244,7 +6360,7 @@ const detail = {
         + '<p>아직 아무것도 안 선 <b>빈 시루</b>다. 가방의 이 칸을 방으로 <b>끌거나</b> '
         + '그냥 <b>누르면</b> <b>한 개씩 따로</b> 선다 — 나머지는 가방에 남는다.</p>'
         + '<p>눌러서 세우면 빈자리에 임시로 서고, 화면을 끌어 옮긴 뒤 <b>[확인]</b>하면 굳는다.</p>'
-        + `<p>세운 뒤 <b>물을 줘야</b> 시작한다. 그때 <b>${days}칸</b>짜리 게이지가 생기고 `
+        + `<p>세운 뒤 <b>[🌱 심기]</b>로 콩 씨앗을 심고 <b>물을 줘야</b> 자라기 시작한다. 그때 <b>${days}칸</b>짜리 게이지가 생기고 `
         + '하루에 <b>한 칸</b>씩 찬다. 다 차면 거둘 때다.</p>'
         + '<p>콩나물은 <b>어두울수록</b> 잘 자란다. 빛을 보면 쓴맛이 난다 — 이 방에서 제일 어두운 자리를 찾으면 된다.</p>'
         + (standing ? '<p>자라는 중인 시루는 <b>[식물] 탭</b>에서 하나씩 본다.</p>' : '')
@@ -6346,8 +6462,7 @@ const detail = {
             + '① <b>끌어다 놓고</b> ② 놓인 판에서 <b>[🌱 심기]</b>(무 씨앗 1봉지) '
             + `③ <b>[💧 물 주기]</b>. 물을 준 날이 0일차이고 그때부터 <b>${days}칸</b>이 `
             + '하루에 하나씩 찬다 — 콩나물(5칸)보다 두 칸 길다.</p>'
-            + '<p>콩나물 시루는 놓는 것이 곧 심는 것이지만, 재배판은 <b>씨앗을 뿌리는 판</b>이라 '
-            + '한 걸음이 더 있다.</p>')
+            + '<p>걸음은 콩나물 시루와 같다 — 놓고, 심고, 물을 준다.</p>')
         + '<p>무순은 <b>밝을수록</b> 파릇하고 알싸하다 — 콩나물과 정반대다. 어두우면 웃자라 밍밍해진다.</p>'
         + '<p>죽지는 않는다. 자리가 값을 바꿀 뿐이다.</p>'
     };
@@ -6594,7 +6709,7 @@ const detail = {
         + (() => {
             if (!tp) return '';
             const why = tp.potDry || tp.headroomBlocked
-              || (tp.growthBlocked ? (typeof tp.growthBlocked === 'string' ? tp.growthBlocked : '빛이 모자라 자라기를 멈췄습니다') : null);
+              || (tp.growthBlocked ? (typeof tp.growthBlocked === 'string' ? shortBlockWhy(tp.growthBlocked) : '빛이 모자라 자라기를 멈췄습니다') : null);
             if (why) return `<div class="row"><span>지금 막힌 것</span><b style="color:#f0a35f">${esc(String(why))}</b></div>`;
             /* ★ 밴드 이름을 사람 말로. 값은 `data/growth_tuning.json` 의 `by_band` 가 정본이고
                  여기서는 **이름만** 옮긴다 — 배수를 여기 또 적으면 두 벌이 된다(§2.8). */
@@ -6639,6 +6754,7 @@ const detail = {
             let n = null;
             if (p === pot0(S)) { const lw = (lastTurn && lastTurn.leafWait) || null; n = lw && Number.isInteger(lw.leaves) ? lw.leaves : null;
               if (n == null) { try { const st = io.growth.leafStats(); if (st && Number.isInteger(st.leaves)) n = st.leaves; } catch { n = null; } } }
+            if (n != null && p.pendingCutLoss) n = Math.max(0, n - (p.pendingCutLoss.leaves || 0));   /* ★ 12-25 t3 — 자른 잎(§drawMonCard 와 같은 셈) */
             return `<p class="kw">${p.arrivalGrowthDays > 0 ? '콩나물을 거두던 날 가방에 들어온 화분이다.' : '씨앗부터 키우는 그루다.'}`
               + (n == null ? '' : n > 0 ? ` 지금 잎이 ${n}장이다.` : ' 지금은 잎이 없다.')
               + ' <b>밝은 자리</b>라야 새순이 오르고, 어두우면 날짜만 간다.</p>';
@@ -6681,6 +6797,10 @@ const detail = {
         }
         /* ✂ 자르기는 [식물] 탭의 마디 목록이 맡는다 — 어느 마디를 자를지 고르는 일이라
            단추 하나로 못 줄인다. 여기서는 **그 자리로 데려다준다.** */
+        if (notFirst) {   /* ★ 12-25 core p93 — 목록은 첫 화분 것뿐이다 */
+          out.push({ ko: '✂ 삽수 자르기', off: true, why: SECOND_POT_CUT_KO, go: () => { } });
+          mkNote = (mkNote ? mkNote + ' · ' : '') + SECOND_POT_CUT_KO;
+        } else
         out.push({ ko: '✂ 삽수 자르기', go: () => sheetTo('plants') });
         return out;
       })(),
@@ -6706,8 +6826,7 @@ function showBuild() {
     if (saveTimer != null) { clearTimeout(saveTimer); saveTimer = null; }
     try { localStorage.clear(); } catch { }
     paceWipeKeep();                    /* ★ 12-16 A11 — 검수 손은 지금 판 배수 그대로 */
-    releaseGL();                       /* ★ 옛 문맥을 놓고 나간다(§releaseGL) */
-    location.replace(location.pathname + '?v=' + Date.now());
+    backToBase(() => { releaseGL(); location.replace(location.pathname + '?v=' + Date.now()); });   /* ★ 옛 문맥을 놓고 나간다(§releaseGL) · 12-25 c3 깐 칸부터 물린다 */
   };
 }
 /* ══════════════════════════════════════════════════════════════════════════
@@ -6809,7 +6928,8 @@ window.__byeotSpeciesZoom = (id) => openSpeciesZoom(id);   /* 재는 손잡이 *
    ⚠ 실패해도 떠나는 것은 막지 않는다 — 못 치웠다고 다시 시작을 못 하면 그게 더 나쁘다. */
 function releaseGL() {
   try { if (roomView && roomView.dispose) roomView.dispose(); } catch (e) { console.warn('[나가기] 방 치우기', e && e.message); }
-  try { const f = $('growth'); if (f) f.src = 'about:blank'; } catch { }
+  /* ★ 12-25 c3 — src 로 비우면 방문 기록에 칸이 하나 늘어, «처음부터 다시» 뒤에 옛 판 칸이 남았다(360×640 자). replace 는 칸이 안 는다 */
+  try { const f = $('growth'); if (f) { try { f.contentWindow.location.replace('about:blank'); } catch { f.src = 'about:blank'; } } } catch { }
 }
 /* ★★★ 자리 고르기 창 — 끌지 않고 옮긴다(§slotPanel).
    ⚠ 옮기는 것은 **코어의 그 함수**(`setPotSlot`)다. 여기서 좌표를 세우지 않는다 —
@@ -6959,8 +7079,7 @@ function bindDetail() {
       if (saveTimer != null) { clearTimeout(saveTimer); saveTimer = null; }
       try { localStorage.clear(); } catch { }
       paceWipeKeep();                  /* ★ 12-16 A11 — 고른 난이도를 다시 켠 부팅에 */
-      releaseGL();                     /* ★ 옛 문맥을 놓고 나간다(§releaseGL) */
-      location.replace(location.pathname + '?v=' + Date.now());
+      backToBase(() => { releaseGL(); location.replace(location.pathname + '?v=' + Date.now()); });   /* ★ 옛 문맥을 놓고 나간다(§releaseGL) · 12-25 c3 깐 칸부터 물린다 */
     }; }
   { const c = $('slotCancel'); if (c) c.onclick = () => closeSlotPanel(); }
   { const p2 = $('slotPanel');
@@ -7914,6 +8033,13 @@ function updateHint() {
          ⛔ 걷기를 건너뛰고 심고 물 준 친구는 Day 5 에 다 자란 뒤에도 손가락이 Day 8 까지 «내 캐릭터를 눌러 보세요»였다(할 일은 «다 자란 콩나물을 거두세요») */
     const careFirst = !learnedWalk && !staEmpty && cropRows.some(r => r && (r.ready || r.needsWater));
     if (careFirst) hintPointFree = true;
+    /* ★ 12-25 core p86 — 손가락을 미뤄도 «고른 채 걸었다»는 여기서 적는다(적는 조건은 아래 갈래와 같다) */
+    if (careFirst && placedOne) {
+      try {
+        const w = (roomView && roomView.characters && roomView.characters() || []).find(c => c && c.walkable);
+        if (w && w.walking && roomView.selectedCharacter()) { coachMark('walk'); coachLater('walkOff'); }
+      } catch (e) { console.warn('[안내]', e && e.message); }
+    }
     if (!learnedWalk && !careFirst && placedOne && roomView && roomView.screenPosOf
         && !(((S.firstPlay && S.firstPlay.beansprout && S.firstPlay.beansprout.harvestCount) || 0) >= 1)) {
       const who = (() => {
@@ -7934,6 +8060,11 @@ function updateHint() {
         if (!sel) { try { gp = roomView.screenPosOf(who.id); } catch { } }
         /* ② 고른 뒤에는 «방바닥»을 짚는다 — 자리(slot)가 아니라 그냥 바닥이라 화면 점으로 짚는다 */
         else gp = { x: cr.width * 0.42, y: cr.height * 0.66 };
+        /* ★ 12-25 core p87 — 할 일이 말하는 시루(심을 것 먼저 · 없으면 첫 시루) 곁 바닥. 못 찾으면 위 예전 점 */
+        const goalRow = sel ? (cropRows.find(r => r && r.placed && !r.started && !r.needsWater && !r.ready) || cropRows.find(r => r && r.placed)) : null;
+        const goalKey = goalRow ? (siruKey(goalRow.id) || goalRow.id) : null;
+        const goal = goalKey ? walkGoalPoint(goalKey, who.id) : null;
+        if (goal) gp = { x: goal.x - cr.left, y: goal.y - cr.top };
         if (gp) {
           /* ★ 사람은 «걸어 다니고» 바닥 점은 캔버스가 «커지면» 움직인다 — 둘 다 따라간다(§hintAtPoint pointOf) */
           const whoId = who.id, chosen = !!sel;
@@ -7944,6 +8075,8 @@ function updateHint() {
             () => { try {
               const c2 = $('roomCanvas').getBoundingClientRect();
               if (!chosen) { const q = roomView.screenPosOf(whoId); return q ? { x: c2.left + q.x, y: c2.top + q.y } : null; }
+              if ((roomView.characters() || []).some(c => c && c.id === whoId && c.walking)) return null;   /* 걷기 시작 — 바로 다시 고른다(0.5초 지킴이보다 짧은 걸음도 «배움»으로 적힌다) */
+              if (goal && walkGoal) { const w = roomView.worldToScreen(walkGoal.x, 0, walkGoal.z); if (w) return { x: c2.left + w.x, y: c2.top + w.y }; }
               return { x: c2.left + c2.width * 0.42, y: c2.top + c2.height * 0.66 };
             } catch { return null; } });
           return;
@@ -8890,6 +9023,27 @@ const koOf = (id) => (catalogList().find(x => x.id === id) || {}).ko || escT(id)
 function pantryGramsSafe() {
   try { return pantryGramsOf(S.firstPlay); } catch { return 0; }
 }
+/* ax13 · 셈은 cropPotList의 ready와 daysLeft. 물을 아직 안 준 시루는 날짜를 잡지 않는다. */
+const AX13 = new URLSearchParams(location.search).get('ax13') !== '0';
+function ax13Days(rows, span) {
+  if (!rows?.length || !Number.isInteger(span) || span < 1 || span > 7) return '';
+  const dates = Array(span + 1).fill(0);
+  for (const r of rows) {
+    if (r.ready) dates[0]++;
+    else if (r.growing) {
+      if (!Number.isInteger(r.daysLeft) || r.daysLeft < 1 || r.daysLeft > span) return '';
+      dates[r.daysLeft]++;
+    }
+  }
+  const first = dates.findIndex(n => n > 0);
+  if (first < 0) return '';
+  return '<div class="ax13Days"><strong>거둘<br>시루</strong>' + dates.map((n, d) => {
+    const cls = !n ? '' : d === first ? 'ax13Due ax13Soon' : 'ax13Due';
+    const when = !d ? '오늘' : d === 1 ? '내일' : `${d}일 뒤`;
+    return `<span class="${cls}">${when}<b>${n ? n + '개' : '—'}</b></span>`;
+  }).join('') + '</div>';
+}
+
 function drawLedger() {
   const el = $('ledger');
   if (!el) return;
@@ -8908,7 +9062,9 @@ function drawLedger() {
      ⇒ 시루는 **더 버는 것이 아니라 끊기지 않게 하는 것**이다. */
   let ws = null, hs = null;
   try { ws = cropWaterStatus(S); hs = cropHarvestStatus(S); } catch { }
-  const sirus = Math.max(0, Math.round((hs && hs.sirus) || 0));
+  const beans = AX13 ? cropPotList(fp, S.day).filter(r => r.placed && r.kind === 'beansprout') : null;
+  const sirus = beans ? beans.length : Math.max(0, Math.round((hs && hs.sirus) || 0));
+  const bagSirus = cropPotList(fp, S.day).filter(r => !r.placed && r.kind === 'beansprout').length;   /* ★ 12-25 w1 — 가방에만 있는 시루 */
   /* ⚠⚠ 2026-08-16 — `cropKindSavedWon[0]` 의 **뜻이 바뀌었다**(first_play §그램):
      예전에는 「콩나물 최상 품질 한 회전분」이었고 지금은 **중간 품질**(300g · 3,000원)이다.
      여기 살림 표에서는 「보통 한 번 거두면 얼마」를 말하는 자리라 중간값이 오히려 맞다 —
@@ -8933,16 +9089,18 @@ function drawLedger() {
   const sirusPerDay = hc.perDay;
   const handCap = sirusPerDay * R.harvestDays;
   const handsKo = ({ 1: '하나', 2: '둘', 3: '셋', 4: '넷', 5: '다섯' })[handsPerCycle] || String(handsPerCycle);
-  const waiting = (ws && ws.waiting) || 0;
-  const idleDays = (ws && ws.idleDays) || 0;
+  const pending = beans?.filter(r => r.needsWater);
+  const waiting = pending ? pending.length : (ws && ws.waiting) || 0;
+  const idleDays = pending ? (pending.length && pending.every(r => r.idleDays === pending[0].idleDays) ? pending[0].idleDays : 0) : (ws && ws.idleDays) || 0;
 
   let tip;
   if (sirus <= 0)
-    tip = '시루가 없습니다. 씨앗과 시루를 주문해 심으면 식비가 다시 줄어듭니다.';
+    tip = bagSirus > 0 ? '시루가 <b>[가방]</b>에 있습니다. 방에 놓고 키우면 식비가 다시 줄어듭니다.'
+      : '시루가 없습니다. 씨앗과 시루를 주문해 심으면 식비가 다시 줄어듭니다.';
   else if (waiting > 0)
-    tip = `시루 <b>${waiting}개</b>가 아직 물을 안 받았습니다`
+    tip = `시루 <b>${waiting}개</b>가 물을 기다립니다`
         + (idleDays ? ` (${idleDays}일째)` : '')
-        + ` — <b>물을 준 날이 0일차</b>입니다. ${R.harvestDays}일 뒤에 거둡니다.`;
+        + `. 물을 주면 <b>${R.harvestDays}일 뒤</b>에 거둡니다.`;
   /* ★★ 2026-08-17 — **여기 있던 두 줄이 거짓말이 됐다.**
      ------------------------------------------------------------
      예전 문구: *"주기 길이만큼 찼습니다. ★더 사도 거둘 날이 겹쳐 깎입니다
@@ -8958,17 +9116,13 @@ function drawLedger() {
      ⚠ 그 천장이 **규칙에서 안 나오고 화면 어디에도 안 적혀 있었다**(overlap-to-plan §3-2).
        여기서 말한다 — 다른 데 또 적지 마라. 낡으면 두 곳이 갈린다. */
   else if (sirus < maxSirus)
-    tip = `시루 <b>${sirus}개</b> — ${R.harvestDays}일 주기라 <b>${maxSirus}개</b>까지는`
-        + ` 하루씩 어긋나게 돌리면 <b>매일</b> 거둡니다.`;
+    tip = `물을 준 날부터 ${R.harvestDays}일 뒤에 거둡니다. 시루 <b>${maxSirus}개</b>를 하루에 하나씩 심으면 <b>매일</b> 거둡니다.`;
   else if (sirus < handCap)
     /* ★ D93 ⑥ (plan §1 ⑤) — «팔립니다»는 저절로 팔리는 것처럼 읽혔다 · 파는 말은 한 규칙(이레치 밥상 몫 위)으로 */
-    tip = `시루 <b>${sirus}개</b> — 이제 매일 거둡니다. 하루 몫을 넘게 거둔 것은`
-        + ` <b>안 버려지고</b> <b>보유 채소</b>로 쌓입니다 — 이레치 밥상 몫을 넘는 것은 [상점]에서 팝니다.<br>`
-        + `★시루 하나를 한 바퀴 돌리는 데 손이 ${handsKo}(거두기 · 다시 심기 · 물)이라 체력 ${maxWaterPerDay}${imyeon(maxWaterPerDay)} <b>하루 ${sirusPerDay}개</b>씩`
-        + ` — 그래서 <b>${handCap}개</b>가 천장입니다.`;
+    tip = '먹고 남은 채소는 버리지 않고 모아 둡니다. 이레 먹을 것보다 많으면 [상점]에서 팔 수 있습니다.<br>'
+        + `시루 하나를 거두고 다시 심고 물 주는 데 체력이 ${handsPerCycle} 듭니다. 체력 ${maxWaterPerDay}${imyeon(maxWaterPerDay)} <b>하루 ${sirusPerDay}개</b>, 모두 <b>${handCap}개</b>까지 돌릴 수 있습니다.`;
   else
-    tip = `시루 <b>${sirus}개</b> — <b>천장입니다.</b><br>`
-        + `★더 사도 돌릴 손이 없습니다 (하루 ${sirusPerDay}개 × ${R.harvestDays}일 주기).`;
+    tip = `지금 체력으로는 시루 <b>${handCap}개</b>까지 돌릴 수 있습니다. 더 사도 손이 모자랍니다.`;
 
   /* ★ 2026-11-01 총괄 D99 ③ — «오늘 실제로 나가는 돈»을 엔진 셈 그대로(tutorial §하루 결산: max(0, dailyCashOutWon − 아낀 것) + 식물등 전기).
        ⛔ 식비 정가 − 아낀 것만 적어 원룸에서 2,500원이라 했는데 실제는 5,204원(비판 넷째 판 b100 · b120) */
@@ -8990,10 +9144,11 @@ function drawLedger() {
           let sg = 0; try { sg = pantrySurplusOf(null).grams; } catch { sg = 0; }
           return `${formatGram(pantryGramsSafe())}` + (sg > 0 ? ` · 남는 몫 ${formatGram(sg)}` : '');
         })() : '없음')
-    + row('시루', sirus ? `${sirus}개` + (waiting ? ` (${waiting}개 대기)` : '') : '없음')
+    + row('시루', sirus ? `${sirus}개` + (waiting ? ` (${waiting}개 대기)` : '') : bagSirus ? `가방에 ${bagSirus}개` : '없음')
     + row('한 번 거두면', cycleG > 0
           ? `시루 하나에 ${formatGram(cycleG)} 안팎` + (cycleLo > 0 && cycleHi > cycleLo ? ` (빛에 따라 ${formatGram(cycleLo)}~${formatGram(cycleHi)})` : '')
           : '—')
+    + (AX13 ? ax13Days(beans, R.harvestDays) : '')
     + `<div class="tip">${tip}</div>`;
 }
 
@@ -9386,7 +9541,7 @@ function drawMonthPanel() {
     `${won(r.cashFrom)}에서 ${won(r.cashTo)}으로 ${up ? '늘었습니다' : '줄었습니다'}.` +
     (r.prevNet == null
       /* ★ 2026-11-01 [plan] — 제목이 «16번째 달»인데 «첫 달이라»가 부딪혔다 · 둘째 달 넘어서 지난달 값이 없으면 «지난달 장부가 없어» */
-      ? (r.count > 1 ? ' (지난달 장부가 없어 견줄 것이 없습니다)' : ' (첫 달이라 견줄 것이 없습니다)')
+      ? (r.count > 1 ? ' (지난달 장부가 없어 견줄 것이 없습니다)' : '')   /* ★ 12-25 mw7 — 첫 달은 제목이 이미 «첫 달»이다 */
       /* M5 — 지난달이 한 달(월세 주기)의 절반도 안 되면 견주지 않는다. 후보: 하루 평균으로 견주기 / 빼기 ⇒ 빼기 —
            첫 달 1일엔 첫 월세가 몰려 하루 평균도 거짓 견줌이 된다 */
       : (Number.isFinite(r.prevDays) && r.period && r.prevDays < r.period / 2)
@@ -9403,31 +9558,33 @@ function drawMonthPanel() {
   $('monthSum').className = ((Number.isFinite(r.lumpNet) && r.lumpNet !== 0) ? r.netAdj >= 0 : up) ? 'pquote' : 'pquote warn';
 
   const ate = gramList(r.ateG), got = gramList(r.gotG);
+  /* ★ 12-25 mw7 — 0원인 줄은 안 적는다. 값이 하나도 없는 칸은 «들어온 돈»만 «아직 없습니다»로 남기고 머리째 뺀다(지갑 줄은 늘 선다) */
+  const some = (label, n, v, cls) => n > 0 ? row(label, v == null ? won(n) : v, cls) : '';
+  const inRows = some('채소 판 것', r.veg) + some('식물 판 것', r.plant)
+    + some(MONTH_JOB_KO, r.job || 0)              /* ★ ③-4 [plan] «진로 수입»(납품 · 수고비 · 상금 한 통) */
+    + some(MONTH_FURN_KO, r.furn || 0)            /* ★ ③-4 [plan] «가구 판 것» */
+    + some(MONTH_NEIGHBOR_KO, r.neighbor || 0)    /* ★ #13 */
+    + some('그 밖', r.income)
+    + some('긴급자금', r.relief || 0)              /* ★ D99 §5-4 · plan 2fd71053 «긴급자금»(사건 글과 같은 이름) */
+    + some('밥 한 몫 값 (이웃)', r.gift || 0);     /* ★ D96 뒷일 · D99 §5-4 */
   $('monthRows').innerHTML =
       head('나간 돈')
     + ((r.homeOwned && !(r.rent > 0)) ? row('월세', '없습니다 (내 집)') : row('월세', won(r.rent)))   /* ★ ③ [plan] «없습니다 (내 집)» */
     + row('식비 · 공과금', won(r.living))   /* ★ 12-16 ⑧-5(plan 634e46e7) — «공과» → «공과금» */
     + (r.power > 0 ? row('식물등 전기', won(r.power)) : '')
-    + row('상점에서 산 것', won(r.bought))
+    + some('상점에서 산 것', r.bought)
     + ((r.move || 0) > 0 ? row('이사비', won(r.move)) : '')   /* ★ D99 §5-4 */
     + ((r.home || 0) > 0 ? row('내 집 마련', won(r.home)) : '')   /* ★ ③ [plan] — 사건 ko «내 집을 마련했습니다»에서 */
     + (r.gap ? row('장부에 안 잡힌 것', won(-r.gap), 'dim') : '')
     + head('들어온 돈')
-    + row('채소 판 것', won(r.veg))
-    + row('식물 판 것', won(r.plant))
-    + ((r.job || 0) > 0 ? row(MONTH_JOB_KO, won(r.job)) : '')    /* ★ ③-4 [plan] «진로 수입»(납품 · 수고비 · 상금 한 통) */
-    + ((r.furn || 0) > 0 ? row(MONTH_FURN_KO, won(r.furn)) : '')   /* ★ ③-4 [plan] «가구 판 것» */
-    + ((r.neighbor || 0) > 0 ? row(MONTH_NEIGHBOR_KO, won(r.neighbor)) : '')   /* ★ #13 */
-    + (r.income > 0 ? row('그 밖', won(r.income)) : '')
-    + ((r.relief || 0) > 0 ? row('긴급자금', won(r.relief)) : '')         /* ★ D99 §5-4 · plan 2fd71053 «긴급자금»(사건 글과 같은 이름) */
-    + ((r.gift || 0) > 0 ? row('밥 한 몫 값 (이웃)', won(r.gift)) : '')   /* ★ D96 뒷일 · D99 §5-4 */
-    + head('아낀 돈')
+    + (inRows || row(r.count <= 1 ? '아직 없습니다' : '없습니다', '', 'dim'))
+    + (r.saved > 0 ? head('아낀 돈') : '')
     /* ★ 이 줄은 **나간 돈에서 이미 빠진 값**이다 — 또 더하면 두 번 센다. 그래서 초록이다 */
     /* M5 — 아낀 것을 초록 «−»로 적으니 «나간 돈»으로 읽혔다 ⇒ 「+N원 아낌」 */
-    + row('밥으로 아낀 식비', '+' + won(r.saved) + ' 아낌', 'save')
-    + head('먹은 것 · 거둔 것')
-    + row('밥이 된 것', ate || '없습니다')
-    + row('거둔 것', got ? `${got} (${r.harvests}회전)` : '없습니다')
+    + some('밥으로 아낀 식비', r.saved, '+' + won(r.saved) + ' 아낌', 'save')
+    + (ate || got ? head('먹은 것 · 거둔 것') : '')
+    + (ate ? row('밥이 된 것', ate) : '')
+    + (got ? row('거둔 것', `${got} (${r.harvests}번)`) : '')
     + row('이번 달 지갑', `${won(r.cashFrom)} → ${won(r.cashTo)}`, 'net cash');
 
   /* ⚠ 안 맞는 몫이 있으면 **왜인지**를 적는다. 감추면 합이 안 맞는 가계부가 된다 */
@@ -9540,6 +9697,18 @@ function openDiary(at) {
   return true;
 }
 function closeDiaryPanel() { diaryOpen = false; drawDiaryPanel(); }
+/* ★ 12-25 mw3(총괄) — 아래 띠의 어제 줄. 글은 일기 그대로(§diaryTextOf) · 어제 줄이 없으면 감춘다(지난 날 것을 «어제»라 하지 않는다) */
+const LAST_DIARY_ON = (() => { try { return new URLSearchParams(location.search).get('mw3') !== '0'; } catch { return true; } })();
+function drawLastDiary() {
+  const b = $('lastDiary');
+  if (!b) return;
+  const y = (S && Number.isInteger(S.day)) ? S.day - 1 : -1;
+  const e = LAST_DIARY_ON && y >= 0 && Array.isArray(S.diary) ? S.diary.find(x => x && x.d === y && DIARY.diaryTextOf(x)) : null;
+  b.classList.toggle('on', !!e);
+  const t = e ? `📔 어제 · ${DIARY.diaryTextOf(e)}` : '';
+  if (b.firstElementChild.textContent !== t) b.firstElementChild.textContent = t;
+}
+$('lastDiary').onclick = guard(() => { openDiary(); });
 $('diaryPrev').onclick = guard(() => { diaryAt -= 1; drawDiaryPanel(); });
 $('diaryNext').onclick = guard(() => { diaryAt += 1; drawDiaryPanel(); });
 $('diaryGo').onclick = guard(() => { closeDiaryPanel(); });
@@ -10233,6 +10402,23 @@ function drawCuttings() {
   const novice = isNoviceMode(S);
   /* ★ 모주가 중고 거래에 올라가 있나 — 올라가 있으면 자르기가 막힌다(아래 §내놓은 그루) */
   let potListing = null; try { potListing = p ? listingFor(S, p) : null; } catch { }
+  /* ★ 12-25 s2 · s3 — 회색 [병에] · [흙에]의 까닭을 보이는 글로(title 은 폰에 안 뜬다 · [분갈이]의 §repotNoPotKo 와 같은 꼴).
+       cutTooMany = 그 그릇이 못 받는 잎 수(propagation §methodLeafBlock 과 같은 METHODS.maxLeaves) · cutCupKo = 지금 자를 수 있는 마디들(잎 수 목록)에 모자란 그릇 한 줄 · 없으면 '' */
+  const cutTooMany = (cid, leaves) => { const m = METHODS[(CONTAINERS[cid] || {}).method]; return !!m && m.maxLeaves != null && leaves > m.maxLeaves; };
+  const cutCupKo = (leavesList) => {
+    const use = ['jar', 'soil'].filter(cid => leavesList.some(v => !cutTooMany(cid, v)));   /* 이 마디들이 들어갈 수 있는 그릇 */
+    const lack = use.filter(cid => !((st.stock[containerItemOf(cid)] || 0) > 0));
+    if (!lack.length) return '';
+    const etaOf = cid => { const d = (st.orders || []).filter(o => o && o.itemId === containerItemOf(cid)).map(o => o.daysLeft); return d.length ? Math.max(0, Math.min(...d)) : null; };
+    const etaKo = d => d <= 0 ? '오늘 도착' : d + '일 뒤 도착';
+    const cid = lack.find(x => etaOf(x) != null && lack.length === use.length) || lack[0], ko = CONTAINERS[cid].ko, eta = etaOf(cid);
+    if (lack.length === use.length)   /* 담을 그릇이 하나도 없다 */
+      return eta != null ? josa(ko, '이', '가') + ' 오는 중입니다(' + etaKo(eta) + ') — 오면 자를 수 있습니다'
+           : cid === 'jar' ? '잘라서 꽂을 병이 없습니다 — [상점]의 «화분»에서 ' + josa(ko, '을', '를') + ' 주문하세요'
+           : '잎이 여러 장이라 흙에 심어야 합니다 — [상점]의 «화분»에서 ' + josa(ko, '을', '를') + ' 주문하세요';
+    return (cid === 'jar' ? '[병에] 꽂으려면 ' : '[흙에] 심으려면 ') + josa(ko, '이', '가') + ' 필요합니다 — ' + (eta != null ? '오는 중입니다(' + etaKo(eta) + ')' : '[상점]의 «화분»에서 팝니다');
+  };
+  const cutOpenLeaves = [];
 
   /* ── 자를 수 있는 마디 ── */
   const { nodes, ok } = cutNodesNow();
@@ -10266,13 +10452,14 @@ function drawCuttings() {
            인데 그 파일이 이번 창의 쓰기 영역 밖이다. 붙일 코드는 보고서에 그대로 적어 두었다
            (`docs/handoff/market-to-plan.md §못 한 것`). ⇒ 그때까지는 이 한 줄이 유일한 문이다. */
       if (!why && potListing) why = '중고 거래에 내놓은 그루입니다 — 먼저 게시글을 내려 주세요';
+      if (!why) cutOpenLeaves.push(n.leaves);   /* ★ 12-25 s2 */
       const lose = cutMotherLoss(p, n);
       const btn = (cid) => {
         const item = containerItemOf(cid);
         const have = item ? (st.stock[item] || 0) : 0;
         const ko = cid === 'jar' ? '병에' : '흙에';
-        const off = why || !have;
-        const tip = why ? why : (have ? '' : josa(CONTAINERS[cid].ko, '을', '를') + ' 먼저 주문하세요');
+        const many = cutTooMany(cid, n.leaves), off = why || many || !have;   /* ★ 12-25 s3 — 물꽂이는 잎 1장짜리만 */
+        const tip = why ? why : many ? '잎이 여러 장이면 [흙에]만 심을 수 있습니다' : (have ? '' : josa(CONTAINERS[cid].ko, '을', '를') + ' 먼저 주문하세요');
         return '<button class="ghost" data-cut="' + n.nodeId + '" data-cont="' + cid + '"' +
                (off ? ' disabled title="' + tip.replace(/"/g, '') + '"' : '') +
                '>' + ko + '</button>';
@@ -10281,13 +10468,15 @@ function drawCuttings() {
         (n.variegatedLeaves ? ' · 무늬 ' + n.variegatedLeaves + '장' : '') +
         /* ★ 2026-10-31 D93 ④ m1 — «n0#0 · pink»(성장 엔진 마디 id · 줄기 낱말)가 그대로 보였다(비판 둘째 판 s122 · s157) — 사람 말 «마디 N» */
         '<small>마디 ' + (ni + 1) + ' · ' +
-        (why ? why : '뿌리내면 팔 수 있습니다') + '</small></div>' +
+        (why ? why : cutTooMany('jar', n.leaves) ? '잎이 여러 장이면 [흙에]만 심을 수 있습니다' : '뿌리내면 팔 수 있습니다') + '</small></div>' +
         /* ★ 이 줄이 급전의 값을 말한다 — 받는 것 위, 치르는 것 아래(§cutMotherLoss) */
         '<div class="won">+' + sellWon.toLocaleString() + '원' +
         (lose ? '<small>통째로 팔면 −' + lose.toLocaleString() + '원</small>' : '') +   /* ★ D97 §4-1 — «모주 값»은 «자르면 손해»로 읽혔다(plan) */
         '</div>' + btn('jar') + btn('soil') + '</div>');
     }
   }
+  const cutCup = cutCupKo(cutOpenLeaves);   /* ★ 12-25 s2 — 목록 위 온 폭 한 줄 */
+  if (cutCup) rows.unshift('<div class="cutWhy" data-cutcup="1" style="margin-top:2px;word-break:keep-all;text-wrap:balance">' + cutCup + '</div>');
   $('cutNodes').innerHTML = rows.join('');
   for (const b of $('cutNodes').querySelectorAll('[data-cut]'))
     b.onclick = guard(() => doCut(b.dataset.cut, b.dataset.cont));
@@ -10345,14 +10534,16 @@ function drawCuttings() {
         const btn = (cid) => {
           const item = containerItemOf(cid);
           const have = item ? (st.stock[item] || 0) : 0;
-          const off = why || !have;
-          const tip = why ? why : (have ? '' : josa(CONTAINERS[cid].ko, '을', '를') + ' 먼저 주문하세요');
+          const many = cutTooMany(cid, n.leaves), off = why || many || !have;   /* ★ 12-25 s3 — 물꽂이는 잎 1장짜리만 */
+          const tip = why ? why : many ? '잎이 여러 장이면 [흙에]만 심을 수 있습니다' : (have ? '' : josa(CONTAINERS[cid].ko, '을', '를') + ' 먼저 주문하세요');
           return '<button class="ghost" data-cutfrom="' + escT(c.id) + '" data-node="' + escT(n.nodeId) + '" data-cont="' + cid + '"' +
                  (off ? ' disabled title="' + String(tip).replace(/"/g, '') + '"' : '') + '>' + (cid === 'jar' ? '병에' : '흙에') + '</button>';
         };
+        /* ★ 12-25 s2 — 그릇 한 줄은 그 삽수의 첫 ✂ 줄 위에(위 모주 목록이 같은 말을 했으면 안 되풀이) */
+        if (!why && n === pick[0]) { const k = cutCupKo(pick.map(x => x.leaves)); if (k && k !== cutCup && !mine.some(x => x.includes(k))) mine.push('<div class="cutWhy" data-cutcup="1" style="margin-top:2px;word-break:keep-all;text-wrap:balance">' + k + '</div>'); }
         mine.push('<div class="cutRow"><div class="nm">✂ 이 삽수에서 · 잎 ' + n.leaves + '장' +
           (n.variegatedLeaves ? ' · 무늬 ' + n.variegatedLeaves + '장' : '') +
-          '<small>' + (why ? why : '뿌리내면 팔 수 있습니다') + '</small></div>' +
+          '<small>' + (why ? why : cutTooMany('jar', n.leaves) ? '잎이 여러 장이면 [흙에]만 심을 수 있습니다' : '뿌리내면 팔 수 있습니다') + '</small></div>' +
           '<div class="won">+' + won.toLocaleString() + '원</div>' + btn('jar') + btn('soil') + '</div>');
       }
     }
@@ -10701,6 +10892,7 @@ function harvestedCropHTML() {
 /* 시트를 그 탭으로 연다 — `openSheet` 는 **인라인 스크립트 안**에 있어 이 모듈에서 안 보인다.
    창구(`window.__byeotSheet`)가 그 일을 하라고 있는 것이다. 던지면 조용히 지나간다. */
 const SECOND_POT_SELL_KO = '중고에는 먼저 온 화분부터 내놓을 수 있습니다';   /* ★ 12-23 총괄 글(plan b15 §5-3) */
+const SECOND_POT_CUT_KO = '삽수는 먼저 온 화분에서만 자릅니다';   /* ★ 12-25 core p93 */
 function sheetTo(tab) { try { window.__byeotSheet.open(tab); } catch (e) { console.warn('[시트]', e && e.message); } }
 /* ★ 2026-11-01 총괄 D100 #8 ㉡ — [방](아래 띠 · 시트 탭)을 사람이 한 번 열면 «여기서 살림을 봅니다» 손가락을 거둔다(세이브 tutorial.roomTabSeen) */
 function markRoomTabSeen() { try { const ts = S && S.tutorial; if (ts && !ts.roomTabSeen) { ts.roomTabSeen = true; } } catch (e) { console.warn('[D100 #8]', e && e.message); } }
@@ -11157,6 +11349,14 @@ function drawBag() {
     for (const q of bagSpeciesPots())
       if (document.getElementById(spThumbId(q.id))) bindDrag(spThumbId(q.id), 'species:' + q.id, () => startPhonePlaceSpecies(q.id));
   }
+  /* ★ 12-25 core p90 — 위에서 따로 세운 칸도 센다(⛔ 씨앗 한 봉지와 선물 화분이 보이는데 제목은 «1개»였다). 채소는 g 라 안 센다 */
+  try {
+    const lamp = (S.tutorial && S.tutorial.lamp) || {}, sp = S.species || {};
+    total += Math.max(0, (lamp.owned || 0) - (lamp.placed || 0)) + bagPots().length + bagCuttings().length
+           + bagSpeciesPots().length + (Array.isArray(sp.corms) ? sp.corms.length : 0)
+           + Object.keys(SPECIES_STOCK).reduce((n, id) => n + (stockOf(S, id) || 0), 0)
+           + carriedFurniture(S).length + Object.entries(st.stock || {}).reduce((n, [id, k]) => n + (isFurnitureItemId(id) && k > 0 ? k : 0), 0);
+  } catch (e) { console.warn('[가방 개수]', e && e.message); }
   $('bagCount').textContent = total ? `· ${total}개` : '';
 
   /* ★ 안 놓은 용기는 가방에, 놓은 것은 [식물]에. 「가방에 있음」이라고 적힌 시루가
@@ -11392,7 +11592,7 @@ function drawShop() {
   /* ★ 하부 탭 — 지금 화면에 있는 것만으로 짓는다. 빈 갈래는 안 만든다(누르면 빈 칸이 된다) */
   drawShopGroups(shown);
   $('shopList').innerHTML = shown.filter(it => shopGroupOf(it) === shopGroup || shopGroup === 'all').map(it => {
-    /* ★ 식물등은 배송이 없고 **바로 켜진다** — 「N일 뒤 도착」을 적으면 거짓말이 된다.
+    /* ★ 식물등은 배송이 없고 산 자리에서 가방에 들어온다(★ 12-25 s4 — «바로 켜집니다»는 거짓이었다 · 다는 것은 가방에서) — 「N일 뒤 도착」을 적으면 거짓말이 된다.
        ⚠ 그리고 단추 이름이 [주문]이 아니라 [사기]다. 주문은 기다리는 일이고 이건 아니다. */
     if (String(it.id).startsWith(SHOP_LAMP_ID)) {
       const short = (ts.cashWon || 0) < it.buyWon;
@@ -11401,7 +11601,7 @@ function drawShop() {
                   : short ? '돈이 모자랍니다' : '사기';
       const can = !it.have && it.next && !short;
       return `<div class="shopRow">
-        <div class="nm">${it.ko}<small>${it.sub} · 사면 바로 켜집니다</small></div>
+        <div class="nm">${it.ko}<small>${it.sub} · 가방에 들어옵니다</small></div>
         <div class="have">${it.have ? '보유 1' : ''}</div>
         <div class="won">${it.buyWon.toLocaleString()}원</div>
         <button class="ghost"${can ? ' id="buyLamp"' : ''} data-lamp="${it.lampIdx}"
@@ -11429,7 +11629,13 @@ function drawShop() {
     if (rowEl) rowEl.insertAdjacentHTML('beforebegin', `<div class="sub" id="shopFurnNote" style="margin:10px 2px 6px">${SHOP_FURN_NOTE_KO}</div>`);
   } catch (e) { console.warn('[가구 탭 머리]', e && e.message); }
   /* ★ 줄이 매번 다시 지어지므로 손잡이도 매번 다시 건다 — `data-buy` 와 같은 규약이다 */
-  for (const b of $('shopList').querySelectorAll('[data-lamp]')) b.onclick = guard(doBuyLamp);
+  /* ★ 12-25 s6 — 사는 것은 «지금 살 줄»(lampIdx === 가진 수)만. 예전엔 [이미 있습니다] · [앞엣것을 먼저]도 다음 등을 샀다(셋을 다 가져도 계속) */
+  for (const b of $('shopList').querySelectorAll('[data-lamp]')) {
+    const i = +b.dataset.lamp;
+    b.onclick = i === lampOwned ? guard(doBuyLamp)
+      : i < lampOwned ? () => banner('이미 있는 식물등입니다', i < ((ts.lamp && ts.lamp.placed) || 0) ? '방에 달려 있습니다' : '[가방]에 있습니다 — 가방에서 누르면 방에 달 수 있습니다')
+      : () => banner(`${LAMP_KINDS[lampOwned].ko}을 먼저 사야 합니다`, '식물등은 위에서부터 차례로 살 수 있습니다');
+  }
   for (const b of $('shopList').querySelectorAll('[data-buy]')) {
     /* ★★ 2026-08-18 — 누르면 **개수를 고르는 창**이 뜬다(§주문 개수).
        ⚠ `confirmOnce('정말 주문?')` 를 걷었다. 되묻기가 없어진 것이 아니라 **창 자체가
@@ -11887,7 +12093,7 @@ $('buyGo').onclick = guard(() => {
    ⚠ 사유 문자열의 정본은 growth 다 — 여기서는 **자르기만** 한다. 새 말을 짓지 않는다.
    ⚠ 말(「빛 부족」)까지 지우지는 않는다. 이유가 없어지면 배움이 아니라 찍기가 된다. */
 function shortBlockWhy(raw) {
-  const s = String(raw || '');
+  const s = String(raw || '').replace(/7일평균\s*([\d.]+)\s*<\s*최소\s*([\d.]+)/, '7일 평균 $1 · $2부터 자랍니다');   /* ★ 12-25 t1 — 부등호 식을 말로 */
   return showDli() ? s : (s.split('—')[0] || s).trim();
 }
 /* ★ 2026-10-08 [plan] plan-leafwait ③-3 — 식물 시트 맨 위 «몬스테라 카드». 확대창 게이지(§drawGrowGauge)와 «같은 값»을 읽는다
@@ -11895,12 +12101,20 @@ function shortBlockWhy(raw) {
    덧붙는 줄 둘: 「잎 {n}장 (무늬 {v}장)」 · 「자리 {빛 낱말}」(밴드 → 낱말은 plan 표 그대로).
    ⛔ «다음 잎까지 n일» 안 씀(몬이 Day 13 「날짜로는 못 세」) · ⛔ DLI 숫자 안 보임(초보 판 규율) · 초보 판에서만 */
 const MON_LIGHT_KO = { dark: '자라지 않는 빛', mid: '자라는 빛', bright: '밝은 빛 — 무늬가 좋아지는 자리' };
+/* ★ 12-25 — 지금 멈춘 까닭. 이번 접속에서 하루를 넘겼으면 그 턴 값, 막 켠 판이면 되살린 빛 이력에게 묻는다(예전에는 비었다).
+     ⚠ 이력이 없는 갓 온 그루의 «DLI 없음»은 말하지 않는다 — «빛 부족»만 */
+function plantStopNow() {
+  const t = lastTurn; if (t) return t.headroomBlocked || t.growthBlocked || null;
+  const p = pot0(S); if (!p || !(p.at || p.slotId)) return null;
+  try { const cur = io.growth.current ? io.growth.current() : null; if (cur != null && cur !== growthIdOf(p)) return null; } catch { return null; }   /* ★ 12-25 r4b — 다른 그루가 꽂힌 동안(둘째 확대)은 말하지 않는다 */
+  try { const w = io.growth.growthBlocked(); return /^빛 부족/.test(String(w || '')) ? w : null; } catch { return null; }
+}
 function growGaugeVals() {
   const t = lastTurn;
   let ph = null;
   try { ph = io.growth.growthPhase(); } catch { }
   if (!ph) ph = t && t.growthPhase;
-  const why = t && (t.headroomBlocked || t.growthBlocked) || null;
+  const why = plantStopNow();   /* ★ 12-25 */
   return { ph, why, pct: Math.round(((ph && ph.progress01) || 0) * 100) };
 }
 function drawMonCard() {
@@ -11916,11 +12130,12 @@ function drawMonCard() {
   let leaves = lw && Number.isInteger(lw.leaves) ? lw.leaves : null, varie = null;
   try { const st = io.growth.leafStats(); if (leaves == null && st && Number.isInteger(st.leaves)) leaves = st.leaves;
         if (st && Number.isInteger(st.variegatedLeaves)) varie = st.variegatedLeaves; } catch { }
+  if (leaves != null && p.pendingCutLoss) { leaves = Math.max(0, leaves - (p.pendingCutLoss.leaves || 0)); if (varie != null) varie = Math.min(varie, leaves); }   /* ★ 12-25 t3 */
   const mcKo = NICK.nickOf(p) || '몬스테라';   /* ★ 12-23 m4 — 붙인 이름 */
   $('mcLeaves').textContent = leaves == null ? mcKo
     : `${mcKo} · 잎 ${leaves}장` + (varie ? ` (무늬 ${varie}장)` : '');
   $('mcPhase').textContent = (ph && ph.phaseKo) || '자라는 중';
-  $('mcNext').textContent = ph && ph.nextPhaseKo ? `→ ${ph.nextPhaseKo}까지 ${pct}%` : '';
+  $('mcNext').textContent = ph && ph.nextPhaseKo ? `→ ${untilPhaseKo(ph)} ${pct}%` : '';
   $('mcFill').style.width = `${pct}%`;
   box.classList.toggle('stuck', !!why);
   const band = lw && lw.band;
@@ -12003,11 +12218,11 @@ function drawGrowGauge() {
   let ph = null;
   try { ph = io.growth.growthPhase(); } catch { }
   if (!ph) ph = t && t.growthPhase;
-  const why = t && (t.headroomBlocked || t.growthBlocked) || null;
+  const why = plantStopNow();   /* ★ 12-25 */
   box.classList.toggle('stuck', !!why);
   $('ggPhase').textContent = (ph && ph.phaseKo) || '자라는 중';
   $('ggNext').textContent = ph && ph.nextPhaseKo
-    ? `→ ${ph.nextPhaseKo}까지 ${Math.round((ph.progress01 || 0) * 100)}%`
+    ? `→ ${untilPhaseKo(ph)} ${Math.round((ph.progress01 || 0) * 100)}%`
     : '';
   $('ggFill').style.width = `${Math.round(((ph && ph.progress01) || 0) * 100)}%`;
   /* ★ 멈춰 있으면 **며칠째인지**까지 말한다 — 하루짜리 로그로는 "계속 이런지"를 알 수 없다.
@@ -12130,9 +12345,9 @@ const BLOCKED_RX_KO = Object.freeze({
   move:   '더 밝은 자리로 옮겨 보세요',
   /* [plan] 10-08 — «자랍니다»는 원룸 겨울(등을 다 달아도 모자람)에 못 지키는 약속이라 늘 참인 «밝아집니다»로.
        산 등 > 켠 등은 대개 가방에 든 등이라 «켜»가 아니라 «달아»(questBuyLamp 「가방에서 꺼내서 방에 달아 봐」와 같은 말) */
-  turnOn: '이 방에서 제일 밝은 자리입니다 — 가방의 식물등을 달면 밝아집니다',
-  buy:    '이 방에서 제일 밝은 자리입니다 — 식물등을 더 달면 밝아집니다',
-  none:   '이 방에서 제일 밝은 자리입니다 — 지금 이 방의 빛으로는 자라지 않습니다',
+  turnOn: '여기가 이 방에서 제일 밝습니다. 가방의 식물등을 달면 더 밝아집니다',
+  buy:    '여기가 이 방에서 제일 밝습니다. 식물등을 더 달면 밝아집니다',
+  none:   '여기가 이 방에서 제일 밝습니다',
   /* 지금 자리 빛은 넉넉한데 7일 평균이 아직 못 따라온 날(등을 막 켰거나 막 옮김) — 옮기기 배너(§5081)와 같은 말 */
   wait:   '이 자리 빛은 넉넉합니다 — 빛 판정은 7일 평균이라 며칠 지나면 자랍니다'
 });
@@ -12155,12 +12370,24 @@ function blockedLightRx(p) {
 }
 window.__byeotBlockedRx = () => blockedLightRx(pot0(S));   /* 진단용 — 읽기 전용 */
 
+/* ★ 12-25 w1(글 Plan) — 멈춘 까닭이 빛일 때의 한 줄. 자리는 이미 밝은데 7일 평균만 덜 찬 날은 «빛이 모자라»가 거짓이라 줄을 통째로 바꾼다 */
+function lightStopLine(why, now) {
+  const rx = blockedLightRx(pot0(S));
+  if (!/^빛 부족/.test(String(why || ''))) return `⏸ ${now ? '지금은 자라지 않고 있습니다' : '오늘은 자라지 않았습니다'} — ${shortBlockWhy(why)} · ${rx}`;
+  if (rx === BLOCKED_RX_KO.wait) return '⏸ 아직은 자라지 않습니다 — 자리는 이제 밝습니다. 그대로 두면 며칠 뒤부터 자랍니다';
+  return `⏸ ${now ? '지금은 빛이 모자라 자라지 않습니다' : '오늘은 빛이 모자라 자라지 않았습니다'} — ${rx}`;
+}
 function drawPlantToday() {
   const el = $('plantToday');
   if (!el) return;
   el.className = '';
   const t = lastTurn;
-  if (!t || !pot0(S)) { el.textContent = ''; return; }
+  if (!pot0(S)) { el.textContent = ''; return; }
+  if (!t) {   /* ★ 12-25 — 막 켠 판(§plantStopNow) */
+    const w = plantStopNow();
+    if (w) { el.className = 'stop'; el.textContent = lightStopLine(w, true); } else el.textContent = '';
+    return;
+  }
   /* 머리공간 정지는 빛 부족과 처방이 정반대라 문구를 섞지 않는다 —
      빛이 모자라면 밝은 데로, 천장이 낮으면 트인 데로 옮겨야 한다. */
   if (t.headroomBlocked) {
@@ -12175,7 +12402,7 @@ function drawPlantToday() {
        `fillSlots`·`rankSlots`·드롭 라벨이 숨기는 그 숫자가 여기서만 샜다.
        ⚠ 말(「빛 부족」)은 남긴다 — 이유가 없어지면 배움이 아니라 찍기가 된다.
        ⚠ 사유 문자열의 정본은 growth 다. 여기서는 **자르기만** 한다 — 새 말을 짓지 않는다. */
-    el.textContent = `⏸ 오늘은 자라지 않았습니다 — ${shortBlockWhy(t.growthBlocked)} · ${blockedLightRx(pot0(S))}`;
+    el.textContent = lightStopLine(t.growthBlocked, false);
     return;
   }
   if (t.grew) {
@@ -12184,7 +12411,7 @@ function drawPlantToday() {
     const pct = ph && ph.progress01 != null ? Math.round(ph.progress01 * 100) : null;
     el.textContent = `🌱 오늘 하루치 자랐습니다`
       + (pct === 0 && ph && ph.phaseKo ? ` — 이제 ${ph.phaseKo}`   /* ★ 12-17 ④ m12 — 새 단계 첫날 «자랐는데 0%» 대신 */
-        : ph && ph.nextPhaseKo ? ` — ${ph.nextPhaseKo}까지${pct != null ? ` ${pct}%` : ''}` : '');
+        : ph && ph.nextPhaseKo ? ` — ${untilPhaseKo(ph)}${pct != null ? ` ${pct}%` : ''}` : '');
     return;
   }
   /* ★ 2026-08-11 — 여기서도 원시 DLI 가 샜다. 첫 플레이 동안은 숫자를 숨기기로 한 판이다
@@ -12590,7 +12817,7 @@ function doAct(kind, done, opt = {}) {
            그때 이 배너를 내면 화면이 「못했습니다」라고 거짓말을 하고, 붙은 처방까지
            엉뚱하다. 조용해지는 것이 아니다 — **새 동작의 말풍선이 그 자리에서 이미
            「하는 중」이라 말하고 있다**(§markGauge). 말하는 쪽이 바뀔 뿐이다. */
-      if (!superseded) banner('가지는 못했습니다', (why || '') + ' — 자리는 손이 닿는 데로 옮겨 보세요');
+      if (!superseded) banners([{ title: '가지는 못했습니다', sub: (why || '') + ' — 자리는 손이 닿는 데로 옮겨 보세요' }]);   /* ★ 12-25 t1 — 일은 바로 아래 runOnce 가 한다. 실패 색(§banner)이 아니다 */
       runOnce(); actDrain();
     }
   }).then(() => { stop(); actDrain(); }, () => { finishAct(); });
@@ -13187,7 +13414,7 @@ const QUEST_CLOSED_KO = Object.freeze({
    ⚠ `draw()` 안에서 부르지 마라 — 보상은 규칙이고 draw 는 보여 주기다(quest-to-plan 의 규율).
    ★ 2026-08-18 — 새로 열린 줄이 있으면 **[가방] 단추에 점**을 찍어 둔다(§syncNavDots).
      대사는 한 번 지나가지만 점은 열어 볼 때까지 남는다. */
-function checkQuests(turn) {
+function checkQuests(turn, knownAtBoot = null) {
   try {
     const r = stepQuests(S, questSnapshotNow(turn));
     for (const id of r.finished) grantStaminaQuest(S, id);   /* 보상은 stamina 가 준다 */
@@ -13206,7 +13433,7 @@ function checkQuests(turn) {
       } }
     /* ★ 2026-10-08 ④ — 엔딩도 여기서 한 걸음 본다(돈이 바뀌는 자리마다 이 함수가 불린다 · 하루·거래·수확).
          퀘스트 사건과 «한 묶음»으로 넘겨야 EVENT_ORDER 가 「됐다! 가자.」(quest_done) → 「집 계약은 네가 해…」(ending_ready)로 세운다 */
-    let evs = r.events;
+    let evs = knownAtBoot ? r.events.filter(e => e.id !== 'quest_opened' || !knownAtBoot.has(e.questId)) : r.events;
     try { const e2 = stepEndingNow(); if (e2.length) evs = [...evs, ...e2]; } catch (e) { console.warn('[엔딩]', e && e.message); }
     /* ★ 2026-11-01 총괄 D99 ② — move_ready_ok 를 아침에만 쟀다. 낮에 채소를 팔아 버틸 만해져도(비판 넷째 판 Day 167 · 남는 돈 236,364 → 304,264)
          33일 동안 한 번도 안 났다 ⇒ 지갑이 바뀌는 자리(이 함수)에서도 잰다 · 한 판에 한 번(ts 깃발 · 세이브) */
@@ -14236,10 +14463,47 @@ function drawStamina() {
      그렇다고 잠글 이유는 없다 — 감춘 버튼도 말풍선이 눌러 주는 **길**이기 때문이다.
    ⇒ 상태(`disabled`·글)는 **늘 갱신하고**, 마지막에 **보이기만** 끈다.
      `drawHarvest` 가 이미 그 모양이다(그래서 거두기 말풍선은 멀쩡했다). 그쪽에 맞춘다. */
+/* ax14 · kind마다 가장 가까운 수확만. 날짜도 그림도 방 표지와 같은 줄에서 읽는다. */
+const AX14 = new URLSearchParams(location.search).get('ax14') !== '0';
+function ax14Next(rows, tray, once) {
+  if (!rows.length || (rows.length === 1 && rows[0].kind !== 'musun')) return [];
+  const next = new Map();
+  for (const r of rows) {
+    if (!r.growing || !Number.isInteger(r.daysLeft) || r.daysLeft < 1 ||
+        !['beansprout','musun'].includes(r.kind)) return [];
+    const was = next.get(r.kind);
+    if (!was || r.daysLeft < was.days) next.set(r.kind, { row: r, days: r.daysLeft, n: 1 });
+    else if (r.daysLeft === was.days) was.n++;
+  }
+  const musun = next.get('musun');
+  if (musun?.days === 1 && tray?.harvestCount === 0 && tray.pots?.length &&
+      tray.pots.every(p => p.harvestCount === 0) && once?.['first:crop'] == null) musun.first = true;
+  return [...next.values()].sort((a, b) => a.days - b.days || Number(!!b.first) - Number(!!a.first));
+}
+function ax14Plan(rows) {
+  const b = $('waterCrop');
+  if (!b?.disabled || b.style.display === 'none' || b.classList.contains('tired') || !b.classList.contains('done')) return;
+  const plan = ax14Next(rows, musunSite(), S.diaryWork?.once);
+  if (!plan.length) return;
+  const content = document.createDocumentFragment();
+  for (const {row, n, days, first} of plan) {
+    const line = document.createElement('span'), qty = document.createElement('small');
+    line.className = 'ax14Row' + (days === 1 ? ' ax14Tomorrow' : '');
+    const when = days === 1 ? '내일' : days + '일 뒤';
+    const crop = first ? '첫 무순' : row.kindKo;
+    qty.textContent = row.kind === 'musun' ? ` ${n}판 수확` : ` 시루 ${n}개 수확`;   /* ★ 12-25 w1 */
+    line.append(ax1Icon(ax1Image(row)), `${when} ${crop}`, qty);
+    content.append(line);
+  }
+  b.replaceChildren(content);
+  b.classList.add('ax14Plan');
+}
+
 function drawWater() {
   const b = $('waterCrop');
   if (!b) return;
   let st = null; try { st = cropWaterStatus(S); } catch { }
+  if (AX14) b.classList.remove('ax14Plan');
   const live = !!(st && st.placed && !st.harvested);
   if (!live) { b.disabled = true; b.style.display = 'none'; return; }
   b.disabled = !st.needsWater;
@@ -14359,6 +14623,7 @@ function drawNext() {
   const going = rows.filter(r => r.growing && Number.isFinite(r.daysLeft) && r.daysLeft > 0);
   if (todo || !going.length) { b.textContent = NEXT_KO; b.removeAttribute('title'); return; }
   const left = Math.min(...going.map(r => r.daysLeft));
+  if (AX14 && AX1 !== 'corner' && going.length === rows.length) ax14Plan(going);
   /* ★ 2026-10-31 — 꼬리는 따로 감싼다(확대 중엔 CSS 가 숨긴다 · 글자는 그대로라 textContent 를 읽는 검사는 안 바뀐다) */
   b.textContent = NEXT_KO;
   const sub = document.createElement('span'); sub.className = 'nx-sub'; sub.textContent = ` · 수확까지 ${left}일`; b.appendChild(sub);
@@ -15412,6 +15677,29 @@ function noteHarvest(r) {
   try { const g = DOGAM.dogamHarvest(S, r); dogamGot(g, 'harvest'); dogamHandLine(g); } catch (e) { console.warn('[도감 거둠]', e && e.message); }
 }
 
+/* ax12 · 하루 정산 뒤의 기록끼리만 비교한다. 오늘 산 것과 판 것은 내일 아침에 반영된다. */
+const AX12 = new URLSearchParams(location.search).get('ax12') !== '0';
+function ax12Gain(ts, day) {
+  const h = ts?.cashWeek;
+  if (!ts?.enabled || ts.day !== day || !Number.isInteger(day) || day < 2 ||
+      !Array.isArray(h) || h.length < 2 || ts.bankrupt || ts.movedOut) return '';
+  const prev = h[h.length - 2], now = h[h.length - 1];
+  if (!Number.isSafeInteger(prev) || !Number.isSafeInteger(now) || prev < 0 || now <= prev) return '';
+  return `어제 +${(now - prev).toLocaleString('ko-KR')}원`;
+}
+function ax12Wallet() {
+  const label = ax12Gain(S.tutorial, S.day);
+  const value = $('resFood');
+  let sub = value.parentElement.querySelector('.ax12Gain');
+  if (!label) { if (sub) sub.remove(); return; }
+  if (!sub) {
+    sub = document.createElement('small');
+    sub.className = 'ax12Gain';
+    value.after(sub);
+  }
+  sub.textContent = label;
+}
+
 function drawJourney() {
   try { dogamDotDraw(); } catch (e) { void e; }   /* ★ 12-16 도감 [나] 점 */
   const fp = S.firstPlay;
@@ -15419,6 +15707,7 @@ function drawJourney() {
        예전엔 아래 return 이 먼저라 HTML 기본값 «Day 0 · 1,500,000원 · 5/5»가 그대로 남았다([leaf] 0639ec14 «다시 켜면 윗줄 Day 0» —
        그 판은 세운 손질로 enabled=false 였다 · 사람 판은 enabled 가 늘 켜져 있어 안 닿는 길이지만 윗줄이 거짓을 말하면 안 된다) */
   $('resDay').textContent = `Day ${S.day}`;
+  if (AX12) ax12Wallet();
   if (!fp || !fp.enabled) {
     try {
       const ts0 = S.tutorial; $('resFoodLabel').textContent = '소지금';
@@ -16107,6 +16396,7 @@ async function resumeSave() {
     return false;
   }
   S = r.S;
+  resumedAwayMs = Number.isFinite(head.savedAtMs) ? Math.max(0, Date.now() - head.savedAtMs) : 0;   /* ★ 12-25 §welcomeBack */
   restoreTalk(S.talk);   /* ★ 10-31 본 대사 — 칸 없는 옛 세이브는 처음부터 */
   $('room').value = S.home.room;
   $('mode').value = S.sim.mode;
@@ -16801,6 +17091,7 @@ function draw() {
   renderLog($('log'), S);
   drawJourney();
   drawPlantToday();         /* 오늘 자랐나 — 안 자랐으면 왜인지까지 */
+  try { drawLastDiary(); } catch (e) { console.warn('[어제 줄]', e && e.message); }
   drawLedger();             /* 하루에 얼마 나가고 콩나물이 얼마를 덜어 주나 */
   /* ★ 말풍선을 **먼저** — 아래 물주기 버튼과 손가락이 그걸 보고 정한다(§refreshOverlays) */
   try { drawMarks(); } catch (e) { console.warn('[말풍선]', e && e.message); }
@@ -17290,6 +17581,8 @@ function showFirstPlayEvents(turn) {
   try { const v = varieSourcesNow(); if (v && Number.isInteger(v.n)) turn.varieSourceN = v.n; } catch (e) { console.warn('[P2 원천]', e && e.message); }
   try { turn.unpackNoSpot = unpackStuckNow() === true; } catch { turn.unpackNoSpot = false; }   /* ★ 11-03 plan §12 ㉣ */
   const catOn = new URLSearchParams(location.search).get('ax10') !== '0';
+  /* ax17 · 이번 대사에만 넘긴다. */
+  if (new URLSearchParams(location.search).get('ax17') === '0') turn = { ...turn, ax17: false };
   const ids = story.turn(catOn ? turn : { ...turn, ax10: false }, S);
   if (ids.includes('nudgeSiruPush')) bjDeferPending('nudge');   /* ★ D98 ㉮ — 시루 재촉이 선 날 카드는 내일 */
   if (ids.length) dlgOpen(ids);
@@ -17347,6 +17640,43 @@ function noteBjEvents(turn) {
   }
   if (ban.length) banners(ban);
   if (evPending) { setTimeout(() => { try { evCardWhenQuiet(); } catch { } }, 60); evTickOn(); }
+}
+/* ★ 12-25 — 다시 켠 판: 오늘 카드를 아직 안 골랐으면(세이브의 card) 다시 세운다.
+     ⛔ 카드가 뜬 아침에 닫으면 그 카드가 영영 사라지고, 스무 날쯤 뒤 처음 보는 고양이가 «또 왔다»고 했다(띄울 카드가 메모리에만 있었다) */
+function bjCardBack() {
+  const ts = S.tutorial, c = ts && ts.bjEvents && ts.bjEvents.card;
+  if (!resumed || !banjihaEventsOn() || !c || c.day !== S.day || ts.movedOut || ts.homeOwned || evPending || evShown) return false;
+  const x = bjContextOf(S);
+  noteBjEvents({ events: [{ id: 'bj_event', key: c.key, day: S.day, choices: bjChoicesOf(c.key), onSill: x.onSill, sillCrop: x.sillCrop, sillPot: x.sillPot, pale: x.pale,
+    staminaShort: BJ_STAMINA_CHOICE[c.key] != null && Number.isFinite(x.staminaLeft) && x.staminaLeft < 1 }] });
+  return true;
+}
+/* ★ 12-25 — 반 시간 넘게 떠났다 돌아온 사람에게 한 번. 예전에는 [방] 탭의 접힌 «기록» 안에만 «이어서 시작합니다»가 섰다.
+     할 말(대사 · 카드 · 다른 알림 · 창)이 있으면 안 낸다 — 반김이 할 일을 가리면 안 된다 */
+let resumedAwayMs = 0;
+function welcomeBack() {
+  if (!resumed || !storyStarted() || !(resumedAwayMs >= 30 * 60 * 1000)) return false;
+  if (endingLockedNow() || talkingNow() || evPending || evShown || $('event').classList.contains('on') || document.querySelector('.pop.on')) return false;
+  const L = Array.isArray(S.diary) ? S.diary : [], t = L.length ? DIARY.diaryTextOf(L[L.length - 1]) : '';
+  let sub = '';
+  try {
+    const rows = cropPotList(S.firstPlay, S.day).filter(r => r && r.placed), ripe = rows.find(r => r.ready);
+    const next = rows.filter(r => r.growing && Number.isInteger(r.daysLeft) && r.daysLeft > 0).sort((a, b) => a.daysLeft - b.daysLeft)[0];
+    sub = ripe ? `다 자란 ${josa(ripe.kindKo, '을', '를')} 거두세요`
+        : next ? `${josa(next.kindKo, '은', '는')} ${next.daysLeft === 1 ? '내일' : next.daysLeft + '일 뒤에'} 거둡니다` : '';
+  } catch { sub = ''; }
+  if (!sub && t && !$('lastDiary').classList.contains('on')) sub = `Day ${L[L.length - 1].d} 일기 · ${escT(t)}`;
+  banner(`📔 지금은 Day ${S.day}입니다`, sub);
+  return true;
+}
+/* 덮개가 걷히고 이어하기도 끝난 뒤 한 번(둘 중 늦은 쪽이 부른다) — 배너는 덮개(z 12) 밑이라 먼저 내면 못 본다 */
+let bootNotesDone = false;
+function bootNotes() {
+  if (bootNotesDone || !bootSettled || !saveReady) return;
+  bootNotesDone = true;
+  try { saveBootNote(); } catch (e) { console.warn('[저장 배너]', e && e.message); }
+  try { bjCardBack(); } catch (e) { console.warn('[사건 카드 되살림]', e && e.message); }
+  try { welcomeBack(); } catch (e) { console.warn('[반김]', e && e.message); }
 }
 function evTickOn() {
   if (evTick != null) return;
@@ -17640,7 +17970,7 @@ function drawMealPanel() {
     say.className = 'pquote';
   } else if (ms.savedWon < ms.capWon) {
     /* 진짜로 곳간이 모자란 판 — 이때만 곳간을 탓한다 */
-    say.textContent = `보유 채소가 모자라 오늘 아낄 수 있는 ${won(ms.capWon)}을 다 못 채웠습니다.`;
+    say.textContent = '보유 채소를 다 올렸습니다 — 나머지 밥값은 지갑에서 나갑니다.';   /* ★ 12-25 t1 */
     say.className = 'pquote warn';
   } else {
     say.textContent = `오늘 아낄 수 있는 만큼 다 아꼈습니다 (하루 상한 ${won(ms.capWon)}).` + (surSay ? ' ' + surSay : '');   /* ★ D93 ⑤ ①-2 두 작물을 다 먹는 날에도 남는 몫은 생긴다 */
@@ -17752,19 +18082,33 @@ function ax2EndMeal() {
   dogamBannerButtons(el, shown);
   bannerFit(el);
 }
+/* ★ 12-25 mw10 — 아낀 식비 고비. 하루 앞뒤 누계만 견준다(고비를 이미 넘긴 저장에서는 안 선다) · 반지하에서만 · 한 달 월세는 규칙에서 읽는다 */
+function savedGoalOf(before, after) {
+  const ts = S.tutorial;
+  if (!ts || ts.movedOut || !Number.isFinite(before) || !Number.isFinite(after)) return null;
+  const rent = ts.rules && Number.isFinite(ts.rules.rentWon) ? ts.rules.rentWon : null;
+  const goal = [50000, 100000, rent].filter(n => n > 0 && before < n && after >= n).sort((a, b) => b - a)[0];
+  if (!goal) return null;
+  const man = goal % 10000 === 0 ? `${goal / 10000}만 원` : `${goal.toLocaleString('ko-KR')}원`;
+  return { ax2Meal: true, title: `아낀 식비 ${man}`, sub: goal === rent ? '한 달 월세만큼 아꼈습니다' : '키운 채소가 낸 밥값입니다' };
+}
 const commitNextDay = guard((repeatMeal = false) => {
   try { ax2EndMeal(); } catch (e) { console.warn('[밥상 알림]', e?.message); }
   /* ★ 2026-10-31 비판 셋째 판 MAJOR #4 덧 — 날이 넘어가면 고르기만 한 화분 메뉴는 닫는다(카메라 돌려놓기가 그 메뉴를 기다리다 날을 넘어 붙었다) */
   try { if (picked.slotId && !picked.mode && !drag.on) picked.clear(); } catch (e) { console.warn('[메뉴 닫기]', e && e.message); }
   recordsTickNow('하루 앞');   /* ★ 12-16 C 업적 — 그날 드러난 무늬(일기 쪽지)는 하루를 닫으면 사라진다 · 그날 일은 그날로 */
   const yesterday = ax11Before();
+  const savedBefore = S.firstPlay?.food?.totalFoodSavedWon;   /* ★ mw10 */
   noteTurn(nextDay(S, io).turn);
   try { ax11After(yesterday, lastTurn); } catch (e) { console.warn('[잎 자람]', e?.message); }
   /* ★ 2026-08-18 — 한 달 가계부. **배너·대사보다 먼저 세고 뜨기는 나중에** 뜬다.
      세는 것은 하루가 간 그 자리라야 하고(값이 휘발이다), 뜨는 것은 대사가 끝난
      뒤라야 한다(§openMonthWhenQuiet). 그래서 셈과 표시가 갈려 있다. */
   try { monthNoteDay(lastTurn); } catch (e) { console.warn('[가계부]', e && e.message); }
-  if (repeatMeal === true) {
+  let savedGoal = null;
+  try { savedGoal = savedGoalOf(savedBefore, S.firstPlay?.food?.totalFoodSavedWon); } catch (e) { console.warn('[아낀 식비 고비]', e?.message); }
+  if (savedGoal) banners([savedGoal]);   /* 고비인 날은 이것 하나만 — 같은 밥상 누계와 겹쳐 말하지 않는다 */
+  else if (repeatMeal === true) {
     const ate = lastTurn?.firstPlayEvent, total = S.firstPlay?.food?.totalFoodSavedWon;
     if (ate?.savedGrams > 0 && Number.isFinite(ate.foodSavedWon) && Number.isFinite(total)) {
       const won = n => Math.round(n).toLocaleString('ko-KR') + '원';
@@ -17933,6 +18277,7 @@ function showGpuInfo() {
    ★대사 순서는 계약이다 — Day 4 는 수확 → (식비는 화면이 숫자로) → 식물신 → 도착.
      dialogue.js 가 그 줄 세우기를 갖고 있고 여기서는 그리기만 한다. */
 /* ★ 2026-10-31 총괄 D90 종합5 — «본 것»은 밖에 둔 Set 을 함께 쓴다(세이브 S.talk 로 되살린다 · §restoreTalk) */
+const AX15 = new URLSearchParams(location.search).get('ax15') !== '0';
 const DLG_SEEN = new Set();
 const dlg = createDialogue(DLG_SEEN);
 /* ★조용한 날을 세고 작은 말을 고른다. 예전엔 첫 플레이 세 가지만 하드코딩으로 읽어서
@@ -17941,13 +18286,64 @@ let story = createStoryteller();   /* ★ 10-31 — 다시 켤 때 이력·마�
 /* ★ 2026-10-31 총괄 D90 종합5(master-playtest-20261025 #8) — 본 대사를 세이브에 싣고(§saveNow) 다시 켤 때 되살린다.
      ⛔ 다시 켜면 Day 5 · Day 12 대사가 한 번 더 돌고 Day 15 에 Day 1 잡담이 그대로 섰다 — 본 것·이력이 메모리에만 있었다 */
 function talkNow() {
-  try { return { seen: dlg.seenList(), recent: story.recent().slice(-400), lastDay: story.lastDays ? story.lastDays() : {} }; }
+  /* ★ 12-25 — 안 읽은 대사(떠 있는 줄 · 미룬 서랍)는 «본 것»에서 빼고 «오늘 난 것»으로 싣는다. 새 칸은 없다.
+       ⛔ 덮개 밑에서 저장이 먼저 돌아, 첫 로딩이나 첫 대사 도중에 닫은 사람은 첫 장면을 영영 못 봤다(몬스테라 선물 8줄도 같은 길) */
+  try {
+    const rest = new Set([...dlg.restIds(), ...dlgHold]), recent = story.recent(), lastDay = story.lastDays ? story.lastDays() : {};
+    const kept = recent.filter((id, i) => !(rest.has(id) && recent.lastIndexOf(id) === i));   /* ★ 12-25 r1b — 안 읽은 것은 «뜰 차례 그대로» 맨 뒤에 */
+    for (const id of rest) { if (id === 'intro') continue; lastDay[id] = S.day; kept.push(id); }
+    return { seen: dlg.seenList().filter(id => !rest.has(id)), recent: kept.slice(-400), lastDay };
+  }
   catch (e) { console.warn('[본 대사]', e && e.message); return null; }
+}
+/* ★ 12-25 — 다시 켠 판: 오늘 났는데 안 읽은 대사를 다시 연다(읽던 대본은 첫 줄부터). 장면 혼자 · 한 번에 둘 규칙은 dlgOpen 그대로 */
+const TALK_ASK = new Set(['moveNoVarie', 'moveNoCutting', 'moveLowCash']);   /* ★ 12-25 r1b — 이사 되묻기 창 앞 한마디: 누른 것이 없던 일이 됐다(다시 누르면 다시 선다) */
+function talkBack() {
+  if (!resumed || !S.talk) return false;
+  const T = S.talk, seen = new Set(T.seen || []), last = T.lastDay || {};
+  const rec = T.recent || [];
+  const back = rec.filter((id, i) => rec.lastIndexOf(id) === i && id !== 'intro' && last[id] === S.day && !seen.has(id) && !DLG_SEEN.has(id) && !dlgHold.includes(id) && !dlgOpenLineStale(id) && !TALK_ASK.has(id));
+  if (!back.length) return false;
+  /* ★ 12-25 r1b — 엔딩을 낸 판은 덮개가 대사를 대신한다 ⇒ «본 것»으로 적는다. ⛔ 안 적으면 그날 진로를 고르고 다시 켤 때 엔딩 줄이 가게 방에서 되살아난다 */
+  if (endingLockedNow()) { for (const id of back) DLG_SEEN.add(id); return false; }
+  console.info('[대사 되살림]', back.join(' '));
+  /* ★ 12-25 w3 — 그 장면이 끝난 뒤에 서는 것들(무늬 값 배너 · «다음 목표» 배너 · 진로 끝맺음 카드)도 같이 되살린다. 대기 표시는 메모리에만 있었다 */
+  if (back.includes('monsteraArrived')) varieValueBannerPending = true;
+  if (['movedOut', 'movedInOneroom', 'movedInOneroomNoVarie'].some(id => back.includes(id))) homeGoalBannerPending = true;   /* ★ 12-25 w3b — 무늬 없이 온 판의 도착 대본도 */
+  const endId = back.find(id => /^(shop|care|breed)Ending/.test(id));
+  if (endId) { shopEndPending = true; shopEndKind = endId.startsWith('care') ? 'care' : endId.startsWith('breed') ? 'breed' : 'shop'; }
+  const opened = dlgOpen(back);
+  /* ax16 · 월세 대사가 아직 안 끝난 날만. 장부는 다시 셈하지 않고 저장된 마지막 한 달을 쓴다.
+     읽은 날에는 같은 날 다시 켜도 자동으로 안 연다. */
+  if (opened && new URLSearchParams(location.search).get('ax16') !== '0' &&
+      back.some(id => ['rentFirst', 'rentAgain', 'rentAgain2'].includes(id))) {
+    const log = monthLogList(), report = log[log.length - 1];
+    if (report && report.toDay === S.day && report.rent > 0 && report.cashTo === S.tutorial?.cashWon) {
+      monthAt = log.length - 1;
+      monthReport = report;
+      monthPending = true;
+    }
+  }
+  return opened;
 }
 function restoreTalk(t) {
   DLG_SEEN.clear();
   if (t && Array.isArray(t.seen)) for (const id of t.seen) DLG_SEEN.add(id);
-  story = createStoryteller(t ? { recent: t.recent || [], lastDay: t.lastDay || {} } : {});
+  /* ax15 · 이사 안내를 낼 때 쓰는 직전 상태(loop.js §narrativeEvents)는 저장하지 않는다.
+     이미 뜬 대본으로 그 값만 잇는다. 오늘 조건을 미리 대입하면 어제와 실제로 달라진 것까지 삼킨다.
+     되살리지 않으면 매일 같은 '이사가 멀다' 사건이 나서(대사는 읽어서 안 보임) 고양이 카드까지 막는다. */
+  const resumeDay = AX15 ? S.day : null;
+  if (resumeDay > 0 && S.tutorial?.enabled && !S.tutorial.movedOut && !S.tutorial._moveState && Array.isArray(t?.recent)) {
+    const states = new Map([['shortBothCrop', 'both:crop'], ['shortBothLight', 'both:light'],
+      ['shortMoney', 'money'], ['shortLearn', 'varie'],
+      ...['moveReady', 'moveReadyNow', 'moveReadyShort', 'moveReadyNoVarie', 'moveReadyAfterSale', 'moveReadyLater', 'moveReadyLaterNoVarie'].map(k => [k, 'ready'])]);
+    for (let i = t.recent.length - 1; i >= 0; i--) {
+      const old = states.get(t.recent[i]);
+      if (old) { S.tutorial._moveState = old; break; }
+    }
+  }
+  story = createStoryteller(t ? { recent: t.recent || [], lastDay: t.lastDay || {}, resumeDay,
+    diaryOpenedDay: S.diaryOpenedDay } : {});
 }
 /* 표정 키(대사가 쓰는 뜻) → 파일명. 3차 초상화부터는 대체로 같지만 몬이만 다르다
    (몬이의 '기뻐함'은 excited 다). 이름이 또 바뀌어도 대사는 안 고치게 여기서만 안다. */
@@ -18107,7 +18503,7 @@ function dlgPaint() {
   try { introMoniSync(line); } catch (e) { console.warn('[인트로 몬이]', e && e.message); }
   try { paintSceneArt(line); } catch (e) { console.warn('[원화]', e && e.message); }
   if (!line) {
-    if ($('stage').classList.contains('talking')) dlgClosedAt = performance.now();
+    if ($('stage').classList.contains('talking')) { dlgClosedAt = performance.now(); saveSoon(); }   /* ★ 12-25 — 다 읽은 것을 바로 적는다(§talkNow) */
     $('stage').classList.remove('talking'); refreshOverlays();
     /* ★ 2026-08-18 — 대사 줄이 비었다. 기다리던 한 달 가계부가 있으면 **여기서** 뜬다
        (§openMonthWhenQuiet — 대사를 덮지 않으려고 뒤로 미뤄 둔 것이다). */
@@ -18307,7 +18703,8 @@ function startMusic() {
     musicCtx = new AC();
     music = createMusic(musicCtx);
   }
-  if (musicCtx.state === 'suspended') musicCtx.resume();
+  /* ★ 12-25 c5 — 아이폰은 전화 뒤 'interrupted' 가 된다 — 안 울리면 다 푼다 · 거절돼도 오류 상자를 안 띄운다 */
+  if (musicCtx.state !== 'running' && musicCtx.state !== 'closed') { const p = musicCtx.resume(); if (p && p.catch) p.catch(() => {}); }
   if (!music.isPlaying()) music.start();
   /* v2: 방 소리 — 같은 ctx · 같은 손짓 · 같은 스위치. 실패해도 음악은 산다 */
   try {
@@ -18322,7 +18719,7 @@ function startMusic() {
 function toggleMusic() {
   const b = $('btnMusic');
   try {
-    if (music && music.isPlaying()) {
+    if (music && music.isPlaying() && musicCtx.state === 'running') {   /* ★ 12-25 c5 — 막혀서 조용한 동안의 누름은 «끄기»가 아니라 «풀기»다 */
       music.stop();
       try { amb && amb.stop(); } catch { }   /* v2: 방 소리도 같이 멎는다 */
       b.setAttribute('aria-pressed', 'false');
@@ -18341,14 +18738,34 @@ function toggleMusic() {
    켤 수는 없다 — 막힌 AudioContext 를 들고 있으면 나중에 눌러도 안 나는 상태가 된다.
    ⇒ **첫 조작 한 번**에 얹는다. 어차피 이 게임은 첫 화면에서 뭔가를 누르게 되어 있다.
    ⚠ 한 번만 듣고 스스로 뗀다(`once`). 안 떼면 탭할 때마다 start 를 부르게 된다. */
+/* ★ 12-25 c6 — 숨으면 소리판(ctx)째 재운다. 오디오 시계가 같이 서므로 돌아오면 곡이 «그 마디»에서 이어진다(다시 안 건다).
+     방 소리(ambience.js onVis)도 같은 musicCtx 를 쓴다 — 그쪽은 스스로 멎고 잇는다 · 끈 사람(isPlaying 거짓)은 안 깨운다.
+     ⚠ 아이폰은 돌아온 뒤 손짓이 있어야 풀리기도 한다 ⇒ 안 풀렸으면 다음 손짓에 풀게 다시 듣는다 */
+document.addEventListener('visibilitychange', () => {
+  try {
+    if (!musicCtx || !music || !music.isPlaying()) return;
+    const p = document.hidden ? musicCtx.suspend() : musicCtx.resume();
+    if (p && p.catch) p.catch(() => {});
+    if (!document.hidden) setTimeout(() => { if (!document.hidden && music.isPlaying() && musicCtx.state !== 'running') armMusicAutostart(); }, 400);
+  } catch (e) { console.warn('[음악] 숨김', (e && e.message) || e); }
+});
 function armMusicAutostart() {
-  if (!musicWanted()) return;
-  const go = () => {
-    try { if (musicWanted()) startMusic(); }
-    catch (e) { console.warn('[음악] 자동 시작 실패 —', (e && e.message) || e); }
+  /* ★ 12-25 c5 — 손가락은 «뗄 때»(touchend · click)라야 브라우저가 소리를 풀어 준다. 누를 때 한 번만 듣고 떼니(once) 첫 누름 뒤로 조용한데
+       ♪ 는 켜져 있었다. ⇒ 정말 울릴 때까지(running) 듣고 그때 뗀다. 이미 연주 중이면 startMusic 은 풀기만 한다(곡을 다시 안 건다).
+     ⇒ 첫 손짓이 ♪ 자신이면 비킨다 — 여기서 켜고 단추가 바로 끄던 것(§toggleMusic 이 켠다) */
+  if (!musicWanted() || armMusicAutostart.on) return;
+  armMusicAutostart.on = true;
+  const EVS = ['pointerdown', 'keydown', 'touchstart', 'touchend', 'click'];
+  const go = (e) => {
+    const t = e && e.target, onNote = !!(t && t.closest && t.closest('#btnMusic'));
+    try { if (musicWanted() && !onNote) { startMusic(); if (e && (e.type === 'touchend' || e.type === 'click')) sfx.unlock(); } }
+    catch (er) { console.warn('[음악] 자동 시작 실패 —', (er && er.message) || er); }
+    if (!musicWanted() || (musicCtx && musicCtx.state === 'running')) {
+      for (const ev of EVS) window.removeEventListener(ev, go, true);
+      armMusicAutostart.on = false;
+    }
   };
-  for (const ev of ['pointerdown', 'keydown', 'touchstart'])
-    window.addEventListener(ev, go, { once: true, passive: true });
+  for (const ev of EVS) window.addEventListener(ev, go, { capture: true, passive: true });
 }
 
 /* ══ 방 3D 전경 ═══════════════════════════════════════════════════════════
@@ -18462,6 +18879,7 @@ function bootSettle(why) {
   bootTimes.settle = { why, ms: Math.round(performance.now()) };
   $('stage').classList.remove('boot-wait');
   bootProgress(null);
+  setTimeout(bootNotes, 0);   /* ★ 12-25 — 저장 알림 · 사건 카드 · 반김(§bootNotes) */
   setTimeout(bootLate, 0);
 }
 /* 생장 창(확대 iframe) — 정한 때에 한 번 싣는다. 돌려주는 값: 이번에 실었나 */
@@ -18484,11 +18902,66 @@ function gatedOpen() {
   if (document.body.dataset.hardLock === '1') return;
   GATED.forEach(id => { $(id).disabled = false; });
 }
-function gatedFail(err) {
-  GATED.forEach(id => { $(id).disabled = true; });
-  ($('bottom') || document.body).insertAdjacentHTML('afterbegin',
-    `<div class="err" style="margin-bottom:8px">⚠ 진행 버튼을 잠갔습니다<br>${String((err && err.message) || err).split('\n').join('<br>')}</div>`);
-  console.error(err);
+/* ★ 12-25 h2([house]) — 생장 창을 **받을 때까지** 되풀이한다. 예전에는 한 번만 기다려(30초) 순간 끊김 하나에 [다음 날]이 새로고침까지 잠겼고,
+     화면엔 아무 말이 없거나 «file:// … tools/serve.py» 라는 개발자 말이 떴다.
+     다 실렸는데(load) 계약이 없으면 = 오류 쪽 · 함수는 있는데 정본(growth_tuning.json)이 20초 안 오면 = 그 파일을 못 받음 · 45초 동안 load 도 없으면 = 매달림 ⇒ 다시 싣는다.
+     ⚠ 주소는 안 바꾼다 — 같은 주소로 다시 실으면 방문 기록이 안 는다(뒤로 가기).
+     네 번째에도 못 받으면 말과 단추를 띄우되 뒤에서 계속 받는다. 받으면 말은 걷히고 이어진다 */
+const GROWTH_LOST_MS = 1500, GROWTH_TUNE_MS = 20000, GROWTH_HANG_MS = 45000, GROWTH_SAY_AT = 4, GROWTH_SAY_MS = 60000;
+let growthLoadAt = 0, growthSentAt = 0, growthKick = null;
+/* ★ 12-25 h8([house]) — src 를 다시 걸어도 새 쪽이 들어설 때까지 **옛 문서와 그 함수가 산다.** 싣는 순간의 문서를 적어 두고, 지금 문서가 그것이면 «아직 갈리는 중»으로 본다 —
+     안 보면 옛 문서로 풀린 뒤 새 문서가 들어서며 되세운 그루가 통째로 사라진다. 오류 쪽(다른 출처)은 null 로 읽힌다 */
+let growthOldDoc = null;
+const growthDoc = () => { try { return $('growth').contentDocument || null; } catch (e) { return null; } };
+const growthFresh = () => { const d = growthDoc(); return !!d && d !== growthOldDoc; };
+const growthStands = () => { try { return growthFresh() && io.growth.assertContract(); } catch (e) { return false; } };   /* 갈리는 중이 아니고 계약 · 정본이 다 섰다 */
+function growthSend() {
+  if (growthStands()) return;      /* 쉬는 사이에 늦은 정본이 왔다 — 멀쩡한 창을 버리지 않는다 */
+  const f = $('growth');
+  growthOldDoc = growthDoc();
+  growthLoadAt = 0; growthSentAt = performance.now();
+  if (!growthFrameStart()) f.setAttribute('src', f.getAttribute('src'));
+}
+function growthSay(on) {
+  let b = $('growthLost');
+  if (!on) { if (b) b.remove(); return; }
+  if (b) return;
+  b = document.createElement('div'); b.id = 'growthLost'; b.className = 'err'; b.style.marginBottom = '8px';
+  b.innerHTML = '🌱 식물을 아직 못 불러왔습니다 — 인터넷을 확인해 주세요<br>다시 받는 중입니다. 다 되면 [다음 날]을 누를 수 있습니다<br>' +
+    '<button type="button" data-refetch style="margin-top:8px;padding:9px 20px">다시 받기</button>';
+  b.querySelector('button').onclick = (e) => { const t = e.currentTarget; t.disabled = true; t.textContent = '받는 중…'; setTimeout(() => { t.disabled = false; t.textContent = '다시 받기'; }, 4000); if (growthKick) growthKick(); };
+  const host = $('bottom') || document.body; host.insertBefore(b, host.firstChild);
+}
+/* 계약이 서면 풀리는 약속(실패로 끝나지 않는다). onLate = 말을 띄운 때 한 번 */
+function growthWait(onLate) {
+  const t0 = performance.now();
+  $('growth').addEventListener('load', () => { const d = growthDoc(); if (!d || d !== growthOldDoc) growthLoadAt = performance.now(); });   /* h8 — 옛 문서의 load 는 안 센다 */
+  let tries = 1, said = false, resting = null;
+  const say = () => { if (said) return; said = true; growthSay(true); if (onLate) try { onLate(); } catch (e) { console.warn('[생장 창]', e && e.message); } };
+  return new Promise(ok => {
+    const look = () => io.growth.ready(1000).then(() => {
+      if (!growthFresh()) { setTimeout(miss, 120); return; }   /* ★ h8 — 옛 문서의 «준비됨»이다. 새 문서를 기다린다(매달리면 아래 45초 갈래가 다시 싣는다) */
+      removeEventListener('online', growthKick); growthKick = null; growthOldDoc = null; growthSay(false); ok(true);
+    }, miss);
+    const miss = (err => {
+      if (resting) return;                                /* 쉬는 중 — 다음 싣기가 다시 본다 */
+      const now = performance.now();
+      const lost = growthLoadAt ? now - growthLoadAt > (io.growth.has('setDailyLight') ? GROWTH_TUNE_MS : GROWTH_LOST_MS) : now - growthSentAt > GROWTH_HANG_MS;
+      if (now - t0 > GROWTH_SAY_MS) say();
+      if (!lost) { look(); return; }
+      console.warn(`[생장 창] ${tries}번째에 못 받았습니다 — 다시 받습니다 ·`, err && err.message);
+      if (tries >= GROWTH_SAY_AT) say();
+      tries++;
+      resting = setTimeout(() => { resting = null; growthSend(); look(); }, Math.min(8000, 1000 * tries));
+    });
+    /* [다시 받기] · 인터넷이 돌아옴 — 쉬던 것을 당기고, 매달린 것은 끊고 다시. 막 싣기 시작했으면(3초 안) 그대로 둔다 */
+    growthKick = () => {
+      if (resting) { clearTimeout(resting); resting = null; growthSend(); look(); return; }
+      if (performance.now() - growthSentAt > 3000) growthSend();
+    };
+    addEventListener('online', growthKick);
+    growthSend(); look();
+  });
 }
 /* 첫날 안 쓰는 그림 — data-late-src 를 src 로. 덮개가 먼저 열리면(엔딩을 낸 판 · 굶음) 그 자리에서도 부른다 */
 function lateImgsNow() {
@@ -18513,10 +18986,8 @@ function bootLate() {
   bootLateAt = Math.round(performance.now()); bootTimes.late = bootLateAt;
   const rest = () => { lateImgsNow(); faceAuditNow(); };
   if (growthEarly) { rest(); return; }
-  growthFrameStart();
-  io.growth.ready()
+  growthWait(rest)      /* ★ 12-25 h2 — 받을 때까지(§growthWait) · 늦어져 말을 띄우면 나머지 그림은 그때 받는다 */
     .then(() => { gatedOpen(); try { if (roomView && roomView.warmPlantAssets) roomView.warmPlantAssets().catch(() => { }); } catch { } })
-    .catch(gatedFail)
     .finally(rest);
 }
 /* 방을 못 그렸을 때(모듈 밖 §__byeotRoomFallback · 30초 감시)도 정착한다 — 가방으로 노는 판도 대사·진행이 서야 한다 */
@@ -18558,11 +19029,15 @@ async function bootRoomView() {
   roomWatch.start();
   let mod = null;
   try { mod = await import('./src/game/room_view.js'); }
-  catch {
+  catch (e) {
+    /* ★ 12-25 h5([house]) — 방은 이제 있다. 여기 오는 것은 방 코드 파일(열몇 개) 중 하나를 못 받은 것뿐이라, 다시 받으면 뜬다 */
+    console.warn('[방] 방 코드 파일을 못 받았습니다 —', e && e.message);
     roomWatch.clear();
     bootProgress(null);
     window.__byeotRoomFallback(
-      '방 전경은 아직 준비 중입니다.<br>화분을 탭하는 대신 아래 <b>가방</b>에서 자리를 고를 수 있습니다.');
+      '<div>방을 불러오지 못했습니다 — 인터넷이 잠깐 끊긴 것 같습니다.<br>' +
+      '<button type="button" data-refetch onclick="location.reload()" style="margin:12px 0;padding:9px 20px">다시 받기</button><br>' +
+      '방 그림 없이도 할 수 있습니다 — 아래 <b>[가방]</b>에서 자리를 고르세요.</div>');
     return;
   }
   try {
@@ -20188,6 +20663,15 @@ const drag = {
     lb.classList.toggle('ok', good); lb.classList.toggle('no', !good);
     freePlace.labelAt(ev.clientX, ev.clientY);
   },
+  /* ★ 12-25 c2 — **끊긴 손짓은 놓기가 아니다.** 예전엔 cancel 이 없어 §cancelAnyDrag 와 pointercancel 이 end() 로 갔고,
+     마지막에 스친 자리에 [확인]도 없이 놓였다. 자리를 비우고 end() 로 뒷정리만 한다(놓을 뻔했을 때만 한 줄 말한다) */
+  cancel() {
+    if (!this.on) return;
+    const had = !!(this.best && this.best.ok);
+    this.best = null;
+    this.end();
+    if (had) { try { banner('끌던 것을 취소했습니다', '다시 잡아 주세요'); } catch (e) { console.warn('[끌기 취소]', e && e.message); } }
+  },
   end() {
     if (!this.on) return;
     const hit = this.best, sel = this.sel, what = this.what;
@@ -20619,6 +21103,10 @@ const picked = {
       })();
       this.speciesInRoom = speciesAtKey(slotId);   /* ★ D45 — 새 식물도 [가방에 넣기] */
       if (t) t.style.display = (ep || this.potInRoom || this.cropInRoom || this.speciesInRoom) ? '' : 'none';
+      /* ★ 12-25 s1 — [📍 자리]는 자리 목록이 있는 것(그루 · 삽수 · 새 종 · §pickWhere 의 세 갈래)에만.
+           시루 · 재배판 · 빈 화분은 눌러도 메뉴만 닫히고 아무 말이 없었다 — 그 셋은 [옮기기]로 옮긴다 */
+      { const w = $('pickWhere'); let g = null; try { g = placedGrowerAt(slotId); } catch { g = null; }
+        if (w) w.style.display = (this.potInRoom || this.speciesInRoom || (g && g.kind === 'cutting')) ? '' : 'none'; }
     }
     /* ★★★ 2026-08-14 — **잠금을 걷었다** (박사님: *"씨앗이없는 상태에서 시루가안옮겨져"*).
        여기 있던 것: 거둔 시루면 [옮기기]를 `disabled` 로 잠갔다.
@@ -21707,7 +22195,7 @@ function commitLampFromBag(ko, uid) {
   S.lamps.count = L.placed;
   io.light.clearCache();
   pushLog(S, `💡 ${ko}을 달았습니다 — 이제 이 방을 밝힙니다`);
-  banner(`${ko}을 달았습니다`, '누르면 켜고 끌 수 있습니다 · 자리가 나쁘면 등을 켜도 소용없습니다');
+  banner(`${ko}을 달았습니다`, '누르면 켜고 끕니다 · 등 밑에 있는 것만 밝아집니다');
   try { sfx.thud(); } catch { }
   try { window.__byeotSheet.close(); } catch { }
   fillSlots(); syncRoom(); draw();
@@ -23762,6 +24250,15 @@ function cancelAnyDrag(why) {
   return did;
 }
 addEventListener('blur', () => cancelAnyDrag('blur'));
+/* ★ 12-25 c2 — 폰에서 가방 그림을 꾹 누르면 «이미지 저장» 메뉴가 떠 끌기가 끊겼다. 손가락일 때만 막는다(마우스 오른쪽 누름은 그대로).
+     ⚠ 글을 길게 눌러 고르고 붙이는 자리(의견 보내기 · 저장 옮기기 · 이름 칸 · 오류 상자)는 살린다 */
+document.addEventListener('contextmenu', (e) => {
+  const t = e.target;
+  if (!t || !t.closest || t.closest('input, textarea, #fbText, #feedbackPanel, #xferPanel, #errBox')) return;
+  let touch = false;
+  try { touch = e.pointerType ? e.pointerType !== 'mouse' : matchMedia('(pointer:coarse)').matches; } catch { touch = false; }
+  if (touch) e.preventDefault();
+});
 document.addEventListener('visibilitychange', () => { if (document.hidden) cancelAnyDrag('hidden'); });
 /* 손가락·마우스가 창 밖에서 떨어진 경우도 같은 길이다 */
 addEventListener('pointerup', (e) => { if (e.target === document.documentElement) cancelAnyDrag('outside'); }, true);
@@ -23873,7 +24370,7 @@ function bindDrag(thumbId, what, onTap, potId = null) {
     };
     const onCancel = (ev) => {
       if (ev.pointerId !== e.pointerId) return;
-      off(); from = null; drag.end();
+      off(); from = null; drag.cancel();   /* ★ 12-25 c2 — 끊긴 손짓은 물린다(§drag.cancel) */
     };
     addEventListener('pointermove', onMove);
     addEventListener('pointerup', onUp);
@@ -24060,7 +24557,10 @@ function clockPaused() {
 /* 넓은 화면 = 시트가 오른쪽 고정 패널(CSS @media 같은 조건) — 거기선 [상점]·[가방]을 눌러도 `open` 이 붙고 닫을 일이 없다.
      ⛔ 그대로 두면 넓은 화면에서 탭 한 번에 하루가 영영 멈춘다(probe_clock 1770×1188 에서 잡음) */
 const SHEET_DOCKED = (() => { try { return matchMedia('(min-width:1000px) and (min-aspect-ratio:13/10)'); } catch { return null; } })();
+/* ★ 12-25 c4 — 가로 안내가 방을 덮은 동안도 멈춘다(CSS #rotateAsk 와 같은 조건) */
+const ROTATE_MQ = (() => { try { return matchMedia('(min-width:560px) and (max-height:480px) and (pointer:coarse)'); } catch { return null; } })();
 function clockHeldByHands() {
+  if (ROTATE_MQ && ROTATE_MQ.matches && !document.documentElement.classList.contains('rotateok')) return true;
   const sh = $('sheet');
   if (sh && sh.classList.contains('open') && !(SHEET_DOCKED && SHEET_DOCKED.matches)) return true;
   if (document.querySelector('.pop.on')) return true;
@@ -24213,7 +24713,18 @@ function runDayAnim(done) {
 {
   const box = $('dayAnim');
   /* 덮개를 누르면 건너뛴다. `pointerdown` 이라 손이 닿는 순간이다(빠르게 두 번 누르는 사람) */
-  if (box) box.addEventListener('pointerdown', (e) => { e.preventDefault(); skipDayAnim(); });
+  /* ★ 12-25 w5 — 덮개는 손이 닿는 순간 걷히고, 같은 손가락의 click 은 밑의 [다음 날]에 떨어져 하루가 더 갔다.
+     그 click 하나와, 걷힌 뒤 0.45초 안의 [다음 날]을 삼킨다. 새로 댄 손(pointerdown)은 그대로 듣는다. 끄기 ?w5=0 */
+  let skipTap = false, skipAt = -1e9;
+  if (box) box.addEventListener('pointerdown', (e) => { e.preventDefault(); if (skipDayAnim()) { skipTap = true; skipAt = performance.now(); } });
+  if (!/[?&]w5=0(?:&|$)/.test(location.search)) {
+    addEventListener('pointerdown', () => { skipTap = false; }, true);
+    addEventListener('click', (e) => {
+      if (!e.isTrusted) return;
+      const dt = performance.now() - skipAt, same = skipTap && dt < 1200; skipTap = false;
+      if (same || (dt < 450 && e.target && e.target.closest && e.target.closest('#next'))) { e.stopPropagation(); e.preventDefault(); }
+    }, true);
+  }
 }
 /* ★★ 2026-08-09 — 빨리감기 묶음을 통째로 걷었다 (박사님 지시).
    여기 있던 것: `ffNextWas` · `ffPaint` · `ffHint` · `$('ff').onclick` ·
@@ -24242,7 +24753,7 @@ function doBuyLamp() {
      어느 것이 켜졌는지 화면이 말을 안 하게 됐다(§LAMP_KINDS 와 같은 이름을 쓴다). */
   const bought = ['벽부형 식물등', '집게형 식물등', '거치형 식물등'][Math.max(0, r.owned - 1)] || '식물등';
   pushLog(S, `💡 ${bought}을 샀습니다 — 남은 돈 ${r.cashWon.toLocaleString()}원`);
-  banner(`${bought}을 샀습니다`, '자리가 나쁘면 등을 켜도 소용없습니다');
+  banner(`${bought}을 샀습니다`, '[가방]에 있습니다 — 눌러서 방에 달아 주세요');   /* ★ 12-25 s4 — 켜지지 않는다 · 자리 말은 단 뒤 배너(§commitLampFromBag)가 한다 */
   dlgOpen(story.events(r.events, S));   /* 하루를 기다리면 산 순간이 조용해진다 */
   fillSlots(); draw();
 }
@@ -24773,6 +25284,105 @@ window.__byeotPopClose = () => {
   if (mealOpen)       { closeMealPanel();   return true; }
   return false;
 };
+/* ══ ★ 12-25 c3 — **휴대폰 뒤로 가기** ══════════════════════════════════════════
+   ⛔ 위 주석들은 «안드로이드 뒤로가기 = Esc»라 적었지만 배선은 keydown 하나였다. 뒤로 가기는 키가 아니라 «방문 기록 이동»이라
+     창이 닫히는 대신 게임이 통째로 나가졌다.
+   ⇒ 사람이 누를 때 기록을 BACK_GUARD 칸 깔아 두고(크롬은 손짓 없이 깐 칸을 건너뛴다), 뒤로 가면 popstate 로 받아 맨 위 창 하나를 닫는다.
+   ⇒ 닫을 것이 없으면(대사 · 사건 카드 · 게임오버도 여기) 깐 칸을 한꺼번에 물리고 «한 번 더»를 말한다 — 다음 뒤로가 진짜로 나간다.
+   ⚠ 칸 번호는 history.state 에 산다 — 새로고침(저장 옮기기 · 다시 받기) 뒤에도 이어진다. 저장 칸은 안 쓴다. 끄기 ?c3=0 */
+const BACK_ON = !/[?&]c3=0(?:&|$)/.test(location.search);
+const BACK_GUARD = 3;
+const BACK_LEAVE_KO = '뒤로 한 번 더 누르면 게임을 나갑니다';
+const backDepthOf = st => ((st && st.byeotBack) | 0);
+let backDepth = backDepthOf(history.state), backJump = null, backSayTimer = null;
+/* 창마다 «그만두기/✕»와 같은 함수. 여기 없는 창(사건 카드 · 새 품종 이름)은 답을 골라야 하는 창이라 안 닫는다 */
+const BACK_POP = {
+  slotPanel: () => closeSlotPanel(), shopEndPanel: () => closeShopEnd(), nickPanel: () => closeNick(), homePanel: () => closeHomeAsk(),
+  movePanel: () => closeMoveAsk(), varieAsk: () => closeVarieAsk(), recordsPanel: () => closeRecordsPanel(), dogamPanel: () => closeDogam(),
+  pantryPanel: () => closePantryPanel(), mealPanel: () => closeMealPanel(), buyPanel: () => closeBuyPanel(), monthPanel: () => closeMonthPanel(),
+  questPanel: () => closeQuestPanel(), diaryPanel: () => closeDiaryPanel(), feedbackPanel: () => closeFeedback(), xferPanel: () => closeXfer() };
+/* 눈에 맨 위인 것부터(z-index 차례: 연출·덮개 → .pop 84 → 상세 82 → 안내 80 → 확대 · 시트 → 방 메뉴). 닫았으면 그 이름, 없으면 null */
+function backCloseTop() {
+  /* ax18 · 가로 안내가 화면을 덮으면 그 안내만 걷는다. 자판 때문에 안 보일 때는 건드리지 않는다.
+     [이대로 하기]를 직접 누른 사람과 달리 뒤로 간 사람은 이번 가로 화면에서만 걷는다. */
+  if (ROTATE_MQ?.matches && $('rotateAsk')?.offsetHeight &&
+      new URLSearchParams(location.search).get('ax18') !== '0') {
+    const root = document.documentElement;
+    root.classList.add('rotateok');
+    ROTATE_MQ.addEventListener?.('change', () => root.classList.remove('rotateok'), { once: true });
+    return 'rotateAsk';
+  }
+  const on = id => { const el = $(id); return !!(el && el.classList.contains('on')); };
+  const st = $('stage'), has = c => !!(st && st.classList.contains(c));
+  if (on('gameOver')) return null;
+  if (document.documentElement.classList.contains('finalcover') && has('talking')) return null;   /* ★ 12-25 w3 — 덮개 위에 대사가 떠 있으면 덮개를 안 닫는다 */
+  if (on('chapterEnd')) { $('chapterLook').click(); return 'chapterEnd'; }
+  if (on('reliefBox')) { $('reliefOk').click(); return 'reliefBox'; }
+  if (dayAnimRunning) { skipDayAnim(); return 'dayAnim'; }
+  const pops = document.querySelectorAll('.pop.on');          /* 다 z 84 — 뒤에 적힌 것이 위에 선다 */
+  if (pops.length) { const id = pops[pops.length - 1].id, f = BACK_POP[id]; if (!f) return null; f(); return id; }
+  if (on('detail')) { detail.close(); return 'detail'; }
+  if (on('guide')) { closeGuide(); return 'guide'; }
+  if (on('homeScene')) return null;
+  if (window.__byeotZoom && window.__byeotZoom.isOpen()) { window.__byeotZoom.close(); return 'zoom'; }
+  if ($('sheet').classList.contains('open')) { window.__byeotSheet.close(); return 'sheet'; }
+  if (has('talking')) return null;
+  if (hangPick.on) { hangPick.close(); return 'hangPick'; }
+  if (drag.on || picked.mode || furnPicked.mode) return cancelAnyDrag('back') ? 'moving' : null;   /* ★ 12-25 w3 — [다시 옮기기] 중이면 되묻기보다 먼저(격자 · 고리를 걷는 것은 이 길뿐) */
+  if (has('confirming')) { $('placeCancel').click(); return 'placeConfirm'; }
+  if (picked.slotId) { picked.clear(); return 'plantMenu'; }
+  if (furnPicked.uid) { furnPicked.clear(); return 'furnMenu'; }
+  return null;
+}
+function backSay(ko) {
+  let el = $('backSay');
+  if (!el) { el = document.createElement('div'); el.id = 'backSay'; el.setAttribute('role', 'status');
+    el.style.cssText = 'position:fixed;left:50%;top:46%;transform:translate(-50%,-50%);z-index:99;pointer-events:none;max-width:86vw;padding:12px 18px;border-radius:14px;'
+      + 'background:rgba(20,16,28,.94);border:1px solid rgba(255,255,255,.18);color:#f2eef8;font-size:14px;font-weight:700;text-align:center;word-break:keep-all';
+    document.body.appendChild(el); }
+  clearTimeout(backSayTimer);
+  el.textContent = ko || ''; el.style.display = ko ? '' : 'none';
+  /* ax19 · 사건 카드 위에만 짧은 한 줄. 질문과 선택 단추는 그대로 둔다.
+     같은 안내를 방에서 다시 쓰므로 매번 원래 위치와 폭도 돌려놓는다. */
+  if (ko && new URLSearchParams(location.search).get('ax19') !== '0') {
+    const card = $('evPanel')?.classList.contains('on');
+    el.style.top = card ? 'max(6px, var(--safe-t))' : '46%';
+    el.style.transform = card ? 'translateX(-50%)' : 'translate(-50%,-50%)';
+    el.style.width = card ? 'max-content' : '';
+    el.style.padding = card ? '6px 9px' : '12px 18px';
+  }
+  if (ko) backSayTimer = setTimeout(() => { el.style.display = 'none'; }, 2600);
+}
+function backArm(e) {
+  if (e && !e.isTrusted) return;
+  backSay('');
+  try { while (backDepth < BACK_GUARD) { history.pushState({ byeotBack: backDepth + 1 }, ''); backDepth++; } }
+  catch (er) { console.warn('[뒤로 가기]', er && er.message); }
+}
+/* 깐 칸을 다 물린 뒤 cb — «처음부터 다시»가 옛 판 칸을 남기지 않게(남으면 뒤로 갔을 때 지운 판이 되살아날 수 있다) */
+function backToBase(cb) {
+  if (!BACK_ON || backDepth <= 0) { cb(); return; }
+  let done = false;
+  const run = () => { if (done) return; done = true; backJump = null; cb(); };
+  backJump = run;
+  try { history.go(-backDepth); } catch { run(); return; }
+  setTimeout(run, 600);
+}
+if (BACK_ON) {
+  document.addEventListener('click', backArm, true);
+  addEventListener('popstate', (e) => {
+    const was = backDepth; backDepth = backDepthOf(e.state);
+    if (backJump) { const f = backJump; backJump = null; f(); return; }
+    if (backDepth >= was) return;                              /* 앞으로 가기 — 닫을 일이 아니다 */
+    let shut = null;
+    try { shut = backCloseTop(); } catch (er) { console.warn('[뒤로 가기]', er && er.message); }
+    window.__byeotBack.last = shut || 'ask';
+    if (shut) { backSay(''); try { updateHint(); } catch (er) { void er; } return; }
+    if (backDepth > 0) { backJump = () => {}; try { history.go(-backDepth); } catch { backJump = null; } }
+    backSay(BACK_LEAVE_KO);
+  });
+}
+window.__byeotBack = { on: BACK_ON, last: null, depth: () => backDepth, closeTop: backCloseTop };   /* 재는 손잡이 */
 /* ★ 되묻지 않는다 — **고르는 자리 자체가 되묻기**이고, 그 자리가 손해를 이미 말했다.
    여기서 한 번 더 물으면 손해를 적은 문장을 지나쳐 [예]만 누르게 된다. */
 $('pantryGo').onclick = guard(() => {
@@ -25523,6 +26133,11 @@ function bannerFit(el) {
        (세면 배너 오른쪽 끝이 🔆 앞으로 41px 좁아져 제목이 두 줄 — critic6_e ㉲) */
   /* ★ 12-23 core(비판 11판 m8) — 지난번에 내려 세운 높이는 먼저 되돌리고 잰다 */
   if (el._drop) { if (el.style.top === el._dropTop) el.style.top = el._dropWas || ''; el._drop = false; }   /* 그사이 새 배너가 높이를 새로 정했으면 그대로 */
+  /* ★ 12-25 core p88 — 조작 쪽지(#coach · 층 27)는 알림(층 9)보다 위라 겹치면 제목이 안 보인다 ⇒ 쪽지 바로 밑에서 시작한다(쪽지가 걷힌 뒤 다시 맞추면 제자리) */
+  if (el._coach) { if (el.style.top === el._coachTop) el.style.top = el._coachWas || ''; el._coach = false; }
+  { const cq = vis($('coach'));
+    if (cq) { const q = el.getBoundingClientRect();
+      if (q.top - 16 < cq.bottom && q.bottom > cq.top) { el._coach = true; el._coachWas = el.style.top; el.style.top = Math.round(cq.bottom - sq.top + 10) + 'px'; el._coachTop = el.style.top; } } }
   const hintObs = [hOn ? vis(h.querySelector('.say')) : null, handG].filter(Boolean);
   const obs = [vis($('navbar')), guideQ, ...hintObs, vis($('sheet'))].filter(Boolean);
   const cap = sq.width * 0.88;
@@ -25794,7 +26409,7 @@ try {
   /* ★ 12-16 A2 — 생장 창은 **화분이 있는 이어하기 판만** 여기서 기다린다(§growthNeededAtBoot). 아니면 §bootLate 가 방·주인공 뒤에 싣는다 */
   bootTimes.t0 = Math.round(performance.now());
   growthEarly = growthNeededAtBoot();
-  if (growthEarly) { growthFrameStart(); bootProgress({ phase: 'growth', ko: '식물을 깨우는 중…' }); await io.growth.ready(); growthOk = true; }
+  if (growthEarly) { bootProgress({ phase: 'growth', ko: '식물을 깨우는 중…' }); await growthWait(); growthOk = true; }   /* ★ 12-25 h2 — 여기도 받을 때까지 */
   /* ★이어하기 — 있으면 말없이 이어 붙인다. 폰 게임이라 시작 메뉴를 두지 않는다.
      ⚠ growth 를 되세우는 건 **빛 이력을 다시 거는 것**이라 날짜만큼 시간이 든다.
        그래서 growth 가 준비된 **뒤에** 부르고, 도는 동안 무엇을 하는지 화면에 적는다. */
@@ -25807,7 +26422,17 @@ try {
   $('room').disabled = true; $('mode').disabled = true; $('lamps').disabled = true; $('lit').disabled = true;
   if (!storyStarted()) pushLog(S, '첫 플레이 준비 완료 — 열린 시루를 놓고 [다음 날]을 눌러 보세요');
   saveReady = true;                 // 여기서부터 저장한다 — 반쯤 선 상태를 굳히지 않는다
-  try { saveBootNote(); } catch (e) { console.warn('[저장 배너]', e && e.message); }
+  setTimeout(bootNotes, 0);   /* ★ 12-25 — 덮개가 먼저 걷힌 판(§bootNotes) */
+  /* ★ 12-25 — 다시 연 판: 지금 단계 · 자를 수 있나를 «어제 값»으로 적어 둔다(§dogamPrimeGrowth 와 같은 뜻). 끄고 켤 때마다 첫 [다음 날]의 «새 잎이 펴졌습니다»가 빠졌다 */
+  if (resumed && growthOk && hasPlant(S)) {
+    try { const ph = io.growth.growthPhase(); if (ph && ph.phaseId) _prevPhase = ph.phaseId; } catch (e) { console.warn('[새 잎 어제 값]', e && e.message); }
+    try { halfSceneDue(false); } catch (e) { console.warn('[자르기 어제 값]', e && e.message); }
+    /* 이미 보이는 무늬 잎은 «이미 말했다»로 적는다 — 이 칸(loop.js §prologueVarieEvents)은 세이브에 안 실려, 켠 다음 아침에 같은 알림이 또 떴다 */
+    try {
+      const pv = io.growth.prologueVarie ? io.growth.prologueVarie() : null;
+      if (!Array.isArray(S._varieLuckySaid) && pv && Array.isArray(pv.leaves)) S._varieLuckySaid = pv.leaves.filter(l => l && l.leafBirth != null && l.shown).map(l => l.leafBirth);
+    } catch (e) { console.warn('[무늬 말함]', e && e.message); }
+  }
   dogamBoot();   /* ★ 12-16 도감 — 옛 세이브 채움 · 어제 값 prime · 훑기 */   /* ★ 12-16 A9 — 바꾼 · 되돌린 · 되살린 판이면 배너 한 번 */
   /* ★ 2026-08-18 — 한 달 가계부의 월초 스냅샷. ⚠ **하루가 가기 전에** 열려 있어야
      첫날 산 것·판 것이 안 샌다(§한 달 가계부 ③). 이어하기 뒤라 지금 값이 맞다.
@@ -25833,7 +26458,12 @@ try {
      ⚠ 여기 있던 `checkQuests` 를 지우지 않았다. 새로 열린 줄을 찾는 일은 여전히 필요하다 —
        **뒤로 옮겼을 뿐이다.** */
   if (!storyStarted()) { dlgOpen('intro'); queueEmote('wave'); }   /* ★ 첫 인사 — 인트로 대사가 닫힌 뒤 손을 흔든다([char] wave) */
-  try { checkQuests(lastTurn); } catch (e) { console.warn('[퀘스트 부팅]', e && e.message); }
+  try {
+    /* 처음 여는 할 일과 보상은 그대로. 이미 열었던 줄은 읽던 대본 순서대로 talkBack에 맡긴다. */
+    const known = AX15 && resumed && S.talk ? new Set(Object.keys(S.stamina?.questsOpenedOn || {})) : null;
+    checkQuests(lastTurn, known);
+  } catch (e) { console.warn('[퀘스트 부팅]', e && e.message); }
+  try { talkBack(); } catch (e) { console.warn('[대사 되살림]', e && e.message); }   /* ★ 12-25 — 서막 · 할 일 줄 뒤 */
   /* ★★★★ 2026-08-29 — **여기서 한 번 더 그린다** (박사님 사진 · Day 0)
      ══════════════════════════════════════════════════════════════════
      박사님 화면에서 잡혔다 — 시루가 **「서랍장 1번 칸」에 놓여 있는데** 할 일은

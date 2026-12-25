@@ -252,7 +252,7 @@ await boot(mkC9(false));
 await dlgOnly(); await page.eval(`(()=>{ try { window.__byeotSheet.close(); } catch (e) { void e; } return 1; })()`, false); await sleep(1500);
 const h9 = await heads();
 console.log('  ㉴ C9 머리', JSON.stringify(h9));
-const PROG = /^세 번째 수확까지 1\/3 — (씨앗이 오는 중|시루가 익는 중)$/;   /* 12-16 S1 */
+const PROG = /^세 번째 수확까지 1\/3 — (씨앗이 오는 중|콩나물이 자라는 중)$/;   /* 12-16 S1 */
 ok(!h9.탈 && PROG.test(h9.rowTodo || ''), '㉴ C9 판 줄 «세 번째 수확까지 1/3 — …»(«기다리는 중 —» 아님)', JSON.stringify(h9.rowTodo));
 /* ⚠ [가방] 할 일 단추(#questBack · #questBackHint)는 지금 화면에 없다(그리는 코드만 남음 · 요소 없음) — 있으면 같은 글인지 본다 */
 ok(!h9.탈 && (!PROG.test(h9.chip) || (h9.tab === h9.chip && (!h9.bagEl || h9.bag === h9.chip))), '㉴ [plan] 18405b99 — 칩이 진행 줄이면 할 일 탭 머리(· [가방] 단추 밑이 있으면 그것도)가 그 글 그대로(«지금 할 것 —» 없음)', JSON.stringify(h9));
@@ -261,7 +261,7 @@ await boot(mkC9(true));
 await dlgOnly(); await page.eval(`(()=>{ try { window.__byeotSheet.close(); } catch (e) { void e; } return 1; })()`, false); await sleep(1500);
 const h9r = await heads();
 console.log('  ㉴ C9 익은 시루', JSON.stringify(h9r));
-ok(!h9r.탈 && h9r.rowTodo === '익은 시루부터 거두세요', '㉴ 익은 시루 판은 그대로 «익은 시루부터 거두세요»', JSON.stringify(h9r));
+ok(!h9r.탈 && h9r.rowTodo === '다 자란 콩나물부터 거두세요', '㉴ 익은 시루 판은 그대로 «익은 시루부터 거두세요»', JSON.stringify(h9r));
 /* 2) «가장 밝은 칸» 자 — 등 단 원룸(6판 S 꼴 · S97z 손질)에서 [다음 날]을 넘기며 내일 흐림 · 비인 날 · 고른 칸 = 보통 날 가장 밝은 칸 */
 { const w = JSON.parse(fs.readFileSync(SAVE_S, 'utf8')); const st = w.state; const fp = st.firstPlay; const all = [...fp.beansprout.pots, ...Object.values(fp.crops).flatMap(v => (v && v.pots) || [])];
   const pot = st.pots[0], siru = all.find(x => x.slotId === 'banjiha-desk:0'), tray = all.find(x => x.slotId === 'oneroom-sill:0');

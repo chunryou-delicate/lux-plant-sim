@@ -232,7 +232,7 @@ await check('㉨ 조사 · 값 — {종}{을/를} · {작물}{을/를} · 빈 �
   assert.equal(t('leaf:shown', { g: '몬스테라', n: 2, r: '산반' }), '몬스테라 2번째 잎의 무늬가 드러났다. 산반이다.');
   assert.equal(t('leaf:shown', { n: 2, r: '산반' }), '', '그루 이름 없으면 글 없음');
   assert.equal(t('phase:axis_rising', { g: '몬스테라 2' }), '몬스테라 2에 새 줄기가 올라오기 시작했다.');
-  assert.equal(t('bday:cut', { i: '콩이', n: 1 }), '오늘은 콩이 생일이다. 자른 지 1년.');
+  assert.equal(t('bday:cut', { i: '콩이', n: 1 }), '콩이 생일이다. 자른 지 1년.');
   assert.equal(t('harvest', { c: '콩나물' }), '', '열쇠 harvest(작물 없음)는 안 받음');
   /* 잎 드러남 손(게임 · 하네스 같은 함수) — 이름은 nick §potNameOf · 등급 글 · 첫 무늬 · 첫 하프문 */
   const S = St({ pots: [{ id: 'p1', nick: '콩이' }, { id: 'p2' }] }); openDay(S);
@@ -668,6 +668,24 @@ await check('㉵ b15 — busy:sow · one:sow 꼴 넷 차례 · 어제 심은 것
   }
   /* ⑦ 세이브 왕복에 번호가 실린다 · 옛 줄(번호 없음)은 첫 꼴 */
   assert.deepEqual(D.packDiary([{ d: 1, k: 'busy:sow', a: { p: '시루', n: 3, c: '콩나물', v: 2 } }, { d: 2, k: 'busy:sow', a: { p: '시루', n: 3 } }]).map(D.diaryTextOf), ['씨앗을 시루 셋에 나눠 심고 물을 줬다.', '시루 셋에 씨앗을 심고 물을 줬다.']);
+});
+/* ★ 12-25 mw1 — 야옹 한 줄(plan-b15-text §13-8) */
+await check('㉶ 야옹 — 첫 방문 나흘 뒤 · 되풀이 줄 날만 · 판에 한 번 · 거둠 · 바쁜 날 · 처음 줄은 안 밀어냄 · 둘째 방문 · 이사 뒤 0 · 왕복', () => {
+  const PAST = { 'first:moni': -1, 'first:siru': -1, 'first:siru2': -1, 'first:sow:beansprout': -1, 'first:order': -1, 'first:harvest': -1 };
+  const pot = (id, o = {}) => ({ id, slotId: 's_' + id, sown: true, harvestCount: 1, ...o });
+  const mk = (day, bj, n = 1) => { const S = St({ bean: Array.from({ length: n }, (_, i) => pot('b' + i)) }); S.day = day; S.stamina = { ...(S.stamina || {}), spentToday: 0 }; S.tutorial.bjEvents = bj; const W = openDay(S); W.once = { ...PAST }; return S; };
+  const next = (S, set = () => {}) => { set(S); D.diaryCloseDay(S, {}); const L = S.diary.filter(e => e.d === S.day).map(e => e.k); S.day++; return L.join('+'); };
+  const water = S => S.firstPlay.beansprout.pots.forEach(p => { p.startedOnDay = S.day; p.idleSinceDay = S.day; });
+  const reap = S => S.firstPlay.beansprout.pots.forEach(p => { p.harvestCount++; });
+  const A = mk(9, { seen: { cat1: 6 }, choice: {} });
+  assert.deepEqual([next(A), next(A, water), next(A)], ['quiet:a', 'see:cat_meow', 'quiet:b'], '때 · 한 번 ' + JSON.stringify(A.diary));
+  assert.equal(D.diaryTextOf(A.diary[1]), '골목에서 야옹 소리가 났다. 그 고양이였을까?');
+  assert.deepEqual(D.packDiary(JSON.parse(JSON.stringify(A.diary))).map(e => e.k), ['quiet:a', 'see:cat_meow', 'quiet:b'], '왕복');
+  const B = mk(12, { seen: { cat1: 6 }, choice: {} }); assert.deepEqual([next(B, reap), next(B)], ['harvest:beansprout', 'see:cat_meow'], '거둔 날');
+  const C = mk(12, { seen: { cat1: 6 }, choice: {} }, 2); assert.deepEqual([next(C, water)], ['busy:sow'], '바쁜 날');
+  assert.equal(next(mk(12, { seen: { cat1: 6, cat2: 11 }, choice: {} })), 'quiet:a', '둘째 방문 뒤');
+  assert.equal(next(mk(12, { seen: {}, choice: {} })), 'quiet:a', '첫 방문 전'); assert.equal(next(mk(12, null)), 'quiet:a', '사건 칸 없음');
+  const M = mk(12, { seen: { cat1: 6 }, choice: {} }); M.tutorial.movedOut = true; assert.ok(!next(M).includes('cat_meow'), '이사 뒤');
 });
 let fail = 0;
 for (const [st, name, msg] of results) { if (st === 'FAIL') fail++; console.log(`${st}  ${name}${msg ? '\n      → ' + msg : ''}`); }

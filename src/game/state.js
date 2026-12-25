@@ -1439,8 +1439,8 @@ export function resowCrop(S, opt = {}) {
   spendStamina(S, 'sow');
 
   const r = resowBeansprout(fp, { ...opt, kind: kindId, sirus, day: S.day });
-  pushLog(S, `🌱 ${k.ko}을(를) 다시 심었습니다 — ${k.containerKo} ${r.resown}개 · ` +
-             `씨앗 ${seedsUsed}봉지를 썼습니다 (물을 줘야 회전이 시작됩니다)`);
+  pushLog(S, `🌱 ${josa(k.ko, '을', '를')} 다시 심었습니다 — ${k.containerKo} ${r.resown}개 · ` +
+             `씨앗 ${seedsUsed}봉지를 썼습니다 (물을 줘야 자라기 시작합니다)`);
   /* ★★ 2026-08-04 재정정 — 예전에는 "몇 시루를 심어도 절감은 한 시루분"이라고 말했다.
      이제는 다르다: **거두는 때가 겹치면** 깎이고, 어긋나게 돌리면 온전히 받는다(§겹침).
      그래서 막지도, 손해라고 말하지도 않는다 — **어떻게 하면 안 겹치는지**를 말한다. */
@@ -1448,7 +1448,7 @@ export function resowCrop(S, opt = {}) {
     pushLog(S, `⏱ ${k.containerKo} ${r.resown}개를 한꺼번에 심었습니다 — 물을 **날을 달리해** 주면 ` +
                `거두는 날이 어긋나 절감이 안 깎입니다(같은 날 거두면 3,000 → 2,000 → 1,000원)`);
   return { ...r, seedsUsed, sirusAdded, kind: kindId,
-           events: [{ id: 'crop_resown', ko: `${k.ko}을(를) 다시 심었습니다`, kind: kindId,
+           events: [{ id: 'crop_resown', ko: `${josa(k.ko, '을', '를')} 다시 심었습니다`, kind: kindId,
                       sirus: r.sirus, resown: r.resown, cycle: r.cycle, seedsUsed }] };
 }
 
