@@ -36,6 +36,7 @@
  */
 import assert from 'node:assert';
 import { readFileSync, existsSync } from 'node:fs';
+import { BACK_SAY, pickBack } from '../src/game/dialogue.js';   /* ★ 12-26 y13 */
 import { chatterContext as chatterContextOf } from '../src/game/dialogue.js';   /* ★ D78 귀띔 조건 */
 import { CARE_SCRIPT } from '../src/game/dialogue.js';                         /* ★ D72 B 돌봄 고장 대사 지도 */
 import { pickStatus } from '../src/game/dialogue.js';                           /* ★ 11-03 plan §12 ㉣ 되풀이 자(sameAs) */
@@ -48,6 +49,7 @@ import { nextDay, harvestCrop } from '../src/game/loop.js';
 import { firstPlayRulesFromBalance, placeBeansprout, moveMonstera,
          beansproutReady, cropSites, addCropPot } from '../src/game/first_play.js';   /* cropSites — ★ D92 이삿짐 판 · addCropPot — ★ D93 무순 판 */
 import { nudgeWaitReason } from '../src/game/nudge_wait.js';                 /* ★ D93 m5 crop_mix 기다림 */
+import { CAT_NAMES, EVENT_CARDS } from '../src/game/dialogue.js';             /* 12-26 y11 고양이 이름 */
 import { QUEST_WAIT_WHAT } from '../src/game/quest.js';                       /* ★ D93 m5 기다림 글 열쇠 */
 import {
   SCRIPTS, SPEAKERS, CHATTER, REPEATABLE, EVENT_SCRIPT,
@@ -543,6 +545,24 @@ check('⑹ 이사 — 실제로 대사가 나오고, 마지막 말이 다음 방
   assert.match(lines[lines.length - 1].text, /창/, '마지막 말이 다음 방의 창을 안 가리킵니다');
 });
 
+/* ★ 12-26 y11 — 작별에 만난 이웃 두 줄 · 고양이 이름(친구가 고른 것) */
+check('⑹ 작별 — 이름을 지은 판은 고양이 두 줄 · 아니면 할머니 두 줄 · 둘 다 아니면 그대로(그림 이름 · 식물신 한 줄 · 마지막 말도 그대로)', () => {
+  const linesOf = (id, choice) => { const g = createDialogue(); if (choice !== undefined) g.stateFrom(() => (choice ? { tutorial: { bjEvents: { choice } } } : { tutorial: {} }));
+    g.push(id); const out = []; for (let l = g.current(); l; l = g.next()) out.push(l); return out; };
+  const T = L => L.map(l => l.text), base = T(SCRIPTS.movedOut);
+  for (const [ko, c] of [['손을 안 건 상자', undefined], ['사건 칸이 없는 옛 판', null], ['아무도 안 만난 판', {}], ['이름을 안 고른 판', { cat1: 0, cat2: 0 }]]) assert.deepEqual(T(linesOf('movedOut', c)), base, ko);
+  for (const [c, has, not] of [[{ cat3: 0, grandma: 0 }, /볕이/, /식빵이|할머니/], [{ cat3: 1 }, /식빵이/, /볕이|할머니/], [{ grandma: 0 }, /할머니/, /볕이|식빵이|고양이/]]) {
+    const L = linesOf('movedOut', c), t = T(L), at = t.findIndex(x => /엄마 아빠/.test(x)), two = t.slice(at - 2, at).join(' ');
+    assert.equal(L.length, base.length + 2, '두 줄만'); assert.deepEqual(t.filter((_, i) => i !== at - 1 && i !== at - 2), base, '있던 줄은 그대로');
+    assert.match(two, has); assert.doesNotMatch(two, not);
+    assert.ok(L.every(l => l.scriptId === 'movedOut'), '그림 이름'); assert.equal(L.filter(l => l.who === 'god').length, 1, '식물신 한 줄'); assert.match(t[t.length - 1], /창/);
+  }
+  assert.match(T(linesOf('evCatgift', { cat3: 0 }))[0], /^볕이가/); assert.match(T(linesOf('evCatgift', { cat3: 1 }))[0], /^식빵이가/); assert.match(T(linesOf('evCatgift', {}))[0], /^그 고양이가/);
+  for (const c of [undefined, {}, { cat3: 0 }, { cat3: 1 }]) for (const id of Object.keys(SCRIPTS)) assert.ok(T(linesOf(id, c)).every(x => !x.includes('{고양이}')), `'${id}' 에 빈칸이 남았습니다`);
+  /* 카드 단추 · 뒤 대사 · 이름이 서로 맞다 */
+  for (const [i, k, id] of [[0, 'a', 'evCat3A'], [1, 'b', 'evCat3B']]) { const n = CAT_NAMES[i]; assert.ok(EVENT_CARDS.cat3[k].startsWith(n), `단추 ${k}`); assert.ok(T(SCRIPTS[id]).some(x => x.includes(n)), id); assert.equal(EVENT_SCRIPT['ev_cat3_' + k], id); }
+});
+
 /* ══ 데이터 위생 ═══════════════════════════════════════════════════════ */
 check('데이터 — 모든 대사에 화자와 내용이 있다', () => {
   for (const [id, lines] of Object.entries(SCRIPTS)) {
@@ -680,6 +700,8 @@ check('데이터 — 대사마다 «부르는 자리»가 있다 («불린다»�
     'shopSignKept', 'careMilestone10Kept', 'questShopSignKept', 'questDoneShopSignKept', 'questCareSignKept', 'questDoneCareSignKept',
     /* ★ 11-03 plan §13 ㉤(총괄 가름 B) — al_winter 막힘이 그날 철(ev.season)로 갈림(scriptOf · 겨울 밖) */
     'careStuckAlWinterOff',
+    /* ★ 12-26 y13 — 돌아온 날 한 줄은 화면 §awaySay 가 pickBack 으로 고른다 · nickLeaf 는 §nickLeafSwap 이 statusPhaseYoung2 자리에 갈아 낀다 */
+    ...Object.values(BACK_SAY).flat(), 'nickLeaf',
     ...Object.values(CARE_SCRIPT).flatMap(m => [m.new, m.stuck, m.saved])
   ]);
   const dead = Object.keys(SCRIPTS).filter(id => !used.has(id) && !NOT_YET_USED.has(id));
@@ -696,6 +718,23 @@ check('데이터 — 「아직 안 쓰는 대사」 목록이 안 낡았다', ()
     assert.ok(!wired.has(id),
       `'${id}' 는 이제 쓰입니다 — 「아직 안 쓰는 대사」 목록(NOT_YET_USED)에서 빼십시오`);
   }
+});
+/* ★ 12-26 y13 — 돌아온 날 한 줄: 차례 · 하루 한 번 · 되풀이 없음 · 조용한 날을 안 끊음 */
+check('대사 — 돌아온 날 한 줄: 거둘 것 > 이름 · 고양이 > 그 밖 · 하루 한 번 · 잇달아 같은 말 없음 · 조용한 날 세기는 그대로(y13)', () => {
+  const ids = Object.values(BACK_SAY).flat();
+  for (const id of ids) { assert.ok(REPEATABLE.has(id), `'${id}' 가 되풀이 목록에 없습니다`); assert.equal(SCRIPTS[id].length, 1, `'${id}' 는 한 줄이어야 합니다`); assert.equal(SCRIPTS[id][0].who, 'moni'); }
+  assert.ok(BACK_SAY.ripe.includes(pickBack({ ripe: true, nick: true, cat: true }, {}, 5)));
+  assert.ok(BACK_SAY.nick.includes(pickBack({ nick: true, cat: true }, {}, 5)));
+  assert.ok(BACK_SAY.cat.includes(pickBack({ cat: true }, {}, 5)));
+  assert.ok(BACK_SAY.plain.includes(pickBack({}, {}, 5)));
+  assert.equal(pickBack({ ripe: true }, { backPlain1: 5 }, 5), null, '같은 날 두 번 섭니다');
+  for (const ctx of [{}, { ripe: true }, { nick: true }, { cat: true }, { nick: true, cat: true }]) {
+    const last = {}, said = []; for (let day = 1; day <= 12; day++) { const id = pickBack(ctx, last, day); last[id] = day; said.push(id); }
+    assert.ok(said.every((id, i) => !i || id !== said[i - 1]) && new Set(said).size === (ctx.nick && ctx.cat ? 6 : 3), `되풀이: ${said}`);
+  }
+  const q = lastDay => createStoryteller({ lastDay, resumeDay: 8 }).quietDays;
+  assert.equal(q({ chatCrop2: 4 }), 2); assert.equal(q({ chatCrop2: 4, backPlain1: 8, nickGiven: 8 }), 2, '반김 말이 조용한 날 세기를 끊습니다');
+  const st = createStoryteller({}); st.mark(['backCat1'], 9); assert.equal(st.lastDays().backCat1, 9);
 });
 check('데이터 — 계절·월세는 같은 이벤트 안에서 갈린다', () => {
   assert.deepEqual(scriptsForEvents([{ id: 'season', season: 'autumn' }]), ['autumnCame']);
@@ -1121,6 +1160,10 @@ check('잡담 — 마지막 귀띔 둘(뿌리 자리 · AL 갈래)은 때가 참
 
 /* ★ 2026-10-30 [plan] 총괄 D90 ② — 등 글: «안 단 등» 독촉 · 원룸 등 잡담 둘은 «단 등»으로 가른다(첫 등은 공짜로 가방에 온다) */
 check('대사 — 등: 안 단 등 독촉 · 원룸 등 잡담은 «단 등»으로 갈린다 · «샀다/안 샀다» 없음(D90 ②)', () => {
+  { /* ★ 12-26 y16 — 벽의 금 이야기는 금을 그은 판에만 · 원룸에서만 · 이사 사흘 뒤부터 */
+    const w = CHATTER.find(r => r.id === 'chatOneroomWall'), at = o => !!w.when({ movedOut: true, movedHome: false, wallMark: true, daysInOneroom: 5, ...o });
+    assert.ok(w && w.gap >= 9999 && at({}), '금을 그은 판인데 안 섭니다');
+    for (const o of [{ wallMark: false }, { wallMark: undefined }, { movedOut: false }, { movedHome: true }, { daysInOneroom: 2 }, { daysInOneroom: 31 }, { daysInOneroom: null }]) assert.equal(at(o), false, JSON.stringify(o)); }
   for (const id of ['lampSkipped', 'chatOneroomLamp', 'chatOneroomNoLamp'])
     for (const l of SCRIPTS[id]) assert.ok(!/샀|사 ?온|안 사/.test(l.text), `'${id}' 에 «사다» 낱말(첫 등은 공짜): ${l.text}`);
   assert.ok(!SCRIPTS.lampSkipped.some(l => /그것도 답/.test(l.text)), '«안 다는 것도 답» — 등이 곧 길과 어긋납니다');
@@ -1548,6 +1591,28 @@ check('대사 — 돌봄 짐 풀기 «손님 화분도 벌써 왔어» · 엔딩
   const F = JSON.parse(readFileSync(new URL('../data/furniture_presets.json', import.meta.url), 'utf8'));
   const sd = (F.presets || F).shop_display;
   assert.equal(sd && sd.name_ko, '진열대', '진열대 이름(plan §12 ㉡)');
+});
+
+/* ★ 12-26 y15 — 원룸 첫 아침은 이사 이튿날부터 «맑은 첫 아침»에 맨 먼저 한 번 · 이사 앞 카드 두 장의 글 */
+check('대사 — 원룸 첫 아침: 이튿날 · 맑은 날 · 맨 먼저 · 한 번 · 사건 앞 · 다시 켜도 · 흐림 · 비 · 열나흘 뒤 · 산 집 0 (y15)', () => {
+  const S = (o = {}) => ({ day: 121, story: { movedInOnDay: 120 }, sim: { mode: 'real' }, stamina: { questsTaken: [], questsOpenedOn: {} }, pots: [], cuttings: [],
+    tutorial: { enabled: true, movedOut: true, homeOwned: false, cashWon: 50000, lamp: { owned: 0, placed: 0 }, crop: {}, rent: { paidCount: 4 } }, ...o });
+  const T = (day, weather, events = []) => ({ day, events, sky: weather ? { weather, season: 'autumn' } : null }), M = 'chatOneroomMorning';
+  { const st = createStoryteller(); assert.deepEqual(st.turn(T(121, 'clear'), S()), [M]); for (let d = 122; d < 140; d++) assert.ok(!st.turn(T(d, 'clear'), S({ day: d })).includes(M), `Day ${d} 에 또 섭니다`); }
+  { const st = createStoryteller(); for (const [d, w] of [[121, 'rain'], [122, 'cloudy'], [123, null]]) assert.ok(!st.turn(T(d, w), S({ day: d })).includes(M), `${w} 아침에 «방이 밝다»가 섭니다`); assert.equal(st.turn(T(124, 'clear'), S({ day: 124 }))[0], M); }
+  assert.deepEqual(createStoryteller().turn(T(121, 'clear', [{ id: 'rent_soon' }]), S()), [M, 'rentSoon'], '사건 말보다 먼저 서야 합니다');
+  { const a = createStoryteller(); a.turn(T(121, 'clear'), S()); const b = createStoryteller({ recent: a.recent(), lastDay: a.lastDays() }); assert.ok(!b.turn(T(122, 'clear'), S({ day: 122 })).includes(M), '다시 켜면 또 섭니다'); }
+  { const st = createStoryteller(); for (let d = 135; d < 150; d++) assert.ok(!st.turn(T(d, 'clear'), S({ day: d })).includes(M), '열나흘 넘어 섭니다'); }
+  { const s = S(); s.tutorial.movedOut = false; s.story.movedInOnDay = null; assert.ok(!createStoryteller().turn(T(121, 'clear'), s).includes(M), '반지하에서 섭니다'); }
+  assert.ok(!createStoryteller().turn(T(120, 'clear'), S({ day: 120 })).includes(M), '이사한 그날 섭니다');
+  { const s = S(); s.tutorial.homeOwned = true; assert.ok(!createStoryteller().turn(T(121, 'clear'), s).includes(M), '산 집에서 섭니다'); }
+});
+import { EVENT_CARDS as EV_CARDS_Y15 } from '../src/game/dialogue.js';
+check('대사 — 이사 앞 카드 둘: 돈 · «곧 이사»를 안 말한다 · 작별과 같은 «박스» · 카드 줄 21자 · 대사 25자 · 몬이 수 0 (y15)', () => {
+  const ids = ['evMvboxA', 'evMvboxB', 'evMvwallA', 'evMvwallB'];
+  for (const id of ids) for (const l of SCRIPTS[id]) { assert.ok(l.text.length <= 25, l.text); assert.ok(!/돈|이사비|다 모|내일|곧|상자|[0-9]/.test(l.text), `'${id}' ${l.text}`); }
+  for (const k of ['mvbox', 'mvwall']) { const c0 = EV_CARDS_Y15[k]; for (const s of c0.text.split('\n')) assert.ok(s.length <= 21, s); assert.ok(!/돈|이사비|상자|다 모/.test(c0.text)); assert.ok(c0.a && c0.b); }
+  assert.ok(SCRIPTS.movedOut.some(l => /박스/.test(l.text)) && /박스/.test(EV_CARDS_Y15.mvbox.text));
 });
 
 /* ── 보고 ─────────────────────────────────────────────────────────────── */

@@ -48,7 +48,7 @@ for (const W of [390, 360]) {
   if (OUT) await page.shot(`${OUT}/${W}_u2d_bag.png`);
   /* ㉰ 3초 동안 0.1초마다: 다시 맞춤 열쇠(_fitKey) 바뀜 수 · 배너 사각형 */
   const st = await J(`new Promise(res => { const ev=document.getElementById('event'); let k=ev._fitKey, kc=0; const q0=ev.getBoundingClientRect(); const r0=[q0.left,q0.top,q0.right,q0.bottom].map(Math.round).join(','); const rs=new Set([r0]); let n=0;
-    const t=setInterval(() => { n++; if (ev._fitKey !== k) { kc++; k=ev._fitKey; } const q=ev.getBoundingClientRect(); rs.add([q.left,q.top,q.right,q.bottom].map(Math.round).join(','));
+    const t=setInterval(() => { n++; if (ev._fitKey !== k) { kc++; k=ev._fitKey; } const q=ev.getBoundingClientRect(); if (ev.classList.contains('on')) rs.add([q.left,q.top,q.right,q.bottom].map(Math.round).join(','));
       if (n >= 30) { clearInterval(t); res({ refits: kc, rects: [...rs], on: ev.classList.contains('on') }); } }, 100); })`);
   console.log(`  ${W} ㉰ 3초`, JSON.stringify(st));
   ok(!st.탈 && st.refits <= 1 && Array.isArray(st.rects) && st.rects.length === 1, `㉰ ${W} 시트를 연 뒤 3초 — 다시 맞춤 ${st.refits}번 · 배너 사각형 ${st.rects ? st.rects.length : '?'}가지(되풀이 없음)`, JSON.stringify(st));

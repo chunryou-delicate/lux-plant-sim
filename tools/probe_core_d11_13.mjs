@@ -130,13 +130,15 @@ for (let i = 0; i < DAYS; i++) {
     /* ★ D95 F — 월세 날(줄어든 만큼 − 창 = 반지하 월세)은 다른 것이 맞다 — «FAIL» 글자가 FAIL 줄 세기(run_at · 요약)에 잡히지 않게 «월세날»로 적는다 */
     const rentGap = mo.out != null && (mo.cash - cash1 - mo.out) === (await J(`(window.__S().tutorial||{rules:{}}).rules.rentWon`));
     console.log(`  ${mo.out != null && mo.cash - cash1 === mo.out ? 'OK  ' : rentGap ? '월세날' : 'FAIL'} #4 밥상 창 「오늘 지갑에서 나가는 돈」 = 소지금이 줄어든 만큼 → 창 ${mo.out} · 실제 ${mo.cash - cash1} (월세 날이면 다르다)`); }
-  rows.push({ d0, d1, popped, banner: afterTap.banner, pantry, other: afterTap.other });
+  /* ★ 12-26 y8 — 같은 밥상 날의 «지금까지 아낀 식비» 배너는 걷혔다(고비 = 큰 알림 · 다른 날 = 떠오르는 글 · 잎 날 = 없음). 그날의 몫은 window.__savedSayLog 가 적는다 */
+  const say = await J(`((window.__savedSayLog||[]).filter(x=>x.day===window.__S().day).map(x=>({ kind:x.kind, won:x.won })).pop())||null`);
+  rows.push({ d0, d1, popped, banner: afterTap.banner, pantry, other: afterTap.other, say });
   console.log(`  d${d0}→d${d1} · 밥상 ${popped ? '팝업' : '—'} · 배너 「${afterTap.banner}」`);
 }
 const meals = rows.filter(r => r.popped || /오늘 밥상/.test(r.banner));
 /* ★ 12-16 core(회귀 b10all217) — 다른 창(사건 카드 evPanel · 06faa0c3 부터 첫 수확 뒤)이 먹은 누름은 뺀다 — 아래 «날이 매번 하루씩 간다»와 같은 자.
      안 빼면 카드가 선 날(d7→d7 · 배너는 전날 것이 남음)을 «넘긴 날»로 세어 빨강이 났다 */
-const skipped = rows.filter(r => !r.popped && !r.other && /어제와 같습니다|지금까지 아낀 식비 [\d,]+원 \/ 같은 밥상/.test(r.banner));
+const skipped = rows.filter(r => !r.popped && !r.other && ((r.say && r.say.won > 0) || /어제와 같습니다|지금까지 아낀 식비 [\d,]+원 \/ 같은 밥상/.test(r.banner)));
 ok('D13 처음 밥상 날은 팝업이다', meals.length > 0 && meals[0].popped === true, JSON.stringify(meals[0] || null));
 ok('D13 어제와 같은 날은 팝업 없이 배너 한 줄로 넘어간다(한 번 이상)', skipped.length >= 1 && skipped.every(r => r.d1 === r.d0 + 1),
    `넘긴 날 ${skipped.length} · ${JSON.stringify(skipped.slice(0, 3))}`);

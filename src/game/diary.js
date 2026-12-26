@@ -34,8 +34,9 @@ import { cropSites, CROP_KINDS, cropPotPlaced } from './first_play.js';
 import { josa } from './josa.js';
 import { potNameOf, nickOf } from './nick.js';
 import { SPECIES_KO } from './species.js';
-import { BJ_KEYS, bjChoicesOf } from './events_banjiha.js';
+import { BJ_KEYS, bjChoicesOf, rainedLastNight } from './events_banjiha.js';
 import { GRADE_KO } from './job_shop.js';
+import { catNameOf, CAT_UNNAMED } from './dialogue.js';   /* 12-26 y11 — 고양이 이름 */
 
 /* ── 글 표(plan «F2 글 표» 글자 그대로 · plan 이 대조한다) ─────────────── */
 export const DIARY_KO = Object.freeze({
@@ -54,7 +55,9 @@ export const DIARY_KO = Object.freeze({
   'ev:cat1:b': '창밖 고양이를 가만히 봤다.',
   'ev:cat2:a': '그 고양이가 또 왔다. 멸치를 줬다.',
   'ev:cat2:b': '그 고양이가 또 왔다. 가만히 봤다.',
-  'ev:cat3': '고양이가 창 앞 햇볕에 길게 누워 있었다.',
+  'ev:cat3': '고양이가 창 앞 햇볕에 길게 누워 있었다.',   /* 12-26 y11 — 옛 줄 · 이름을 안 고르고 넘긴 날 */
+  'ev:cat3:a': '고양이에게 이름을 지어 줬다. 볕이.',
+  'ev:cat3:b': '고양이에게 이름을 지어 줬다. 식빵이.',
   'ev:parcel:a': '윗집 택배를 올려다 드렸다.',
   'ev:parcel:b': '윗집 택배가 잘못 와서 문에 쪽지를 붙였다.',   /* plan 0d9e6176 D — 카드 단추 «문에 쪽지» */
   'ev:truck:a': '창 앞에 트럭이 섰다. 빛 분포를 켜 봤다.',
@@ -66,9 +69,15 @@ export const DIARY_KO = Object.freeze({
   'ev:chuseok:a': '윗집 할머니가 추석 음식을 갖다주신다고 했다.',
   'ev:chuseok:b': '윗집 할머니의 추석 음식을 사양했다.',
   /* ★ 12-25 x2d 새 사건 열한 장 — 되풀이 줄이 설 날에만 대신 선다(§diaryEv2Line) */
+  'ev:mvbox:a': '창밖에 쌓인 박스를 하나 주워 왔다.',   /* 12-26 y15 */
+  'ev:mvbox:b': '창밖에 쌓인 박스를 구경했다.',   /* 12-26 y15 */
+  'ev:mvwall:a': '몬스테라 옆 벽에 작게 금을 그었다.',   /* 12-26 y15 */
+  'ev:mvwall:b': '몬스테라가 얼마나 컸는지 눈으로 재 봤다.',   /* 12-26 y15 */
   'ev:photo1:a': '몬스테라 새 잎을 사진으로 남겼다.',
   'ev:photo1:b': '몬스테라 새 잎을 한참 들여다봤다.',
   'ev:photo2': '그날 사진을 찾았다. 몬스테라가 그새 많이 컸다.',
+  'ev:varieguess:a': '첫 무늬는 점점이일 거라고 몬이에게 말했다.',
+  'ev:varieguess:b': '첫 무늬는 반으로 갈릴 거라고 몬이에게 말했다.',
   'ev:trygreen:a': '시루 하나는 초록으로 키워 보기로 했다.',
   'ev:trygreen:b': '콩나물은 하던 대로 키우기로 했다.',
   'ev:trygreen2': '해 보자던 초록 콩나물을 정말 키워 냈다.',
@@ -77,13 +86,20 @@ export const DIARY_KO = Object.freeze({
   'ev:snail1:a': '화분에 붙은 달팽이를 풀잎에 놓아줬다.',
   'ev:snail1:b': '달팽이가 한 뼘 가는 걸 지켜봤다.',
   'ev:snail2': '창 유리에 달팽이가 지나간 길이 있었다.',
+  'ev:photoeye': '그날 눈에 담은 몬스테라 새 잎을 떠올렸다.',
+  'ev:catnose': '창 유리에 고양이 코 자국이 찍혀 있었다.',
+  'ev:kidsagain:a': '그 아이들이 또 왔다. 이번엔 손을 흔들었다.',
+  'ev:kidsagain:b': '그 아이들이 또 왔다. 고개로 인사했다.',
   'ev:twin': '한 콩에서 줄기가 둘 난 콩나물을 봤다.',
-  'ev:catgift': '창밖에 깃털이 하나 놓여 있었다. 볕이였을까?',
+  'ev:catgift': '창밖에 깃털이 하나 놓여 있었다. {고양이}였을까?',
   'ev:coldwind:a': '가을바람이 들어와 창틈을 막았다.',
   'ev:coldwind:b': '창틈으로 드는 가을바람을 쐬었다.',
   'ev:firstlight': '창으로 아침 볕이 곧게 들어왔다.',
+  'ev:barefoot:a': '창에 바짝 붙어 맨발의 주인을 찾았다.',   /* 12-26 y4 */
+  'ev:barefoot:b': '맨발의 발소리에 가만히 귀를 기울였다.',
   'ev:kimchi': '윗집 할머니가 김치를 주셨다.',
   'ev:side_dish': '할머니가 준 추석 음식을 먹었다.',
+  'ev:side_dish2': '할머니가 준 추석 음식을 마저 먹었다.',   /* 12-26 y16c — 둘째 날 */
   'ev:neighbor_order': '아랫길 반찬가게 사장님이 우리 채소를 사 가셨다.',   /* plan 0d9e6176 D — 결산 길 «오늘» 거짓 · 대사 neighborOrder 첫 줄 */
   /* 3 무늬 드러남(F1) */
   'leaf:open': '{그루} {n}번째 잎을 펼쳐 봤다. {등급}이다.',
@@ -154,6 +170,10 @@ export const DIARY_KO = Object.freeze({
   'see:musun_l': '무순이 판을 가득 채웠다.',
   /* 9 고양이 소식(12-25 mw1 · plan-b15-text §13-8) — 첫 방문 나흘 뒤부터 둘째 방문 전까지 · 판에 한 번 · 되풀이 줄(one:* · quiet:*)이 설 날에만 갈아 끼운다(§diaryCatLine) */
   'see:cat_meow': '골목에서 야옹 소리가 났다. 그 고양이였을까?',
+  /* 9 첫 열흘과 밤비(12-26 y4) — quiet:* 가 설 날에만 갈아 끼운다(§diaryFirst10Line · 대신한 열쇠는 a.x) */
+  'see:cat_think': '방을 들여다보던 고양이가 자꾸 생각났다.',
+  'see:sill_sun': '창턱에 볕이 드는 걸 한참 봤다.',
+  'see:night_rain': '자려고 누웠는데 빗소리가 들렸다.',
   'quiet:a': '별일 없는 하루였다.',
   'quiet:b': '조용히 지나간 하루였다.'
 });
@@ -163,12 +183,15 @@ export const DIARY_ALT = Object.freeze({
   'busy:sow': Object.freeze(['{판} {n}에서 {작물}{이/가} 자라기 시작했다.', '씨앗을 {판} {n}에 나눠 심고 물을 줬다.', '{판} {n}{을/를} 챙기느라 손이 바빴다.']),
   'one:sow': Object.freeze(['{판} 하나에서 {작물}{이/가} 자라기 시작했다.', '{판}에 씨앗을 심었다. 물도 잊지 않았다.', '{판} 하나를 챙기고 하루를 보냈다.']),
   'one:both': Object.freeze(['시루와 무순 판에 물을 줬다.']),
-  'one:order': Object.freeze(['필요한 것을 상점에서 주문했다.'])
+  'one:order': Object.freeze(['필요한 것을 상점에서 주문했다.']),
+  'see:cat_think': Object.freeze(['멸치를 먹고 간 고양이가 자꾸 생각났다.']),   /* y4 — 1 = 멸치를 준 판 */
+  'see:sill_sun': Object.freeze(['창턱에 볕이 들었다. 밤에는 빗소리가 났다.'])   /* y4 — 1 = 그 밤에 비가 온 날 */
 });
 const SOW_KEYS = new Set(['busy:sow', 'one:sow']);
 /* ★ 12-25 x2d — 새 사건 열한 장(ev2) · 그 줄이 대신한 되풀이 열쇠는 a.x(있던 저장 칸)에 산다 */
-const EV2_KEYS = Object.freeze(['photo1', 'photo2', 'trygreen', 'trygreen2', 'rain1', 'snail1', 'snail2', 'twin', 'catgift', 'coldwind', 'firstlight']);
-const ev2Hid = e => (e && typeof e.k === 'string' && EV2_KEYS.includes(e.k.split(':')[1]) && e.k.startsWith('ev:') && e.a && typeof e.a.x === 'string') ? e.a.x : null;
+const EV2_KEYS = Object.freeze(['mvbox', 'mvwall', 'photoeye', 'catnose', 'kidsagain', 'varieguess', 'photo1', 'photo2', 'trygreen', 'trygreen2', 'rain1', 'snail1', 'snail2', 'twin', 'catgift', 'coldwind', 'firstlight', 'barefoot']);
+const FIRST10_KEYS = Object.freeze(['see:cat_think', 'see:sill_sun', 'see:night_rain']);   /* 12-26 y4 */
+const ev2Hid = e => (e && typeof e.k === 'string' && ((EV2_KEYS.includes(e.k.split(':')[1]) && e.k.startsWith('ev:')) || FIRST10_KEYS.includes(e.k)) && e.a && typeof e.a.x === 'string') ? e.a.x : null;
 /* 오늘 심은 것이라야 참인 꼴(«씨앗을 심고 …») — 0 · 2 · 나머지 1 · 3 은 어제 심고 오늘 물만 준 날에도 참이다 */
 const SOW_NEEDS_TODAY = Object.freeze([true, false, true, false]);
 const lastVariantOf = (log, keys) => { for (let i = (log || []).length - 1; i >= 0; i--) { const e = log[i]; if (e && (keys.has(e.k) || keys.has(ev2Hid(e)))) return (e.a && Number.isInteger(e.a.v)) ? e.a.v : 0; } return null; };
@@ -224,6 +247,7 @@ export function diaryTextOf(e) {
   let s = t.replace(/\{(종|작물|n)\}\{을\/를\}/g, (_, w) => josa(get(w), '을', '를'));
   s = s.replace(/\{작물\}\{이\/가\}/g, () => josa(get('작물'), '이', '가'));   /* ★ 12-23 */
   s = s.replace(/\{(그루|n|등급|이름|종|작물|방|판)\}/g, (_, w) => get(w));
+  s = s.replace('{고양이}', a.i || CAT_UNNAMED);   /* 12-26 y11 — 이름 없이 적힌 줄은 «그 고양이» */
   if (miss) return '';
   if (LEAF_KEYS.has(e.k) && a.f) s += ` ${DIARY_FIRST_SEEN}`;
   return s;
@@ -417,13 +441,14 @@ export function diaryCandidatesOf(S, wip, once = {}, opt = {}) {
     if (B.seen[key] !== d || EV2_KEYS.includes(key)) continue;   /* x2d — 새 열한 장은 §diaryEv2Line */
     if (bjChoicesOf(key) >= 2) { const c = B.choice && B.choice[key]; if (c === 0 || c === 1) add(`ev:${key}:${c === 0 ? 'a' : 'b'}`); }
     else add(`ev:${key}`);
+    if (key === 'cat3' && !catNameOf(S)) add('ev:cat3');   /* 12-26 y11 — 안 고른 날도 누워 있던 것은 참이다 */
   }
   /* 뒷일 배너(김치 · 반찬 택배) — 앞머리에 예약돼 있던 것이 오늘까지 치러져 빠졌으면 */
   { const left = (now.pend || []).map(([k, pd]) => `${k}@${pd}`);
     for (const [k, pd] of prev.pend || []) {
       const i = left.indexOf(`${k}@${pd}`);
       if (i >= 0) { left.splice(i, 1); continue; }
-      if (pd <= d && (k === 'kimchi' || k === 'side_dish')) add(`ev:${k}`);
+      if (pd <= d && (k === 'kimchi' || k === 'side_dish')) add(k === 'side_dish' && !(now.pend || []).some(([q]) => q === k) ? 'ev:side_dish2' : `ev:${k}`);   /* 12-26 y16c */
     } }
   if (ts.neighborOrderDay === d) add('ev:neighbor_order');
   /* 3 무늬 드러남 */
@@ -614,6 +639,9 @@ export function diaryPickDay(cands, log, d) {
     /* 첫 판매 날은 4 무리가 이긴다(글 표 sale:* 줄) — «처음으로 식물이 팔렸다.» 밑에 «삽수가 팔렸다.»를 또 적지 않는다(같은 일 두 번) */
     if (pick && String(pick.k).startsWith('sale:') && F.some(c => c.k === 'first:sale')) pick = null;
   }
+  /* ★ 12-26 y10 — 처음 드러난 무늬 잎은 그날 사건에 밀리지 않는다(일기에 잎 줄이 하나도 없을 때 한 번). 밀어낸 사건 줄은 둘째 줄로 남긴다 */
+  const leaf = N.length && !(log || []).some(e => e && LEAF_KEYS.has(e.k)) ? diaryPick(N.filter(c => LEAF_KEYS.has(c.k))) : null;
+  if (leaf && leaf !== pick) return [leaf, ...[...(pick && diaryGroupOf(pick.k) === 2 ? [pick] : []), ...F].sort(byRank)];
   return [...(pick ? [pick] : []), ...F].sort(byRank);
 }
 /* F2-b — 하루를 닫을 때 일기 칸을 센다(방마다 거둔 작물 · 하루 최고) · 줄을 썼든 안 썼든(«처음»은 진 날도 지나감) */
@@ -637,6 +665,19 @@ export function diaryCatLine(S, picks, d) {
   return [{ k: 'see:cat_meow' }];
 }
 
+/* ★ 12-26 y4 — 첫 열이틀 가운데 여드레가 «별일 없는 하루 · 조용히 지나간 하루»였고, 그 줄이 이튿날 아침 화면의 «어제 ·» 띠에 그대로 나왔다.
+     그날 고른 줄이 quiet:* 하나일 때만 · 둘째 수확 앞(거둔 횟수 ≤ 1)에서만 바꾼다(밤비 소리는 반지하에만 있다). 대신한 열쇠는 a.x 에 남겨 다음 날 줄이 그대로 선다. 새 저장 칸 0
+     ① 첫 고양이 이튿날 ② 둘째 바퀴 사흘째(몬스테라가 오기 앞) ③ 그 밤에 비가 오는 날 — 비 줄은 두 이레에 한 번 · Day 3 부터. 그 밖의 빈 날은 그대로 «별일 없는 하루»다 */
+export function diaryFirst10Line(S, picks, d) {
+  const ts = (S && S.tutorial) || {}, fp = S && S.firstPlay, b = fp && fp.beansprout, B = ts.bjEvents;
+  if (!ts.enabled || ts.movedOut || ts.homeOwned || !(b && b.harvestCount <= 1) || picks.length !== 1 || !/^quiet:/.test(picks[0].k)) return picks;
+  const x = picks[0].k, log = S.diary || [], has = (k, from) => log.some(e => e && e.k === k && e.d >= from), rain = rainedLastNight(d + 1);
+  if (B && B.seen && B.seen.cat1 === d - 1 && !has('see:cat_think', 0)) return [{ k: 'see:cat_think', a: { x, ...(B.choice && B.choice.cat1 === 0 ? { v: 1 } : {}) } }];
+  if (b && b.harvestCount === 1 && b.ageDays === 3 && !(fp.monstera && fp.monstera.arrived) && !has('see:sill_sun', 0)) return [{ k: 'see:sill_sun', a: { x, ...(rain ? { v: 1 } : {}) } }];
+  if (rain && d >= 3 && !has('see:night_rain', d - 13) && !log.some(e => e && e.k === 'see:sill_sun' && e.a && e.a.v === 1 && e.d >= d - 13)) return [{ k: 'see:night_rain', a: { x } }];
+  return picks;
+}
+
 /* ★ 12-25 x2d — 새 사건이 선 날, 고른 줄이 되풀이 줄 하나뿐이면 사건 줄로 바꾼다(처음 · 고비 · 무늬 · 관찰 줄은 안 밀어낸다).
      단추 둘은 고른 판만 · 대신한 열쇠와 꼴 번호를 a 에 남겨 다음 날 줄이 그대로 선다 */
 export function diaryEv2Line(S, picks, d) {
@@ -646,7 +687,7 @@ export function diaryEv2Line(S, picks, d) {
   const c = B.choice && B.choice[key], k = DIARY_KO[`ev:${key}`] ? `ev:${key}` : (c === 0 || c === 1) ? `ev:${key}:${c === 0 ? 'a' : 'b'}` : null;
   if (!k) return picks;
   const v = picks[0].a && picks[0].a.v;
-  return [{ k, a: { x: picks[0].k, ...(v > 0 ? { v } : {}) } }];
+  return [{ k, a: { x: picks[0].k, ...(v > 0 ? { v } : {}), ...(key === 'catgift' && catNameOf(S) ? { i: catNameOf(S) } : {}) } }];
 }
 
 /* ★ 하루 닫기 — 그날(S.day) 한 줄을 적고 다음 날 칸을 연다. loop §nextDay 가 날짜를 올리기 바로 앞에 부른다.
@@ -660,7 +701,7 @@ export function diaryCloseDay(S, opt = {}) {
   if (!S.diary.some(e => e && e.d === d)) {
     /* 1 무리(이사 · 내 집 · 진로)는 그날 선 줄을 표 차례대로 다 적는다 — 엔딩 날은 진로를 고를 때까지 날이 잠겨 셋이 늘 한 날(plan 0d9e6176 C) · 같은 d 줄 여럿
        ★ F2-b — 4 무리(처음 · 고비)도 그날 다 적는다 · 나머지는 되풀이 거름으로 한 줄(§diaryPickDay) */
-    const picks = diaryEv2Line(S, diaryCatLine(S, diaryPickDay(cands, S.diary, d), d), d);
+    const picks = diaryFirst10Line(S, diaryEv2Line(S, diaryCatLine(S, diaryPickDay(cands, S.diary, d), d), d), d);
     for (const c of picks) { const e = { d, k: c.k }; if (c.a) e.a = { ...c.a }; S.diary.push(e); }
     line = picks.length ? S.diary[S.diary.length - picks.length] : null;
   }

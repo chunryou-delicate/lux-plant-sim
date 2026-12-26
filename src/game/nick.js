@@ -6,6 +6,7 @@
    - 세이브: 이름이 있을 때만 칸을 적는다(packNick) — 이름 없는 판은 옛 세이브와 한 바이트도 안 다르다
    ⛔ 값 · 하네스와 무관(이름은 화면 · 기록 줄만) */
 import { jongOf } from './josa.js';
+import { josa } from './josa.js';   /* 12-26 y13 */
 
 export const NICK_MAX = 8;
 /* 글 — plan da5daa9c «F3 이름 창 글» 그대로 */
@@ -62,6 +63,24 @@ export function nickLogKo(orig, old, nick) {
   if (!old && nick) return NICK_KO.logMade.replace('{orig}', orig).replace('{nick}', nick).replace('{ro}', roOf(nick));
   if (old && nick) return NICK_KO.logChanged.replace('{old}', old).replace('{nick}', nick).replace('{ro}', roOf(nick));
   return NICK_KO.logCleared.replace('{old}', old);
+}
+/* ★ 12-26 y13 — 대사가 이름을 부르는 줄: 대본 id → 있던 글(dialogue §SCRIPTS 의 text) → 이름 든 글. 화면이 그릴 때 갈아 낀다(game.html §nickTextNow).
+     이름을 모르면(지웠다 · 팔았다) 있던 글이 그대로 선다 — 그래서 있던 글도 혼자 참이어야 한다.
+     {이름} 뒤 {은/는} 은 josa 가 고른다. 여덟 자 이름에서도 한 줄 25자 안(tools/test_nick.mjs) · backCat 은 고양이 이름 */
+export const NICK_SAY = Object.freeze({
+  nickGiven: Object.freeze({ '이름이 생겼네. 부르기 좋다.': '{이름}? 부르기 좋네.', '이제 그렇게 부를 거야.': '이제 {이름}{이라고/라고} 부를 거야.' }),
+  spearFurled: Object.freeze({ '…너도 여기서 버텨 보겠다는 거네.': '…{이름}, 너도 버텨 보겠다는 거네.' }),
+  nickLeaf: Object.freeze({ '제법이네. 좀 더 두고 보자.': '{이름}{이/가} 이름값 하네. 더 지켜보자.' }),
+  backNick1: Object.freeze({ '왔어? 화분은 얌전히 있었어.': '왔어? {이름}{은/는} 얌전히 있었어.' }),
+  backNick2: Object.freeze({ '어서 와. 화분한테도 인사해 줘.': '어서 와. {이름}한테도 인사해 줘.' }),
+  backNick3: Object.freeze({ '왔구나. 화분이 먼저 알더라.': '왔구나. {이름}{이/가} 먼저 알더라.' }),
+  backCat1: Object.freeze({ '왔네. 고양이보다 네가 먼저 왔어.': '왔네. {이름}보다 네가 먼저 왔어.' }),
+  backCat2: Object.freeze({ '왔어? 난 또 고양이인 줄 알았지.': '왔어? 난 또 {이름}인 줄 알았지.' }),
+  backCat3: Object.freeze({ '어서 와. 고양이는 아직 안 왔어.': '어서 와. {이름}{은/는} 아직 안 왔어.' })
+});
+export function nickSayOf(line, nick) {
+  const t = line && nick && NICK_SAY[line.scriptId] ? NICK_SAY[line.scriptId][line.text] : null;
+  return t ? t.replace(/\{이름\}(?:\{([^/{}]+)\/([^/{}]+)\})?/g, (_, a, b) => (a ? josa(nick, a, b) : nick)) : null;
 }
 /* 이름이 있으면 이름 · 없으면 원래 이름 */
 export function nameOr(o, fallback) {

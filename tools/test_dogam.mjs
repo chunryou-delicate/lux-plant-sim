@@ -13,6 +13,8 @@
      J 이름 — 장부에 있는 그루는 지금 이름으로 덮고 없으면 마지막 이름 그대로
      K 세이브 — 칸 없는 판은 «dogam» 키가 글에 없다 · 있으면 싣고 모르는 열쇠 · 깨진 값은 버린다 · nw 도 싣는다
      L 다음 목표(12-25 x4) — 지금 할 수 있는 것 가운데 가장 가까운 칸 · 못 하는 것은 안 고름 · 아무것도 안 적음
+     L-2 자라는 도중 옮긴 시루(12-26 y2) — 말한 맛 = 정말 거둔 맛(게임 하루 셈으로 끝까지 키워 견줌) · 앞날의 빛을 못 읽으면 안 권한다
+     L-3 맛 칸은 지금 이 방에 그 맛이 날 칸이 있을 때만(12-26 y2b)
      M 칸 마흔 어디를 눌러도 «어떻게 하면 볼 수 있나» 한 줄 · 이름은 안 새고 · 무늬 칸은 약속하지 않는다
      N 어떤 판이든 목표가 가리키는 칸은 빈 칸이고, 목표를 채우면 다음 목표로 넘어간다
      node tools/test_dogam.mjs
@@ -20,7 +22,8 @@
 import fs from 'node:fs';
 import { DOGAM_TABS, DOGAM_KEYS, DOGAM_NAME_KO, DOGAM_TAB_OF, cropStageOf, dogamNote, dogamSweep, dogamHarvest, dogamPhase, dogamLeaves,
          dogamMemoReset, cuttingLeafCardsOf, cuttingLeafCardOf, dogamEnsure, dogamTouchWho, packDogam, dogamCountOf, dogamNewKeys, dogamSeen, dogamImgOf,
-         dogamGoal, dogamGoalKo, dogamHowOf, DOGAM_LUCK_KO } from '../src/game/dogam.js';
+         dogamGoal, dogamGoalKo, dogamHowOf, cropDliAtHarvest, DOGAM_LUCK_KO } from '../src/game/dogam.js';
+import { createFirstPlayState, placeCrop, waterBeansprout, advanceBeansproutDay, harvestBeansprout, cropPotList, cropQualityOf, firstPlayRulesFromBalance } from '../src/game/first_play.js';
 import { leafCardOf, leafSkinsFor, bestLeafCardOf } from '../src/game/shop.js';
 import { newState } from '../src/game/state.js';
 import { serialize } from '../src/game/save.js';
@@ -165,11 +168,12 @@ check('K 세이브 — 칸 없으면 키 없음 · 있으면 싣고 거른다', 
 
 const GR = (id, kind, age, o = {}) => { const hd = kind === 'musun' ? 7 : 5;
   return { id, kind, placed: true, sown: true, started: true, harvested: false, ageDays: age, harvestDays: hd, ready: age >= hd, dliSoFar: null, ...o }; };
+const STAY = (r, n) => Array(n).fill(r.dliSoFar == null ? 0.1 : r.dliSoFar);   /* 안 옮긴 시루 — 앞으로도 지금까지와 같은 빛 */
 const BOOK = (...ks) => Object.fromEntries(ks.map(k => [k, { d: 1, pot: null, who: null, n: 1 }]));
 const BEAN6 = ['bean:s', 'bean:m', 'bean:l', 'bean:crisp_white', 'bean:slightly_green', 'bean:green_bitter'];
 const pick = (book, rows, opt) => { const S = { ...ST(20), dogam: BOOK(...book) }, a = JSON.stringify(S), g = dogamGoal(S, rows, opt); eq(JSON.stringify(S), a, '읽기만'); return g; };
 check('L 다음 목표 — 크는 작물 · 거둘 작물 · 자리 바꾸기 · 시루 사기 · 몬스테라 차례', () => {
-  const R = { banjiha: true, cash: 100000, siruWon: 5000 };
+  const R = { banjiha: true, cash: 100000, siruWon: 5000, ahead: STAY };
   let g = pick(['bean:s'], [GR('c1', 'beansprout', 1)], R);
   eq([g.key, g.how, g.n], ['bean:m', 'grow', 1]); eq(dogamGoalKo(g), '지금 크는 콩나물이 내일이면 이 모습입니다');
   g = pick(['bean:s', 'bean:m', 'bean:l'], [GR('c1', 'beansprout', 5, { dliSoFar: 0.1 })], R);
@@ -183,6 +187,43 @@ check('L 다음 목표 — 크는 작물 · 거둘 작물 · 자리 바꾸기 ·
   eq(pick(BEAN6, [1, 2, 3].map(i => GR('c' + i, 'beansprout', 1)), { ...R, cash: 14999, coming: 2 }), null, 'x7 오는 시루 둘이면 다섯은 안 권한다(여덟은 돈이 모자람)');
   g = pick([...BEAN6, 'siru:5', 'siru:8'], [GR('c1', 'beansprout', 1)], { ...R, arrived: true, homed: false, plant: true, phase: 'leaf_young' }); eq(g.key, 'mon:home');
   g = pick([...BEAN6, 'siru:5', 'siru:8', 'mon:home'], [GR('c1', 'beansprout', 1)], { ...R, arrived: true, homed: true, plant: true, phase: 'leaf_mid' }); eq([g.key, g.how], ['leaf:axis', 'leaf']);
+});
+check('L-2 자라는 도중 옮긴 시루 — 말한 맛 = 거둔 맛(물 준 날 0~5일째에 옮김 × 어두움 · 조금 밝음 · 볕) · 옛 셈은 틀린다', () => {
+  const RULES = firstPlayRulesFromBalance(JSON.parse(fs.readFileSync(new URL('../data/balance/characters.json', import.meta.url), 'utf8')));
+  const V = { dark: 0.1, mid: 0.55, sill: 4.8 }, HAVE = ['bean:s', 'bean:m', 'bean:l'];
+  let seen = 0, oldWrong = 0;
+  for (const a of Object.keys(V)) for (const b of Object.keys(V)) for (let at = 0; at <= RULES.harvestDays; at++) {
+    const fp = createFirstPlayState({ enabled: true, rules: RULES }), day = n => { for (let i = 0; i < n; i++) advanceBeansproutDay(fp, V[fp.beansprout.pots[0].slotId], { dliBySlot: V }); };
+    const id = fp.beansprout.pots[0].id;
+    placeCrop(fp, 'beansprout', a, { potId: id }); waterBeansprout(fp, 1); day(at);
+    placeCrop(fp, 'beansprout', b, { potId: id });
+    const row = cropPotList(fp, 1 + at)[0], ahead = (r, n) => Array(n).fill(V[r.slotId]);
+    eq([row.ageDays, row.started], [at, true], '세운 판');
+    const g = pick(HAVE, [row], { ahead });
+    ok(g && (g.how === 'keep' || g.how === 'reap'), `목표 없음 ${a}→${b} ${at}`); eq(g.n, RULES.harvestDays - at);
+    const old = row.dliSoFar == null ? null : `bean:${cropQualityOf('beansprout', row.dliSoFar).id}`;
+    day(RULES.harvestDays - at);
+    const r = harvestBeansprout(fp, 1 + RULES.harvestDays), real = `bean:${r.perPot[0].quality}`;
+    eq(g.key, real, `${a}→${b} ${at}일째 옮김`); seen++; if (old && old !== real) oldWrong++;
+  }
+  eq(seen, 54, '갈래 수'); ok(oldWrong >= 5, `옛 셈이 틀린 갈래 ${oldWrong}`);
+});
+check('L-2 앞날의 빛을 못 읽으면 그 칸을 안 권한다 · 다 자란 것은 앞날이 필요 없다', () => {
+  const r = GR('c1', 'beansprout', 3, { dliSoFar: 0.1 }), H = ['bean:s', 'bean:m', 'bean:l'];
+  for (const ahead of [undefined, () => null, () => [0.1], () => [0.1, NaN], () => { throw new Error('x'); }]) { eq(cropDliAtHarvest(r, ahead), null); eq(pick(H, [r], { ahead }), null); }
+  eq(cropDliAtHarvest(GR('c1', 'beansprout', 5, { dliSoFar: 0.1 })), 0.1); eq(pick(H, [GR('c1', 'beansprout', 5, { dliSoFar: 0.1 })], {}).how, 'reap');
+});
+check('L-3 맛 칸은 그 맛이 날 칸이 있을 때만 — 반지하 · 원룸 같은 규칙(12-26 y2b)', () => {
+  const three = [1, 2, 3].map(i => GR('c' + i, 'beansprout', 1)), H = [...BEAN6.slice(0, 4), 'siru:5', 'siru:8', 'musun:s', 'musun:m', 'musun:l', 'musun:green_crisp'];
+  const sp = (bean, musun) => (kind, days) => { eq(days, kind === 'musun' ? 7 : 5, '회전 날수'); return kind === 'musun' ? musun : bean; };
+  for (const banjiha of [true, false]) {
+    const o = { banjiha, cash: 0 };
+    eq(pick(H, three, { ...o, spots: sp(['crisp_white', 'slightly_green'], []) }).key, 'bean:slightly_green');
+    eq(pick([...H, 'bean:slightly_green'], three, { ...o, spots: sp(['crisp_white', 'slightly_green'], []) }), null, '볕 드는 칸이 없으면 초록 · 쓴맛을 안 낸다');
+    eq(pick([...H, 'bean:slightly_green'], three, { ...o, spots: sp(['green_bitter'], []) }).key, 'bean:green_bitter');
+    eq(pick([...H, 'bean:slightly_green'], [...three, GR('m1', 'musun', 1)], { ...o, spots: sp(['slightly_green'], ['leggy_bland']) }).key, 'musun:leggy_bland', '못 하는 초록 · 쓴맛 뒤에 갇히지 않는다');
+    eq(pick(H, three, { ...o, spots: () => { throw new Error('x'); } }), null);
+  }
 });
 check('L 못 하는 것은 안 고른다 — 돈 · 용기 · 상점 · 몬스테라 · 방', () => {
   const three = [1, 2, 3].map(i => GR('c' + i, 'beansprout', 1));

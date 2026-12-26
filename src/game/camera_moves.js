@@ -46,6 +46,7 @@ export const CAM_MOVES = {
     top: 0.13,               // 위 띠(HUD·할 일)는 안 쓴다
     inMs: 1000, outMs: 420, retargetMs: 1100, retargetM: 0.6   // outMs 720→420 (09-25 core: 돌아오는 1초 동안 메뉴가 흘러 빗누름)
   },
+  fit: { min: 0.9 },         // 12-26 y7 — 그루를 담을 때 이보다 더 다가가지 않는다(m)
   act: {
     water:   { closer: 0.94, shift: 0.18 },
     harvest: { closer: 0.92, shift: 0.22 },
@@ -150,17 +151,24 @@ export function createCameraMoves(opt = {}) {
   const whoNow = () => { try { return opt.speaker ? opt.speaker() : null; } catch { return null; } };
 
   /* 가려지지 않는 칸 — 위 띠 밑 · 대사 상자 위 · 초상화 옆(또는 위) 중 넓은 쪽 */
-  function freeRect(cr, cw, ch) {
+  function freeRect(cr, cw, ch, fit) {
     const T = CAM_MOVES.talk;
     let x0 = 0, x1 = cw, y0 = ch * T.top, y1 = ch;
     const get = (fn) => { try { return fn ? rectIn(fn(), cr) : null; } catch { return null; } };
     const box = get(opt.box);
     if (box && box.y0 < y1 && box.x1 - box.x0 > cw * 0.5) y1 = Math.max(y0 + 60, box.y0);
+    /* 12-26 y7 — 그루를 담을 때는 떠 있는 배너 밑에서 자리를 잡는다(배너는 대사 동안 안 걷힌다). 막 뜨는 중이라 투명해도 센다 */
+    if (fit && opt.banner) { try { const el = opt.banner(), r = el && el.getBoundingClientRect(); if (r && r.height > 2) y0 = Math.max(y0, Math.min(r.bottom - cr.top + 6, y1 - 130)); } catch { } }
     const face = get(opt.face);
     if (face && face.y0 < y1 - 20 && face.x1 > x0 && face.x0 < x1) {
       const left = (face.x0 + face.x1) / 2 < cw / 2;
       const beside = left ? { x0: Math.max(x0, face.x1), x1, y0, y1 } : { x0, x1: Math.min(x1, face.x0), y0, y1 };
       const above = { x0, x1, y0, y1: Math.max(y0 + 60, Math.min(y1, face.y0)) };
+      if (fit) {   /* 12-26 y7b — 그루가 더 크게 들어가는 쪽 */
+        const s = get(opt.skip); if (s && s.x1 > beside.x0 && s.y0 > beside.y0 + 120) beside.y1 = Math.min(beside.y1, s.y0 - 4);
+        const big = q => Math.min((q.x1 - q.x0 - 16) / (2 * fit.w), (q.y1 - q.y0 - 12) / (fit.up + fit.down));
+        return big(beside) >= big(above) ? beside : above;
+      }
       const area = q => Math.max(0, q.x1 - q.x0) * Math.max(0, q.y1 - q.y0);
       return area(beside) >= area(above) ? beside : above;
     }
@@ -177,6 +185,7 @@ export function createCameraMoves(opt = {}) {
     if (!cam || !cam.matrixWorld || !cv || !cv.getBoundingClientRect) return fallback();
     const cr = cv.getBoundingClientRect(), cw = cr.width, ch = cr.height;
     if (!(cw > 40 && ch > 40)) return fallback();
+    if (f.fit) return fitGoal(home, f, cam, freeRect(cr, cw, ch, f.ext), ch, cw, v.frameBias ? v.frameBias() : 0);
     const e = cam.matrixWorld.elements;
     const R = { x: e[0], y: e[1], z: e[2] }, U = { x: e[4], y: e[5], z: e[6] }, B = { x: e[8], y: e[9], z: e[10] };
     const tanV = Math.tan(cam.fov * Math.PI / 360);
@@ -205,6 +214,22 @@ export function createCameraMoves(opt = {}) {
              target: { x: t.x + a * R.x + b * U.x, y: t.y + a * R.y + b * U.y, z: t.z + a * R.z + b * U.z } };
   }
 
+  /* 12-26 y7 — 그 물건이 빈칸에 통째로 들어오는 거리와 보는 점. 방위·상하각은 그대로라 돌아올 때 어지럽지 않다 */
+  function fitGoal(home, f, cam, fr, ch, cw, bias) {
+    const D = { x: Math.cos(home.el) * Math.sin(home.az), y: Math.sin(home.el), z: Math.cos(home.el) * Math.cos(home.az) };
+    const R = { x: Math.cos(home.az), y: 0, z: -Math.sin(home.az) };
+    const tanV = Math.tan(cam.fov * Math.PI / 360), x = f.ext;
+    /* 방뷰 updateCam 과 같은 셈 — 카메라는 보는 점이 아니라 그 «위»를 향한다(look.y -= dist·tanV·bias) */
+    const n = Math.hypot(D.x, D.y + tanV * bias, D.z), B = { x: D.x / n, y: (D.y + tanV * bias) / n, z: D.z / n };   // 카메라의 뒤쪽 축
+    const U = { x: B.y * R.z - B.z * R.y, y: B.z * R.x - B.x * R.z, z: B.x * R.y - B.y * R.x };                        // 뒤 × 오른 = 위
+    const ppm = Math.min((fr.x1 - fr.x0 - 16) / (2 * x.w), (fr.y1 - fr.y0 - 12) / (x.up + x.down));
+    const dist = clamp(ch / (2 * ppm * tanV), CAM_MOVES.fit.min, home.dist);
+    const k = ch / (2 * dist * tanV);
+    const a = (cw / 2 - (fr.x0 + fr.x1) / 2) / k, b = ((fr.y0 + fr.y1) / 2 - ch / 2) / k;
+    const at = q => f[q] + B[q] * dist + a * R[q] + b * U[q] - D[q] * dist;      // 카메라 자리에서 보는 점을 되짚는다(카메라 = 보는 점 + D·dist)
+    return { az: home.az, el: home.el, dist, near: true, target: { x: at('x'), y: at('y'), z: at('z') } };
+  }
+
   function tryTalkIn() {
     clearTimeout(retryT);
     if (!talking) return;
@@ -221,7 +246,7 @@ export function createCameraMoves(opt = {}) {
     clearTimeout(actT);
     const home = oursAct ? own.home : poseOf(v.camera());
     const goal = v.camTo(talkGoal(v, home, f), CAM_MOVES.talk.inMs);
-    own = { kind: 'talk', home, goal, focus: f };
+    own = { kind: 'talk', home, goal, focus: f, reframes: v.camBusy().reframes };
     st.talkIn++; note('talk-in ' + (whoNow() || '?'));
   }
   function retarget() {
@@ -229,7 +254,7 @@ export function createCameraMoves(opt = {}) {
     const v = view();
     if (!ours(v)) return;
     const f = talkFocus(v, whoNow());
-    if (!f || d3(f, own.focus) < CAM_MOVES.talk.retargetM) return;
+    if (!f || (!!f.fit === !!own.focus.fit && d3(f, own.focus) < CAM_MOVES.talk.retargetM)) return;   /* 12-26 y7 — 말하는 이 ↔ 그루가 바뀌면 가까워도 옮긴다 */
     own.goal = v.camTo(talkGoal(v, own.home, f), CAM_MOVES.talk.retargetMs);
     own.focus = f;
     st.retarget++; note('retarget ' + (whoNow() || '?'));
@@ -260,12 +285,25 @@ export function createCameraMoves(opt = {}) {
     const b = v.camBusy();
     if (b.tween && b.tweenTo && near(b.tweenTo, g)) { v.camTo(g, 0); note('talk-out-cut'); }
   }
+  let watchT = 0;
+  function watchReframe() {
+    clearInterval(watchT);
+    watchT = setInterval(() => {
+      try {
+        if (!talking) { clearInterval(watchT); return; }
+        const v = view(); if (!v || !own || own.kind !== 'talk' || ours(v) || !free(v)) return;
+        const n = v.camBusy().reframes; if (n === own.reframes) return;      // 사람이 옮긴 것이다 — 안 뺏는다
+        const f = talkFocus(v, whoNow());
+        if (f && f.fit) { own = null; note('re-in'); tryTalkIn(); }
+      } catch (e) { console.warn('[카메라 연출]', e && e.message); }
+    }, 200);
+  }
   function onStage() {
     cutOut();
     const now = !!(opt.stage && opt.stage.classList.contains('talking'));
     if (now === talking) { if (now) retarget(); return; }
     talking = now;
-    if (now) { clearTimeout(backT); outGoal = null; retries = 0; tryTalkIn(); }
+    if (now) { clearTimeout(backT); outGoal = null; retries = 0; tryTalkIn(); watchReframe(); }
     else {
       clearTimeout(retryT);
       /* 대사가 곧바로 이어 열리는 경우가 있다 — 잠깐 기다려 들썩이지 않게 한다 */
@@ -315,7 +353,7 @@ export function createCameraMoves(opt = {}) {
   } catch (e) { console.warn('[카메라 연출] 못 붙였다 —', e && e.message); }
 
   api.dispose = () => {
-    clearTimeout(retryT); clearTimeout(backT); clearTimeout(actT);
+    clearTimeout(retryT); clearTimeout(backT); clearTimeout(actT); clearInterval(watchT);
     try { mo && mo.disconnect(); } catch { }
     own = null;
   };

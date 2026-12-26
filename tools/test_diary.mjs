@@ -112,6 +112,7 @@ await check('㉣ 참인 조건 — 안 고른 단추 둘 카드 0 · 고른 단�
   let k = cand(S, {}); assert.ok(!k.some(x => x.startsWith('ev:parcel')), '안 고른 택배 ' + k); assert.ok(k.includes('ev:kimchi'), '김치 ' + k);
   B.choice.parcel = 1; k = cand(S, {}); assert.ok(k.includes('ev:parcel:b'), '고른 둘째 단추 ' + k);
   B.seen.cat3 = 40; k = cand(S, {}); assert.ok(k.includes('ev:cat3'), '단추 하나 ' + k);
+  for (const [c, key, n] of [[0, 'ev:cat3:a', '볕이'], [1, 'ev:cat3:b', '식빵이']]) { B.choice.cat3 = c; k = cand(S, {}); assert.ok(k.includes(key) && !k.includes('ev:cat3') && D.DIARY_KO[key].includes(n), '고른 이름 ' + k); }   /* 12-26 y11 */
   B.seen.grandma = 39; k = cand(S, {}); assert.ok(!k.includes('ev:grandma'), '어제 뜬 카드 ' + k);
   S.tutorial.neighborOrderDay = 40; k = cand(S, {}); assert.ok(k.includes('ev:neighbor_order'), '반찬가게 ' + k);
   /* 김치가 아직 내일이면 안 섬 */
@@ -686,6 +687,29 @@ await check('㉶ 야옹 — 첫 방문 나흘 뒤 · 되풀이 줄 날만 · 판
   assert.equal(next(mk(12, { seen: { cat1: 6, cat2: 11 }, choice: {} })), 'quiet:a', '둘째 방문 뒤');
   assert.equal(next(mk(12, { seen: {}, choice: {} })), 'quiet:a', '첫 방문 전'); assert.equal(next(mk(12, null)), 'quiet:a', '사건 칸 없음');
   const M = mk(12, { seen: { cat1: 6 }, choice: {} }); M.tutorial.movedOut = true; assert.ok(!next(M).includes('cat_meow'), '이사 뒤');
+});
+/* ★ 12-26 y4 — 첫 열흘 빈 날 줄(diary §diaryFirst10Line) */
+await check('㉷ y4 첫 열흘 — 고양이 이튿날(고른 쪽으로 갈림) · 둘째 바퀴 사흘째(비 온 밤 갈림) · 밤비 · 대신한 열쇠 a.x · 둘째 수확 뒤 · 이사 뒤 0 · 왕복', () => {
+  const PAST = { 'first:moni': -1, 'first:siru': -1, 'first:siru2': -1, 'first:sow:beansprout': -1, 'first:order': -1, 'first:harvest': -1 };
+  const mk = (day, { hc = 1, age = 1, bj = null } = {}) => { const S = St({ bean: [{ id: 'b0', slotId: 's_b0', sown: true, harvestCount: hc }] }); S.day = day; S.firstPlay.beansprout.harvestCount = hc; S.firstPlay.beansprout.ageDays = age; S.stamina = { spentToday: 0 }; S.tutorial.bjEvents = bj; const W = openDay(S); W.once = { ...PAST }; return S; };
+  const next = S => { D.diaryCloseDay(S, {}); const e = S.diary.filter(x => x.d === S.day).pop(); S.day++; return e || null; };
+  const cat = c => mk(7, { bj: bj({ seen: { cat1: 6 }, choice: c == null ? {} : { cat1: c } }) });
+  assert.equal(D.diaryTextOf(next(cat(0))), '멸치를 먹고 간 고양이가 자꾸 생각났다.');
+  assert.equal(D.diaryTextOf(next(cat(1))), '방을 들여다보던 고양이가 자꾸 생각났다.'); assert.equal(D.diaryTextOf(next(cat(null))), '방을 들여다보던 고양이가 자꾸 생각났다.');
+  assert.equal(D.diaryTextOf(next(mk(9, { age: 3 }))), '창턱에 볕이 들었다. 밤에는 빗소리가 났다.');   /* Day 10 아침 = 간밤에 비 */
+  assert.equal(D.diaryTextOf(next(mk(11, { age: 3 }))), '창턱에 볕이 드는 걸 한참 봤다.');
+  const N = mk(4, { hc: 0, age: 4 }), e1 = next(N); assert.deepEqual([e1.k, e1.a.x], ['see:night_rain', 'quiet:a']); assert.equal(next(N).k, 'quiet:b', '대신한 열쇠도 선 것으로 센다');
+  assert.equal(next(mk(9, { hc: 2, age: 3 })).k, 'quiet:a', '둘째 수확 뒤'); assert.equal(next(mk(1, { hc: 0, age: 1 })).k, 'quiet:a', 'Day 3 앞 비');
+  const M = mk(9, { age: 3 }); M.tutorial.movedOut = true; assert.ok(!/^see:(sill_sun|night_rain)$/.test((next(M) || {}).k || ''), '이사 뒤');
+  const L = D.packDiary(JSON.parse(JSON.stringify([next(cat(0))]))); assert.equal(D.diaryTextOf(L[0]), '멸치를 먹고 간 고양이가 자꾸 생각났다.', '왕복');
+});
+/* 12-26 y11 — 깃털 줄의 고양이 이름 */
+await check('㉸ 깃털 줄 — 고른 이름으로 · 이름 없이 적힌 줄은 «그 고양이» · 왕복', () => {
+  const lineOf = choice => { const S = St(); S.day = 60; S.tutorial.bjEvents = { seen: { cat3: 50, catgift: 60 }, choice }; const L = D.diaryEv2Line(S, [{ k: 'quiet:a' }], 60).map(e => ({ d: 60, ...e }));
+    assert.equal(L[0].k, 'ev:catgift'); assert.equal(L[0].a.x, 'quiet:a'); return D.packDiary(JSON.parse(JSON.stringify(L))).map(D.diaryTextOf)[0]; };
+  assert.equal(lineOf({ cat3: 0 }), '창밖에 깃털이 하나 놓여 있었다. 볕이였을까?');
+  assert.equal(lineOf({ cat3: 1 }), '창밖에 깃털이 하나 놓여 있었다. 식빵이였을까?');
+  assert.equal(D.diaryTextOf({ d: 60, k: 'ev:catgift', a: { x: 'quiet:a' } }), '창밖에 깃털이 하나 놓여 있었다. 그 고양이였을까?');
 });
 let fail = 0;
 for (const [st, name, msg] of results) { if (st === 'FAIL') fail++; console.log(`${st}  ${name}${msg ? '\n      → ' + msg : ''}`); }

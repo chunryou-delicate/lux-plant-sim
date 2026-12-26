@@ -817,6 +817,10 @@ export async function createRoomView(canvas, opts = {}) {
      ⚠ 이건 **그림뿐**이다. 조도(DLI)는 lighting_sim 이 따로 낸다 — 반지하 14칸 DLI 가
        전·후로 소수 둘째 자리까지 같다(`tools/probe_place_dli.mjs`). */
   ctx.sunLight.shadow.bias = 0.0002;
+  /* ★ 12-25 h9([house]) — 잃었던 그림 문맥이 돌아오면(폰에서 다른 앱을 다녀온 뒤) three 가 판을 새로 만들지만 해 그림자는 autoUpdate 를 꺼 두어 아무도 다시 안 굽는다.
+       빈 그림자 판은 «다 그늘»로 읽혀 창가 볕이 통째로 사라진다 ⇒ 굽기 표시만 켠다(빛 값은 그대로) */
+  const onGlBack = () => { if (disposed) return; if (ctx.sunLight.castShadow) ctx.sunLight.shadow.needsUpdate = true; needsRender = true; };
+  canvas.addEventListener('webglcontextrestored', onGlBack, false);
 
   /* ★ 재는 자가 붙잡는 손잡이 — `tools/probe_corner.mjs` 가 이 셋을 쓴다.
      `__cam` 은 모서리 선의 월드 좌표를 화면 좌표로 옮기는 데(눈으로 화소를 집지 않으려고),
@@ -5799,10 +5803,11 @@ export async function createRoomView(canvas, opts = {}) {
     ctx.renderer.setSize(w, h, false);            // CSS 크기는 호스트가 정한다
     if (built) {
       if (focused) focusSlot(focused, true);
-      else frameRoom(true);
+      else { frameRoom(true); reframes = (reframes || 0) + 1; }
     }
     needsRender = true;
   }
+  var reframes;   /* 12-26 y7 — 화면 크기가 바뀌어 방이 «스스로» 카메라를 되돌린 횟수(camera_moves 가 사람 손과 가른다) */
 
   let ro = null;
   if (typeof ResizeObserver !== 'undefined') {
@@ -10619,7 +10624,7 @@ export async function createRoomView(canvas, opts = {}) {
        사람이 끌거나 굴리면 늘 하던 대로 tween=null 로 끊긴다. 돌려주는 것은 실제로 건 목표다 */
     camTo(goal, ms) {
       const g = goal || {}, n = (v, d) => (Number.isFinite(+v) && v !== null ? +v : d);
-      const [lo, hi] = focused ? [0.5, 3.6] : zoomRange();
+      const [lo, hi] = focused ? [0.5, 3.6] : g.near ? [0.6, zoomRange()[1]] : zoomRange();   /* 12-26 y7 — near: 대사가 그루를 담을 때는 손 줌 한계보다 더 다가간다 */
       const tg = g.target ? new THREE.Vector3(n(g.target.x, cam.target.x), n(g.target.y, cam.target.y),
                                               n(g.target.z, cam.target.z)) : cam.target.clone();
       const to = { az: n(g.az, cam.az), el: n(g.el, cam.el), dist: clamp(n(g.dist, cam.dist), lo, hi), target: tg };
@@ -10642,9 +10647,10 @@ export async function createRoomView(canvas, opts = {}) {
         return await c.runClip(clip, clip.duration);
       } catch (e) { console.warn('[방뷰] 몸짓', e && e.message); return false; }
     },
+    frameBias() { return frameBias(); },   /* 12-26 y7b — 대사 카메라가 그루를 빈칸 한가운데 놓으려고 읽는다 */
     camBusy() {
       const to = tween && tween.to;
-      return { down: !!down, dragging: !!dragging, pinch: !!pinch, walkDrag: !!walkDrag,
+      return { down: !!down, dragging: !!dragging, pinch: !!pinch, walkDrag: !!walkDrag, reframes: reframes || 0,
                zoom: zoomTo != null, focused: !!focused, tween: !!tween,
                /* 09-25 [core] 재는 손잡이 — 이 트윈이 몇 ms 짜리이고 얼마 남았나. 프레임이 드문 헤드리스에서도
                   «끊었나(짧은 새 트윈) / 안 끊었나(원래 복귀가 이어짐)»를 시각으로 가른다(probe_zoom ⑦) */
@@ -11109,6 +11115,7 @@ export async function createRoomView(canvas, opts = {}) {
       cancelAct('방이 사라졌습니다');
       dropSkinTip();                       /* 무늬 알림·구독을 걷는다 (§방에도 무늬 잎이 난다) */
       cancelAnimationFrame(raf);
+      canvas.removeEventListener('webglcontextrestored', onGlBack);   /* h9 — 같은 캔버스에 새 방을 붙일 때 옛 방이 매달려 남지 않게 */
       canvas.removeEventListener('mousedown', onDown);
       canvas.removeEventListener('touchstart', onDown);
       window.removeEventListener('mousemove', onMove);

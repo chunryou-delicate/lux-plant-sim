@@ -18,7 +18,7 @@
    옛 세이브(칸 없음 · Day > 0) §dogamEnsure — 지금 참인 것을 'unknown' 으로 채운다(배너 · 새 띠 없음 · 지어내지 않는다).
    ⛔ 값 · 돈 · 자람은 건드리지 않는다. 이 모듈은 읽기만 하고 S.dogam · S.album 만 쓴다. */
 import { leafCardOf, leafSkinsFor } from './shop.js';
-import { cropQualityOf } from './first_play.js';
+import { cropQualityOf, cropKindOf } from './first_play.js';
 
 /* 쪽 셋 · 줄 · 칸(차례가 곧 화면 차례) — img 는 그림 자리(없으면 화면이 회색 네모 + 이름 · §6 «그림이 늦으면») */
 const DG = 'assets/illust/dogam/';
@@ -301,11 +301,23 @@ export function dogamHowOf(key) { return KEYSET.has(key) ? (DOGAM_HOW_KO[key] ||
 const KIND_KO = Object.freeze({ beansprout: '콩나물', musun: '무순' });
 /* 지금 할 수 있는 빈 칸 가운데 가장 가까운 것 — { key, how, n, kindKo } | null. 읽기만 하고 아무것도 안 적는다.
      rows = first_play §cropPotList · opt = { homed, arrived, plant(그루나 삽수가 있나), phase(모주 phaseId), banjiha, bag:{ beansprout, musun }(가방의 빈 용기 수),
-       cash, siruWon(시루 한 개 값), musunWon(재배판 + 씨앗 값), musunOpen(상점에 무순이 보이나) }
+       cash, siruWon(시루 한 개 값), musunWon(재배판 + 씨앗 값), musunOpen(상점에 무순이 보이나),
+       ahead(줄, n) → 그 시루가 지금 자리에서 앞으로 n일 동안 날마다 받을 빛 [n개] | null,
+       spots(작물, 자라는 날) → 지금 이 방의 칸들이 낼 수 있는 맛 id 들(★ 12-26 y2b · 없으면 반지하에서만 여섯을 다 낸다) }
      가까움 = 어림한 날수(안 보이는 수 · 화면에는 자라는 작물의 남은 날만 말한다):
        크는 작물 · 다 자란 작물 → 놓기 · 심기 · 몬스테라 옮기기 → 자리를 바꿔 한 번 더 키우기 → 시루 · 재배판 사기 → 잎 단계 → 다 자란 잎 → 무늬
      ⛔ 못 하는 것은 안 고른다: 용기가 없으면 심기를, 돈이 모자라면 사기를, 몬스테라가 안 왔으면 잎을 내지 않는다.
-        시루 다섯 · 여덟과 «자리를 바꿔 키우기»는 반지하에서만(원룸부터는 콩나물 자리가 한 칸이다) */
+        «자리를 바꿔 키우기»는 그 맛이 날 칸이 이 방에 있을 때만(§spots) · 시루 다섯 · 여덟은 반지하에서만 */
+/* ★ 12-26 y2 — 거둘 때의 평균 빛 = 지금까지 받은 빛 + 남은 날마다 지금 자리가 줄 빛(first_play §거둠과 같은 평균).
+     자라는 도중 자리를 옮기면 지금까지의 평균과 거둘 때의 평균이 다른 맛이 된다. 앞날의 빛을 못 읽으면 null(그 칸은 권하지 않는다) */
+export function cropDliAtHarvest(r, ahead) {
+  const age = r.ageDays || 0, left = r.ready ? 0 : Math.max(0, Math.max(1, r.harvestDays || 1) - age);
+  if (age > 0 && !Number.isFinite(r.dliSoFar)) return null;
+  if (!left) return age > 0 ? r.dliSoFar : null;
+  let next = null; try { next = typeof ahead === 'function' ? ahead(r, left) : null; } catch { next = null; }
+  if (!Array.isArray(next) || next.length !== left || !next.every(v => Number.isFinite(v) && v >= 0)) return null;
+  return ((age > 0 ? r.dliSoFar * age : 0) + next.reduce((a, v) => a + v, 0)) / (age + left);
+}
 export function dogamGoal(S, rows, opt = {}) {
   const B = (S && S.dogam) || {}, lack = k => KEYSET.has(k) && !B[k];
   const list = (Array.isArray(rows) ? rows : []).filter(Boolean), out = [];
@@ -321,14 +333,17 @@ export function dogamGoal(S, rows, opt = {}) {
         const n = Math.ceil(cut * hd - 1e-9) - age;
         if (n > 0) add(`${head}:${st}`, n, 'grow', { n, kindKo });
       });
-      if (Number.isFinite(r.dliSoFar)) add(`${head}:${cropQualityOf(kind, r.dliSoFar).id}`, left, left > 0 ? 'keep' : 'reap', { n: left, kindKo });
+      const dli = cropDliAtHarvest(r, opt.ahead);
+      if (dli != null) add(`${head}:${cropQualityOf(kind, dli).id}`, left, left > 0 ? 'keep' : 'reap', { n: left, kindKo });
     }
     const has = mine.length > 0 || (bag[kind] || 0) > 0;
     const buy = !has && kind === 'musun' && !!opt.musunOpen && Number.isFinite(opt.musunWon) && cash >= opt.musunWon;
     if (!has && !buy) continue;
     const base = has ? 0 : 3;   /* 사서 오는 날 */
     ['s', 'm', 'l'].forEach((st, i) => add(`${head}:${st}`, base + 0.5 + i * 2, 'sow', { kindKo }));
-    if (opt.banjiha) quals.forEach((q, i) => add(`${head}:${q}`, base + 5 + i * 0.1, 'spot', { kindKo }));
+    let can = opt.banjiha ? quals : [];
+    if (typeof opt.spots === 'function') { try { can = opt.spots(kind, cropKindOf(kind).harvestDays) || []; } catch { can = []; } }
+    quals.forEach((q, i) => { if (can.includes(q)) add(`${head}:${q}`, base + 5 + i * 0.1, 'spot', { kindKo }); });
   }
   if (opt.banjiha) {
     const n = list.filter(r => r.kind === 'beansprout' && r.placed).length, b = bag.beansprout || 0;

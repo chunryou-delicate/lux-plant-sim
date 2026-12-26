@@ -99,6 +99,24 @@ await check('㉴ 기록 줄 셋 · 조사 따옴표 밖 · 바뀐 것 없으면 
   assert.ok(!('nick' in p));
 });
 
+/* ★ 12-26 y13 — 몬이가 이름을 부르는 줄 */
+await check('㉵ 이름 든 글(NICK_SAY) — 있던 글이 대본에 그대로 있다 · 조사 · 여덟 자 이름도 한 줄 25자 · 이름을 모르면 있던 글', async () => {
+  const { SCRIPTS } = await import('../src/game/dialogue.js');
+  for (const [id, m] of Object.entries(NICK.NICK_SAY)) for (const base of Object.keys(m)) {
+    assert.ok((SCRIPTS[id] || []).some(l => l.text === base), `★대본 ${id} 에 «${base}»가 없음(글을 고쳤으면 여기도)`);
+    for (const nm of ['가나다라마바사아', '가나다라마바사각', '초록이', '달', '몬1', '초록 3']) {
+      const s = NICK.nickSayOf({ scriptId: id, text: base }, nm);
+      assert.ok(s && s.includes(nm) && !/[{}]/.test(s), `${id} ${s}`); assert.ok([...s].length <= 25, `★${[...s].length}자 — ${s}`);
+    }
+    assert.equal(NICK.nickSayOf({ scriptId: id, text: base }, null), null);
+  }
+  for (const id of ['nickGiven', 'nickSame', 'nickLeaf', ...Object.keys(SCRIPTS).filter(k => k.startsWith('back'))]) for (const l of SCRIPTS[id]) assert.ok([...l.text].length <= 25 && !/[{}]/.test(l.text), `${id} ${l.text}`);
+  const say = (id, i, nm) => NICK.nickSayOf({ ...SCRIPTS[id][i], scriptId: id }, nm);
+  assert.equal(say('nickGiven', 1, '초록이'), '이제 초록이라고 부를 거야.'); assert.equal(say('nickGiven', 1, '초록'), '이제 초록이라고 부를 거야.'); assert.equal(say('nickGiven', 1, '달'), '이제 달이라고 부를 거야.');
+  assert.equal(say('nickLeaf', 1, '달'), '달이 이름값 하네. 더 지켜보자.'); assert.equal(say('nickLeaf', 1, '몬3'), '몬3이 이름값 하네. 더 지켜보자.'); assert.equal(say('backNick1', 0, '콩이'), '왔어? 콩이는 얌전히 있었어.');
+  assert.equal(say('spearFurled', 2, '콩이'), '…콩이, 너도 버텨 보겠다는 거네.'); assert.equal(say('spearFurled', 1, '콩이'), null);
+});
+
 let bad = 0;
 for (const [k, n, m] of results) { console.log(`${k === 'PASS' ? '  OK' : 'FAIL'}  ${n}${m ? '  → ' + m : ''}`); if (k !== 'PASS') bad++; }
 console.log(bad ? `test_nick: 빨강 ${bad}` : 'test_nick: 다 통과');

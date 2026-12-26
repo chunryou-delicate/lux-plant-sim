@@ -13,7 +13,7 @@
      key        plan    단추  조건(그날)                                  고른 뒤
      cat1       E1      2     열린 뒤 아무 날                              a 내민다 → cat2 가 8~14일 뒤 · b(또는 안 고름) → 15~25일 뒤
      cat2       E1 둘째 2     자기 시계(cat.due)                           같은 꼴로 cat3
-     cat3       E1 셋째 1     자기 시계                                    —
+     cat3       E1 셋째 2     자기 시계                                    a 볕이 · b 식빵이(이름 · dialogue §catNameOf)
      parcel     E3      2     Day ≤ 65                                    a 올려다 드림(체력 1) → 이튿날 아침 김치(밥 한 몫 아낌) · b 쪽지
      truck      E2      2     창턱에 그루나 시루가 있다                     a 빛 지도를 켠다(화면 손) · b 그냥
      grandma    E4      1     73 ≤ Day ≤ 120 · 콩나물 시루가 놓여 있다      —(ctx.pale: 놓인 콩나물 시루 가운데 «하얗고 아삭»이 아닌 빛이 있나)
@@ -41,6 +41,7 @@ import { cropPotList, cropQualityOf } from './first_play.js';
 import { canAct as canActStamina, spend as spendStamina } from './stamina.js';
 import { seasonAt, seasonDayAt } from './tutorial.js';
 import { EVENT_SCRIPT } from './dialogue.js';   /* 그날 «대사가 서는» 사건(막는 날 가르기) — 대사 표가 정본 */
+import { catNameOf } from './dialogue.js';      /* 12-26 y11 — 고양이 이름(cat3 단추) */
 
 const SALT = 0xb5e7;
 const MIN_GAP = 6;   /* 카드와 카드 사이 적어도 이만큼(되풀이 · 큰 차례 모두) · ★ D98 ㉯ 4 → 6(plan «6~10일» · growth: 첫 단추 판 176곳 중 62곳이 딱 4일 — 되풀이 시계가 쉼 끝나자마자 붙음) */
@@ -58,7 +59,7 @@ export const BJ_EVENTS = Object.freeze([
   Object.freeze({ key: 'kids1',   plan: 'E9', choices: 2, when: c => c.onSill }),
   Object.freeze({ key: 'chuseok', plan: 'E8', choices: 2, until: 80, when: c => c.day >= 55 && c.day <= 80 })
 ]);
-const REPEAT = Object.freeze({ cat2: 2, cat3: 1, kids2: 1 });   /* 되풀이 카드의 단추 수 */
+const REPEAT = Object.freeze({ cat2: 2, cat3: 2, kids2: 1 });   /* 되풀이 카드의 단추 수 */
 
 /* ══ ★★ 12-25 x1 — 새 사건 열한 장(박사님 «이벤트를 많이 늘려라 · 매일 쏟아내 정신없게 하지 마라») ══
    ★ 있던 카드의 날은 한 날도 안 바뀐다 — 있던 차례를 다 정한 «뒤» 빈 날에만 선다. B.last · B.next · cat.due · kids.due 를 읽기만 한다.
@@ -69,7 +70,7 @@ const REPEAT = Object.freeze({ cat2: 2, cat3: 1, kids2: 1 });   /* 되풀이 카
 let EV2_ON = true;
 export function setBanjihaEvents2On(on) { EV2_ON = !!on; }
 export function banjihaEvents2On() { return EV2_ON; }
-const NEW_CHOICES = Object.freeze({ photo1: 2, photo2: 1, trygreen: 2, trygreen2: 1, rain1: 2, snail1: 2, snail2: 1, twin: 1, catgift: 1, coldwind: 2, firstlight: 1 });
+const NEW_CHOICES = Object.freeze({ mvbox: 2, mvwall: 2, photoeye: 1, catnose: 1, kidsagain: 2, varieguess: 2, barefoot: 2, photo1: 2, photo2: 1, trygreen: 2, trygreen2: 1, rain1: 2, snail1: 2, snail2: 1, twin: 1, catgift: 1, coldwind: 2, firstlight: 1 });
 export const BJ_NEW_KEYS = Object.freeze(Object.keys(NEW_CHOICES));
 const isNewKey = k => Object.prototype.hasOwnProperty.call(NEW_CHOICES, k);
 const NEW_FROM = 16, NEW_GAP = 4, NEW_AHEAD = 3, NEW_EARLY = 60, NEW_EARLY_MAX = 6;   /* Day 60 앞에는 새 카드 여섯 장까지 — 뒤(이사 전)에도 남긴다(총괄 21:18) */
@@ -189,32 +190,111 @@ function oldCardMayStand(S, B, c, d) {
 /* 콩나물을 거둔 횟수(시루 전부의 합 · 줄지 않는다) */
 const beanHarvests = S => { const b = S.firstPlay && S.firstPlay.beansprout; return (b && b.harvestCount) || 0; };
 const greenCells = S => ['bean:slightly_green', 'bean:green_bitter'].map(k => (S.dogam && typeof S.dogam === 'object') ? S.dogam[k] : null).filter(Boolean);
+/* ★ 12-26 y15 — 이사 앞 한두 달의 두 장(Day 91~이사에 카드가 두 장도 안 섰다)
+     mvbox   지갑이 이사비의 3/4 을 넘은 뒤 첫 빈 아침 · 간밤에 비가 안 온 날(젖은 박스를 «튼튼하다»고 하지 않게)
+     mvwall  mvbox 가 선 지 여드레 뒤부터 · 몬스테라가 놓여 있을 때(mvbox 를 안 고르고 지난 판도 선다 · 월세로 돈이 다시 줄어도 선다 — 글이 돈을 말하지 않는다)
+     ★ 다른 카드의 날을 안 민다 — 오늘 설 다른 카드가 없을 때만 불리고(§newCardsOf 맨 끝), 엿새(나흘 ~ 엿새를 쉬는 규칙의 끝) 안에 설 수 있는 새 카드가 있어도 비킨다. 있던 카드 사흘 앞은 §newCardOf 가 본다 */
+const MV_SHARE = 0.75, MV_WALL_AFTER = 8, MV_AHEAD = 6;
+/* 엿새 안에 다른 새 카드가 설 수 없나 — 이사 앞 두 장(y15) · 둘째 단추의 뒷이야기(y14r)가 같이 쓴다 */
+function roomAhead(S, B, c, mix, peek = 'all') {
+  const day = c.day;
+  /* twin 은 «거둔 횟수»로 날이 정해진다 → 놓인 시루를 익는 날 거둔다고 보고 앞날의 횟수를 센다(한 바퀴가 닷새라 엿새 안에 두 번 익지 않는다) */
+  let rows = []; try { rows = (S.firstPlay ? cropPotList(S.firstPlay, day) : []) || []; } catch { rows = []; }
+  rows = rows.filter(r => r && r.placed && (r.kind || 'beansprout') === 'beansprout');
+  for (let d = day + 1; d < day + MV_AHEAD; d++) {
+    const more = rows.filter(r => r.ready || (r.growing && Number.isFinite(r.daysLeft) && day + r.daysLeft < d)).length;
+    const fp = S.firstPlay, S2 = fp && fp.beansprout ? { ...S, firstPlay: { ...fp, beansprout: { ...fp.beansprout, harvestCount: beanHarvests(S) + more } } } : S;
+    if (newCardsOf(S2, B, { ...c, day: d, beanGrowing: c.hasBeansprout, peek }, mix).length) return false;
+  }
+  return true;
+}
+function moveCardsOf(S, B, c, mix) {
+  const day = c.day, ts = S.tutorial, need = ts.rules && ts.rules.moveOutCostWon;
+  let key = null;
+  if (B.seen.mvbox == null) { if (need > 0 && ts.cashWon >= need * MV_SHARE && ts.cashWon < need && !rainedLastNight(day)) key = 'mvbox';   /* 12-26 y21 — 다 모은 아침엔 «아직.»이 곧 거짓이 된다 */ }
+  else if (B.seen.mvwall == null && day - B.seen.mvbox >= MV_WALL_AFTER && c.monHome) key = 'mvwall';
+  if (!key) return [];
+  return roomAhead(S, B, c, mix) ? [key] : [];
+}
 /* 오늘 조건이 맞는 새 카드들 — 앞에 적은 것이 먼저(뒷이야기 · 창이 좁은 것) · 끝의 셋은 판에 따라 고른다 */
 function newCardsOf(S, B, c, mix) {
-  const day = c.day, seen = B.seen, ch = B.choice, ts = S.tutorial, out = [];
+  const day = c.day, seen = B.seen, ch = B.choice, ts = S.tutorial, out = [], late = [];   /* late — 둘째 단추의 뒷이야기(12-26 y14r) */
   const no = k => seen[k] == null, rain = rainedLastNight(day), half = k => u01(mix, day, k) < 0.5;
   const photo = no('photo1') && c.monHome && c.leafOpen && c.leafFresh !== false && c.leafNew >= 1;
   if (no('trygreen2') && ch.trygreen === 0 && greenCells(S).some(e => Number.isInteger(e.d) && e.d >= seen.trygreen && e.d < day)) out.push('trygreen2');
   if (no('coldwind') && c.monHome) { let k = null; try { k = seasonAt(ts, day) === 'autumn' ? seasonDayAt(ts, day) : null; } catch { k = null; } if ( k >= 1 && k <= 12) out.push('coldwind'); }
   if (photo && day < 30) out.push('photo1');
   if (no('trygreen') && day >= 22 && day <= 48 && c.hasBeansprout && greenCells(S).length === 0) out.push('trygreen');
-  if (no('photo2') && ch.photo1 === 0 && day - seen.photo1 >= 10 && c.monHome && c.leafOpen
-      && (Array.isArray(S.diary) ? S.diary : []).some(e => e && e.k === 'phase:spear_opening' && Number.isInteger(e.d) && e.d > seen.photo1 && e.d < day)) out.push('photo2');   /* 일기에 «새순이 펴지기 시작했다»가 사진 뒤에 적힌 판만 — 정말 새 잎이 는 판 */
-  if (no('catgift') && seen.cat3 != null && ch.cat3 === 0 && (ch.cat1 === 0 || ch.cat2 === 0) && day - seen.cat3 >= 5) out.push('catgift');
-  if (no('snail2') && ch.snail1 === 0 && rain && c.monHome) out.push('snail2');
+  if (no('photo2') && ch.photo1 !== 1 && ch.photo2 === 1 && day - seen.photo1 >= 10 && c.monHome && c.leafHome !== false) out.push('photo2');   /* 사진을 찍은 그 화분에 새 잎이 펴진 뒤(§photoWatch) */
+  if (no('catgift') && seen.cat3 != null && catNameOf(S) && (ch.cat1 === 0 || ch.cat2 === 0) && day - seen.cat3 >= 5) out.push('catgift');
+  if (no('snail2') && Number.isInteger(ch.snail1) && rain && c.monHome) (ch.snail1 === 1 ? late : out).push('snail2');   /* 12-26 y14r — 지켜본 판은 비켜서 선다 */
   if (photo && day >= 30) out.push('photo1');
   if (no('firstlight') && !rain && rainedLastNight(day - 1) && rainedLastNight(day - 2)) out.push('firstlight');
+  /* ★ 12-26 y14 — 둘째 단추의 뒷이야기 셋. 맨 뒤에 둔다(같은 날이면 있던 카드가 먼저) · 고르지 않고 지난 판은 셋 다 안 선다 */
+  if (no('photoeye') && ch.photo1 === 1 && ch.photo2 === 1 && !(day < c.eyeFrom) && day - seen.photo1 >= 10 && c.monHome && c.leafHome !== false) late.push('photoeye');   /* photo2 와 같은 조건 · 새 잎이 펴진 이튿날부터(§photoWatch) */
+  if (no('catnose') && seen.cat3 != null && ch.cat3 != null && ch.cat1 !== 0 && ch.cat2 !== 0 && day - seen.cat3 >= 5) late.push('catnose');   /* 멸치를 한 번도 안 준 판 */
+  if (no('kidsagain') && ch.kids1 === 1 && day - seen.kids1 >= 10) late.push('kidsagain');   /* 모른 척한 판(kids2 는 흔든 판만) */
   if (out.length) return out;
   const some = [];
   if (no('rain1') && rain && half(21)) some.push('rain1');
   if (no('snail1') && rain && c.monHome && half(22)) some.push('snail1');
   if (no('twin') && beanHarvests(S) >= 3 && c.beanGrowing && u01((mix + beanHarvests(S) * 31) >>> 0, day, 23) < 0.05) some.push('twin');
+  if (!some.length && c.peek === 'all') return late;   /* 이사 앞 두 장은 뒷이야기한테도 비킨다 */
+  if (!some.length && !c.peek) return late.length && roomAhead(S, B, c, mix, true) ? late : moveCardsOf(S, B, c, mix);   /* ★ 12-26 y15 — 이사 앞 두 장은 맨 끝 */
   return some.length > 1 ? [some[Math.floor(u01(mix, day, 24) * some.length) % some.length]] : some;
 }
+/* ★ 12-26 y1 — 사진을 찍은 화분을 아침마다 지켜본다(카드를 고르기 «앞»에 부른다 — 새 잎이 펴진 그 아침부터 설 수 있다 · 막는 날 · 다른 카드가 선 날에도 적어 둔다).
+     사진은 첫 화분을 찍은 것이다(photo1 의 잎 = loop §bjLeafCtxOf). 적는 곳은 있던 choice.photo2 — photo2 는 단추가 하나라 고르기 전엔 비어 있다:
+       1 = 사진 뒤에 난 잎이 펴졌다 · 0 = 첫 화분이 바뀌었다(사진 속 화분이 떠났다 → 이 판엔 안 선다)
+     ⛔ 일기 줄로 세지 않는다 — 다른 몬스테라의 새순도 같은 열쇠로 적히고, 더 높은 줄이 있는 날은 새순 줄이 빠진다 */
+function photoWatch(B, c) {
+  if (B.choice.photo1 === 1 && B.choice.photo2 !== 1) c.eyeFrom = c.day + 1;   /* 12-26 y14 — 눈에 담은 판(photo1 b)도 같은 잎을 지켜본다 → photoeye 가 읽는다. 오늘 알게 되면 내일부터 선다(다른 카드가 하루 앞을 내다볼 수 있게) */
+  if (!EV2_ON || B.seen.photo1 == null || !Number.isInteger(B.choice.photo1) || B.seen.photo2 != null || B.choice.photo2 === 0) return;
+  if (c.leafSwap) B.choice.photo2 = 0;
+  else if (c.leafOpen && Number.isInteger(c.leafUp) && c.leafUp > B.seen.photo1) B.choice.photo2 = 1;
+}
+/* ★ 12-26 y4c — 첫 카드 barefoot: 첫 콩나물을 기다리는 둘째 빈 아침(걸음 Day 3 · 첫 수확 전 · 고양이를 보기 전).
+     말이 난 마지막 날(심은 날 · 월세를 처음 말한 Day 1 가운데 늦은 날)부터 이틀째 = min(day − 1, 자란 날) 2. 사흘째 아침은 «하얀 게 올라왔어»(chatCrop2) 자리라
+     그날로 안 민다(막힌 날이면 지나간다). B.last · B.next 는 안 건드리고 Day 60 앞 여섯 장 셈에서도 뺀다 */
+function barefootCardOf(S, B, c, blocked) {
+  if (!EV2_ON || blocked || B.card || B.seen.barefoot != null || B.seen.cat1 != null) return null;
+  const fp = S.firstPlay, b = fp && fp.beansprout;
+  return b && fp.enabled !== false && !fp.completed && beanHarvests(S) === 0 && c.beanGrowing && Math.min(S.day - 1, b.ageDays) === 2 ? 'barefoot' : null;
+}
+/* ★ 12-26 y12 — 무늬 맞히기 varieguess: 무늬 잎이 났는데 아직 하나도 안 드러난 사이의 빈 아침에 한 번(c.varieWait = loop §bjVarieWaitOf).
+     다른 카드가 다 비켜 간 날에만 — 앞 카드와 이틀 이상 · 지난 열흘에 두 장까지 · 있던 카드나 새 카드가 이틀 안에 설 수 있으면 그쪽이 먼저다.
+     ⛔ 있던 새 카드의 날을 안 민다 — newCardOf 는 이 카드를 못 본 셈 친다(§withoutGuess · 쉬는 날과 Day 60 앞 여섯 장 셈). 기다리는 창이 짧아 자리를 다투면 다른 카드가 하나 사라진다 */
+const GUESS_GAP = 2;
+function withoutGuess(B) {
+  if (B.seen.varieguess == null) return B;
+  const seen = { ...B.seen }; delete seen.varieguess;
+  return { ...B, seen };
+}
+function guessCardOf(S, B, c, blocked) {
+  if (!EV2_ON || blocked || B.card || B.seen.varieguess != null || c.varieWait !== true || c.day < NEW_FROM) return null;
+  const back = Object.values(B.seen).filter(Number.isInteger).map(d => c.day - d);
+  if (back.some(n => n < GUESS_GAP) || back.filter(n => n < 10).length >= 3) return null;   /* 지난 열흘에 석 장이 섰으면 쉰다 */
+  for (let d = c.day + 1; d < c.day + NEW_AHEAD; d++) if (oldCardMayStand(S, B, c, d) || newCardOf(S, B, { ...c, day: d }, false)) return null;
+  return 'varieguess';
+}
+/* 답 — 드러난 잎의 등급만으로 가린다(다시 켜도 같다 · 새 칸 0). before = 그 앞에 드러난 등급들 · today = 오늘 드러난 등급들 · left = 맞힌 쪽 잎이 정말 남아 있나
+     'hit' 맨 먼저 드러난 무늬가 고른 쪽 · 'miss' 다른 쪽이고 고른 쪽이 아직 남았다 · 'paid' 뒤늦게 고른 쪽이 처음 나왔다 · 그 밖(풀문 · 안 고른 판 · 끈 판)은 null */
+const GUESS_GRADES = Object.freeze(['sanban', 'halfmoon']);   /* 단추 차례 — 점점이 · 반으로 */
+export function varieGuessAnswer(S, { before = [], today = [], left = false } = {}) {
+  const B = S && S.tutorial && S.tutorial.bjEvents, k = B && B.seen && B.seen.varieguess != null && B.choice ? B.choice.varieguess : null;
+  if (!EV2_ON || (k !== 0 && k !== 1)) return null;
+  const mine = GUESS_GRADES[k], what = before.includes(mine) ? null
+    : today.includes(mine) ? (before.length ? 'paid' : 'hit')
+    : !before.length && left && today.includes(GUESS_GRADES[1 - k]) ? 'miss' : null;
+  return what ? { what, pick: k === 0 ? 'dot' : 'half' } : null;
+}
+/* 12-26 y14r — 둘째 단추의 뒷이야기는 Day 60 앞 여섯 장 셈에 안 든다(들면 rain1 · snail1 이 Day 60 뒤로 밀린다) */
+const secondStory = (B, k) => k === 'photoeye' || k === 'catnose' || k === 'kidsagain' || (k === 'snail2' && B.choice.snail1 === 1);
 function newCardOf(S, B, c, blocked) {
   const day = c.day;
   if (!EV2_ON || blocked || B.card || day < NEW_FROM) return null;
-  if (day < NEW_EARLY && BJ_NEW_KEYS.filter(k => B.seen[k] != null).length >= NEW_EARLY_MAX) return null;
+  B = withoutGuess(B);   /* ★ 12-26 y12 — 무늬 맞히기는 못 본 셈(있던 새 카드의 날이 안 밀린다) */
+  if (day < NEW_EARLY && BJ_NEW_KEYS.filter(k => B.seen[k] != null && !secondStory(B, k)).length - (B.seen.barefoot != null ? 1 : 0) >= NEW_EARLY_MAX) return null;
   if (B.open == null && B.seen.cat1 != null && B.seen.truck == null && day <= 20) return null;   /* x6 — 화분을 창턱에 놓는 순간 트럭 카드가 이튿날 설 수 있다 */
   const mix = mixOf(S, B);
   const lastAny = Object.values(B.seen).reduce((a, d) => (Number.isInteger(d) && d > a ? d : a), -99);
@@ -241,7 +321,7 @@ export function stepBanjihaEvents(S, turn, opt = {}) {
     B.pending = B.pending.filter(p => p.day > day);
     for (const p of due) {
       ts.cashWon = Math.round((ts.cashWon || 0) + p.won);
-      out.push({ id: 'bj_followup', key: p.key, won: p.won, day });
+      out.push({ id: 'bj_followup', key: p.key, won: p.won, day, last: p.key === 'side_dish' && !B.pending.some(q => q.key === p.key) });   /* 12-26 y16c — last: 추석 음식 둘째 날(§titleLast) */
     }
   }
   /* ② 어제 안 고른 카드는 «안 고름»으로 닫는다(되풀이 시계는 이미 b 쪽으로 걸어 둠) */
@@ -285,6 +365,7 @@ export function stepBanjihaEvents(S, turn, opt = {}) {
       }
     }
   }
+  photoWatch(B, c);
   if (card) {
     B.seen[card] = day;
     B.last = day;
@@ -298,11 +379,17 @@ export function stepBanjihaEvents(S, turn, opt = {}) {
                staminaShort: (BJ_STAMINA_CHOICE[card] != null) && Number.isFinite(c.staminaLeft) ? c.staminaLeft < 1 : false });
   } else {
     /* ⑥ 12-25 x1 — 있던 차례가 아무것도 안 낸 날에만 · B.last · B.next 는 안 건드린다 */
-    const nk = newCardOf(S, B, c, blocked);
+    const nk = barefootCardOf(S, B, c, blocked) || newCardOf(S, B, c, blocked);
     if (nk) {
       B.seen[nk] = day; B.card = { key: nk, day };
       out.push({ id: 'bj_event', key: nk, choices: bjChoicesOf(nk), day,
                  onSill: c.onSill, sillCrop: c.sillCrop, sillPot: c.sillPot, pale: c.pale, staminaShort: false });
+    }
+    /* ⑦ ★ 12-26 y12 — 새 카드도 없는 날에만 무늬 맞히기 */
+    const gk = nk ? null : guessCardOf(S, B, c, blocked);
+    if (gk) {
+      B.seen[gk] = day; B.card = { key: gk, day };
+      out.push({ id: 'bj_event', key: gk, choices: bjChoicesOf(gk), day, onSill: c.onSill, sillCrop: c.sillCrop, sillPot: c.sillPot, pale: c.pale, staminaShort: false });
     }
   }
   return finish(turn, out);
@@ -354,5 +441,6 @@ export function applyBjChoice(S, key, k = 0) {
   if ((key === 'cat1' || key === 'cat2') && choice === 0) B.cat.due = day + gapOf(S, day, 6, 8, 14);
   if (key === 'kids1' && choice === 0) B.kids.due = day + gapOf(S, day, 7, 10, 20);
   const id = n >= 2 ? `ev_${key}_${choice === 0 ? 'a' : 'b'}` : `ev_${key}`;
+  if (key === 'cat1' && B.choice.barefoot != null) return { ok: true, key, choice, events: [{ id, key, choice, day, bare: true }] };   /* ★ 12-26 y4c — 맨발 카드를 정말 고른 판만(띄우기 전에 넘긴 판은 못 봤다) */
   return { ok: true, key, choice, events: [{ id, key, choice, day }] };
 }

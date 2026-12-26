@@ -31,13 +31,14 @@
    ⇒ 그래서 **말하되 안 박는다.** 값이 움직이면 문장이 같이 움직인다.
    ★ 순수함은 안 깨진다 — `shop.js` 도 DOM 도 타이머도 모르는 순수 모듈이다.
    ⚠ 못 읽는 판(품목이 사라진 판)에서는 **숫자 없는 말**로 떨어진다. 지어내지 않는다. */
-import { catalogList, stockOf, incomingOf } from './shop.js';   /* ★ 2026-10-30 D90 — 독촉이 가방·배송 중인 것을 보게(§siruBag) */
+import { catalogList, stockOf, incomingOf, FURNITURE_ITEM_PREFIX } from './shop.js';   /* ★ 2026-10-30 D90 — 독촉이 가방·배송 중인 것을 보게(§siruBag) */
 /* ★ 등값·전기값의 정본은 `TUTORIAL_RULES` 다 — 대사가 거기서 읽는다(아래 §LAMP).
    ⚠ `tutorial.js` 는 `dialogue.js` 를 안 불러온다 — 고리가 안 생긴다(2026-08-23 확인). */
 import { TUTORIAL_RULES, seasonAt } from './tutorial.js';   /* ★ 12-16 [plan] seasonAt — chatterContext.bjWinter */
 /* ★ 콩나물이 자라는 날의 정본은 `CROP_KINDS[0].harvestDays` 다 — 대사가 거기서 읽는다(아래 §BEAN_DAYS).
    ⚠ `first_play.js` 는 `dialogue.js` 를 안 불러온다 — 고리가 안 생긴다(2026-08-23 확인). */
 import { CROP_KINDS, cropPotList, cropSites } from './first_play.js';   /* ★ 2026-12-16 [plan] cropSites — 거둔 횟수(chatterContext.cropHarvestTotal) */
+import { monsteraArrivalLeft } from './first_play.js';   /* ★ 12-26 y4c — 둘째 수확 전날(chatterContext.arriveNext) */
 import { ACT_COST } from './stamina.js';   /* ★ 2026-10-31 [plan] D96 — 사건 카드 «올려다 드린다 (체력 N)»의 N(§EVENT_CARDS · 지어내지 않는다) */
 /* 독촉 «기다림» 판정 — [core] 파일(D2 · 2026-10-07). 한 방향: dialogue → nudge_wait */
 import { nudgeWaiting, nudgeDaysOf, varieSourceCount } from './nudge_wait.js';
@@ -421,7 +422,7 @@ export const SCRIPTS = {
          [Char] 실측: 볼의 붉은기 R−(G+B)/2 가 blank 36.05 · neutral 38.16 · happy 46.47 —
          여덟 장 중 제일 옅다. 「피가 가신」 얼굴이 맞다(다만 차이는 5.5% 라 옆에 놓아야 보인다).
        ★ 키를 `blank` 로 안 짓는다 — [Char]가 «빈 이미지»로 읽었다고 밝혔다. `numb` 는 감정이다. */
-    { who: 'jachwi', face: 'numb', text: '지갑에 남은 게 없다.' },
+    { who: 'jachwi', face: 'numb', text: '지갑이 바닥났다. 긴급자금으로 겨우 메웠다.' },   /* 12-26 y10 — 첫 바닥남은 늘 구호금과 같은 아침이다(tutorial §reliefWon) */
     { who: 'moni',   face: 'sad', text: '…미안. 나는 돈은 못 만들어.' },
     { who: 'jachwi', text: '네가 미안할 게 뭐 있어.' },
     /* ★초보 모드는 죽지 않는다(story_arc.md §0). 그 규칙을 대사가 그대로 말한다 —
@@ -462,10 +463,8 @@ export const SCRIPTS = {
   autumnCame: [
     { who: 'jachwi', face: 'think', text: '아침 공기가 달라졌다.' },
     { who: 'moni',   face: 'teach', text: '가을이야. 바깥은 바뀌는데 이 방 빛은 그대로지.' },
-    { who: 'moni',   text: '이 방 창 하나로는 모자라. 여름에도 그랬어.' },
-    { who: 'moni',   text: '자리 탓이 아니야. **이 방 창이 작은** 거지.' },
-    { who: 'jachwi', face: 'curious', text: '그럼 더 밝은 데로 옮기면 되나?' },
-    { who: 'moni',   face: 'worry', text: '이 방에서 창턱보다 밝은 데는 없어.' },
+    /* ★ 12-26 y16b — 일곱 줄 → 네 줄(그날 스물다섯 줄이 몰렸다). 뜻은 D20 그대로: 빛이 바뀐 게 아니라 이 방 창 하나로는 모자라다 */
+    { who: 'moni',   text: '창 하나로는 모자라. 자리 탓은 아니야.' },
     { who: 'moni',   text: '여기서부터는 자리 말고 다른 게 필요해.' }
   ],
   /* ★ 셋째 줄은 autumnCame 과 같은 이유로 단정을 뺐다(위 §계절 주석).
@@ -543,13 +542,10 @@ export const SCRIPTS = {
        ★ 그리고 「없이는 안 커」는 **지시가 아니라 사실**이다 — 대가를 보여 줄 뿐 사라고 하지 않는다.
          바로 위 §lampUnlocked 주석의 *"몬이가 「사」라고 하지 않는다"* 가 그대로 산다.
        ★ 2026-09-25 — 「지금 급하진 않아」는 뺐다(첫 등은 공짜라 «언제 살까»도 없다 · 위 #3). */
-    { who: 'moni',   text: '…그래도 있으면 훨씬 잘 커.' },
     /* ★ 2026-11-01 [plan] 총괄 D100 ⑤ — 옛 «어디 다느냐가 문제야 · 제일 오래 쓸 자리에 달아야겠네 · 고민할 건 그쪽이야»는 첫 등엔 거짓이었다 —
          벽부형은 고를 자리가 없다(창 위 벽 한 자리 · [옮기기] 없음). 자리를 고르는 것은 둘째 등(집게형 · [📍 물릴 자리] · 등 옮기기)부터다.
        참: 이 사건(lamp_unlocked)에 오는 등 = 벽부형 · 상점 sub «창 위 벽에 붙습니다 … 창턱이 밝아집니다» · 집게형은 옮길 수 있다(D99 §4 덧) */
-    { who: 'moni',   face: 'teach',   text: '이 등은 창 위 벽에 붙어. 창턱을 더 밝혀.' },
-    { who: 'jachwi', face: 'think',   text: '…자리는 못 고르는 거야?' },
-    { who: 'moni',   face: 'teach',   text: '자리를 고르는 건 다음 등부터야.' }
+    { who: 'moni',   face: 'teach',   text: '이 등은 창 위 벽에 붙어. 창턱을 더 밝혀.' }   /* ★ 12-26 y16b — 뒤 두 줄 뺌(다음 등은 상점 줄이 말한다) */
   ],
   lampBought: [
     { who: 'jachwi', face: 'happy', text: '샀다. 생각보다 작네.' },
@@ -687,7 +683,7 @@ export const SCRIPTS = {
          한 줄뿐이라야 «아껴 쓴 것»이 된다([Plan] 판정). 다른 데로 옮기지 마라.
        ★ 2026-09-25 — 이제 이 줄이 장면의 «첫 줄»이다. 자취녀는 아직 못 본다(아랫줄 curious). */
     { who: 'moni',   face: 'surprise', text: '어어. 잠깐만. **무늬가 섞였어.**' },
-    { who: 'jachwi', face: 'curious',  text: '…어디? 그냥 말린 잎인데.' },
+    { who: 'jachwi', face: 'curious',  text: '…어디? 다 똑같은 초록인데.' },
     { who: 'moni',   face: 'teach',  text: '지금은 안 보여. **다 자라면** 보여.' },
     /* ★ 2026-10-07 D10(총괄 결정 · [plan] 추천) — 「운 좋다, 너」를 뺐다. 잎2·3 무늬는 «정해져» 있다
        (PROLOGUE_VARIE_LEAVES = [2,3]) — 「운」은 거짓이고, 위 ①「운이 아니다」와도 어긋났다.
@@ -695,11 +691,8 @@ export const SCRIPTS = {
     { who: 'moni',   text: '**두 번째 잎**이야. 말했지, 정해져 있다고.' },
     { who: 'jachwi', face: 'curious',  text: '좋은 거야?' },
     { who: 'moni',   face: 'teach',    text: '값이 달라. 근데 **한 장으로는 어림도 없어.**' },
-    { who: 'moni',   face: 'teach',  text: '무늬 있는 그루를 잘라 물에 꽂으면,' },
-    { who: 'moni',   text: '그 삽수도 무늬를 물려받아.' },
-    { who: 'moni',   text: '**그게 늘리는 방법이야.**' },
-    { who: 'jachwi', text: '…자르는 게 무섭긴 한데.' },
-    { who: 'moni',   face: 'teach',    text: '안 자르면 여기서 못 나가.' }
+    /* ★ 12-26 y16b — 다섯 줄 → 한 줄. 길은 한 번 가리키고(08-13 «가이드 겸해서»), 자르는 법은 자를 수 있는 날에 말한다. «안 자르면 못 나가»는 거짓(§canMoveOut) */
+    { who: 'moni',   text: '**잘라서 늘리는** 거야. 다 자라면 알려 줄게.' }
   ],
 
   /* ═══ ★★ 둘째 무늬 잎 — **「이제 자를 수 있다」** (2026-08-15 박사님 확정) ═══════
@@ -723,12 +716,12 @@ export const SCRIPTS = {
   /* ★★★ 2026-09-25 [plan] #4 — **10줄 → 6줄. 「이제 됐다」가 거짓이었다.**
      박사님 확정: 자르기 = **3번째(하프문) 잎이 «성숙»했을 때.** 이 장면은 셋째 잎이 «날 때» 뜨므로
      그 순간엔 아직 못 자른다 — 그래서 「아직. 둘 다 다 자라야 해」로 고쳤다.
-     ⇒ 「자른 건… 죽는 거 아니야?」 이하(물에 꽂기·밝은 데)는 **자를 수 있게 된 날**의 장면(`varieHalfMoon`)으로 옮겼다. */
+     ⇒ 「자른 건… 죽는 거 아니야?」 이하(물에 꽂기·밝은 데)는 **자를 수 있게 된 날**의 장면(`varieHalfMoon`)으로 옮겼다(12-26 y16d — 다시 questFirstCut 으로). */
   varieSecond: [
     /* ★ 2026-11-01 [plan] 총괄 D100 ⑤(비판 다섯째 판 Day 92) — 옛 «이번 잎에도 무늬가 섞였어»는 식물 판(«잎 3장 (무늬 2장)» Day 79)보다 13일 늦은 «처음 알림»이었다.
          사건 varie_lucky2 는 그 잎 무늬가 «화면에 보이는 날»(growth shown · loop.js §varieLucky — 말린 새순 땐 안 보임)에 나고, 식물 판은 잎이 세어진 날부터 센다.
        참: 이 줄이 서는 날 = 그 잎 무늬가 처음 보이는 날 ⇒ «이제 보여» · 박사님 낱말 «섞인 무늬»는 둔다 */
-    { who: 'moni',   face: 'proud', text: '이번 잎에 섞인 **무늬가 이제 보여.**' },
+    { who: 'moni',   face: 'proud', text: '이번 잎도 **무늬가 섞인** 잎이야.' },
     { who: 'jachwi', face: 'curious', text: '그럼 이제 잘라도 돼?' },
     { who: 'moni',   face: 'teach', text: '아직. 둘 다 **다 자라야** 해.' },
     { who: 'moni',   text: '그때 한 장은 자르고, 한 장은 남기는 거야.' },
@@ -749,13 +742,51 @@ export const SCRIPTS = {
     { who: 'jachwi', face: 'proud',    text: '…이 방에서 이런 게 나네.' },
     { who: 'moni',   face: 'teach',  text: '다음 잎은 또 달라. 기다려 봐.' }
   ],
-  varieHalfMoon: [
-    { who: 'jachwi', face: 'surprise', text: '…이건 아까 거랑 완전히 다르네.' },
-    { who: 'moni',   face: 'cheer',    text: '**하프문**이야. 흔한 거 아니야.' },
+  /* ★ 12-26 y12 — 무늬 맞히기의 답(game.html §playVarieGuess · 가리기 events_banjiha §varieGuessAnswer · 카드를 고른 판만).
+     맨 먼저 드러난 날 varieSeen 바로 뒤에 맞힘 | 빗나감 · 빗나간 쪽이 나중에 처음 드러난 날 갚음.
+     참: «아직 한 장 남았어»는 고른 쪽 무늬 잎이 그루에 정말 남아 있을 때만 · Dot = 점점이(산반)를 고른 판 · Half = 반으로(하프문)를 고른 판 */
+  varieGuessHitDot: [
+    { who: 'jachwi', face: 'proud', text: '맞혔다. 점점이랬지?' },
+    { who: 'moni',   face: 'calm',  text: '찍은 거잖아. …잘 찍었네.' }
+  ],
+  varieGuessHitHalf: [
+    { who: 'jachwi', face: 'proud', text: '맞혔다. 반으로 갈린댔지?' },
+    { who: 'moni',   face: 'calm',  text: '찍은 거잖아. …잘 찍었네.' }
+  ],
+  varieGuessMissDot: [
+    { who: 'jachwi', face: 'think', text: '…점점이일 줄 알았는데.' },
+    { who: 'moni',   face: 'calm',  text: '아직 한 장 남았어.' }
+  ],
+  varieGuessMissHalf: [
+    { who: 'jachwi', face: 'think', text: '…반으로 갈릴 줄 알았는데.' },
+    { who: 'moni',   face: 'calm',  text: '아직 한 장 남았어.' }
+  ],
+  varieGuessPaidDot: [
+    { who: 'jachwi', face: 'proud', text: '거 봐. 점점이도 나왔지.' },
+    { who: 'moni',   face: 'calm',  text: '늦게 맞힌 것도 쳐 줄게.' }
+  ],
+  varieGuessPaidHalf: [
+    { who: 'jachwi', face: 'proud', text: '거 봐. 반으로 갈린 것도 나왔지.' },
+    { who: 'moni',   face: 'calm',  text: '늦게 맞힌 것도 쳐 줄게.' }
+  ],
+  /* varieHalfMoon 의 다른 첫머리 — 하프문이 먼저 드러나 있고 «오늘 드러난 것이 산반»인 날(그날 비로소 자를 수 있다). 셋째 줄부터 뜻이 같다 */
+  varieHalfLate: [
+    { who: 'jachwi', face: 'surprise', text: '…이번 건 저번 거랑 다르네.' },
+    { who: 'moni',   face: 'teach',    text: '점점이 흩어진 건 산반. 저번 건 **하프문**.' },
+    { who: 'jachwi', text: '…드디어 길이 보이네.' },
+    { who: 'moni',   face: 'teach',    text: '응. 하프문 한 장이 크게 벌어 줘.' }
+  ],
+  /* ★ 12-26 y16d — 자르는 법 넉 줄. 혼자 서는 대본이 아니다: 첫 자르기 할 일(questFirstCut)이 안 열린 채 이사한 판의 무늬 장면에만 §weaveLines 가 끼운다.
+       반지하에서는 questFirstCut 이 같은 날(또는 그 앞)에 말한다 — 두 번 말하지 않는다 */
+  varieCutHow: [
     { who: 'jachwi', face: 'curious', text: '이제 잘라도 돼?' },
     { who: 'moni',   face: 'proud',    text: '이제 돼. 둘 다 다 자랐으니까.' },
     { who: 'jachwi', face: 'worry',    text: '자른 건… 죽는 거 아니야?' },
-    { who: 'moni',   face: 'teach',    text: '물에 꽂아. 뿌리 나와. **밝은 데** 두고.' },
+    { who: 'moni',   face: 'teach',    text: '물에 꽂아. 뿌리 나와. **밝은 데** 두고.' }
+  ],
+  varieHalfMoon: [
+    { who: 'jachwi', face: 'surprise', text: '…이건 아까 거랑 완전히 다르네.' },
+    { who: 'moni',   face: 'cheer',    text: '**하프문**이야. 흔한 거 아니야.' },
     /* ★ 2026-10-31 [plan] 총괄 D97 ③ (비판 셋째 판 ⑤#14 — 원룸 Day 163 «여기서 나가는 값»은 이미 나온 방에서 거짓으로 읽혔다) — 방을 안 가리는 말로.
          부르는 자리(game.html playLeafScene · dlgOpen('varieHalfMoon'))는 방을 모른다 — 반지하 · 원룸 · 내 집 어디서나 참이어야 한다.
          참: 하프문 등급 값(varie_grades halfmoon 750,000)이 산반(350,000)보다 크다 — D95 ② «크게 버는 쪽»과 같은 말. 수 없음. */
@@ -873,7 +904,8 @@ export const SCRIPTS = {
   dogamFirst: [
     { who: 'moni',   face: 'teach',   text: '처음 거둔 건 도감에 남아.' },
     { who: 'jachwi', face: 'curious', text: '도감?' },
-    { who: 'moni',   face: 'teach',   text: '키운 걸 모아 두는 책이야. 📖 를 눌러 봐.' }
+    { who: 'moni',   face: 'teach',   text: '키운 걸 모아 두는 책이야.' },
+    { who: 'moni',   face: 'teach',   text: '왼쪽 위 📖 를 눌러 봐.' }
   ],
 
   /* ④ ★★ **씨앗은 사야 있다.** ⚠ 씨앗값을 안 읊는다 — 500원은 상점 화면이 숫자로 말한다. */
@@ -1003,9 +1035,7 @@ export const SCRIPTS = {
   questLeafThree: [
     { who: 'jachwi', face: 'curious', text: '잎을 더 늘려서 뭐 해.' },
     { who: 'moni',   face: 'teach', text: '잎이 늘면 무늬가 날 자리도 같이 늘어.' },
-    { who: 'moni',   text: '어두운 데선 그 자리가 안 생겨. 날짜만 가고.' },
-    { who: 'jachwi', face: 'curious', text: '떼서 늘리면 안 돼?' },
-    { who: 'moni',   face: 'teach', text: '아직. 무늬 잎이 다 자라야 잘라도 돼. 다 자라면 내가 말해 줄게.' }
+    { who: 'moni',   text: '어두운 데선 그 자리가 안 생겨. 날짜만 가고.' }   /* ★ 12-26 y16b — «떼면 안 돼? 아직.»은 바로 뒤 varieLucky · questWaitVarie · varieSecond 가 말한다 */
   ],
   /* ★★ 2026-10-30 [plan] 총괄 D90 ③ — **자르기까지**(quest.js §wait_varie). 잎 셋을 끝낸 뒤 «언제 자르나»를 셈으로 보인다.
      참인 조건: 열리는 판 = 다 자란 무늬 잎 < 2(«아직» 참) · 할 일 줄이 «다 자란 무늬 잎 n/2»를 보인다(«할 일 판에 찍혀» 참) ·
@@ -1189,7 +1219,7 @@ export const SCRIPTS = {
   questFirstCut: [
     { who: 'jachwi', face: 'surprise', text: '무늬 잎이 다 자랐어.' },
     { who: 'moni',   face: 'teach', text: '이제 잘라도 돼. 다 자란 무늬가 하나는 남으니까.' },
-    { who: 'jachwi', face: 'curious', text: '떼서 뭐 해.' },
+    { who: 'jachwi', face: 'worry', text: '자른 건… 죽는 거 아니야?' },   /* ★ 12-26 y16d — 무늬 장면(varieHalfMoon)에서 옮겨 왔다 */
     { who: 'moni',   text: '수경병에 꽂아. 뿌리가 나와. 병은 상점에 있어.' },
     { who: 'jachwi', face: 'curious', text: '아무거나 꽂으면 돼?' },
     { who: 'moni',   face: 'teach', text: '**잎 한 장짜리라야** 꽂혀. 여러 장이면 흙에만 심어.' }
@@ -1217,12 +1247,10 @@ export const SCRIPTS = {
   questBuyLamp: [
     { who: 'jachwi', face: 'think', text: '창턱이 제일 밝은데도 모자라면…' },
     { who: 'moni',   face: 'teach', text: '응. 그러니까 **볕을 들이는** 거야.' },
-    { who: 'jachwi', face: 'surprise', text: '볕을 들여?' },
     /* ★ 2026-11-01 [plan] 총괄 D100 ⑤(비판 다섯째 판 #6 · Day 45) — 옛 «등 밑이 이 방의 둘째 창턱이 돼»는 거짓이었다: 첫 등(벽부형)은 창 위 벽 한 자리에만 붙어
          (house_rooms G-16 박사님 «몬스테라 위쪽으로» · game.html §벽부형 [옮기기] 없음) 이미 밝은 창턱을 더 밝힐 뿐 새 자리를 안 만든다(빛 분포 창턱 3.68 → 6.02 · 새 밝은 자리 0).
        참: 이 줄이 서는 판(buy_lamp · 단 등 0)에 다는 등은 늘 벽부형(다는 차례 벽부형 → 집게형 → 거치형) · 상점 줄 «창 위 벽에 붙습니다 … 창턱이 밝아집니다»와 같은 말 */
-    { who: 'moni',   face: 'teach', text: '창 위에 달면 창턱이 더 밝아져.' },
-    { who: 'moni',   text: '가방에서 꺼내서 방에 달아 봐.' }
+    { who: 'moni',   text: '가방에서 등을 꺼내서 방에 달아 봐.' }   /* ★ 12-26 y16b — 다섯 줄 → 세 줄(창 위 · 창턱이 밝아져는 전날 lampUnlocked 가 말했다) */
   ],
   /* ★ 끝난 뒤에 **다음 줄을 가리킨다** — 밝은 자리가 생겼으니 ⑤(밝은 데서 뿌리내리기)가 열린다.
      ⚠ 여기서 「무늬 등급이 오른다」까지 말하지 않는다. 그건 ⑤ 가 할 말이고,
@@ -1339,6 +1367,8 @@ export const SCRIPTS = {
   nudgeSettleOffer: [ { who: 'moni', face: 'teach', text: '무늬 삽수를 다 팔지 말고 흙에 옮겨 키워 봐.' } ],
   nudgeSettlePush:  [ { who: 'moni', face: 'teach', text: '키운 그루가 늘어야 무늬도 늘어.' } ],
   nudgeRecutOffer:  [ { who: 'moni', face: 'teach', text: '키운 그루에서 무늬 마디를 잘라 봐. 그게 늘리는 거야.' } ],
+  /* ★ 12-26 y10 — 막힌 까닭. 참: 물꽂이는 잎 한 장짜리만 된다(여러 장은 흙) */
+  nudgeRecutSoil:   [ { who: 'moni', face: 'teach', text: '잎이 여럿인 조각은 병 말고 흙에 심어.' } ],
   nudgeRecutPush:   [ { who: 'moni', face: 'teach', text: '자를 마디가 있으면 잘라 둬. 그루가 하나씩 늘어.' } ],
   questOneroomSell: [
     /* ★ 2026-10-09 [plan] — 이 줄은 이제 «뿌리낸 뒤»(②)에 열린다(quest.js §oneroom_sell). 「늘렸으면」은 늘린 적 없는 사람에게 거짓 */
@@ -1441,7 +1471,7 @@ export const SCRIPTS = {
     { who: 'moni',   face: 'calm',  text: '저 화분이 거기까지 데려다줄 거야.' }
   ],
   shortMoney: [
-    { who: 'moni',   face: 'teach', text: '배울 건 다 배웠어. 남은 건 돈이야.' },
+    { who: 'moni',   face: 'teach', text: '급한 건 다 배웠어. 남은 건 돈이야.' },
     { who: 'jachwi', face: 'tired', text: '…제일 안 되는 거네.' },
     /* ★ 2026-10-10 [plan] — 「이백만 원」을 뺐다: 몬이는 수를 안 말하고(규율), 이사비가 판으로 바뀐다(총괄 10-10 · 200·180·170·160만 판).
        금액은 화면(이사 되묻기 창 · canMoveOut.why «이사 자금이 N원 모자랍니다»)이 규칙에서 말한다 */
@@ -1540,14 +1570,56 @@ export const SCRIPTS = {
      ⚠ 몬이는 수를 말하지 않는다 — 김치 · 추석 음식 값은 이튿날 배너(§EVENT_CARDS.kimchi · side_dish)가 엔진 값으로 말한다.
      ⚠ 빛 낱말은 화면 낱말(빛 분포 · 어둠 · 그늘 · 밝음 · 아주 밝음 · §HEAT_BANDS_KO)만 쓴다. */
   /* ax10 · 첫 방문을 기억하는 자취생의 아침 혼잣말. 사건을 새로 만들지 않는다. */
+  /* ★ 2026-12-26 [plan] y4 — 몬스테라가 오기 전날. 참: 둘째 수확에 몬스테라가 가방으로 온다(first_play MONSTERA_ARRIVAL_RULE.harvestCount 2 · [core] 가 «남은 거둠 1 · 내일 익음»일 때만 낸다)
+       무엇이 오는지는 말하지 않는다 — monsteraArrived 에서 주인공이 스스로 알아챈다(«네 머리 잎이랑 닮았다») */
+  statusSecondEve: [
+    { who: 'jachwi', face: 'happy',   text: '내일이면 또 거둔다.' },
+    { who: 'moni',   face: 'shh',     text: '거두면 가방부터 봐.' },
+    { who: 'jachwi', face: 'curious', text: '왜? 뭐가 오는데?' },
+    { who: 'moni',   face: 'calm',    text: '내일 보면 알아. 창턱은 비워 둬.' }
+  ],
   statusCatPaw:  [{ who: 'jachwi', face: 'happy', text: '창밖에 발자국이 있었다. 밤에 또 왔었나?' }],
   statusCatLook: [{ who: 'jachwi', text: '오늘은 안 왔네. 멸치를 좋아하려나?' }],
+  /* ★ 12-26 y14 — 둘째 단추의 답 두 줄(상태 말 · 카드 아님 · 돈 0). 쪽지: 누가 썼는지 말하지 않는다(윗집을 아직 모를 수 있다) */
+  statusParcelNote: [
+    { who: 'jachwi', face: 'curious', text: '붙여 둔 쪽지에 글씨가 늘었다.' },
+    { who: 'jachwi', face: 'happy',   text: '"고마워요. 잘 찾아갔어요."' },
+    { who: 'moni',   face: 'calm',    text: '종이 한 장으로도 인사가 되네.' }
+  ],
+  /* 추석 음식을 사양한 판 — 할머니는 서운해하지 않는다(뒤의 할머니 카드 · statusNeighborAsk 와 이어진다) */
+  statusChuseokNo: [
+    { who: 'jachwi', face: 'think', text: '전을 사양한 게 좀 걸렸는데.' },
+    { who: 'jachwi', face: 'happy', text: '할머니가 먼저 웃어 주셨다.' },
+    { who: 'moni',   face: 'calm',  text: '사양해도 이웃은 이웃이야.' }
+  ],
   /* E1 고양이 첫 방문 · 참: 반지하 창은 밖에서 골목 땅 높이다(house_rooms 뒷벽 띠창 · outside.js §반지하의 눈높이) */
   evCat1A: [
     { who: 'jachwi', face: 'happy', text: '먹고 갔다. 또 올까?' },
     { who: 'moni',   face: 'calm',  text: '여긴 창이 땅 높이라 눈이 마주쳐.' }
   ],
   evCat1B: [
+    { who: 'jachwi', text: '한참 보다가 갔다.' },
+    { who: 'moni',   face: 'calm',  text: '여긴 창이 땅 높이라 눈이 마주쳐.' }
+  ],
+  /* ★ 2026-12-26 [plan] y4 — Day 3 맨발 카드. 누구인지는 안 밝힌다(답은 cat1) · 참: 창이 골목 땅 높이라 지나가는 발만 보인다(outside.js §지나가는 발) */
+  evBarefootA: [
+    { who: 'jachwi', face: 'surprise', text: '작고 동그란 발이 넷이었다.' },
+    { who: 'moni',   face: 'calm',     text: '신발 사 주기 힘들겠다.' },
+    { who: 'jachwi', face: 'curious',  text: '어디로 갔지?' }
+  ],
+  evBarefootB: [
+    { who: 'jachwi', face: 'think',   text: '발소리가 하나도 안 났다.' },
+    { who: 'moni',   face: 'calm',    text: '무거운 애는 아니네.' },
+    { who: 'jachwi', face: 'curious', text: '누구지. 또 지나가려나?' }
+  ],
+  /* 맨발 카드를 본 판의 첫 고양이(§scriptOf ev.bare) — 첫 줄만 더하고 뒤는 evCat1A · evCat1B 그대로 */
+  evCat1ABare: [
+    { who: 'jachwi', face: 'surprise', text: '그 맨발이 너였구나.' },
+    { who: 'jachwi', face: 'happy', text: '먹고 갔다. 또 올까?' },
+    { who: 'moni',   face: 'calm',  text: '여긴 창이 땅 높이라 눈이 마주쳐.' }
+  ],
+  evCat1BBare: [
+    { who: 'jachwi', face: 'surprise', text: '그 맨발이 너였구나.' },
     { who: 'jachwi', text: '한참 보다가 갔다.' },
     { who: 'moni',   face: 'calm',  text: '여긴 창이 땅 높이라 눈이 마주쳐.' }
   ],
@@ -1564,6 +1636,18 @@ export const SCRIPTS = {
   evCat3: [
     { who: 'jachwi', face: 'happy', text: '이름을 지어 줘야겠다. …볕이.' },
     { who: 'moni',   face: 'cheer', text: '볕 좋은 데를 잘 아네.' }
+  ],
+  /* ★ 2026-12-26 y11 — 셋째 카드에서 친구가 이름을 고른다(위 evCat3 은 단추 하나이던 때의 열쇠 · 남겨 둔다).
+       참: a — 카드가 «창 앞 햇볕에 길게 누웠다» · b — cat2 카드가 «식빵 자세»(cat3 은 cat2 뒤에만 온다) */
+  evCat3A: [
+    { who: 'jachwi', face: 'happy',    text: '볕에 누웠으니까, 볕이.' },
+    { who: 'moni',   face: 'cheer',    text: '볕 좋은 데를 잘 아네.' },
+    { who: 'jachwi', face: 'surprise', text: '볕이야. …귀가 까딱했다.' }
+  ],
+  evCat3B: [
+    { who: 'jachwi', face: 'happy',    text: '식빵처럼 앉던 애니까, 식빵이.' },
+    { who: 'moni',   face: 'calm',     text: '부를 때마다 배고프겠다.' },
+    { who: 'jachwi', face: 'surprise', text: '식빵아. …어, 이쪽을 봤다.' }
   ],
   /* E3 윗집 택배 · 올려다 드림 — 참: 그 손에서 올라가 건넸다(체력은 [core] 가 이미 뺐다 · 수는 카드 단추가 말했다) */
   evParcelA: [
@@ -1643,6 +1727,15 @@ export const SCRIPTS = {
     { who: 'moni',   face: 'calm',     text: '매일 보면 몰라. 사진은 알지.' },
     { who: 'jachwi', face: 'happy',    text: '나, 꽤 잘 키웠구나.' }
   ],
+  /* ★ 12-26 y12 — 무늬 맞히기(카드 varieguess) · 고른 뒤 */
+  evVarieguessA: [
+    { who: 'jachwi', face: 'think', text: '점점이. 별 뿌린 것처럼.' },
+    { who: 'moni',   face: 'calm',  text: '분명히 말했다? 다 크면 보자.' }
+  ],
+  evVarieguessB: [
+    { who: 'jachwi', face: 'think', text: '반으로. 딱 갈린 거.' },
+    { who: 'moni',   face: 'calm',  text: '통이 크네. 다 크면 보자.' }
+  ],
   /* 초록 콩나물 · 참: 품질은 도는 동안 받은 빛의 평균(crisp_white ≤ 0.3 = 빛 분포 «어둠») · 거둠은 하얀 것이 가장 많다(first_play 품질 표)
        «빈칸이 하나 차» = 살짝 초록 · 초록 쓴맛이 둘 다 빈 판에만 온다([core] 조건) */
   evTrygreenA: [
@@ -1677,6 +1770,33 @@ export const SCRIPTS = {
     { who: 'moni',   face: 'calm',    text: '바쁜 게 하나도 없는 얼굴이야.' },
     { who: 'jachwi', face: 'happy',   text: '나도 좀 천천히 할까.' }
   ],
+  /* ★ 12-26 y14 — 둘째 단추의 뒷이야기. 앞에서 고른 것을 그대로 기억하는 말만 한다 */
+  /* 참: 지켜본 판에만 온다(§scriptOf ev_snail2) · 카드 글은 snail2 하나를 같이 쓴다 */
+  evSnail2B: [
+    { who: 'jachwi', face: 'curious', text: '그때 한 뼘 가던 그 달팽이일까?' },
+    { who: 'moni',   face: 'calm',    text: '천천히 가도 여기까지 오네.' },
+    { who: 'jachwi', face: 'happy',   text: '그럼 나도 천천히 가야지.' }
+  ],
+  /* 참: 눈에 담은 뒤에 난 새 잎이 하나 더 펴진 판([core] photo2 와 같은 조건) · 그 잎을 잘라 낸 판에도 참이게 «얼마나 컸다»는 말하지 않는다 */
+  evPhotoeye: [
+    { who: 'jachwi', face: 'curious', text: '이 잎이었나? 이제 티가 안 난다.' },
+    { who: 'moni',   face: 'calm',    text: '매일 보는 사람도 모르네.' },
+    { who: 'jachwi', face: 'happy',   text: '그날 봐 두길 잘했네.' }
+  ],
+  /* 참: 멸치를 한 번도 안 준 판 · {고양이} = 고른 이름(§weaveLines) · 아침 카드라 밤새 찍힌 자국 */
+  evCatnose: [
+    { who: 'jachwi', face: 'surprise', text: '{고양이} 코다. 여길 들여다봤나 봐.' },
+    { who: 'moni',   face: 'calm',     text: '너 자는 거 구경하고 갔네.' }
+  ],
+  /* 참: 처음에 모른 척한 판에만 온다(evKids1B «…괜히 숨었다.») */
+  evKidsagainA: [
+    { who: 'jachwi', face: 'happy', text: '이번엔 안 숨었다.' },
+    { who: 'moni',   face: 'cheer', text: '한 번 더 와 줘서 다행이네.' }
+  ],
+  evKidsagainB: [
+    { who: 'jachwi', text: '까딱했더니 깔깔 웃는다.' },
+    { who: 'moni',   face: 'calm', text: '그것도 인사야.' }
+  ],
   /* 참: 풀잎에 놓아준 판에만 온다 */
   evSnail2: [
     { who: 'jachwi', face: 'curious', text: '풀잎에 놔준 그 달팽이일까?' },
@@ -1688,9 +1808,9 @@ export const SCRIPTS = {
     { who: 'moni',   face: 'cheer',    text: '이런 건 좀처럼 안 나와.' },
     { who: 'jachwi', face: 'happy',    text: '이건 맨 마지막에 먹자.' }
   ],
-  /* 참: «볕이»는 evCat3 에서 지은 이름 · 멸치를 한 번이라도 준 판에만 온다([core] 조건) */
+  /* 참: {고양이} = cat3 에서 고른 이름(§catNameOf · 12-26 y11) · 멸치를 한 번이라도 준 판에만 온다([core] 조건) */
   evCatgift: [
-    { who: 'jachwi', face: 'surprise', text: '볕이가 두고 간 건가?' },
+    { who: 'jachwi', face: 'surprise', text: '{고양이}가 두고 간 건가?' },
     { who: 'moni',   face: 'cheer',    text: '멸치 답례인가 봐.' },
     { who: 'jachwi', face: 'happy',    text: '받았으니 잘 간직해야지.' }
   ],
@@ -1702,6 +1822,31 @@ export const SCRIPTS = {
   evColdwindB: [
     { who: 'jachwi', face: 'happy', text: '여름 냄새가 다 빠졌다.' },
     { who: 'moni',   face: 'calm',  text: '여름이 갔네. 너도 화분도 잘 있고.' }
+  ],
+  /* ★ 2026-12-26 [plan] y15 — 이사 앞 두 장. «박스»는 작별 장면(movedOut «박스 네 개»)과 같은 낱말 · 주워 온 하나가 그 넷에 들든 안 들든 참
+       ⚠ 박스도 금도 방에 그려지지 않는다 → «저기 세워 뒀다»를 말하지 않는다. 돈과 «곧 이사»도 안 말한다(월세로 돈이 다시 준다) */
+  evMvboxA: [
+    { who: 'jachwi', face: 'happy',   text: '튼튼한 걸로 하나 주워 왔다.' },
+    { who: 'moni',   face: 'curious', text: '어디 가?' },
+    { who: 'jachwi', face: 'think',   text: '아직. 근데 쓸 날이 올 것 같아.' },
+    { who: 'moni',   face: 'calm',    text: '그럼 내가 들어가는지도 봐 둬.' }
+  ],
+  evMvboxB: [
+    { who: 'jachwi', text: '다들 어디론가 가는구나.' },
+    { who: 'moni',   face: 'calm',    text: '누가 오는 걸지도 몰라.' },
+    { who: 'jachwi', face: 'think',   text: '나도 저렇게 쌓을 날이 오겠지.' }
+  ],
+  evMvwallA: [
+    { who: 'jachwi', face: 'happy',   text: '금 옆에 날짜도 작게 적었다.' },
+    { who: 'moni',   face: 'cheer',   text: '내 키도 재 줘.' },
+    { who: 'jachwi', text: '…너는 어제랑 똑같은데.' },
+    { who: 'moni',   face: 'calm',    text: '한 번만 더 재 봐.' }
+  ],
+  evMvwallB: [
+    { who: 'jachwi', face: 'think',   text: '벽은 깨끗하게 두고 가야지.' },
+    { who: 'moni',   face: 'curious', text: '그럼 어디에 적어?' },
+    { who: 'jachwi', face: 'happy',   text: '머릿속에. 이만큼 컸다고.' },
+    { who: 'moni',   face: 'calm',    text: '나도 봐 뒀어. 잊으면 물어봐.' }
   ],
   evFirstlight: [
     { who: 'jachwi', face: 'happy', text: '따뜻하다. 창이 작아도 볕은 볕이네.' },
@@ -1733,6 +1878,17 @@ export const SCRIPTS = {
     { who: 'jachwi', text: '불 끄고 가자. 어차피 잘 안 들어오던 불.' },
     { who: 'god',    text: '어두운 방에서도 자라는 것이 있었구나.' },
     { who: 'moni',   face: 'cheer', text: '가자. 다음 방은 창이 높대.' }
+  ],
+  /* ★ 2026-12-26 y11 — 작별에 끼우는 두 줄(혼자 서는 대본이 아니다 · §weaveLines 가 위 movedOut 의 «…엄마 아빠한테» 바로 앞에 넣는다).
+       짐 농담(«네가 어떻게 들어 · 못 들지») 뒤라 가볍게 받는다 — 신파 × · 할머니 벌은 그 농담을 되받는다(«그건 내가 들 수 있어»)
+       참: 고양이 — 이름을 고른 판(cat1 카드 «방을 들여다본다») · 할머니 — 할머니 카드에 «고맙습니다»를 누른 판(«어둡게 키워야 하얗지») */
+  movedOutCat: [
+    { who: 'jachwi', face: 'think', text: '이제 {고양이}는 빈방을 들여다보겠네.' },
+    { who: 'moni',   face: 'calm',  text: '원래 {고양이} 방이야. 우리가 세 든 거지.' }
+  ],
+  movedOutGrandma: [
+    { who: 'jachwi', face: 'think', text: '윗집 할머니가 알려 주신 것도 챙겨야지.' },
+    { who: 'moni',   face: 'cheer', text: '콩나물은 어둡게. 그건 내가 들 수 있어.' }
   ],
 
   /* ★★ 2026-08-11 추가 — **③ 원룸의 첫 장면. 여기가 통째로 비어 있었다.**
@@ -1866,7 +2022,7 @@ export const SCRIPTS = {
     { who: 'moni',   face: 'teach', text: '어두운 데 뒀으면 자라.' }
   ],
   chatCrop2: [
-    { who: 'jachwi', face: 'surprise', text: '뭔가 하얀 게 올라왔어.' },
+    { who: 'jachwi', face: 'surprise', text: '시루에서 하얀 게 올라왔어.' },
     { who: 'moni',   face: 'teach', text: '봐. 빛 없이도 자라는 게 있어.' },
     { who: 'jachwi', face: 'think', text: '내일이면 먹는 건가.' },
     /* ★ 2026-10-30 [plan] 종합 «고칠 차례» 5 · 비판 판 #8(MAJOR) — 「내일 아침에 열어 봐.」는 거짓이었다: 이 줄은 물 준 지 이틀(cropAgeDays ≥ 2)에
@@ -1878,6 +2034,39 @@ export const SCRIPTS = {
   chatDiary: [
     { who: 'moni', face: 'teach', text: '**[나]**를 열면 **일기**가 있어. 지나간 날이 적혀 있어.' }
   ],
+  /* ★ 2026-12-26 y13(심사 #27) — 처음 이름을 붙이고 창이 다 닫힌 뒤(game.html §nickSayTry) · 판에 한 번. 이름 든 글은 nick.js §NICK_SAY 가 갈아 낀다(아래 글은 이름을 모를 때).
+       참: 화분 · 삽수 · 새 종 어느 것에 붙여도 참인 말만. «내 이름보다 성의 있네» = 몬이는 몬스테라라서 몬이(chatMoniName) */
+  nickGiven: [
+    { who: 'moni',   face: 'cheer', text: '이름이 생겼네. 부르기 좋다.' },
+    { who: 'jachwi', face: 'happy', text: '이제 그렇게 부를 거야.' },
+    { who: 'moni',   face: 'calm',  text: '내 이름보다 성의 있네.' }
+  ],
+  /* 그 이름이 «몬이»인 판 */
+  nickSame: [
+    { who: 'moni',   face: 'calm',  text: '몬이? 그거 내 이름인데.' },
+    { who: 'jachwi', face: 'happy', text: '같이 쓰면 되지.' },
+    { who: 'moni',   face: 'calm',  text: '…성의 없다.' }
+  ],
+  /* 이름 붙인 첫 화분의 잎이 다 펴진 아침 · statusPhaseYoung2 자리에 한 번(game.html §nickLeafSwap) */
+  nickLeaf: [
+    { who: 'jachwi', face: 'happy', text: '새 잎이 다 펴졌다. 아직 연하네.' },
+    { who: 'moni',   face: 'proud', text: '제법이네. 좀 더 두고 보자.' }
+  ],
+  /* ★ 2026-12-26 y13(«놓친 것 재미» 2번) — 반 시간 넘게 떠났다 돌아온 판에 한 줄(§BACK_SAY · game.html §awaySay).
+       참: 반 시간에도 며칠에도 맞는 말만(«오래»를 안 쓴다) · 꺼 둔 동안 게임의 날은 안 간다 → «시간이 안 가더라»
+       ripe = 다 자란 시루가 놓여 있다 · nick = 이름 붙은 첫 화분이 방에 있다 · cat = 반지하 · 고양이를 본 판 · 오늘 고양이 카드가 안 섰다. 몬이는 수를 안 말한다 */
+  backRipe1: [{ who: 'moni', face: 'cheer', text: '왔어? 다 자란 게 기다리고 있어.' }],
+  backRipe2: [{ who: 'moni', face: 'cheer', text: '마침 잘 왔어. 거둘 게 있거든.' }],
+  backRipe3: [{ who: 'moni', face: 'calm',  text: '어서 와. 다 자란 것부터 거두자.' }],
+  backNick1: [{ who: 'moni', face: 'calm',  text: '왔어? 화분은 얌전히 있었어.' }],
+  backNick2: [{ who: 'moni', face: 'cheer', text: '어서 와. 화분한테도 인사해 줘.' }],
+  backNick3: [{ who: 'moni', face: 'calm',  text: '왔구나. 화분이 먼저 알더라.' }],
+  backCat1:  [{ who: 'moni', face: 'cheer', text: '왔네. 고양이보다 네가 먼저 왔어.' }],
+  backCat2:  [{ who: 'moni', face: 'calm',  text: '왔어? 난 또 고양이인 줄 알았지.' }],
+  backCat3:  [{ who: 'moni', face: 'calm',  text: '어서 와. 고양이는 아직 안 왔어.' }],
+  backPlain1: [{ who: 'moni', face: 'calm',  text: '왔어? 난 계속 여기 있었지.' }],
+  backPlain2: [{ who: 'moni', face: 'cheer', text: '너 없으니까 시간이 안 가더라.' }],
+  backPlain3: [{ who: 'moni', face: 'proud', text: '어서 와. 방은 내가 지켰어.' }],
   chatNick: [
     { who: 'moni', text: '얘 이름 붙여 줘도 돼. **[식물]**에서 **자세히**를 열고 **✎** 눌러 봐.' }
   ],
@@ -2043,7 +2232,7 @@ export const SCRIPTS = {
   ],
   statusLandlordPlant: [
     { who: 'jachwi', face: 'surprise', text: '집주인 아저씨가 창턱 화분을 보고 갔다.' },
-    { who: 'moni',   face: 'proud',    text: '잎이 둘이니까. 이제 눈에 띄는 거야.' }
+    { who: 'moni',   face: 'proud',    text: '잎이 늘었잖아. 이제 눈에 띄는 거야.' }
   ],
   /* ★★ 2026-10-08 [plan] 갈래 지도 2 — **굶주림 경고에 «나가는 길»을 말한다.** 0원이 닷새 이어지면 매일 `hungry`(tutorial.js) —
      지금까지 로그(「굶은 지 N일째 — M일 남았습니다」)뿐이고 대사가 없었다. 게임오버 자체는 박사님 결정(08-17)이라 안 건드린다.
@@ -3018,7 +3207,7 @@ export const SCRIPTS = {
     { who: 'moni', face: 'calm', text: '날마다 들여다봐. 어느 날 풀려 있어.' }
   ],
   statusWallet: [
-    { who: 'jachwi', face: 'tired', text: '돈은 매일 줄고 잎은 그대로다.' },
+    { who: 'jachwi', face: 'tired', text: '돈은 들고 나는데 잎은 그대로다.' },
     { who: 'moni',   face: 'calm', text: '잎은 줄지는 않아. 쌓이는 중이야.' }
   ],
   /* ═══ ★★ 2026-10-08 [plan] «단계 줄» — 막내 잎의 단계(growth growthPhase().phaseId)가 바뀐 날 한 줄 ═══
@@ -3113,10 +3302,9 @@ export const SCRIPTS = {
      참인 조건: 원룸 빛은 창에서 멀수록 준다(놓는 자리는 사람이 고른다 — 가구 이름을 안 박는다) · 빈 방에는 어두운 칸이 없다.
      ⚠ 수를 안 말한다(몬이 규칙). 뜻은 그대로 «밝아진 값» — 저 방은 놓기만 하면 어두웠고, 여기는 어둠을 가구로 만든다. */
   chatOneroomDark: [
-    { who: 'jachwi', face: 'think', text: '시루 놓을 어두운 데가 어디지.' },
-    { who: 'moni',   face: 'teach', text: '창에서 먼 가구 위. 여긴 어두운 자리도 가구로 만들어.' },
-    { who: 'jachwi', text: '저 방은 놓기만 하면 어두웠는데.' },
+    { who: 'jachwi', face: 'think', text: '저 방은 시루를 놓기만 하면 어두웠는데.' },   /* ★ 12-26 y16b — 시루를 다 놓은 뒤에도 참이게 돌아보는 말로 */
     { who: 'moni',   face: 'calm', text: '그게 저 방이 제일 잘하던 거였지.' },
+    { who: 'moni',   face: 'teach', text: '여긴 창에서 먼 가구 위가 어두워.' },
     { who: 'jachwi', face: 'tired', text: '…밝아진 값이 이거구나.' }
   ],
   /* ★★ 2026-10-31 [plan] 총괄 D92 — 앞 두 줄(「시루가 다 한 자리에 모여 있다」 · 「어두운 칸이 거기뿐이라 그래」)을 걷었다.
@@ -3334,6 +3522,12 @@ export const SCRIPTS = {
 
   /* ★ 한참 뒤. 이 구간이 **가장 오래 비어 있었다** — +30일부터 되풀이만 돈다.
      사건이 아니라 **시간이 지난 것 자체**를 말하는 자리라 짧게 끝낸다. */
+  /* ★ 2026-12-26 y16 [plan] — 반지하 벽에 연필로 금을 그은 판에만(§CHATTER wallMark). 철 · 날씨 · 수를 말하지 않는다 → 어느 때 이사해도 참 */
+  chatOneroomWall: [
+    { who: 'jachwi', face: 'think', text: '저 방 벽에 그은 금, 아직 있을까.' },
+    { who: 'moni',   face: 'calm',  text: '연필이잖아. 다음 사람이 볼지도 몰라.' },
+    { who: 'jachwi', face: 'happy', text: '…뭔지는 절대 모르겠지.' }
+  ],
   chatOneroomSettled: [
     { who: 'jachwi', text: '이 방에 산 지도 꽤 됐다.' },
     { who: 'moni',   face: 'calm', text: '저 방 얘기 안 한 지 오래됐지.' },
@@ -3375,8 +3569,7 @@ export const SCRIPTS = {
   chatMoniName: [
     { who: 'jachwi', face: 'curious', text: '몬이는 왜 몬이야?' },
     { who: 'moni',   face: 'calm', text: '몬스테라니까.' },
-    { who: 'jachwi', text: '성의 없다.' },
-    { who: 'moni',   face: 'calm', text: '성의 있는 이름은 네가 지어 줘.' }
+    { who: 'jachwi', text: '성의 없다.' }   /* 12-26 y4 — «성의 있는 이름은 네가 지어 줘»는 뺐다(몬이 이름을 짓는 단추가 없다) */
   ],
   /* ★ 2026-08-27 — **두 번째로 나오는 날의 한 줄** ([Plan]).
      ⛔ 「이름 짓기를 만들자」가 «아니다». 지어 주지 않은 채로 시간이 흘렀다는 것만 말한다.
@@ -3490,8 +3683,23 @@ export const SCRIPTS = {
      plantStalledAgain    멈춤은 다시 일어난다. 열흘마다 짚는다(loop.STALL_REPEAT_DAYS) —
      plantStalledWinter   한 번 말하고 마는 쪽을 골랐다가, 어두운 자리에 방치한 판이
                           190일 통째로 조용해졌다(2026-08-03 진단). */
+/* ★ 2026-12-26 y13 — 돌아온 날 몬이 한 줄의 벌(글은 §SCRIPTS back…). 거둘 것이 먼저, 다음이 화분 이름 · 고양이, 아니면 그 밖.
+     게임 하루에 한 번 · 가장 오래 안 한 말부터(안 한 말끼리는 표 차례) → 같은 말이 잇달아 안 선다. 난 날은 있던 talk.lastDay(createStoryteller mark)에 적는다 */
+export const BACK_SAY = Object.freeze({
+  ripe: Object.freeze(['backRipe1', 'backRipe2', 'backRipe3']), nick: Object.freeze(['backNick1', 'backNick2', 'backNick3']),
+  cat: Object.freeze(['backCat1', 'backCat2', 'backCat3']), plain: Object.freeze(['backPlain1', 'backPlain2', 'backPlain3'])
+});
+const BACK_IDS = Object.values(BACK_SAY).flat();
+/* 다시 켠 판의 «조용한 날» 세기(createStoryteller resumeDay)에서 빼는 말 — 아침 대사가 아니다 */
+const NOT_MORNING = new Set([...BACK_IDS, 'nickGiven', 'nickSame']);
+export function pickBack(c = {}, lastDay = {}, day = null) {
+  if (BACK_IDS.some(id => lastDay[id] === day)) return null;
+  const pool = c.ripe ? BACK_SAY.ripe : [...(c.nick ? BACK_SAY.nick : []), ...(c.cat ? BACK_SAY.cat : [])], at = id => (Number.isFinite(lastDay[id]) ? lastDay[id] : -1);
+  return (pool.length ? pool : BACK_SAY.plain).reduce((a, b) => (at(b) < at(a) ? b : a));
+}
 export const REPEATABLE = new Set(
   Object.keys(SCRIPTS).filter(k => k.startsWith('chat'))
+    .concat(BACK_IDS)   /* ★ 12-26 y13 — 돌아온 날 한 줄 */
     /* ★ `cropHandsShort` 는 되풀이된다 — 몰리는 날이 판마다 여러 번 온다.
        ⚠ 다만 «드물다»(손이 모자랄 만큼 몰려야 한다). 그래서 잔소리가 안 된다. */
     /* ★★ 2026-08-30 [Plan] — **파산은 «되풀이된다».** 첫 번은 위로고 두 번째부터는 버릇이다.
@@ -3512,7 +3720,7 @@ export const REPEATABLE = new Set(
              'cropHandsShort', 'brokeTalk', 'brokeTalkAgain',
              'moveNoVarie', 'moveLowCash', 'moveNoCutting', 'sellKeepOne', 'hungryTalk', 'hungryTalk2',
              'nudgeRadishOffer', 'nudgeRadishPush', 'statusHarvest10', 'statusHarvest30',
-             'nudgeSettleOffer', 'nudgeSettlePush', 'nudgeRecutOffer', 'nudgeRecutPush',
+             'nudgeSettleOffer', 'nudgeSettlePush', 'nudgeRecutOffer', 'nudgeRecutPush', 'nudgeRecutSoil',
              'statusNeighborAsk', 'statusLandlordPlant',
              'cuttingNode', 'cuttingWarn', 'cuttingWarnLast', 'cuttingDied',
              'cuttingNodeNoPot', 'cuttingWarnNoPot', 'cuttingWarnLastNoPot',   /* ★ 12-16 [plan] 포트 0 갈래 */
@@ -3543,12 +3751,42 @@ export const REPEATABLE = new Set(
 
 /* ── 진행 ───────────────────────────────────────────────────────────── */
 
+/* ★ 2026-12-26 y11 — 고양이 이름은 여기 한 곳만 안다. cat3 단추(choice.cat3)의 첫째 = 볕이 · 둘째 = 식빵이 · 안 지은 판 = null.
+     이름이 드는 글은 모두 이것을 쓴다 — 대사는 {고양이}(§weaveLines) · 일기는 a.i · 깃털 카드 조건(events_banjiha catgift) */
+export const CAT_NAMES = Object.freeze(['볕이', '식빵이']);
+export const CAT_UNNAMED = '그 고양이';
+export function catNameOf(S) {
+  const c = S && S.tutorial && S.tutorial.bjEvents && S.tutorial.bjEvents.choice;
+  return (c && CAT_NAMES[c.cat3]) || null;
+}
+/* 큐에 막 들어온 줄(from 번째부터)을 그 판에 맞춘다 — ① 작별에 이웃 두 줄 ② {고양이} 이름. 판을 모르면(S 없음) 끼우지 않고 «그 고양이»로 채운다 */
+export function weaveLines(queue, from, S = null) {
+  const id = queue[from] && queue[from].scriptId; let mine = queue.slice(from);
+  if (id === 'movedOut') {
+    const c = S && S.tutorial && S.tutorial.bjEvents && S.tutorial.bjEvents.choice;
+    const pair = catNameOf(S) ? 'moved_out_cat' : (c && c.grandma === 0) ? 'moved_out_grandma' : null;
+    const at = mine.findIndex(l => l.who === 'jachwi' && l.face === 'cry');
+    if (pair && at > 0) mine = [...mine.slice(0, at), ...SCRIPTS[EVENT_SCRIPT[pair]].map(l => ({ ...l, scriptId: id })), ...mine.slice(at)];
+  }
+  /* ★ 12-26 y21 — 고른 것을 기억하는 첫 줄 · 둘째 줄(같은 자리의 글만 갈아 낀다 · 날과 차례 그대로) */
+  { const c = (S && S.tutorial && S.tutorial.bjEvents && S.tutorial.bjEvents.choice) || {};
+    if (id === 'statusVarieWait' && (c.varieguess === 0 || c.varieguess === 1) && mine.length) mine = [{ ...mine[0], text: '내가 고른 무늬, 진짜 나올까?' }, ...mine.slice(1)];
+    if (id === 'movedOut' && c.mvbox === 0) mine = mine.map(l => (l.text === '박스 네 개. 여기서 산 날이 꽤 되는데.' ? { ...l, text: '박스 네 개. 하나는 그때 주워 온 거.' } : l)); }
+  /* ★ 12-26 y16d — 첫 자르기를 안 배운 채 이사한 판: 무늬 장면 둘째 줄 뒤에 자르는 법 넉 줄 */
+  if ((id === 'varieHalfMoon' || id === 'varieHalfLate') && S && S.tutorial && S.tutorial.movedOut && ((S.stamina && S.stamina.questsOpenedOn) || {}).first_cut == null)
+    mine = [...mine.slice(0, 2), ...SCRIPTS[EVENT_SCRIPT.varie_cut_how].map(l => ({ ...l, scriptId: id })), ...mine.slice(2)];
+  const name = catNameOf(S) || CAT_UNNAMED;
+  mine = mine.map(l => (String(l.text).includes('{고양이}') ? { ...l, text: l.text.replaceAll('{고양이}', name) } : l));
+  return [...queue.slice(0, from), ...mine];
+}
+
 /* 한 번만 보여줄 대사는 본 것을 기억한다. 같은 말을 두 번 들으면 안내가 잔소리가 된다. */
 export function createDialogue(seen = new Set()) {
   let queue = [], idx = 0;
   /* ★본 것(seen)과 **나온 차례**(history)는 다른 값이다. Set 은 순서를 안 지켜서
      "가장 오래 안 나온 말"을 고를 수가 없다 — 작은 말 고르기(pickChatter)가 그 순서를 본다. */
   const history = [];
+  let stateOf = () => null;   /* 12-26 y11 — 지금 판을 읽는 손(§stateFrom · game.html 이 한 번 건다) */
 
   function push(scriptId, { once = true } = {}) {
     const lines = SCRIPTS[scriptId];
@@ -3557,6 +3795,7 @@ export function createDialogue(seen = new Set()) {
     seen.add(scriptId);
     history.push(scriptId);
     queue = queue.concat(lines.map(l => ({ ...l, scriptId })));
+    { let S = null; try { S = stateOf(); } catch { S = null; } queue = weaveLines(queue, queue.length - lines.length, S); }   /* 12-26 y11 */
     return true;
   }
   function current() { return idx < queue.length ? queue[idx] : null; }
@@ -3571,6 +3810,7 @@ export function createDialogue(seen = new Set()) {
   function restIds() { return [...new Set(queue.slice(idx).map(l => l.scriptId))]; }
 
   return { push, current, next, skip, isOpen, clear, seenList, recentList, restIds,
+           stateFrom(fn) { stateOf = fn; },
            get length() { return queue.length; },
            get index() { return idx; } };
 }
@@ -3595,6 +3835,48 @@ export const MILESTONE_QUEST_PAIRS = Object.freeze([
      ⚠ 지도(QUEST_OPEN_SCRIPT · QUEST_DONE_SCRIPT)는 그대로 둔다 — test_quest ⑴ ⑹ 계약(speaks 인 줄은 열림 · 끝 대사가 있고 실제로 난다).
        묶음 안은 §scriptsForEvents · 묶음을 건너면 §createStoryteller pairDropToday(lastDay)가 거른다. 날을 모르면(S 없음) 안 거른다.
      questDoneFirstHarvest «거뒀으니까 다음 바퀴가…» = Day 0 «거둬야 먹지. 거둬야 또 심고.» · questMonsteraHome «볕이 제일 오래…» = 도착 끝 줄 «밝은 데 놓아 봐» */
+/* ★ 12-26 y9 — 첫 새순 아침에 대본 다섯 벌(열여섯 줄)이 잇따랐다. 그날은 새순 넉 줄만 두고 나머지는 뒤의 빈 아침에 한 벌씩 낸다(§HELD_SCRIPTS).
+     questDoneLeafTwo «한 장 더 났네»는 그날이 지나면 묵은 말이라 옮기지 않는다. 끄기 ?y9=0 */
+let SPREAD_ON = (() => { try { return new URLSearchParams(globalThis.location.search).get('y9') !== '0'; } catch { return true; } })();
+export function setSpreadOn(on) { SPREAD_ON = !!on; }
+const SPREAD_QUIET = Object.freeze(['learnSpear', 'shortMoney', 'questDoneLeafTwo', 'questLeafThree']);
+/* 오늘 조용히 할 말인가 — said = 같은 묶음에서 난 대본 · lastDay = 대본마다 마지막 날 */
+function spreadQuiet(id, said, S, day, lastDay = {}) {
+  if (!SPREAD_ON) return false;
+  if (SPREAD_QUIET.includes(id)) return said.includes('spearFurled') || (Number.isFinite(day) && lastDay.spearFurled === day);
+  /* ★ 12-26 y20 — 가을 첫날(식물등이 열린 날) · 반지하에서만(미룬 말은 이사 뒤에 안 선다) */
+  if (id === 'questBuyLamp' || id === 'furnitureShopOpen') return !!S?.tutorial && !S.tutorial.movedOut && (said.includes('lampUnlocked') || (Number.isFinite(day) && lastDay.lampUnlocked === day));
+  if (id === 'questSiru5') { const t = S?.tutorial?.bjEvents?.seen?.truck; return Number.isInteger(t) && t === (Number.isFinite(day) ? day : S.day); }
+  return false;
+}
+/* 미룬 말 — 사건이 없는 아침에 한 벌. 재촉보다 앞이다(설명이 재촉보다 먼저 서야 한다).
+     카드가 뜬 날과 새 할 일이 열리는 아침(nudgeFresh)은 넘긴다. 아직 참일 때만: 돈만 남은 판 · 그 할 일이 열려 있는 판.
+     저장 칸은 없다 — 미룬 날은 있던 칸(대본의 마지막 날 · 할 일이 열린 날)에서 읽는다 */
+const HELD_SCRIPTS = Object.freeze([
+  { ids: ['learnSpear', 'shortMoney'], from: h => h.spear, ok: (id, h) => id !== 'shortMoney' || h.S.tutorial._moveState === 'money' },
+  { ids: ['questLeafThree'], from: h => h.spear, ok: (id, h) => h.open('leaf_three') === h.spear },
+  { ids: ['questSiru5'], from: h => h.truck, ok: (id, h) => h.open('siru5_cycle5') === h.truck },
+  /* ★ 12-26 y20 — 가을 첫날에서 미룬 둘. 등을 이미 달았으면 «가방에서 꺼내서 달아 봐»를, 가구를 이미 시켰거나 샀으면 «가구점도 문을 열었대»를 버린다 */
+  { ids: ['questBuyLamp'], from: h => h.lamp, ok: (id, h) => h.open('buy_lamp') === h.lamp && !(h.S.tutorial.lamp?.placed >= 1) },
+  { ids: ['furnitureShopOpen'], from: h => h.lamp, ok: (id, h) => !h.furn && !h.nudge() }   /* 급하지 않은 말이라 재촉이 설 아침은 비킨다(시루 재촉을 밀어내면 그 주에 시루 말이 사라진다) */
+]);
+const HELD_DAYS = 30;   /* 이만큼 지나면 묵은 말이다 */
+export function pickHeld(S, day, lastDay = {}, turnObj = null) {
+  const ts = S && S.tutorial;
+  if (!SPREAD_ON || !ts || ts.movedOut || !Number.isFinite(day)) return [];
+  if ((turnObj?.events || []).some(e => e && e.id === 'bj_event') || turnObj?.nudgeChip?.fresh) return [];
+  const st = S.stamina || {}, taken = st.questsTaken || [];
+  const h = { S, spear: lastDay.spearFurled, truck: ts.bjEvents?.seen?.truck, lamp: lastDay.lampUnlocked,
+    nudge: () => pickNudge(chatterContext(turnObj || {}, S), lastDay),
+    furn: !!(S.home?.furnitureAdded?.length || S.home?.furnitureBag?.length || (S.shop?.orders || []).some(o => String(o?.itemId || '').startsWith(FURNITURE_ITEM_PREFIX))), open: q => taken.includes(q) ? null : st.questsOpenedOn?.[q] };
+  for (const row of HELD_SCRIPTS) {
+    const from = row.from(h);
+    if (!Number.isFinite(from) || day <= from || day - from > HELD_DAYS) continue;
+    const ids = row.ids.filter(id => lastDay[id] === undefined && row.ok(id, h));
+    if (ids.length) return ids;
+  }
+  return [];
+}
 export const SAME_DAY_QUIET = Object.freeze([
   ['questDoneFirstHarvest', ['harvest', 'harvestGreen']],
   ['questMonsteraHome', ['monsteraArrived']]
@@ -3721,20 +4003,32 @@ export const EVENT_SCRIPT = Object.freeze({
      ⚠ 이 id 들은 아침 차례(turn.events)에 안 선다(고른 손에서만) — 그래서 이 표에 있어도 [core] §bjBlockedBy «막는 날»을 안 건드린다.
      ev_grandma_pale 은 사건 id 가 아니라 §scriptOf 가 ev_grandma 의 pale 갈래로 고르는 이름이다(대사 이름을 이 표 한 곳에 둔다) */
   ev_cat1_a: 'evCat1A', ev_cat1_b: 'evCat1B', ev_cat2_a: 'evCat2A', ev_cat2_b: 'evCat2B', ev_cat3: 'evCat3',
+  ev_cat3_a: 'evCat3A', ev_cat3_b: 'evCat3B',   /* 12-26 y11 — 단추 둘(이름 고르기) */
   ev_parcel_a: 'evParcelA', ev_parcel_b: 'evParcelB',
   ev_truck_a: 'evTruckA', ev_truck_b: 'evTruckB',
   ev_grandma: 'evGrandma', ev_grandma_pale: 'evGrandmaPale',
   ev_kids1_a: 'evKids1A', ev_kids1_b: 'evKids1B', ev_kids2: 'evKids2',
   ev_chuseok_a: 'evChuseokA', ev_chuseok_b: 'evChuseokB',
   /* ★ 2026-12-25 [plan] 새 사건 열한 장(ev2) — 단추 둘이면 _a · _b, 하나면 이름 그대로 */
+  ev_mvbox_a: 'evMvboxA', ev_mvbox_b: 'evMvboxB', ev_mvwall_a: 'evMvwallA', ev_mvwall_b: 'evMvwallB',   /* 12-26 y15 */
   ev_photo1_a: 'evPhoto1A', ev_photo1_b: 'evPhoto1B', ev_photo2: 'evPhoto2',
+  ev_varieguess_a: 'evVarieguessA', ev_varieguess_b: 'evVarieguessB',   /* ★ 12-26 y12 */
   ev_trygreen_a: 'evTrygreenA', ev_trygreen_b: 'evTrygreenB', ev_trygreen2: 'evTrygreen2',
   ev_rain1_a: 'evRain1A', ev_rain1_b: 'evRain1B',
   ev_snail1_a: 'evSnail1A', ev_snail1_b: 'evSnail1B', ev_snail2: 'evSnail2',
+  /* 12-26 y14 — ev_snail2_b 는 사건 id 가 아니라 §scriptOf 가 고르는 갈래 이름이다(ev_grandma_pale 과 같은 손) */
+  ev_snail2_b: 'evSnail2B', ev_photoeye: 'evPhotoeye', ev_catnose: 'evCatnose',
+  ev_kidsagain_a: 'evKidsagainA', ev_kidsagain_b: 'evKidsagainB',
   ev_twin: 'evTwin', ev_catgift: 'evCatgift',
   ev_coldwind_a: 'evColdwindA', ev_coldwind_b: 'evColdwindB',
   ev_firstlight: 'evFirstlight',
+  /* ★ 2026-12-26 [plan] y4 — …_bare 둘은 사건 id 가 아니라 §scriptOf 가 ev.bare 로 고르는 갈래 이름이다 */
+  ev_barefoot_a: 'evBarefootA', ev_barefoot_b: 'evBarefootB',
+  ev_cat1_a_bare: 'evCat1ABare', ev_cat1_b_bare: 'evCat1BBare',
   moved_out:           'movedOut',
+  /* 12-26 y11 — 사건 id 가 아니라 §weaveLines 가 movedOut 안에 끼우는 두 줄의 이름 */
+  moved_out_cat: 'movedOutCat', moved_out_grandma: 'movedOutGrandma',
+  varie_cut_how: 'varieCutHow',   /* 12-26 y16d — 위와 같은 꼴: §weaveLines 가 무늬 장면에 끼우는 넉 줄의 이름 */
   /* ★ 2026-08-11 — ③ 원룸의 첫 장면. `oneroom.moveIntoOneroom` 이 `moved_out` **다음에**
      내는 사건이고, game.html 의 이사 버튼이 둘을 한 번에 `story.events` 로 넘긴다. */
   moved_in_oneroom:    'movedInOneroom',
@@ -3887,10 +4181,12 @@ const CARRY_COST_KO = Number.isFinite(ACT_COST && ACT_COST.carry) ? ` (체력 ${
 export const EVENT_CARDS = Object.freeze({
   /* E1 창밖 손님 첫 방문 · 참: 반지하 창은 밖에서 골목 땅 높이다(house_rooms 뒷벽 띠창 · outside.js) */
   cat1: Object.freeze({ text: '창밖에 고양이 한 마리가 앉아 방을 들여다본다.', a: '멸치를 조금 내민다', b: '가만히 본다' }),
+  /* ★ 2026-12-26 [plan] y4 — 첫 바퀴 가운데(Day 3) · 친구가 처음으로 고르는 카드. 답은 cat1 */
+  barefoot: Object.freeze({ text: '창밖으로 신발들이 지나간다.\n그런데 방금 건 맨발이었다.', a: '창에 바짝 붙어 본다', b: '가만히 귀를 기울인다' }),
   /* 둘째 · 참: cat1 을 본 판에만 온다(«또»). 단추는 cat1 에서 무엇을 골랐든 참인 말(«또 내민다» ×) */
   cat2: Object.freeze({ text: '그 고양이가 또 왔다. 창밖에 식빵 자세로 앉았다.', a: '멸치를 내민다', b: '가만히 본다' }),
   /* 셋째 · 참: 남향 · 빛 셈 맑음 고정이라 골목에 볕이 든다 */
-  cat3: Object.freeze({ text: '고양이가 창 앞 햇볕에 길게 누웠다.', a: '한참 본다' }),
+  cat3: Object.freeze({ text: '고양이가 창 앞 햇볕에 길게 누웠다.\n이제 부를 이름이 있어야겠다.', a: '볕이라고 부른다', b: '식빵이라고 부른다' }),
   /* E3 윗집 택배 · 참: 반지하 문은 앞벽(house_rooms) · 첫 단추는 체력을 쓴다([core] BJ_STAMINA_CHOICE · 체력 0 이면 흐림 + aNoStamina) */
   parcel: Object.freeze({ text: '문 앞에 윗집 택배가 잘못 와 있다. 꽤 무겁다.', a: '올려다 드린다' + CARRY_COST_KO, b: '문에 쪽지를 붙인다',
                           aNoStamina: '체력이 없습니다 — 쪽지는 붙일 수 있습니다' }),
@@ -3908,14 +4204,23 @@ export const EVENT_CARDS = Object.freeze({
   /* E8 추석 · Day 55~80(가을) · ⚠ 정정: 고아 주인공이라 «엄마 전화» 대신 윗집 할머니(§SCRIPTS evChuseokA 주석) */
   chuseok: Object.freeze({ face: 'elder', text: '윗집 할머니가 문을 두드리셨다.\n"추석에 혼자면, 전 부치거든 좀 갖다줄게."', a: '고맙습니다', b: '괜찮아요' }),
   /* ═══ ★ 2026-12-25 [plan] 새 사건 열한 장(ev2) · 글만 읽어도 알게(밤비 소리는 못 들은 사람이 많다) · «지금 비가 온다 · 낮이 흐렸다» × ═══ */
+  /* ★ 2026-12-26 [plan] y15 — 이사 앞 두 장(카드는 아침에 방에서 뜬다 → «창밖에») */
+  mvbox:  Object.freeze({ text: '창밖에 빈 박스가 잔뜩 쌓여 있다.\n누가 이사를 하나 보다.', a: '하나 주워 온다', b: '그냥 구경한다' }),
+  mvwall: Object.freeze({ text: '연필을 들고 몬스테라 옆 벽에 섰다.\n잎 끝이 닿는 데가 여기쯤이다.', a: '작게 금을 긋는다', b: '눈으로만 재 둔다' }),
   photo1: Object.freeze({ text: '몬스테라 새 잎을 한참 들여다봤다.\n지금 이 모습은 오늘뿐이다.', a: '사진을 찍는다', b: '눈에 담는다' }),
   photo2: Object.freeze({ text: '휴대폰을 넘기다가\n그날 찍은 몬스테라 사진을 찾았다.', a: '지금 모습과 견줘 본다' }),
   /* 고르기 전에 값을 말한다(초록이 되고 적게 거둔다) · 단추는 마음먹기까지다 — 시루는 안 옮겨진다 */
+  /* ★ 12-26 y12 — 무늬 맞히기 · 참: 무늬 잎이 났고 다 자란 무늬 잎은 아직 없다(loop §bjVarieWaitOf). «맨 먼저 다 크는 잎» = 먼저 난 잎이 먼저 크지 않을 때도 있다 */
+  varieguess: Object.freeze({ text: '무늬 잎이 아직 덜 자랐다.\n첫 무늬가 뭘지 몬이가 맞혀 보란다.', a: '점점이 흩어진 무늬', b: '반으로 갈린 무늬' }),
   trygreen: Object.freeze({ text: '도감 «콩나물 맛»에 빈칸이 있다.\n밝은 데서 키우면 초록빛이 돌고 적게 거둔다.', a: '하나만 해 보기로 한다', b: '하던 대로 키운다' }),
   trygreen2: Object.freeze({ text: '도감 «콩나물 맛»에 새 칸이 찼다.\n초록빛이 도는 콩나물이다.', a: '들여다본다' }),
   rain1: Object.freeze({ text: '간밤에 비가 왔다. 아침이 되니 그쳤다.\n창에 물방울이 조롱조롱 맺혀 있다.', a: '창을 조금 연다', b: '물방울을 들여다본다' }),
   snail1: Object.freeze({ text: '간밤에 비가 왔다.\n몬스테라 화분에 달팽이 한 마리가 붙어 있다.', a: '풀잎 위에 놓아준다', b: '어디로 가나 지켜본다' }),
   snail2: Object.freeze({ text: '간밤에 또 비가 왔다.\n창 유리에 은빛 길이 구불구불 나 있다.', a: '손끝으로 따라가 본다' }),
+  /* ★ 12-26 y14 — 둘째 단추의 뒷이야기 셋 */
+  photoeye: Object.freeze({ text: '몬스테라를 보다가\n그날 눈에 담은 새 잎이 떠올랐다.', a: '어느 잎이었나 찾아본다' }),
+  catnose: Object.freeze({ text: '창 유리 바깥쪽에\n동그란 코 자국이 찍혀 있다.', a: '가까이 들여다본다' }),
+  kidsagain: Object.freeze({ text: '그 아이들이 또 왔다.\n이번엔 유리를 똑똑 두드린다.', a: '손을 흔든다', b: '고개만 까딱한다' }),
   twin: Object.freeze({ text: '시루를 들여다보다가 눈이 멈췄다.\n한 콩에서 줄기가 둘 올라왔다.', a: '가까이 들여다본다' }),
   catgift: Object.freeze({ text: '창밖에 깃털 하나가 얌전히 놓여 있다.\n그 옆에 고양이 발자국이 있다.', a: '깃털을 주워 온다' }),
   coldwind: Object.freeze({ text: '창틈으로 가을바람이 들어온다.\n팔에 소름이 살짝 돋는다.', a: '창틈을 막는다', b: '바람을 쐰다' }),
@@ -3923,7 +4228,7 @@ export const EVENT_CARDS = Object.freeze({
   /* 뒷일 배너 · 참: [core] 가 그날 아침 지갑에 won(= 밥 한 몫 값 rules.mealCostWon)을 넣는다 — «굳었다»는 그 뜻
        side_dish 는 이틀 뒤 · 사흘 뒤 두 번 뜬다 — 두 날 다 참인 말(«왔습니다» ×) */
   kimchi:    Object.freeze({ title: '🥬 윗집 할머니가 김치를 주셨습니다', sub: '밥 한 몫 값이 굳었습니다 (+{won}원)' }),
-  side_dish: Object.freeze({ title: '🥢 윗집 할머니가 준 추석 음식', sub: '밥 한 몫 값이 굳었습니다 (+{won}원)' })
+  side_dish: Object.freeze({ title: '🥢 윗집 할머니가 준 추석 음식', titleLast: '🥢 추석 음식이 아직 남았습니다', sub: '밥 한 몫 값이 굳었습니다 (+{won}원)' })
 });
 
 /* ★ 2026-10-24 [plan] 총괄 D85 ③ — 간판 한 자리(다른 진로 간판이 이미 선 판)의 간판 줄 대사. 사건 quest_opened/quest_done 의 kept(quest §keptOf)일 때만 */
@@ -4042,7 +4347,11 @@ function scriptOf(ev, S = null) {
     return sv === true ? 'moveReadyNow' : sv === false ? 'moveReadyShort' : 'moveReady';
   }
   /* ★ 2026-10-31 [plan] 총괄 D96 E4 — 할머니 콩나물 말 뒤 대사는 ev.pale([core] bjContextOf)로 갈린다 · 이름은 둘 다 §EVENT_SCRIPT 에 있다 */
+  /* ★ 2026-12-26 [plan] y4 — 맨발 카드를 본 판(ev.bare · [core] applyBjChoice)의 첫 고양이 */
+  if ((id === 'ev_cat1_a' || id === 'ev_cat1_b') && ev && typeof ev === 'object' && ev.bare === true) return EVENT_SCRIPT[id + '_bare'];
   if (id === 'ev_grandma') return EVENT_SCRIPT[ev && typeof ev === 'object' && ev.pale === true ? 'ev_grandma_pale' : 'ev_grandma'];
+  /* ★ 12-26 y14 — 달팽이 뒤 대사: 첫 카드에서 «지켜본다»를 고른 판은 풀잎 이야기를 안 한다 */
+  if (id === 'ev_snail2' && S && S.tutorial && S.tutorial.bjEvents && S.tutorial.bjEvents.choice && S.tutorial.bjEvents.choice.snail1 === 1) return EVENT_SCRIPT.ev_snail2_b;
   /* ★ 2026-10-08 [plan] D20 — 겨울은 방으로 갈린다(§winterCameBanjiha). 사건이 실으면(ev.movedOut) 그것을, 아니면 S 를 본다.
      둘 다 모르면 예전 그대로(winterCame) — 판을 안 바꾼다. */
   if (id === 'season' && ev.season === 'winter') {
@@ -4203,6 +4512,9 @@ export function scriptsForEvents(events = [], S = null) {
   if (arr >= 0 && !out.includes('god1')) out.splice(arr, 0, 'god1');
   /* ★ 2026-12-16 [plan] 친구판 — 같은 묶음 «앞 장면과 같은 말»(§SAME_DAY_QUIET) */
   for (const [q, after] of SAME_DAY_QUIET) if (out.includes(q) && after.some(a => out.includes(a))) out.splice(out.indexOf(q), 1);
+  for (const q of [...out]) if (spreadQuiet(q, out, S, S ? S.day : null)) out.splice(out.indexOf(q), 1);   /* ★ 12-26 y9 */
+  /* ★ 12-26 y10 — 지갑이 바닥난 아침의 월세 말은 «월세를 냈다. 한 달 더 버텼다» 벌로 */
+  if (out.includes('rentAgain') && (out.includes('brokeTalk') || out.includes('brokeTalkAgain'))) out[out.indexOf('rentAgain')] = 'rentAgain2';
   /* ★ 2026-10-08 [plan] ④ — 집 자금 퀘스트 끝과 «닿음»은 같은 순간이다(둘 다 «현금 ≥ 목표»). 같은 턴이면 닿음 한 벌만 말한다(§endingReady) */
   if (out.includes('endingReady') || out.includes('endingReadyAgain')) { const q = out.indexOf('questDoneOneroomHomeFund'); if (q >= 0) out.splice(q, 1); }
   /* ★ 2026-10-08 [plan] 혹 난 날은 경고(w_node)도 같이 난다 — 같은 순간이라 «혹이 났어» 한 벌만 */
@@ -4274,6 +4586,21 @@ const genericNudgeOk = c => c.nudgeFresh !== true && !ownNudgeToday(c);
 const varieWaiting = c => c.giftFirst && !c.movedOut && Number.isFinite(c.luckyOn) && c.phaseId === 'leaf_mid' && c.varieMatured === 0 &&
   (c.ax17 === false ? (Number.isFinite(c.leafWaitDays) && c.leafWaitDays >= 20) :
     c.pendingPattern && c.day - c.luckyOn >= 3 && Number.isFinite(c.phaseDays) && c.phaseDays >= 1);
+/* ══ ★★ 12-26 y4c — 첫 열흘의 빈 아침 ══
+   Day 2 · 3 · 9 · 10 에 말도 카드도 없었다. 있는 표(상태 줄 층)에 세 줄을 세운다 — 새 층도 새 저장 칸도 없다.
+   ⚠ 이 말들은 «조용한 날 세기»를 안 끊는다. 끊으면 Day 4 «뭔가 하얀 게 올라왔어»(chatCrop2)와 Day 10 까지만 서는 일기 안내(chatDiary)가 사라진다.
+     세는 자리가 셋이다: 아침(turn) · 카드를 고른 뒤 대사(events) · 다시 켠 판(resumeDay). 셋이 이 목록 하나를 읽는다.
+   끄기 ?ev2=0 · --ev2=0(새 사건과 한 깃발) */
+let FIRST10_ON = true;
+export function setFirst10On(on) { FIRST10_ON = !!on; }
+export function first10On() { return FIRST10_ON; }
+const FIRST10_KEEP = new Set(['chatMoniName', 'dogamFirst', 'statusSecondEve', 'evBarefootA', 'evBarefootB']);
+const keepsQuiet = id => FIRST10_ON && FIRST10_KEEP.has(id);
+const MONI_NAME_EARLY = 10;   /* 이 날까지 이름 이야기를 들은 판은 뒤 잡담에서 chatMoniName · chatMoniName2 를 다시 안 낸다(§repeatOk) */
+/* ★ 12-26 y15 — 원룸 첫 아침(chatOneroomMorning)이 참인 아침: 이사 이튿날부터 열나흘 안 · 맑은 날(하늘을 모르면 안 선다)
+     맑은 날만인 까닭 — 같은 조도 엔진(등 0 · 바닥에서 0.75m 평균 · 아침): 반지하 152lx · 원룸 맑음 여름 561 · 봄 477 · 가을 449 · 겨울 308.
+     흐림은 그 1/4 · 비는 1/8 이라 «방이 밝다 · 불을 안 켰는데»가 거짓이 된다. 겨울도 맑으면 저 방의 두 배라 참이다 */
+const oneroomMorningOk = c => c.weather === 'clear' && Number.isFinite(c.daysInOneroom) && c.daysInOneroom >= 1;
 export const CHATTER = [
   /* 첫 플레이 — 수확 전 사흘. ★날짜를 딱 집어 걸지 않는다(`===` 로 걸었더니
      조용한 날 세기와 어긋나 셋 다 못 나오는 날이 있었다). 둘 중 안 나온 쪽이 먼저 나온다. */
@@ -4340,7 +4667,7 @@ export const CHATTER = [
   { id: 'chatBreedBright',      gap: 21, when: c => c.movedHome && c.jobId === 'breed' && c.breedBrightHalfMore === true },
   { id: 'chatBreedPlainMother', gap: 21, when: c => c.movedHome && c.jobId === 'breed' && c.breedPlainMotherNone === true },
   { id: 'chatBreedPinkCut',     gap: 21, when: c => c.movedHome && c.jobId === 'breed' && fin(c.breedPpLines) && c.breedPpLines >= 1 },
-  { id: 'chatOneroomMorning', when: c => c.movedOut && !c.movedHome && c.daysInOneroom != null && c.daysInOneroom <= 14 },
+  { id: 'chatOneroomMorning', gap: 9999, when: c => oneroomMorningOk(c) && c.movedOut && !c.movedHome && c.daysInOneroom != null && c.daysInOneroom <= 14 },
   /* ★ 원룸에서의 **첫** 수확. `cropHarvested` 는 거둔 날부터 다시 심기 전까지 참이라
      후보가 되는 날 자체가 드물다. 그래서 ① 목록에서 **거의 맨 앞**에 두고
      ② 창을 **14일**로 좁혔다 — 콩나물 회전이 5일이라 이 안이면 아직 「처음」이라 부를 만하다.
@@ -4362,6 +4689,8 @@ export const CHATTER = [
                                             && c.daysInOneroom != null && c.daysInOneroom <= 14 && c.lampPlaced >= 1 },
   { id: 'chatOneroomWinterNoLamp', when: c => c.movedOut && !c.movedHome && c.season === 'winter'
                                             && c.daysInOneroom != null && c.daysInOneroom <= 14 && c.lampOwned >= 1 && !(c.lampPlaced >= 1) },
+  { id: 'chatOneroomWall', gap: 9999, when: c => c.movedOut && !c.movedHome && c.wallMark === true
+                                      && fin(c.daysInOneroom) && c.daysInOneroom >= 3 && c.daysInOneroom <= 30 },   /* ★ 12-26 y16 */
   { id: 'chatOneroomDark',    when: c => c.movedOut && !c.movedHome },
   /* ★ 이사비 이백만 원이 빠져나간 직후. 실측으로 이사 다음 날 소지금이 거의 0 이다 */
   { id: 'chatOneroomMoney',   when: c => c.movedOut && !c.movedHome && c.cashWon != null && c.cashWon < 300_000
@@ -4511,6 +4840,9 @@ export const CHATTER = [
         && (q !== 'buy_lamp' || c.lampOwned > c.lampPlaced) }   /* ★ D100 ⑤ — 위와 같은 까닭(단 뒤 «등을 달면»은 묵은 말) */
   ]),
   /* ★ 2026-11-01 [plan] D99 ④ — 위 varie_bright 미는 말의 짝(같은 날 창 · 하나만 참). 칸은 §chatterContext(S.cuttings 에서 바로 셈) */
+  /* ★ 12-26 y10 — «잘라 둬»(nudgeRecutPush)를 들은 지 이레가 지나도 그대로면 막힌 까닭을 말한다 */
+  { id: 'nudgeRecutSoil', nudge: true, gap: 30, when: c => !!c.nudge && c.nudge.id === 'oneroom_recut' && c.nudge.days >= NUDGE_DAYS.worry
+                                          && fin(c.recutOn) && c.day - c.recutOn >= NUDGE_LINE_GAP },
   { id: 'nudgeVarieWait', nudge: true, when: c => !!c.nudge && c.nudge.id === 'varie_bright' && c.nudge.days >= NUDGE_DAYS.worry
                                           && c.varieRootingPlaced > 0 },
   { id: 'nudgeVarieBag',  nudge: true, when: c => !!c.nudge && c.nudge.id === 'varie_bright' && c.nudge.days >= NUDGE_DAYS.worry
@@ -4569,8 +4901,17 @@ export const CHATTER = [
   { id: 'statusBagCropsNoSpot', status: true, gap: 30, sameAs: 'statusBagCrops', when: c => fin(c.bagCrops) && c.bagCrops > 0 && c.unpackNoSpot === true
                                                               && !(c.movedOut && fin(c.daysInOneroom) && c.daysInOneroom <= 7) },
   /* ax10 · 가방 안내 뒤. 날이 겹치면 첫 방문에 대한 답부터. 횟수는 talk.lastDay가 기억한다. */
+  /* ★ 12-26 y4c — 첫 콩나물을 기다리는 첫 빈 아침(첫 수확 전 · 걸음 Day 2 · 셈은 events_banjiha §barefootCardOf 와 같다) */
+  { id: 'chatMoniName',   status: true, gap: 9999, when: c => c.first10 && !c.firstPlayDone && c.cropHarvestTotal === 0 && Number.isFinite(c.cropAgeDays) && Math.min(c.day - 1, c.cropAgeDays) === 1 },
+  /* ★ 12-26 y4c — 둘째 수확이 내일이고 그 수확에 몬스테라가 온다(걸음 Day 10) */
+  { id: 'statusSecondEve', status: true, gap: 9999, when: c => c.first10 && c.arriveNext && !c.bjToday },
   { id: 'statusCatPaw',  status: true, gap: 9999, when: c => c.catDays > 0 && c.catDays <= 5 && c.catFed },
   { id: 'statusCatLook', status: true, gap: 9999, when: c => c.catDays > 0 && c.catDays <= 5 && !c.catFed },
+  /* ★ 12-26 y4c — 도감 석 줄: 첫 거둠 사슬 끝에서 떼어 첫 수확 뒤 첫 빈 아침으로(카드 · 고양이 발자국 말이 먼저 · 도감을 연 판 · 들은 판엔 안 선다 — 화면 turn.dogamFirst) */
+  { id: 'dogamFirst',    status: true, gap: 9999, when: c => c.first10 && c.dogamFirst && c.cropHarvestTotal >= 1 && !c.movedOut && !c.bjToday },
+  /* ★ 12-26 y14 — 둘째 단추의 답: 쪽지를 붙인 · 추석 음식을 사양한 지 사흘~열나흘 사이 빈 아침 한 번 */
+  { id: 'statusParcelNote', status: true, gap: 9999, when: c => c.parcelNoteDays >= 3 && c.parcelNoteDays <= 14 },
+  { id: 'statusChuseokNo',  status: true, gap: 9999, when: c => c.chuseokNoDays >= 3 && c.chuseokNoDays <= 14 },
   /* ⓐ 창턱 — 반지하(novice)에서 몬스테라가 자라는 칸은 창턱 하나다(§movedInOneroom 08-15 표). 등이 오면(가을) 그 말이 낡으므로 등 전까지만 */
   { id: 'statusSill',     status: true, gap: 30, when: c => c.hasMonstera && !c.movedOut && !(c.lampOwned >= 1) && c.potOnSill === true
                                             && (c.band === 'mid' || c.band === 'bright') },
@@ -4638,7 +4979,7 @@ export const CHATTER = [
                                                             && c.cashWon >= c.homeTarget * HOME_MARKS.threeQuarter && c.cashWon < c.homeTarget * HOME_MARKS.near },
   { id: 'statusHomeHalf',       status: true, gap: 400, when: c => c.movedOut && !c.movedHome && fin(c.homeTarget) && c.homeTarget > 0 && fin(c.cashWon)
                                                             && c.cashWon >= c.homeTarget * HOME_MARKS.half && c.cashWon < c.homeTarget * HOME_MARKS.threeQuarter },
-  { id: 'statusHomeQuarter',    status: true, gap: 400, when: c => c.movedOut && !c.movedHome && fin(c.homeTarget) && c.homeTarget > 0 && fin(c.cashWon)
+  { id: 'statusHomeQuarter',    status: true, gap: 400, when: c => c.homeGoalOn !== false && c.movedOut && !c.movedHome && fin(c.homeTarget) && c.homeTarget > 0 && fin(c.cashWon)
                                                             && c.cashWon >= c.homeTarget * HOME_MARKS.quarter && c.cashWon < c.homeTarget * HOME_MARKS.half },
   { id: 'statusOneroomCutSill', status: true, gap: 60, when: c => c.movedOut && !c.movedHome && fin(c.daysInOneroom) && c.daysInOneroom >= 1 && c.daysInOneroom <= 7
                                                               && fin(c.varieCuttings) && c.varieCuttings > 0 },
@@ -4746,6 +5087,13 @@ function breedChatOf(S) {
   return { breedBrightHalfMore: brightMore, breedPlainMotherNone: plainNone, breedPpLines: pp, breedFullmoonHint: fullmoonHint, breedPpHeavyHint: ppHeavyHint,
            breedRootDarkHint: rootDarkHint, breedAlKindsHint: alKindsHint };
 }
+/* ★ 12-26 y14 — 그 카드에서 둘째 단추를 고른 지 며칠째인가. 못 세거나 반지하를 나왔거나 오늘 카드가 선 아침이면 null */
+function daysSinceSecond(key, turn, ts) {
+  const B = ts && ts.bjEvents, d = B && B.seen && B.seen[key], day = turn.day;
+  if (!B || !B.choice || B.choice[key] !== 1 || !Number.isInteger(d) || !Number.isInteger(day) || ts.movedOut || ts.homeOwned) return null;
+  if ((B.card && B.card.day === day) || (turn.events || []).some(e => e && e.id === 'bj_event')) return null;
+  return day - d;
+}
 export function chatterContext(turn = {}, S = null) {
   const ts = (S && S.tutorial) || null;
   const fp = (S && S.firstPlay) || null;
@@ -4771,7 +5119,23 @@ export function chatterContext(turn = {}, S = null) {
       return !!(p && w && p.id === w.potId && Number.isFinite(w.birthTop) &&
         p.leafGrades?.[w.birthTop] && !Object.values(p.leafGradesSeen || {}).some(Boolean));
     })(),
+    wallMark: bj?.choice?.mvwall === 0,   /* ★ 12-26 y16 — 벽에 금을 그었다 */
     catDays, catFed: bj?.choice?.cat1 === 0,
+    /* ★ 12-26 y4c — 첫 열흘 말의 칸(못 세면 거짓 = 안 선다) */
+    first10: FIRST10_ON,
+    bjToday: !!turn.events?.some(e => e?.id === 'bj_event'),
+    dogamFirst: turn.dogamFirst === true,
+    arriveNext: (() => { try {
+      if (!fp || !fp.monstera || fp.monstera.arrived || monsteraArrivalLeft(fp)?.harvestsLeft !== 1 || !((fp.beansprout.harvestCount || 0) >= 1)) return false;
+      const rows = (cropPotList(fp, dayNow) || []).filter(r => r && r.kind === 'beansprout' && r.placed);
+      return !rows.some(r => r.ready) && rows.some(r => r.growing && r.daysLeft === 1);
+    } catch { return false; } })(),
+    /* ★ 12-26 y16b — 오늘 거두면 몬스테라가 온다(위 arriveNext 의 이튿날) */
+    arriveToday: (() => { try {
+      return !!(fp && fp.monstera && !fp.monstera.arrived && monsteraArrivalLeft(fp)?.harvestsLeft === 1 && (fp.beansprout.harvestCount || 0) >= 1
+        && (cropPotList(fp, dayNow) || []).some(r => r && r.kind === 'beansprout' && r.placed && r.ready));
+    } catch { return false; } })(),
+    parcelNoteDays: daysSinceSecond('parcel', turn, ts), chuseokNoDays: daysSinceSecond('chuseok', turn, ts),   /* 12-26 y14 */
     daysInOneroom: (movedInOnDay != null && dayNow != null) ? dayNow - movedInOnDay : null,
     day: turn.day ?? null,
     weather: (turn.sky && turn.sky.weather) || null,
@@ -4902,6 +5266,7 @@ export function chatterContext(turn = {}, S = null) {
     alDormantNow: (turn && typeof turn.alDormantNow === 'boolean') ? turn.alDormantNow : null,
     /* ★ 2026-10-09 [plan] 원룸 후반 — 엔딩 목표 금액([core] turn.homeTarget · homes.json ending.targetWon). 모르면 null */
     homeTarget: (turn && Number.isFinite(turn.homeTarget)) ? turn.homeTarget : null,
+    homeGoalOn: (() => { const on = S && S.stamina && S.stamina.questsOpenedOn; return on ? on.oneroom_home_fund != null : null; })(),   /* ★ 12-26 y16b — 내 집 할 일이 열렸나(모르면 null = 예전 그대로) */
     /* ★ 11-03 plan §12 ㉣ — 짐 풀기 «자리 없음»을 들은 판([core] turn.unpackNoSpot · 화면 §unpackStuckNow) */
     unpackNoSpot: !!(turn && turn.unpackNoSpot === true),
     /* ★ 2026-10-08 [plan] 갈래 지도 13 — 씨앗 재고·빈 시루([core] turn.cropNow). 모르면 null */
@@ -4959,13 +5324,15 @@ export const QUIET_DAYS_BEFORE_CHATTER = 2;
      까닭: 문턱 NUDGE_DAYS 가 이레 걸음(걱정 = 7일)이고, 멎은 판에서도 «무엇을» 말하는 줄이 한 주에 한 번은 남는다 — 빈 날은 잡담이 받는다.
      ⚠ 범용 줄(`gap: 30`)은 그대로다. 잡담(nudge 아님)은 간격 없음(«가장 오래 안 나온 것»이 고른다). */
 export const NUDGE_LINE_GAP = 7;
+const NUDGE_GAP_OF = Object.freeze({ nudgeRecutPush: 30 });   /* ★ 12-26 y10 — 원룸에서 이레마다 스물다섯 번까지 섰다 */
 function repeatOk(c, ctx, lastDay) {
+  if (FIRST10_ON && (c.id === 'chatMoniName' || c.id === 'chatMoniName2') && lastDay && lastDay.chatMoniName <= MONI_NAME_EARLY) return false;   /* ★ 12-26 y4c — 첫 열흘에 들은 판 */
   /* ★ 11-03 plan §12 ㉣ — sameAs: 같은 글을 내는 다른 id 와 «마지막 난 날»을 함께 센다(statusBagCrops ↔ statusBagCropsNoSpot) */
   const lasts = [c.id, c.sameAs].map(k => (k && lastDay) ? lastDay[k] : undefined).filter(Number.isFinite);
   const d = ctx && ctx.day, last = lasts.length ? Math.max(...lasts) : undefined;
   if (!Number.isFinite(d) || !Number.isFinite(last)) return true;
   if (d - last === 1) return false;
-  const gap = c.gap || (c.nudge ? NUDGE_LINE_GAP : 0);
+  const gap = c.gap || NUDGE_GAP_OF[c.id] || (c.nudge ? NUDGE_LINE_GAP : 0);
   if (gap && d - last < gap) return false;
   return true;
 }
@@ -4978,6 +5345,13 @@ export function pickNudge(ctx = {}, lastDay = {}) {
   }
   return null;
 }
+
+/* ★ 12-26 y16c — 어제 [앞말]을 했으면 오늘 [뒷말]은 소리 없이 넘긴다(한 것으로는 친다 · §turn) */
+const NUDGE_REST = Object.freeze({
+  nudgeSiruComing: Object.freeze(['nudgeSiruOffer']),
+  nudgeAsk: Object.freeze(['nudgeSiruOffer', 'nudgeSiruBag', 'nudgeSiruComing'])
+});
+export const nudgeRests = (id, day, lastDay = {}) => Number.isFinite(day) && (NUDGE_REST[id] || []).some(p => lastDay[p] === day - 1);
 
 export function createStoryteller(opt = {}) {
   /* ★나온 차례를 **여기서 센다.** 예전엔 대화 상자(dlg.recentList)를 보게 해 뒀는데,
@@ -4993,13 +5367,14 @@ export function createStoryteller(opt = {}) {
        ⇒ 오늘 짝의 다른 쪽이 이미 섰으면 나중 것을 거른다 — (ㄱ) 두 대본의 글이 같거나 (ㄴ) 나중 것이 이정표일 때만.
           그 밖(이정표 먼저 · 글이 다른 할 일 끝 뒤 «달자 → 달았다»)은 둘 다 둔다 · 한 묶음 안 규칙은 그대로. 날은 lastDay(세이브 talk.lastDay)라 다시 켜도 같다 */
   const sameText = (a, b) => JSON.stringify((SCRIPTS[a] || []).map(l => l.text)) === JSON.stringify((SCRIPTS[b] || []).map(l => l.text));
-  const pairDropToday = (ids, day) => {
+  const pairDropToday = (ids, day, S = lastS) => {   /* 12-26 y20 — S: 이사했는지 봐야 한다(§spreadQuiet) */
     if (!Number.isFinite(day) || !ids.length) return ids;
     return ids.filter(id => {
       for (const [ms, qd] of MILESTONE_QUEST_PAIRS) {
         if (id === ms && lastDay[qd] === day) return false;                       /* (ㄴ) 할 일 끝 뒤 이정표 */
         if (id === qd && lastDay[ms] === day && sameText(ms, qd)) return false;   /* (ㄱ) 같은 글 */
       }
+      if (spreadQuiet(id, ids, S, day, lastDay)) return false;   /* ★ 12-26 y9 */
       for (const [q, after] of SAME_DAY_QUIET) if (id === q && after.some(a => lastDay[a] === day)) return false;   /* ★ 2026-12-16 [plan] 친구판 §SAME_DAY_QUIET */
       return true;
     });
@@ -5013,6 +5388,8 @@ export function createStoryteller(opt = {}) {
     let last = null;
     for (const [id, day] of Object.entries(lastDay)) {
       if (!Number.isInteger(day) || day < 0 || day > opt.resumeDay) continue;
+      if (NOT_MORNING.has(id)) continue;   /* ★ 12-26 y13 */
+      if (keepsQuiet(id)) continue;   /* ★ 12-26 y4c — 아래 turn · events 와 같은 목록 */
       if ((id === 'statusCatPaw' || id === 'statusCatLook') &&
           !(Number.isFinite(opt.diaryOpenedDay) && opt.diaryOpenedDay <= day)) continue;
       last = Math.max(last ?? 0, day);
@@ -5029,22 +5406,43 @@ export function createStoryteller(opt = {}) {
     if (S) lastS = S;
     const day = turnObj ? turnObj.day : null;
     const ids = pairDropToday(scriptsForEvents((turnObj && turnObj.events) || [], S), day);   /* ★ S21 */
+    /* ★ 12-26 y15 — 원룸 첫 아침은 그 아침의 어떤 말보다 먼저, 판에 한 번(조건은 CHATTER 의 그 줄 하나 · 마지막 날은 세이브 talk.lastDay).
+         ⛔ 잡담 차례에 두었더니 이사 뒤 7~14일에 서거나 넉 판은 끝내 안 섰다(22판) — 원룸 첫 이레는 할 일 · 독촉 · 상태 줄이 날마다 조용한 날을 끊는다.
+         사건이 있는 아침이면 사건 말 앞에 선다. 사건이 없으면 오늘 몫의 한 줄(독촉 · 상태 줄)이 내일로 밀린다 — 조건이 아직 참이면 저절로 다시 서고, 그사이 할 일을 끝냈거나 잎 단계가 넘어갔으면 안 선다(묵은 말을 안 낸다).
+         할 일을 열고 끝내는 말(§events)은 안 민다 — 그날 한 일의 답이라 늦으면 거짓이 된다 */
+    if (lastDay.chatOneroomMorning === undefined && !history.includes('chatOneroomMorning')) {
+      const row = CHATTER.find(r => r.id === 'chatOneroomMorning'); let ok = false;
+      try { ok = !!row && !!row.when(chatterContext(turnObj || {}, S)); } catch { ok = false; }
+      if (((turnObj && turnObj.events) || []).some(e => e && e.id === 'broke')) ok = false;   /* ★ 12-26 y19 — 지갑이 바닥난 아침은 비킨다 · 다음 맑은 아침에 선다 */
+      if (ok) ids.unshift(row.id);
+    }
     if (ids.length) { quiet = 0; history.push(...ids); note(ids, day); return ids; }
     quiet++;
+    /* ★ 12-26 y9 — 몰린 아침에서 미룬 말(§HELD_SCRIPTS)이 재촉 · 상태 줄 · 잡담보다 먼저 */
+    { const h = pickHeld(S, day, lastDay, turnObj);
+      if (h.length) {
+        /* 이 아침의 재촉은 «한 것»으로 친다 — 하루 밀면 이레 박자가 통째로 밀려 뒤의 카드 날이 바뀐다(시루 재촉이 선 날은 카드가 내일로 간다). 씨앗 재촉만은 내일 그대로 선다 */
+        const skip = pickNudge(chatterContext(turnObj || {}, S), lastDay);
+        if (skip && !skip.startsWith('nudgeSeed')) note([skip], day);
+        quiet = 0; history.push(...h); note(h, day); return h;
+      } }
     /* ★ 2026-09-04 — 독촉 ①②③은 조용한 날 세기 «밖»이다: 오늘 나도 quiet 을 안 건드린다(잡담의 리듬은 잡담 것).
        하루 «한 줄» — 독촉이 나면 잡담은 오늘 안 선다. */
-    { const n = pickNudge(chatterContext(turnObj || {}, S), lastDay);
-      if (n) { history.push(n); note([n], day); return [n]; } }
+    { const n = pickNudge({ ...chatterContext(turnObj || {}, S), recutOn: lastDay.nudgeRecutPush ?? null }, lastDay);
+      if (n) { const rest = nudgeRests(n, day, lastDay); if (!rest) history.push(n); note([n], day); return rest ? [] : [n]; } }   /* ★ 12-26 y16c */
     /* ★ 2026-10-08 [plan] 상태 줄 — 독촉 뒤 · 잡담 앞 · 조용한 날 세기 밖(§STATUS). 나면 잡담 박자는 0 부터 다시 센다 */
-    { const st = pickStatus({ ...chatterContext(turnObj || {}, S), luckyOn: lastDay.varieLucky ?? null, spearOn: lastDay.spearFurled ?? null }, lastDay);
+    { let st = pickStatus({ ...chatterContext(turnObj || {}, S), luckyOn: lastDay.varieLucky ?? null, spearOn: lastDay.spearFurled ?? null }, lastDay);
+      /* ★ 12-26 y4c — 일기 안내(Day 10 까지만 선다)가 오늘 차례면 그 말이 먼저다. 도감 말은 다음 빈 아침에 선다 */
+      if ((st === 'dogamFirst' || st === 'statusSecondEve') && quiet > quietMax && pickChatter(chatterContext(turnObj || {}, S), history, lastDay) === 'chatDiary') st = null;
       if (st) {
       /* ax10 · 첫 답 한 줄은 일기를 아직 못 본 판의 잡담 차례를 밀지 않는다.
          여기서 조용한 날을 다시 세면 Day 9 일기 안내가 야옹 소리에 밀려 기한을 넘긴다. */
       const catReply = st === 'statusCatPaw' || st === 'statusCatLook';
-      if (!catReply || day > 10 || Number.isFinite(S?.diaryOpenedDay)) quiet = 0;
+      if (!keepsQuiet(st) && (!catReply || day > 10 || Number.isFinite(S?.diaryOpenedDay))) quiet = 0;
       history.push(st); note([st], day); return [st];
     } }
     if (quiet <= quietMax) return [];
+    { const c = chatterContext(turnObj || {}, S); if (c.first10 && c.arriveToday) return []; }   /* ★ 12-26 y16b — 선물이 오는 아침엔 잡담을 쉰다(내일로 밀린다) */
     const id = pickChatter(chatterContext(turnObj || {}, S), history, lastDay);
     if (!id) return [];
     quiet = 0; history.push(id); note([id], day);
@@ -5056,12 +5454,12 @@ export function createStoryteller(opt = {}) {
     const s = S || lastS;
     /* ★ S21 — 턴 밖 사건도 «오늘 선 id»를 적는다(그날 = 판의 날 · 모르면 안 적음 · 예전엔 안 적어 묶음 건넌 짝을 몰랐다) */
     const day = s && Number.isFinite(s.day) ? s.day : null;
-    const ids = pairDropToday(scriptsForEvents(list || [], s), day);
-    if (ids.length) { quiet = 0; history.push(...ids); note(ids, day); }
+    const ids = pairDropToday(scriptsForEvents(list || [], s), day, s);
+    if (ids.length) { if (!ids.every(keepsQuiet)) quiet = 0; history.push(...ids); note(ids, day); }   /* ★ 12-26 y4c — 맨발 카드를 고른 뒤 대사는 안 끊는다 */
     return ids;
   }
   /* ★ 2026-10-31 [core] 총괄 D90 종합5 — 줄마다 마지막 난 날을 밖에서 읽는다(화면이 세이브에 싣는다 · 다시 켤 때 opt.lastDay 로 되돌려 준다) */
-  return { turn, events, get quietDays() { return quiet; }, recent: () => [...history], lastDays: () => ({ ...lastDay }) };
+  return { mark: note, turn, events, get quietDays() { return quiet; }, recent: () => [...history], lastDays: () => ({ ...lastDay }) };
 }
 
 /* ══ ★★ 표정 배정의 자 (2026-10-07 D15 · [plan] · 자: docs/handoff/plan-moni-faces.md ⓚ~ⓡ) ══════════

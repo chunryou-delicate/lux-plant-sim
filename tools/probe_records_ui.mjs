@@ -97,7 +97,9 @@ await J(`(()=>{ const S=window.__S(); const k=window.__recTodo[1];
   return 1; })()`);
 await sleep(9000);
 const r2 = await J(`(()=>{ const S=window.__S(); return { rec: S.records, q: S.recordsWork.q, shown: S.recordsWork.shown, day: S.day, ban: window.__recBanners.slice() }; })()`);
-ok(r2.rec && r2.rec[live.k2] === r2.day && r2.ban.length === 1 && r2.q.includes(live.k2), '㉱ 같은 날 둘째는 찍히되 배너 0(다음 날 차례)', JSON.stringify(r2).slice(0, 400));
+/* ★ 12-26 y17c — 둘째는 줄에서 기다리거나(다음 날) 떠 있는 배너 아래 한 줄로 붙는다. 따로 서는 🏅 배너는 하루 하나 그대로 */
+const own2 = r2.ban.filter(b => !b.startsWith(r2.ban[0])).length, line2 = r2.ban.some(b => b.startsWith(r2.ban[0]) && b.length > r2.ban[0].length && b.slice(r2.ban[0].length).startsWith('🏅'));
+ok(r2.rec && r2.rec[live.k2] === r2.day && r2.ban.length >= 1 && own2 === 0 && (r2.q.includes(live.k2) !== line2), '㉱ 같은 날 둘째는 찍히되 따로 서는 배너 0(다음 날 차례거나 떠 있는 배너 아래 한 줄)', JSON.stringify(r2).slice(0, 400));
 /* ㉲ 다시 불러도 */
 await page.eval(`(()=>{ try { window.__saveNow && window.__saveNow(); } catch(e){} return 1; })()`, false);
 await sleep(1500);

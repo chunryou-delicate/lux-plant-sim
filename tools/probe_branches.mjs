@@ -81,7 +81,7 @@ import { stepQuests, questView, questRoomOk, questsFinishingNow, questChipAfterC
 import { nudgeWaiting, noteQuestWaits, nudgeWaitReason } from '../src/game/nudge_wait.js';
 import { grantStaminaQuest } from '../src/game/stamina.js';
 /* ★ 2026-10-09 (총괄 · plan 청) — 대사 고르기도 같이 돌린다(화면과 무관한 순수 함수 · game.html §story 와 같은 것) */
-import { createStoryteller } from '../src/game/dialogue.js';
+import { createStoryteller, setFirst10On } from '../src/game/dialogue.js';
 
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i >= 0 ? (process.argv[i + 1] && !process.argv[i + 1].startsWith('--') ? process.argv[i + 1] : true) : d; };
 /* ⚖ 재는 손잡이(--d31 · 10-10) — 안내대로가 D31 «첫 달 월세가 모자라» 말을 따르나. 자식 판에도 가게 env 로도 넘긴다 */
@@ -1426,7 +1426,7 @@ export async function play(name, seed, opt = {}) {
 if (arg('one', null)) {
   const o = JSON.parse(arg('one'));
   if (o.legacyPantry) setPantryLegacyRule(true);   /* ★ D93 ⑤ 옛 곳간 규칙(14끼 · 앞에서부터)과 견주기 */
-  if (o.ev2 === 0) setBanjihaEvents2On(false);   /* 12-25 x1 --ev2=0 — 새 사건 열한 장만 끔 */
+  if (o.ev2 === 0) { setBanjihaEvents2On(false); setFirst10On(false); }   /* 12-25 x1 --ev2=0 — 새 사건 열한 장만 끔 */
   if (o.ev === 0) setBanjihaEventsOn(false);   /* ★ D96 --ev=0 — 반지하 사건 끔 */
   const r = await play(o.name, o.seed, o);
   process.stdout.write(JSON.stringify(r) + '\n');

@@ -100,6 +100,9 @@ export async function makeGrowth(seed, opt = {}) {
     calendarDay: () => g.calendarDay(), growthDays: () => g.growthDays(), growthBlocked: () => g.growthBlocked(),
     growthPhase: () => g.growthPhase(), dli7: () => g.dli7(), dliCV: () => g.dliCV(), ageOf: d => g.ageOf(d),
     cuttableNodes: () => g.cuttableNodes(), leafStats: () => g.leafStats(),
+    /* ★ 2026-12-25 growth(총괄 15:58) — `leafOnPlant` 가 빠져 있었다. 없으면 leaf_wait §readLeafNow 가 막내 잎(birthTop)을 몰라 새 잎이 나도 «잎을 기다린 날»이 0 으로 안 돌아갔다
+         (하네스에서만 statusWallet Day 28 · 게임은 117 뒤). growth_adapter §leafOnPlant 와 같은 창구(leafOnPlantAll)를 그대로 잇는다 — 돈 · 날 · 사건은 안 바뀐다 */
+    leafOnPlant: () => { const r = typeof g.leafOnPlantAll === 'function' ? g.leafOnPlantAll() : null; return Array.isArray(r) ? r : null; },
     /* ★★ 2026-10-08 — **`bandOf` 가 빠져 있었다**(test_banjiha_routes 가 08-18 에 겪은 그 구멍 그대로).
          loop.cuttingLightOf 는 io.growth.bandOf 로 삽수 자리의 띠를 묻고, 못 얻으면 null ⇒ stepCuttings 의 빛이 늘 null ⇒
          · 뿌리내린 무늬 삽수의 빛 띠(varieLightBand)가 영영 미정 ⇒ varie_bright · oneroom_root_bright 가 «못 끝나는 줄»로 보였다

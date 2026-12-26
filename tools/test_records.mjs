@@ -178,6 +178,24 @@ await check('㉧ 첫 판 실제 판 — 심고 · 물 · 거둠 → 그날 «첫
   void FP;
 });
 
+await check('㉨ 12-26 y17 — 손의 알림에 붙은 업적은 줄에서 빠지고 «하루 하나»는 안 쓴다 · 이틀 늦은 소식만 날을 붙인다', () => {
+  const S = fresh(); S.day = 5; S.shop.seq = 0; R.recordsEnsure(S); S.records = {}; S.recordsWork = { q: ['first:harvest', 'first:order'], shown: null, blk: 5 };
+  S.records['first:harvest'] = 5; S.records['first:order'] = 5;
+  assert.equal(R.recordsLineTake(S, 'first:harvest'), '🏅 첫 거둠'); assert.equal(R.recordsLineTake(S, 'first:harvest'), null);
+  assert.deepEqual(S.recordsWork, { q: ['first:order'], shown: null, blk: 5 });
+  const at = (d, o) => { S.recordsWork = { q: ['first:order'], shown: null, blk: null }; S.day = d; return R.recordsBannerTake(S, o).sub; };
+  const base = R.recordSubOf('first:order');
+  assert.equal(at(5, { dayWhenLate: true }), base); assert.equal(at(6, { dayWhenLate: true }), base);
+  assert.equal(at(7, { dayWhenLate: true }), 'Day 5 · ' + base); assert.equal(at(9), base);
+});
+
+await check('㉩ 12-26 y17b — 글만 물으면 줄에 그대로 남는다 · 없는 것은 null', () => {
+  const S = fresh(); S.day = 11; R.recordsEnsure(S); S.records = { 'first:monstera': 11 }; S.recordsWork = { q: ['first:monstera'], shown: null, blk: null };
+  assert.equal(R.recordsLineOf(S, 'first:monstera'), '🏅 첫 몬스테라'); assert.equal(R.recordsLineOf(S, 'first:order'), null);
+  assert.deepEqual(S.recordsWork.q, ['first:monstera']);
+  assert.equal(R.recordsLineTake(S, 'first:monstera'), '🏅 첫 몬스테라'); assert.deepEqual(S.recordsWork.q, []);
+});
+
 let fail = 0;
 for (const [st, name, msg] of results) { if (st === 'FAIL') fail++; console.log(`${st}  ${name}${msg ? '\n      → ' + msg : ''}`); }
 console.log(fail ? `\ntest_records: 빨강 ${fail}` : '\ntest_records: 다 통과');

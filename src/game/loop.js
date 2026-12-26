@@ -71,6 +71,7 @@ import { dliFromContract } from './growth_adapter.js';
 import { headroomCheck, PLANT_POT_D_REF } from './headroom.js';
 import { rehomeCuttings, stepCuttings, cuttableNow, cutBlockedReason } from './propagation.js';
 import { stepShop, stepMarket } from './shop.js';
+import { isProloguePot } from './shop.js';   /* ★ 12-26 y12 — §bjVarieWaitOf */
 import { stepSpecies, speciesKnown, speciesRules } from './species.js';   /* ★ 2026-10-09 D45 — 새 두 종의 하루(§stepSpeciesOfTurn) */
 import { stepShopJob } from './job_shop.js';   /* ★ 2026-10-10 D59 — 식물 가게 하루(주문 · 기한) */
 import { stepCareJob } from './job_care.js';   /* ★ 2026-10-24 B — 식물 돌봄 하루(맡김 · 나음 · 기한) */
@@ -1607,11 +1608,28 @@ function nextDayBody(S, io) {
 function bjLeafCtxOf(S, turn, io) {
   try {
     const p = pot0(S), id = turn && turn.growthPhase && turn.growthPhase.phaseId;
-    if (!p || typeof id !== 'string' || !io.growth || typeof io.growth.leafState !== 'function') return { leafNew: 0, leafOpen: false };
+    /* 12-26 y1 — photo2 가 볼 것: 첫 화분에 새 잎이 난 날 · 밤사이 첫 화분이 바뀌었나(그날은 새 잎을 못 세어 newLeafToday 가 null · leaf_wait §stepLeafWatch) · 자리에 있나(가방이면 단계를 못 읽어 바로 아래서 돌아간다 — 그날도 바뀐 것은 알린다) */
+    const w = S.firstPlay && S.firstPlay.monstera && S.firstPlay.monstera.watch, mine = !!(p && w && w.potId === p.id && w.day === S.day);
+    const lead = { leafUp: mine && Number.isInteger(w.upDay) ? w.upDay : null, leafHome: !!(p && (p.slotId || p.at)),
+                   leafSwap: mine && w.upDay === S.day && !!turn.leafWait && turn.leafWait.newLeafToday === null };
+    lead.varieWait = bjVarieWaitOf(S, turn, p, io);   /* ★ 12-26 y12 */
+    if (!p || typeof id !== 'string' || !io.growth || typeof io.growth.leafState !== 'function') return { leafNew: 0, leafOpen: false, ...lead };
     const open = /^leaf_/.test(id), from = Number.isFinite(p.arrivalGrowthDays) ? p.arrivalGrowthDays : Infinity;
     const born = (io.growth.leafState() || []).filter(r => r && !r.dropped && r.leafBirth > from).length;
-    return { leafNew: Math.max(0, open ? born : born - 1), leafOpen: open, leafFresh: /^leaf_(young|mid)$/.test(id) };
+    return { leafNew: Math.max(0, open ? born : born - 1), leafOpen: open, leafFresh: /^leaf_(young|mid)$/.test(id), ...lead };
   } catch { return { leafNew: 0, leafOpen: false }; }
+}
+
+/* ★ 12-26 y12 — 무늬 맞히기 카드가 설 판인가: 첫 화분이 튜토 모그루 · 무늬 잎이 하나라도 났다고 말했고(어제까지 — 오늘 말하는 날은 아니다) · 아직 하나도 안 드러났다.
+     ⚠ 카드는 드러내기(shop §assignPotLeafGrades)보다 먼저 정해진다 → 오늘 다 자란 무늬 잎이 있으면 안 세운다. 못 세면 거짓 */
+function bjVarieWaitOf(S, turn, p, io) {
+  try {
+    if (!p || !(p.slotId || p.at) || !isProloguePot(S, p) || Object.keys(p.leafGradesSeen || {}).length) return false;
+    if (((turn && turn.tutorial && turn.tutorial.events) || []).some(e => e && e.id === 'varie_lucky')) return false;
+    const born = (((io.growth.prologueVarie() || {}).leaves) || []).filter(l => l && l.shown && l.leafBirth != null).map(l => l.leafBirth);
+    const rows = io.growth.leafState() || [];
+    return rows.some(r => r && r.varie && !r.dropped && born.includes(r.leafBirth)) && !rows.some(r => r && r.varie && r.matured);
+  } catch { return false; }
 }
 
 function cutOpenCountOf(S, io) {

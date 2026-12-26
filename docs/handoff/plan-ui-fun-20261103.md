@@ -433,15 +433,22 @@
 | 2 | `ev:cat1:a` · `ev:cat1:b` | 사건 카드 cat1 · 고른 단추 | 창밖 고양이에게 멸치를 조금 줬다. · 창밖 고양이를 가만히 봤다. |
 | 2 | `ev:cat2:a` · `ev:cat2:b` | cat2 | 그 고양이가 또 왔다. 멸치를 줬다. · 그 고양이가 또 왔다. 가만히 봤다. |
 | 2 | `ev:cat3` | cat3 | 고양이가 창 앞 햇볕에 길게 누워 있었다. |
+| 2 | `ev:cat3:a` · `ev:cat3:b` | cat3 에서 고른 이름(12-26 y11) · 안 고른 날은 위 줄 | 고양이에게 이름을 지어 줬다. 볕이. · 고양이에게 이름을 지어 줬다. 식빵이. |
 | 2 | `ev:parcel:a` · `ev:parcel:b` | parcel | 윗집 택배를 올려다 드렸다. · 윗집 택배가 잘못 와서 문에 쪽지를 붙였다. |
 | 2 | `ev:truck:a` · `ev:truck:b` | truck | 창 앞에 트럭이 섰다. 빛 분포를 켜 봤다. · 창 앞에 트럭이 섰다. |
 | 2 | `ev:grandma` | grandma | 윗집 할머니가 콩나물은 어둡게 키워야 하얗다고 하셨다. |
 | 2 | `ev:kids1:a` · `ev:kids1:b` | kids1 | 등굣길 아이들에게 손을 흔들었다. · 등굣길 아이들이 창 앞에 앉았다 갔다. |
 | 2 | `ev:kids2` | kids2 | 그 아이들이 또 와서 인사했다. |
 | 2 | `ev:chuseok:a` · `ev:chuseok:b` | chuseok | 윗집 할머니가 추석 음식을 갖다주신다고 했다. · 윗집 할머니의 추석 음식을 사양했다. |
+| 2 | `ev:mvbox:a` | y15 · 이사 앞 카드 · 되풀이 줄이 설 날에만 대신 · 대신한 열쇠는 a.x | 창밖에 쌓인 박스를 하나 주워 왔다. |
+| 2 | `ev:mvbox:b` | y15 · 이사 앞 카드 · 되풀이 줄이 설 날에만 대신 · 대신한 열쇠는 a.x | 창밖에 쌓인 박스를 구경했다. |
+| 2 | `ev:mvwall:a` | y15 · 이사 앞 카드 · 되풀이 줄이 설 날에만 대신 · 대신한 열쇠는 a.x | 몬스테라 옆 벽에 작게 금을 그었다. |
+| 2 | `ev:mvwall:b` | y15 · 이사 앞 카드 · 되풀이 줄이 설 날에만 대신 · 대신한 열쇠는 a.x | 몬스테라가 얼마나 컸는지 눈으로 재 봤다. |
 | 2 | `ev:photo1:a` | x2d · 되풀이 줄(one · quiet · busy · harvest · sell_crop · sky)이 설 날에만 대신 · 대신한 열쇠는 a.x | 몬스테라 새 잎을 사진으로 남겼다. |
 | 2 | `ev:photo1:b` | x2d · 되풀이 줄(one · quiet · busy · harvest · sell_crop · sky)이 설 날에만 대신 · 대신한 열쇠는 a.x | 몬스테라 새 잎을 한참 들여다봤다. |
 | 2 | `ev:photo2` | x2d · 되풀이 줄(one · quiet · busy · harvest · sell_crop · sky)이 설 날에만 대신 · 대신한 열쇠는 a.x | 그날 사진을 찾았다. 몬스테라가 그새 많이 컸다. |
+| 2 | `ev:varieguess:a` | y12 · 무늬 맞히기 카드 · 되풀이 줄이 설 날에만 대신 · 대신한 열쇠는 a.x | 첫 무늬는 점점이일 거라고 몬이에게 말했다. |
+| 2 | `ev:varieguess:b` | y12 · 위와 같음 | 첫 무늬는 반으로 갈릴 거라고 몬이에게 말했다. |
 | 2 | `ev:trygreen:a` | x2d · 되풀이 줄(one · quiet · busy · harvest · sell_crop · sky)이 설 날에만 대신 · 대신한 열쇠는 a.x | 시루 하나는 초록으로 키워 보기로 했다. |
 | 2 | `ev:trygreen:b` | x2d · 되풀이 줄(one · quiet · busy · harvest · sell_crop · sky)이 설 날에만 대신 · 대신한 열쇠는 a.x | 콩나물은 하던 대로 키우기로 했다. |
 | 2 | `ev:trygreen2` | x2d · 되풀이 줄(one · quiet · busy · harvest · sell_crop · sky)이 설 날에만 대신 · 대신한 열쇠는 a.x | 해 보자던 초록 콩나물을 정말 키워 냈다. |
@@ -450,13 +457,20 @@
 | 2 | `ev:snail1:a` | x2d · 되풀이 줄(one · quiet · busy · harvest · sell_crop · sky)이 설 날에만 대신 · 대신한 열쇠는 a.x | 화분에 붙은 달팽이를 풀잎에 놓아줬다. |
 | 2 | `ev:snail1:b` | x2d · 되풀이 줄(one · quiet · busy · harvest · sell_crop · sky)이 설 날에만 대신 · 대신한 열쇠는 a.x | 달팽이가 한 뼘 가는 걸 지켜봤다. |
 | 2 | `ev:snail2` | x2d · 되풀이 줄(one · quiet · busy · harvest · sell_crop · sky)이 설 날에만 대신 · 대신한 열쇠는 a.x | 창 유리에 달팽이가 지나간 길이 있었다. |
+| 2 | `ev:photoeye` | 12-26 y14 · x2d · 되풀이 줄(one · quiet · busy · harvest · sell_crop · sky)이 설 날에만 대신 · 대신한 열쇠는 a.x | 그날 눈에 담은 몬스테라 새 잎을 떠올렸다. |
+| 2 | `ev:catnose` | 12-26 y14 · x2d · 되풀이 줄(one · quiet · busy · harvest · sell_crop · sky)이 설 날에만 대신 · 대신한 열쇠는 a.x | 창 유리에 고양이 코 자국이 찍혀 있었다. |
+| 2 | `ev:kidsagain:a` | 12-26 y14 · x2d · 되풀이 줄(one · quiet · busy · harvest · sell_crop · sky)이 설 날에만 대신 · 대신한 열쇠는 a.x | 그 아이들이 또 왔다. 이번엔 손을 흔들었다. |
+| 2 | `ev:kidsagain:b` | 12-26 y14 · x2d · 되풀이 줄(one · quiet · busy · harvest · sell_crop · sky)이 설 날에만 대신 · 대신한 열쇠는 a.x | 그 아이들이 또 왔다. 고개로 인사했다. |
 | 2 | `ev:twin` | x2d · 되풀이 줄(one · quiet · busy · harvest · sell_crop · sky)이 설 날에만 대신 · 대신한 열쇠는 a.x | 한 콩에서 줄기가 둘 난 콩나물을 봤다. |
-| 2 | `ev:catgift` | x2d · 되풀이 줄(one · quiet · busy · harvest · sell_crop · sky)이 설 날에만 대신 · 대신한 열쇠는 a.x | 창밖에 깃털이 하나 놓여 있었다. 볕이였을까? |
+| 2 | `ev:catgift` | x2d · 되풀이 줄(one · quiet · busy · harvest · sell_crop · sky)이 설 날에만 대신 · 대신한 열쇠는 a.x | 창밖에 깃털이 하나 놓여 있었다. {고양이}였을까? |
 | 2 | `ev:coldwind:a` | x2d · 되풀이 줄(one · quiet · busy · harvest · sell_crop · sky)이 설 날에만 대신 · 대신한 열쇠는 a.x | 가을바람이 들어와 창틈을 막았다. |
 | 2 | `ev:coldwind:b` | x2d · 되풀이 줄(one · quiet · busy · harvest · sell_crop · sky)이 설 날에만 대신 · 대신한 열쇠는 a.x | 창틈으로 드는 가을바람을 쐬었다. |
 | 2 | `ev:firstlight` | x2d · 되풀이 줄(one · quiet · busy · harvest · sell_crop · sky)이 설 날에만 대신 · 대신한 열쇠는 a.x | 창으로 아침 볕이 곧게 들어왔다. |
+| 2 | `ev:barefoot:a` | y4 · Day 3 맨발 카드 · 되풀이 줄이 설 날에만 대신 · 대신한 열쇠는 a.x | 창에 바짝 붙어 맨발의 주인을 찾았다. |
+| 2 | `ev:barefoot:b` | y4 · 위와 같음 | 맨발의 발소리에 가만히 귀를 기울였다. |
 | 2 | `ev:kimchi` | 뒷일 bj_followup(key kimchi)이 선 날 — parcel a 이튿날 아침(events_banjiha §stepBanjihaEvents ①) | 윗집 할머니가 김치를 주셨다. |
-| 2 | `ev:side_dish` | 뒷일 bj_followup(key side_dish)이 선 날 — chuseok a 뒤 이틀 · 사흘(두 번) | 할머니가 준 추석 음식을 먹었다. |
+| 2 | `ev:side_dish` | 뒷일 bj_followup(key side_dish)이 선 날 — chuseok a 뒤 이틀(첫날) | 할머니가 준 추석 음식을 먹었다. |
+| 2 | `ev:side_dish2` | y16c · 위와 같은 뒷일의 둘째 날(남은 뒷일이 없다) | 할머니가 준 추석 음식을 마저 먹었다. |
 | 2 | `ev:neighbor_order` | 사건 neighbor_order 가 선 날(loop.js §neighborOrderStep — 수확 길 · Day 110 결산 길 둘 다) | 아랫길 반찬가게 사장님이 우리 채소를 사 가셨다. |
 | 3 | `leaf:open` | F1 💠 를 눌러 펼친 날(§revealUnfurl tap) · 무늬 등급(varie: true)만 | {그루} {n}번째 잎을 펼쳐 봤다. {등급}이다. |
 | 3 | `leaf:shown` | 무늬가 저절로 드러난 날(다음 날 아침 §flushUnfurl · 펼치기 끔 · 프롤로그 — 끔 · 프롤로그는 §assignPotLeafGrades 곧장 배너 길) · 무늬 등급만 | {그루} {n}번째 잎의 무늬가 드러났다. {등급}이다. |
@@ -506,6 +520,9 @@
 | 9 | `one:hand` | 위가 안 서고 오늘 쓴 체력 > 0 · R(12-23 — core 가 옮김) | 할 일을 조금 하고 하루가 갔다. |
 | 9 | `see:bean_m` · `see:bean_l` · `see:musun_m` · `see:musun_l` | 손을 안 쓴 날(`busy:*` · `one:*` 0)이 도감 자람 칸이 처음 찬 날(`S.dogam['bean:m' · 'bean:l' · 'musun:m' · 'musun:l'].d` === 오늘) · R(12-23 plan-b15-text §7 — core 가 옮김) | 콩나물 줄기가 제법 길어졌다. · 시루가 콩나물로 빽빽해졌다. · 무순 떡잎이 촘촘하게 올라왔다. · 무순이 판을 가득 채웠다. |
 | 9 | `see:cat_meow` | 첫 고양이(`bjEvents.seen.cat1`) 나흘 뒤부터 둘째 방문 · 이사 전까지 · 그날 줄이 `one:*` · `quiet:*` 하나일 때만 갈아 끼움 · 판에 한 번(12-25 plan-b15-text §13-8 — 총괄이 옮김) | 골목에서 야옹 소리가 났다. 그 고양이였을까? |
+| 9 | `see:cat_think` | y4 · 첫 고양이 이튿날 · 그날 줄이 `quiet:*` 하나일 때만 · 판에 한 번 · 둘째 꼴은 멸치를 준 판 | 방을 들여다보던 고양이가 자꾸 생각났다. · 멸치를 먹고 간 고양이가 자꾸 생각났다. |
+| 9 | `see:sill_sun` | y4 · 둘째 바퀴 사흘째(거둔 횟수 1 · 몬스테라 앞) · 위와 같음 · 둘째 꼴은 그 밤에 비가 온 날 | 창턱에 볕이 드는 걸 한참 봤다. · 창턱에 볕이 들었다. 밤에는 빗소리가 났다. |
+| 9 | `see:night_rain` | y4 · 둘째 수확 앞 · 그 밤에 비가 오는 날(ambience 밤비) · 위와 같음 · 두 이레에 한 번 | 자려고 누웠는데 빗소리가 들렸다. |
 | 9 | `quiet:a` · `quiet:b` | 그날 후보가 모두 되풀이 열쇠(거둠 · 남는 채소 팔기 · 하늘 · 조용한 날)인 날 · 방을 안 가림 · 둘을 돌려 씀(F2-b 12-15 · plan-f2b-diary-repeat §1-4 · §4 — 옛 «반지하 · 짝수 날 a · 홀수 날 b»는 걷음) | 별일 없는 하루였다. · 조용히 지나간 하루였다. |
 
 - [12-15 엔진 대조 · HEAD 959d92f5 코드 · 총괄 청 ②] 표의 «그날 일어난 일(엔진)» 칸을 지금 코드와 줄마다 댔다. 고친 줄은 위 표에 넣었다. core 몫 정리는 plan-to-core-f2-20261215.md 다.

@@ -111,10 +111,10 @@ if (MODE === 'opened') {
   ok(/^📖 도감에 들었다 — .+ ›$/.test(bn.dg || ''), '㉵ 연 판에서도 새 칸 📖 줄은 선다', bn.dg);
 } else {
   const ih = Math.max(iq, ids.indexOf('harvest'), ids.indexOf('harvestGreen')), after = ids.slice(idg + 1);
-  ok(ih >= 0 && idg > ih && ids.filter(x => x === 'dogamFirst').length === 1 && after.every(x => /^quest(?!Done)/.test(x)),
+  ok(process.env.EV2 === '0' ? (ih >= 0 && idg > ih && ids.filter(x => x === 'dogamFirst').length === 1 && after.every(x => /^quest(?!Done)/.test(x))) : (ih >= 0 && idg < 0),   /* ★ 12-26 y4c — 도감 석 줄은 첫 수확 뒤 첫 빈 아침으로 옮겼다 */
      '㉯ 첫 거둠 사슬(거둠 · 배움 줄) 맨 끝에 dogamFirst 한 번 · 뒤엔 다음 할 일 줄만', JSON.stringify(dlog.map(x => x.id + '#' + x.b)));
   const lastMon = steps.filter(s => /눌러 봐/.test(s.ln)).at(-1);
-  ok(offDuring === 0 && !!lastMon && lastMon.on, '㉯ 대사 동안 배너가 안 걷힘 · «📖 를 눌러 봐» 때 떠 있음', JSON.stringify({ offDuring, lastMon }));
+  ok(offDuring === 0 && (process.env.EV2 === '0' ? !!lastMon && lastMon.on : !lastMon), '㉯ 대사 동안 배너가 안 걷힘 · «📖 를 눌러 봐» 때 떠 있음', JSON.stringify({ offDuring, lastMon }));
 }
 if (MODE === 'banner') {
   await sleep(Math.max(0, 8500 - (Date.now() - tClose)));

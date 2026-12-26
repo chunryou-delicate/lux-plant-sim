@@ -122,13 +122,28 @@ export function recordsTick(S) {
 /* 오늘 배너를 막는다(그날 아침 대사 · 사건 카드 · 끝맺음 장면 — 화면이 고른다) */
 export function recordsBlockToday(S) { recordsEnsure(S); S.recordsWork.blk = S.day | 0; }
 /* 오늘 낼 배너 하나 — 없으면 null. 낸 것으로 적는다(하루 하나) */
-export function recordsBannerTake(S) {
+export function recordsBannerTake(S, opt = {}) {
   recordsEnsure(S);
   const W = S.recordsWork, d = S.day | 0;
   if (!W.q.length || W.shown === d || W.blk === d) return null;
   const k = W.q.shift();
   W.shown = d;
-  return { key: k, title: `${RECORD_KO.bannerIcon} ${recordNameOf(k)}`, sub: recordSubOf(k) };
+  const on = S.records[k], late = opt.dayWhenLate === true && isDay(on) && d - on >= 2;   /* ★ 12-26 y17 — 이틀 넘게 늦은 소식은 그 날을 붙인다 */
+  return { key: k, title: `${RECORD_KO.bannerIcon} ${recordNameOf(k)}`, sub: (late ? `Day ${on} · ` : '') + recordSubOf(k) };
+}
+/* ★ 12-26 y17 — 방금 손으로 해낸 업적을 그 손의 알림 아래 한 줄로 낸다: 줄에서 빼고 글을 준다(없으면 null).
+     하루 하나(shown) · 막은 날(blk)은 «따로 서는 알림»의 규칙이라 안 건드린다 */
+/* ★ 12-26 y17b — 글만 준다(줄에서 안 뺀다). 빼는 것은 사람이 볼 수 있게 서 있던 뒤다 */
+export function recordsLineOf(S, key) {
+  recordsEnsure(S);
+  return S.recordsWork.q.includes(key) ? `${RECORD_KO.bannerIcon} ${recordNameOf(key)}` : null;
+}
+export function recordsLineTake(S, key) {
+  recordsEnsure(S);
+  const W = S.recordsWork;
+  if (!W.q.includes(key)) return null;
+  W.q = W.q.filter(k => k !== key);
+  return `${RECORD_KO.bannerIcon} ${recordNameOf(key)}`;
 }
 /* 화면 줄 — 찍힌 것은 이름 · 날 · 안 찍힌 것은 «?»(이름을 안 보인다 — 업적은 «해낸 것» · 목표 목록이 되지 않게) */
 export function recordsRowsOf(S) {
