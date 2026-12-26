@@ -21,6 +21,7 @@ const BASE = process.env.BYEOT_URL || 'http://localhost:8971';
 const OUT = 'docs/engine/shots/arrival';
 
 const page = await launch({ width: 390, height: 844, dpr: 2, mobile: false });
+const night = await (await import('./night_hand.mjs')).nightHand(page);   /* ★ 12-27 f5 — 밤 물음(#nightPanel)에 답하고, 가려던 데까지 걸었는지 본다 */
 await page.goto(`${BASE}/game.html`);
 await page.eval(`localStorage.clear()`, false);
 await page.goto(`${BASE}/game.html`);
@@ -76,15 +77,22 @@ const zoomShot = async (name) => {
   return f;
 };
 
+/* ★ 12-27 f5 — 뜬 창은 사람처럼 첫 단추로 닫는다. 밤 물음(#nightPanel)은 night_hand 가 답한다 */
+const popStep = async () => { for (let i = 0; i < 8; i++) { if (!await page.eval(`(()=>{ const p=[...document.querySelectorAll('.pop.on')].pop(); if(!p) return false; if(p.id==='nightPanel') return true;
+  const b=[...p.querySelectorAll('button')].filter(x=>x.offsetParent && !x.disabled), k=b.find(x=>x.matches('.go,.primary')) || b[0]; if(k) k.click(); return true; })()`)) return; await sleep(500); await skip(); } };
 const rows = [];
 let arrivedAt = null, twoStemAt = null;
 for (let d = 0; d < 70; d++) {
   /* 거뒀으면 씨앗을 시키고 다시 심는다 (상점은 서랍 안이다) */
-  await page.eval(`(()=>{ const b=document.querySelector('[data-buy="bean_seed"]');
-    if(b && !b.disabled) b.click(); return !!b; })()`, false);
+  /* ★ 12-27 f5 — [주문]은 «몇 개» 창을 하나 더 연다. 그 창의 [주문]까지 눌러야 씨앗이 온다. 씨앗이 없고 오는 것도 없을 때만 산다 */
+  await page.eval(`(()=>{ const S=window.__S(), sh=S.shop||{}, need=!((sh.stock||{}).bean_seed>0) && !(sh.orders||[]).some(o=>o.itemId==='bean_seed');
+    const b=document.querySelector('[data-buy="bean_seed"]'); if(need && b && !b.disabled) b.click(); })()`, false); await sleep(300);
+  await page.eval(`(()=>{ const p=document.getElementById('buyPanel'), g=document.getElementById('buyGo'); if(p.classList.contains('on') && !g.disabled) g.click(); })()`, false); await sleep(300);
+  await popStep();
   await force('resow'); await sleep(250);
   await click('waterCrop'); await sleep(200);
-  await click('next'); await sleep(900); await skip();
+  await click('waterPot'); await sleep(200);   /* ★ 12-27 f5 — 몬스테라에도 물을 준다. 마른 날은 안 자라 Day 23 부터 69일에 멎어 있었다 */
+  await click('next'); await sleep(900); await skip(); await popStep();
   await click('harvestCrop'); await sleep(900); await skip();
 
   const r = await snap();
@@ -123,4 +131,5 @@ for (const r of rows)
               String(r.마디).padStart(4), r.단계 || '');
 console.log('\n도착:', JSON.stringify(arrivedAt));
 console.log('2개째:', JSON.stringify(twoStemAt));
+night.reach(!!(twoStemAt && rows[rows.length - 1].잎 >= 2), '둘째 줄기의 첫 잎이 날 때까지');
 await page.close();

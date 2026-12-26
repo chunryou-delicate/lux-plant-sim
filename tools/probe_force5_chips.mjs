@@ -27,6 +27,7 @@ const HD = "(async()=>{ const fp=await import('/src/game/first_play.js');"
 const wd = setTimeout(() => { console.error('⏱ 자가 제한'); process.exit(2); }, 300000 + 320000 * GOAL);
 wd.unref && wd.unref();
 const page = await launch({ width: W, height: H, dpr: 1 });
+const night = await (await import('./night_hand.mjs')).nightHand(page);   /* ★ 12-27 f5 — 밤 물음(#nightPanel)에 답하고, 가려던 데까지 걸었는지 본다 */
 try { await page.send('Runtime.enable'); } catch (e) { void e; }   /* core 12-16 — 콘솔 줄(카드 미룸)을 받는다 */
 await page.goto(`${BASE}/game.html${QS}`);
 await page.eval('localStorage.clear()', false);

@@ -25,6 +25,7 @@ const OUT = 'docs/handoff/img/guidewalk';
 mkdirSync(OUT, { recursive: true });
 
 const page = await launch({ width: 390, height: 844, dpr: 2, mobile: false });
+const night = await (await import('./night_hand.mjs')).nightHand(page, { until: DAYS });   /* ★ 12-27 f5 — 밤 물음(#nightPanel)에 답하고, 가려던 데까지 걸었는지 본다 */
 const errs = [];
 /* ★ 12-26 f4 — on 은 (method, params) 둘을 준다. 옛 꼴(m.method)은 한 건도 못 들었다 */ page.on((method, params) => { if (method === 'Runtime.exceptionThrown') errs.push((params.exceptionDetails.exception || {}).description || ''); });
 
@@ -90,18 +91,29 @@ const clearTalk = async () => {
     await sleep(260);
   }
 };
-/* 손가락이 가리키는 그것을 누른다 */
-const tapHint = () => page.eval(`(()=>{ const t=document.querySelector('.hintTarget');
-  if(!t) return 'none';
-  const name = t.id || t.dataset.act || (t.textContent||'').trim().slice(0,20);
-  t.click(); return name; })()`);
+/* 손가락이 가리키는 그것을 «진짜 마우스»로 누른다.
+   ★ 12-27 f5 — 손가락은 둘이다: 단추를 짚는 것(.hintTarget)과 방 그림 위의 «점»을 짚는 것(내 캐릭터 · 걸어갈 바닥). 점은 누를 요소가 없어
+     예전 꼴(t.click())로는 Day 0 «내 캐릭터를 눌러 보세요»에서 멎었다. 점이면 손끝 바로 밑을 누른다(사람 손으로는 잘 눌린다 — tools/probe_hero_finger.mjs) */
+const tapAt = async (x, y) => { for (const [type, buttons] of [['mouseMoved', 0], ['mousePressed', 1], ['mouseReleased', 0]]) {
+  await page.send('Input.dispatchMouseEvent', { type, x: Math.round(x), y: Math.round(y), button: 'left', buttons, clickCount: 1 }); await sleep(60); } };
+const tapHint = async () => { const a = JSON.parse(await page.eval(`(()=>{ const h=document.getElementById('hint'), t=document.querySelector('.hintTarget');
+    if(!h.classList.contains('on')) return 'null';
+    if(t){ const r=t.getBoundingClientRect(); return JSON.stringify({ x:r.left+r.width/2, y:r.top+r.height/2, name:t.id || t.dataset.act || (t.textContent||'').trim().slice(0,20) }); }
+    const r=h.querySelector('.hand').getBoundingClientRect(); return JSON.stringify({ x:r.left+r.width/2, y:r.top+r.height*1.4, name:'(방 위의 점)' }); })()`));
+  if (!a) return 'none'; await tapAt(a.x, a.y); return a.name; };
+/* ★ 12-27 f5 — 뜬 창은 사람처럼 첫 단추로 닫는다(사건 카드 · 밥상 · 가계부 · 도감 …). 밤 물음(#nightPanel)은 night_hand 가 답한다 — 여기서는 기다린다 */
+const clearPops = async () => { for (let i = 0; i < 12; i++) {
+  const p = JSON.parse(await page.eval(`(()=>{ const p=[...document.querySelectorAll('.pop.on')].pop(); if(!p) return 'null'; if(p.id==='nightPanel') return JSON.stringify({ id:p.id });
+    const b=[...p.querySelectorAll('button')].filter(x=>x.offsetParent && !x.disabled), k=b.find(x=>x.matches('.go,.primary')) || b[0]; if(!k) return JSON.stringify({ id:p.id });
+    k.scrollIntoView({ block:'nearest' }); const r=k.getBoundingClientRect(); return JSON.stringify({ id:p.id, x:r.left+r.width/2, y:r.top+r.height/2, ko:(k.textContent||'').trim().slice(0,20) }); })()`));
+  if (!p) return; if (p.x != null) { await tapAt(p.x, p.y); console.log(`     창 ${p.id} — [${p.ko}]`); } await sleep(900); await clearTalk(); } };
 
 const log = [];
 let stuck = 0, lastKey = '';
 console.log('── 손가락만 따라간다 ─────────────────────────────────────');
 
 for (let step = 0; step < DAYS * 8; step++) {
-  await clearTalk();
+  await clearTalk(); await clearPops();
   const v = JSON.parse(await look());
   const key = `${v.day}|${v.손가락}|${v.할일}`;
   /* 날이 바뀌면 사진 한 장 */

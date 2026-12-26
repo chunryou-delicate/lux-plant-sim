@@ -22,11 +22,38 @@ const wd = setTimeout(() => { console.error('⏱ 자가 제한'); process.exit(2
 wd.unref && wd.unref();
 
 const page = await launch({ width: 390, height: 844, dpr: 1 });
+const night = await (await import('./night_hand.mjs')).nightHand(page, { until: DAYS });   /* ★ 12-27 f5 — 밤 물음(#nightPanel)에 답하고, 가려던 데까지 걸었는지 본다 */
 await page.goto(`${BASE}/game.html`);
 await page.eval('localStorage.clear()', false);
 await page.goto(`${BASE}/game.html`);
 await page.waitFor('!!window.__rv', 150000, 300);
 await sleep(4000);
+
+/* ★ 12-27 f5 — 자라는 그루를 세운다(probe_leafwait 와 같은 길) */
+const stand = () => page.eval(`(async()=>{ const st=await import('/src/game/state.js'); const S=window.__S();
+  if(!(S.pots||[]).length) st.givePlant(S, window.__io, { slotId:'banjiha-sill:0' });
+  const p=S.pots[0]; S.firstPlay.monstera.arrived=true; p.arrivedOnDay=S.day; try { window.__redraw && window.__redraw(); } catch(e){}
+  return JSON.stringify({ day:S.day, pot:p.id, slotId:p.slotId }); })()`, true, 60000);
+/* 하루 — 대사와 창을 지나 «날이 바뀔 때까지». 밤 물음(#nightPanel)은 night_hand 가 답한다 */
+const dayNow = () => page.eval(`window.__S().day`);
+const stepDay = async (i) => {
+  if (i % 3 === 0) await page.eval(`(async()=>{ const st=await import('/src/game/state.js'); try { st.waterPot(window.__S()); } catch(e) {} })()`, true, 60000);
+  const d0 = await dayNow();
+  for (let k = 0; k < 40 && (await dayNow()) === d0; k++) {
+    await page.eval(`(()=>{ if(document.getElementById('stage').classList.contains('talking')) { document.getElementById('dlgBox').click(); return; }
+      const p=[...document.querySelectorAll('.pop.on')].pop(); if(p && p.id==='nightPanel') return;
+      const b=p && [...p.querySelectorAll('button')].filter(x=>x.offsetParent && !x.disabled), g=p ? (b.find(x=>x.matches('.go,.primary')) || b[0]) : document.getElementById('next');
+      if(g && !g.disabled) g.click(); })()`, false);
+    await sleep(350);
+  }
+  await sleep(900);
+};
+/* 첫날 [다음 날] 문지기는 «방에 선 시루»를 본다 — 놓지 않으면 하루도 안 간다 */
+for (let i = 0; i < 60 && await page.eval(`document.getElementById('stage').classList.contains('talking')`); i++) { await page.eval(`document.getElementById('dlgBox').click()`, false); await sleep(200); }
+await page.eval(`(()=>{ const rv=window.__rv, c=document.getElementById('roomCanvas').getBoundingClientRect(), sp=rv.screenPosOf('banjiha-dresser:1');
+  window.__drag.begin('beansprout','', {clientX:c.left+c.width*0.9, clientY:c.top+40}); window.__drag.move({clientX:c.left+sp.x, clientY:c.top+sp.y}); window.__drag.end(); })()`, false);
+await sleep(1200); await page.eval(`(()=>{ const b=document.getElementById('placeOk'); if(b&&b.offsetParent) b.click(); })()`, false); await sleep(1000);
+console.log('■ 판 세우기 —', await stand()); await sleep(1500);
 
 const read = async () => page.eval(`(()=>{ try{
   const io = window.__io;
@@ -67,26 +94,11 @@ const line = (s) => {
 console.log('\n■ 하루씩 밀며 — lb{태어난때}:{leafM} (v 무늬 · M 다 자람)');
 console.log(line(first));
 for (let i = 0; i < DAYS; i++) {
-  await page.eval(`(()=>{ const b=document.getElementById('next'); if(b && !b.disabled) b.click(); })()`, false);
-  await sleep(700);
-  /* 밥상·가계부를 지난다 */
-  for (let k = 0; k < 6; k++) {
-    const did = await page.eval(`(()=>{ const up=(id)=>{const e=document.getElementById(id);
-      return !!e && e.getAttribute('aria-hidden')==='false';};
-      const hit=(id)=>{const b=document.getElementById(id); if(!b||b.disabled) return false; b.click(); return true;};
-      if (up('reliefBox') && hit('reliefOk')) return '1';
-      if (up('monthPanel') && hit('monthClose')) return '1';
-      if (up('mealPanel') && hit('mealGo')) return '1';
-      if (up('buyPanel') && hit('buyCancel')) return '1';
-      const d=document.getElementById('dlgNext'); if(d) { d.click(); return '1'; }
-      return ''; })()`);
-    if (!did) break;
-    await sleep(200);
-  }
-  await sleep(300);
+  await stepDay(i);
   const s = JSON.parse(await read());
   if (i % 3 === 2 || i === DAYS - 1) console.log(line(s));
 }
 console.log('\n⇒ ★ 값이 «0 에서 1 로 곧게 오르면» 비례를 만들 수 있다.');
 console.log('   ⚠ 1 에서 멎으면 그 뒤로는 못 가른다 — 「다 자란 뒤」는 leafM 이 다 1 이다.');
+const last = JSON.parse(await read()); night.reach(last.growthDays > first.growthDays, `그루가 자랄 때까지(${first.growthDays} → ${last.growthDays})`);   /* ★ 12-27 f5 */
 await page.close(); clearTimeout(wd);

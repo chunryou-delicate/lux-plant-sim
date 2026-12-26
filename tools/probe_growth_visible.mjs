@@ -16,6 +16,7 @@ process.on('exit', () => clearTimeout(_wd));
 
 const BASE = process.env.BYEOT_URL || 'http://localhost:8971';
 const page = await launch({ width: 390, height: 844, dpr: 2, mobile: false });
+const night = await (await import('./night_hand.mjs')).nightHand(page, { until: 14 });   /* ★ 12-27 f5 — 밤 물음(#nightPanel)에 답하고, 가려던 데까지 걸었는지 본다 */
 await page.goto(`${BASE}/game.html`);
 await page.eval(`localStorage.clear()`, false);
 await page.goto(`${BASE}/game.html`);
@@ -31,7 +32,27 @@ await page.eval(`(()=>{ const rv=window.__rv, c=document.getElementById('roomCan
 await sleep(1200);
 const skip = async () => { for (let i=0;i<12;i++){ const t = await page.eval(`document.getElementById('stage').classList.contains('talking')`);
   if (!t) break; await page.eval(`document.getElementById('dlgBox').click()`, false); await sleep(250);} };
-for (let i=0;i<4;i++){ await page.eval(`document.getElementById('next').click()`, false); await sleep(1100); await skip(); }
+/* ★ 12-27 f5 — 자라는 그루를 세운다(probe_leafwait 와 같은 길) */
+const stand = () => page.eval(`(async()=>{ const st=await import('/src/game/state.js'); const S=window.__S();
+  if(!(S.pots||[]).length) st.givePlant(S, window.__io, { slotId:'banjiha-sill:0' });
+  const p=S.pots[0]; S.firstPlay.monstera.arrived=true; p.arrivedOnDay=S.day; try { window.__redraw && window.__redraw(); } catch(e){}
+  return JSON.stringify({ day:S.day, pot:p.id, slotId:p.slotId }); })()`, true, 60000);
+/* 하루 — 대사와 창을 지나 «날이 바뀔 때까지». 밤 물음(#nightPanel)은 night_hand 가 답한다 */
+const dayNow = () => page.eval(`window.__S().day`);
+const stepDay = async (i) => {
+  if (i % 3 === 0) await page.eval(`(async()=>{ const st=await import('/src/game/state.js'); try { st.waterPot(window.__S()); } catch(e) {} })()`, true, 60000);
+  const d0 = await dayNow();
+  for (let k = 0; k < 40 && (await dayNow()) === d0; k++) {
+    await page.eval(`(()=>{ if(document.getElementById('stage').classList.contains('talking')) { document.getElementById('dlgBox').click(); return; }
+      const p=[...document.querySelectorAll('.pop.on')].pop(); if(p && p.id==='nightPanel') return;
+      const b=p && [...p.querySelectorAll('button')].filter(x=>x.offsetParent && !x.disabled), g=p ? (b.find(x=>x.matches('.go,.primary')) || b[0]) : document.getElementById('next');
+      if(g && !g.disabled) g.click(); })()`, false);
+    await sleep(350);
+  }
+  await sleep(900);
+};
+for (let i=0;i<4;i++) await stepDay(1);
+await skip(); console.log('■ 판 세우기 —', await stand()); await sleep(1500);
 await page.eval(`(()=>{ const S=window.__S(); window.__io.light.clearCache();
   const slots=window.__io.light.room.slots;
   window.__setPotSlotForProbe = 1; })()`, false);
@@ -49,6 +70,7 @@ const snap = async () => page.eval(`(()=>{ const rv=window.__rv, S=window.__S();
            potY: p ? +p.pos.y.toFixed(3) : null,
            오늘: (document.getElementById('plantToday')||{}).textContent || '' }; })()`);
 const rows = [await snap()];
-for (let i=0;i<10;i++){ await page.eval(`document.getElementById('next').click()`, false); await sleep(1000); await skip(); rows.push(await snap()); }
+for (let i=0;i<10;i++){ await stepDay(i); rows.push(await snap()); }
 for (const r of rows) console.log(JSON.stringify(r));
+night.reach(rows[rows.length - 1].growthDays > rows[0].growthDays, `그루가 자랄 때까지(${rows[0].growthDays} → ${rows[rows.length - 1].growthDays})`);   /* ★ 12-27 f5 */
 await page.close();

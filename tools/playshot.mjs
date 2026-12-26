@@ -69,6 +69,7 @@ if (fs.existsSync(OUT)) {
 fs.mkdirSync(OUT, { recursive: true });
 
 const page = await launch({ width: W, height: H, dpr: 2, mobile: false });
+const night = await (await import('./night_hand.mjs')).nightHand(page, { until: DAYS });   /* ★ 12-27 f5 — 밤 물음(#nightPanel)에 답하고, 가려던 데까지 걸었는지 본다 */
 const errs = [];
 /* ★ 12-26 f4 — on 은 (method, params) 둘을 준다. 옛 꼴(m.method)은 한 건도 못 들었다 */ page.on((method, params) => { if (method === 'Runtime.exceptionThrown')
   errs.push((params.exceptionDetails.exception || {}).description || ''); });

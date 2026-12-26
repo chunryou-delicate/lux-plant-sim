@@ -14,6 +14,7 @@ const DAYS = Number(process.env.DAYS || 24);
 const wd = setTimeout(() => { console.error('⏱ 자가 제한'); process.exit(2); }, 900000);
 wd.unref && wd.unref();
 const page = await launch({ width: 390, height: 844, dpr: 1 });
+const night = await (await import('./night_hand.mjs')).nightHand(page, { until: DAYS });   /* ★ 12-27 f5 — 밤 물음(#nightPanel)에 답하고, 가려던 데까지 걸었는지 본다 */
 await page.goto(`${BASE}/game.html`);
 await page.eval('localStorage.clear()', false);
 await page.goto(`${BASE}/game.html`);
@@ -30,7 +31,8 @@ for (let i = 0; i < 8; i++) {
   const say = await J(`(()=>{ const h=document.getElementById('hint'); return h ? ((h.querySelector('.say')||{}).textContent||'').trim() : ''; })()`);
   if (placed && !/둘까요/.test(say)) break;
   const at = await J(`(()=>{ const t=document.querySelector('.hintTarget'); if(!t) return null; const r=t.getBoundingClientRect(); return r.width>0 ? { x:r.left+r.width/2, y:r.top+r.height/2 } : null; })()`);
-  if (!at) break; await tapAt(at.x, at.y); await clearDlg();
+  if (!at) break; const same = () => J(`(()=>{ const t=document.querySelector('.hintTarget'); return t ? (t.id||t.className) : null; })()`), was = await same(); await tapAt(at.x, at.y); await clearDlg();
+  for (let w = 0; w < 20; w++) { const now = await same(); if (now && now !== was) break; await sleep(200); }   /* ★ 12-27 f5 */
 }
 console.log('■ 시루 놓음 —', await J(`window.__S().firstPlay.beansprout.pots.some(p=>p && (p.slotId || p.at))`));
 console.log('■ 판 세우기 —', JSON.stringify(await J(`(async()=>{ const st=await import('/src/game/state.js'); const S=window.__S();

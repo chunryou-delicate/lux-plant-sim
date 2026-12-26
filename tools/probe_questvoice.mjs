@@ -54,6 +54,7 @@ const ok = (name, cond, got) => {
 const plain = s => String(s).replace(/\*\*/g, '').replace(/\s+/g, ' ').trim();
 
 const page = await launch({ width: 390, height: 844, dpr: 2, mobile: false });
+const night = await (await import('./night_hand.mjs')).nightHand(page);   /* ★ 12-27 f5 — 밤 물음(#nightPanel)에 답하고, 가려던 데까지 걸었는지 본다 */
 const errs = [];
 /* ★ 12-26 f4 — on 은 (method, params) 둘을 준다. 옛 꼴(m.method)은 한 건도 못 들었다 */ page.on((method, params) => {
   if (method === 'Runtime.exceptionThrown')
@@ -134,7 +135,9 @@ const waterMother = async () => {
   await click('waterPot'); await waitAct(); await sleep(300); await drain();
   return true;
 };
-const snap = async () => JSON.parse(await page.eval(`(()=>{ const S=window.__S();
+const doneOn = {};   /* ★ 12-27 f5 — 할 일이 끝난 날(조용히 한 줄은 «그날 대신 선 장면»과 견준다) */
+const snap = async () => { const s = await snapRaw(); for (const id of s.done) if (doneOn[id] == null) doneOn[id] = s.day; return s; };
+const snapRaw = async () => JSON.parse(await page.eval(`(()=>{ const S=window.__S();
   const b=(S.firstPlay&&S.firstPlay.beansprout)||{}, v=window.__questView();
   return JSON.stringify({ day:S.day, sirus:(b.pots||[]).length, harv:b.harvestCount||0,
     pots:S.pots.length, leaves:(window.__questSnap()||{}).motherLeaves,
@@ -254,14 +257,33 @@ await sleep(1500); await drain();
 await nextDay(); await sleep(1200); await drain();
 
 console.log('\n══ C. ★★★ 열여섯 자리가 **화면에서** 말했나 ══════════════════');
+/* ★ 12-27 f5 — 지금 대본이 이 걸음에서 내야 할 꼴. 여기 없는 자리는 «지도의 대본이 통째로 떠야» 한다.
+     alt   : 그 대본 대신 이것이 통째로 떠야 한다(지도의 것은 뜨면 안 된다)
+     quiet : 조용해야 한다 — 같은 날 instead 가운데 하나가 통째로 떴을 때만 */
+const NOW = {
+  'place_siru|열림': { quiet: '첫날은 서막 끝 줄과 같은 말(§scriptOf Day 0)', instead: ['intro'] },
+  'order_seed|열림': { alt: 'questOrderSeedHave' },   /* 이 자는 씨앗을 40 채워 두고 걷는다 */
+  'first_harvest|완료': { quiet: '첫 거둠 장면과 같은 말(§SAME_DAY_QUIET)', instead: ['harvest', 'harvestGreen'] },
+  'monstera_home|열림': { quiet: '도착 장면 끝 줄과 같은 말(§SAME_DAY_QUIET)', instead: ['monsteraArrived'] },
+  'leaf_two|완료': { quiet: '첫 새순 아침은 새순 장면만(§SPREAD_QUIET)', instead: ['spearFurled'] }
+};
+const dlgLog = JSON.parse(await page.eval(`JSON.stringify((window.__dlgLog||[]).map(e=>({ d:e.day, id:e.id })))`));
+const openedOn = JSON.parse(await page.eval(`JSON.stringify((window.__S().stamina||{}).questsOpenedOn||{})`));
+const logged = (id, day) => dlgLog.some(e => e.id === id && (day == null || e.d === day));
+const judge = (id, what, sid) => { const n = NOW[`${id}|${what}`], day = what === '열림' ? openedOn[id] : doneOn[id];
+  if (!sid) return { ok: false, ko: '지도에 대본이 없다' };
+  if (!n) return { ok: onScreen(sid) && logged(sid), ko: '떠야 한다' };
+  if (n.alt) return { ok: onScreen(n.alt) && logged(n.alt) && !logged(sid), ko: `${n.alt} 가 대신 떠야 한다` };
+  const own = SCRIPTS[sid].map(l => plain(l.text)).filter(t => !n.instead.some(k => (SCRIPTS[k] || []).some(l => plain(l.text) === t)));
+  const heard = own.filter(t => said().includes(t)), by = n.instead.find(k => SCRIPTS[k] && logged(k, day) && onScreen(k));
+  return { ok: day != null && !logged(sid) && !heard.length && !!by, ko: `조용해야 한다 — ${n.quiet} · Day ${day} 대신 선 장면 ${by || '⛔ 없음'}${logged(sid) || heard.length ? ' · ⛔ 떴다' : ''}` }; };
 const rows = [];
 for (const id of EARLY_IDS) {
-  const o = QUEST_OPEN_SCRIPT[id], d = QUEST_DONE_SCRIPT[id];
-  rows.push({ id, ko: (questOf(id) || {}).ko, open: o, done: d,
-              openSaid: o ? onScreen(o) : false, doneSaid: d ? onScreen(d) : false });
+  const o = QUEST_OPEN_SCRIPT[id], d = QUEST_DONE_SCRIPT[id], jo = judge(id, '열림', o), jd = judge(id, '완료', d);
+  rows.push({ id, ko: (questOf(id) || {}).ko, open: o, done: d, openSaid: jo.ok, doneSaid: jd.ok, openKo: jo.ko, doneKo: jd.ko });
 }
 for (const r of rows)
-  console.log(`   ${r.openSaid ? '✓' : '·'} 열림 ${r.doneSaid ? '✓' : '·'} 완료   ${r.id} — ${r.ko}`);
+  console.log(`   ${r.openSaid ? '✓' : '⛔'} 열림 ${r.doneSaid ? '✓' : '⛔'} 완료   ${r.id} — ${r.ko}${[r.openKo, r.doneKo].filter(k => k !== '떠야 한다').map(k => `\n        ${k}`).join('')}`);
 /* ★ 안 뜬 것은 **어느 줄이 없었는지**까지 적는다. 「안 떴다」만으로는 다음 사람이
    「대사가 없다」와 「자가 놓쳤다」를 못 가른다 — 이 저장소가 제일 자주 헷갈리는 자리다. */
 for (const r of rows) for (const [what, id] of [['열림', r.open], ['완료', r.done]]) {
@@ -273,9 +295,9 @@ for (const r of rows) for (const [what, id] of [['열림', r.open], ['완료', r
 const final = await snap();
 ok(`C-1 ★★ 초반 ${EARLY_IDS.length}줄이 전부 끝났다`, EARLY_IDS.every(i => final.done.includes(i)),
    JSON.stringify(final));
-ok(`C-2 ★★★ **열림 대사 ${EARLY_IDS.length}가지가 전부 화면에 떴다**`, rows.every(r => r.openSaid),
+ok(`C-2 ★★★ **열림 대사 ${EARLY_IDS.length}가지가 지금 대본 그대로다**(뜰 것은 다 뜨고 조용할 것은 조용하다)`, rows.every(r => r.openSaid),
    rows.filter(r => !r.openSaid).map(r => r.id).join(' · ') || '전부');
-ok(`C-3 ★★★ **완료 대사 ${EARLY_IDS.length}가지가 전부 화면에 떴다**`, rows.every(r => r.doneSaid),
+ok(`C-3 ★★★ **완료 대사 ${EARLY_IDS.length}가지가 지금 대본 그대로다**(뜰 것은 다 뜨고 조용할 것은 조용하다)`, rows.every(r => r.doneSaid),
    rows.filter(r => !r.doneSaid).map(r => r.id).join(' · ') || '전부');
 ok('C-4 ★ 그날 한 화면에 같은 말이 두 번 안 났다',
    said().every((t, i) => i === 0 || said()[i - 1] !== t), `${shown.length}줄`);

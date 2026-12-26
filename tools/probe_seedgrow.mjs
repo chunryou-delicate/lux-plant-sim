@@ -39,10 +39,11 @@ process.on('exit', () => clearTimeout(_wd));
 
 const BASE = process.env.BYEOT_URL || 'http://localhost:8963';
 const DAYS = +(process.env.BYEOT_DAYS || 26);
-const say = (ok, name, extra) =>
-  console.log(`${ok ? '✔' : '✘'} ${name}${extra ? ' — ' + extra : ''}`);
+const say = (ok, name, extra) => { if (!ok) process.exitCode = 1;   /* ★ 12-27 f5 — ✘ 가 하나라도 있으면 초록이 아니다 */
+  console.log(`${ok ? '✔' : '✘'} ${name}${extra ? ' — ' + extra : ''}`); };
 
 const page = await launch({ width: 390, height: 844, dpr: 2, mobile: false });
+const night = await (await import('./night_hand.mjs')).nightHand(page);   /* ★ 12-27 f5 — 밤 물음(#nightPanel)에 답하고, 가려던 데까지 걸었는지 본다 */
 const errs = [];
 page.on((m, p) => { if (m === 'Runtime.exceptionThrown')
   errs.push(p.exceptionDetails.text + ' ' + ((p.exceptionDetails.exception || {}).description || '')); });
@@ -137,11 +138,14 @@ const before = { slot: await slotDli(), heat: await heatOf('banjiha-etagere') };
 const mv = (uid, x, z, rot) => page.eval(`(async()=>{ try{
   const r = await window.__rv.commitFurnitureAt('${uid}', {x:${x}, z:${z}, rot:${rot}});
   return {ok:true, to:r&&r.to}; }catch(e){ return {ok:false, e:e.message}; } })()`);
+/* ★ 12-27 f5 — 10-04 에 들어온 빨래 건조대가 창 밑 서랍장 자리를 막는다. 먼저 비킨다(막히면 다음 자리로) */
+{ let r = null; for (const [x, z, rot] of [[-1.0, 0.9, 0], [0.2, 0.6, 0], [1.4, 0.3, 0], [-1.2, 1.3, 0], [0, 0.9, 90]]) if ((r = await mv('banjiha-drying-rack', x, z, rot)).ok) break;
+  say(r.ok, '빨래 건조대를 비켰다', JSON.stringify(r.to || r.e)); await sleep(1200); }
 say((await mv('banjiha-etagere', 0.9, 1.2, 0)).ok, '3단 선반을 잠시 비켰다'); await sleep(1200);
 /* ★ x −0.6 은 **재서 고른 자리**다. 창 한가운데(x 0)에 세우면 맨 윗단이 2.87~2.95 로 제일 밝지만
    **창턱이 3.68 → 0 으로 죽는다**(선반이 창을 가린다). x −0.6 이면 창턱은 3.68 그대로이고
    맨 윗단 두 칸이 2.87·2.94 — 박사님 판(선물은 창턱에서 잘 자라고 씨앗은 2.9)과 같아진다. */
-say((await mv('banjiha-dresser', -0.6, -1.65, 0)).ok, '서랍장을 창 밑으로 옮겼다'); await sleep(1200);
+{ const r = await mv('banjiha-dresser', -0.6, -1.65, 0); say(r.ok, '서랍장을 창 밑으로 옮겼다', r.ok ? '' : r.e); } await sleep(1200);
 const stacked = await mv('banjiha-etagere', -0.6, -1.775, 0); await sleep(1500);
 say(stacked.ok, '3단 선반을 서랍장 위에 얹었다', JSON.stringify(stacked.to || stacked.e));
 
@@ -168,6 +172,7 @@ say(topIds.length >= 2, '선반 맨 윗단에 칸이 둘 이상 있다', topIds.
    ⚠ 선반을 창 한가운데에 세우면 맨 윗단(y 1.594)이 창턱(y 1.585)과 9mm 차이라
      끝 칸을 겨눈 광선이 **창턱**을 맞는다 — x −0.6 으로 비켜 세운 까닭 중 하나다. */
 const seat = [topIds[topIds.length - 2], topIds[topIds.length - 1]];
+{ const v = seat.map(id => after.slot.find(s => s.id === id).dli); say(v.every(x => x >= 2.7), '고른 두 자리가 2.7 위다(재려던 «2.9 지점»)', v.join(' · ')); }   /* ★ 12-27 f5 */
 
 await page.eval(`(()=>{ const S=window.__S();
   S.shop.stock.monstera_seed = 4; S.shop.stock.pot = 4;
@@ -290,4 +295,5 @@ console.table(Object.values(last).map(r => ({
   유효생장일: r.growthDays, 단계: r.phase, 막힘: r.blocked, '마른 날': r.dryDays,
   머리막힘: r.headBlocked, 머리공간: r.headM, '돌본 날': r.cared })));
 console.log('\n예외:', JSON.stringify(errs.slice(0, 5)));
+night.reach(log.length > 0 && Math.max(...log.map(r => r.day)) >= arrived.day + 1 + DAYS, `심고 ${DAYS}일까지`);
 await page.close();

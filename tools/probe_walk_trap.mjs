@@ -43,7 +43,8 @@ for (let i = 0; i < 8; i++) {
   if (placed && !/둘까요/.test(h0.say || '')) break;
   if (/사람을 눌러|내 캐릭터를 눌러|걸어가 보세요/.test(h0.say || '') || h0.target === 'next') break;
   const at = await J(`(()=>{ const t=document.querySelector('.hintTarget'); if(!t) return null; const r=t.getBoundingClientRect(); return r.width>0 ? { x:r.left+r.width/2, y:r.top+r.height/2, id:t.id } : null; })()`);
-  if (!at) break; await tapAt(at.x, at.y); await clearDlg();
+  if (!at) break; const same = () => J(`(()=>{ const t=document.querySelector('.hintTarget'); return t ? (t.id||t.className) : null; })()`), was = await same(); await tapAt(at.x, at.y); await clearDlg();
+  for (let w = 0; w < 20; w++) { const now = await same(); if (now && now !== was) break; await sleep(200); }   /* ★ 12-27 f5 */
 }
 console.log('■ 놓은 뒤 손가락 —', JSON.stringify(await hint()));
 /* ② 심기·물은 시트 줄 단추로 */

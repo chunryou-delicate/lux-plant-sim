@@ -13,6 +13,7 @@ const DAYS = Number(process.env.DAYS || 26);   /* 낯 ④(두 이레 뒤)까지 
 const wd = setTimeout(() => { console.error('⏱ 자가 제한'); process.exit(2); }, 600000);
 wd.unref && wd.unref();
 const page = await launch({ width: W, height: H, dpr: 1 });
+const night = await (await import('./night_hand.mjs')).nightHand(page, { until: DAYS });   /* ★ 12-27 f5 — 밤 물음(#nightPanel)에 답하고, 가려던 데까지 걸었는지 본다 */
 await page.goto(`${BASE}/game.html`);
 await page.eval('localStorage.clear()', false);
 await page.goto(`${BASE}/game.html`);

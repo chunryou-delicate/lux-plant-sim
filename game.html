@@ -19001,7 +19001,7 @@ $('next').onclick = guard((ev) => {
        ⛔ Day 13 아침 대사를 상자 가운데로 넘기다 마지막 줄 뒤에 한 번 더 누르자, 바로 밑 넓은 [다음 날]에 맞아
          묻지도 않고 하루가 넘어갔다 — 방금 온 시루를 못 놓고 하루를 잃음(비판 Claude ⑤ #4 · 밥상 창은 «어제와 같으면» 안 뜬다).
        ⚠ 코드가 부르는 click()(isTrusted 거짓 · 검사·재현)은 그대로 통과한다 */
-  if (ev && ev.isTrusted && performance.now() - dlgClosedAt < NEXT_AFTER_TALK_MS) return;
+  if (ev && ev.isTrusted && talkEcho(ev)) return;   /* ★ 12-27 n2 — 손이 닿은 때로 센다(§talkEcho) */
   /* ★ 연출 중에 또 누르면 **건너뛰기**다 — 「안 먹히는 단추」로 두지 않는다.
        (덮개가 위를 덮고 있어 손가락으로는 덮개가 먼저 받는다. 이 갈래는 코드로
         부르는 길·키보드 길을 위한 것이다.) */
@@ -19291,6 +19291,20 @@ function paintSceneArt(line) {
 window.__sceneArt = () => { const b = $('sceneArt'), i = $('sceneArtImg'); return { on: !!(b && b.classList.contains('on')), src: i ? i.dataset.src || null : null }; };   /* 재는 손잡이 */
 /* ★ 2026-10-30 총괄 D90 버그 3 — 대사가 닫힌 때(§next 가 그 직후 누름을 거른다) · var — 부팅 차례가 바뀌어도 «초기화 전» 오류가 안 나게 */
 var dlgClosedAt = -1e9;
+/* ★ 12-27 n2 — dlgSeenAt = 닫힌 화면이 정말 그려진 때. 그림이 멎으면 닫힌 지 몇 초 뒤일 수 있고, 그동안 사람 눈에는 대사가 그대로 떠 있다.
+     ⇒ 그 전에 닿은 손과, 그려진 뒤 0.7초 안에 닿은 손은 대사를 넘기던 손이다. 그림이 끝내 안 오면 20초 뒤에는 듣는다(단추를 죽이지 않는다) */
+var dlgSeenAt = -1e9;
+function talkClosedNow() {
+  const at = dlgClosedAt = performance.now();
+  requestAnimationFrame(() => requestAnimationFrame(() => { if (dlgClosedAt === at) dlgSeenAt = performance.now(); }));
+}
+function talkEcho(ev) {
+  const now = performance.now();
+  if (/[?&]echo=0(?:&|$)/.test(location.search)) return now - dlgClosedAt < NEXT_AFTER_TALK_MS;
+  const t = ev.timeStamp > 0 && ev.timeStamp <= now ? ev.timeStamp : now;
+  if (t - dlgClosedAt < NEXT_AFTER_TALK_MS) return true;
+  return dlgSeenAt < dlgClosedAt ? now - dlgClosedAt < 20000 : t - dlgSeenAt < NEXT_AFTER_TALK_MS;
+}
 const NEXT_AFTER_TALK_MS = 700;
 /* ★ 12-16 P1(총괄 04:27) — 새 판 인트로: 방 안 몬이는 «— 뿅!»(pop) 줄이 설 때 주인공 곁에 나타난다.
      첫 장면은 혼자 우는 주인공 앞에 몬이가 나타나는 것이다. 첫 자리(INTRO_STAND)로 몬이가 보이게 되자 첫 줄부터 옆에 서 있었다.
@@ -19326,7 +19340,7 @@ function dlgPaint() {
   else if (evLookMorn) { evLook = null; evLookMorn = false; }
   if (!line) {
     evLook = null;   /* 12-25 x3 — 사건 뒤 대사가 끝났다 */
-    if ($('stage').classList.contains('talking')) { dlgClosedAt = performance.now(); saveSoon(); }   /* ★ 12-25 — 다 읽은 것을 바로 적는다(§talkNow) */
+    if ($('stage').classList.contains('talking')) { talkClosedNow(); saveSoon(); }   /* ★ 12-25 — 다 읽은 것을 바로 적는다(§talkNow) */
     $('stage').classList.remove('talking'); refreshOverlays();
     /* ★ 2026-08-18 — 대사 줄이 비었다. 기다리던 한 달 가계부가 있으면 **여기서** 뜬다
        (§openMonthWhenQuiet — 대사를 덮지 않으려고 뒤로 미뤄 둔 것이다). */

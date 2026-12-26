@@ -16,6 +16,7 @@ process.on('exit', () => clearTimeout(_wd));
 
 const BASE = process.env.BYEOT_URL || 'http://localhost:8963';
 const page = await launch({ width: 390, height: 844, dpr: 2, mobile: false });
+const night = await (await import('./night_hand.mjs')).nightHand(page, { until: 9 });   /* ★ 12-27 f5 — 밤 물음(#nightPanel)에 답하고, 가려던 데까지 걸었는지 본다 */
 const errs = [];
 /* ★ 12-26 f4 — on 은 (method, params) 둘을 준다. 옛 꼴(m.method)은 한 건도 못 들었다 */ page.on((method, params) => { if (method === 'Runtime.exceptionThrown') errs.push((params.exceptionDetails.exception || {}).description || ''); });
 
@@ -25,8 +26,13 @@ await page.goto(`${BASE}/game.html`);
 await page.waitFor('window.__byeotBooted === true', 180000, 300);
 await sleep(6000);
 
+/* ★ 12-27 f5 — 뜬 창(첫 달 가계부 · 밥상 · 사건 카드 …)도 사람처럼 첫 단추로 닫는다. Day 1 가계부를 안 닫아 그 뒤 내내 손가락이 쉬었고, 그래서 0개를 모았다.
+     밤 물음(#nightPanel)은 night_hand 가 답한다 — 여기서는 기다린다 */
+const popStep = () => page.eval(`(()=>{ const p=[...document.querySelectorAll('.pop.on')].pop(); if(!p) return false; if(p.id==='nightPanel') return true;
+  const b=[...p.querySelectorAll('button')].filter(x=>x.offsetParent && !x.disabled), k=b.find(x=>x.matches('.go,.primary')) || b[0]; if(k) k.click(); return true; })()`);
 const clearTalk = async () => {
-  for (let i = 0; i < 14; i++) {
+  for (let i = 0; i < 80; i++) {
+    if (await popStep()) { await sleep(400); continue; }
     const busy = await page.eval(`(()=>{const s=document.getElementById('stage'),g=document.getElementById('guide');
       return !!(s&&s.classList.contains('talking'))||!!(g&&g.classList.contains('on'));})()`);
     if (!busy) return;
@@ -44,12 +50,16 @@ const aim = () => page.eval(`(()=>{
   if (!h || !h.classList.contains('on')) return JSON.stringify(null);
   const t=document.querySelector('.hintTarget');
   const hand=h.querySelector('.hand'), say=h.querySelector('.say');
-  if (!t || !hand) return JSON.stringify(null);
-  const hr=hand.getBoundingClientRect(), tr=t.getBoundingClientRect(), sr=say.getBoundingClientRect();
+  if (!hand) return JSON.stringify(null);
+  const hr=hand.getBoundingClientRect(), sr=say.getBoundingClientRect();
+  /* ★ 12-27 f5 — 방 위의 «점» 손가락은 .hintTarget 이 없다. 캐릭터 손가락은 캐릭터 몸과 견주고, 그 밖의 점은 견줄 것이 없어 적기만 한다 */
+  let tr=t && t.getBoundingClientRect(), pt=null;
+  if (!t) { const c=(window.__rv.characters()||[]).find(x=>x&&x.walkable), p=c&&window.__rv.screenPosOf(c.id), cr=document.getElementById('roomCanvas').getBoundingClientRect();
+    pt = /내 캐릭터/.test(say.textContent||'') && p ? '캐릭터' : '점'; tr = pt==='캐릭터' ? { left:cr.left+p.x, top:cr.top+p.y, width:0, height:0 } : hr; }
   const side=h.classList.contains('side');
   return JSON.stringify({
     말: (say.textContent||'').trim(),
-    대상: t.id || t.dataset.tab || t.className.split(' ')[0] || '?',
+    대상: t ? (t.id || t.dataset.tab || t.className.split(' ')[0] || '?') : pt, 못잼: pt === '점',
     자세: side ? '옆' : '위',
     손x: +(hr.left+hr.width/2).toFixed(1), 대상x: +(tr.left+tr.width/2).toFixed(1),
     손y: +(hr.top+hr.height/2).toFixed(1), 대상y: +(tr.top+tr.height/2).toFixed(1),
@@ -88,7 +98,7 @@ await page.eval(`(()=>{ const rv=window.__rv, c=document.getElementById('roomCan
   const sp=rv.screenPosOf('banjiha-dresser:1');
   window.__drag.begin('beansprout', document.getElementById('cropThumb').src, {clientX:c.left+c.width*0.9, clientY:c.top+40});
   window.__drag.move({clientX:c.left+sp.x, clientY:c.top+sp.y}); window.__drag.end(); })()`, false);
-await sleep(1200);
+await sleep(1200); await clearTalk(); await sleep(500);   /* ★ 12-27 f5 — 놓은 직후의 대사가 끝나야 손가락이 선다 */
 await snap('놓은 뒤');
 await page.eval(`(()=>{ const S=window.__S(); S.shop.stock.bean_seed = 9; })()`, false);
 
@@ -113,13 +123,16 @@ console.log('');
 console.log('── 판정 ──────────────────────────────────────────────');
 let bad = 0, n = 0;
 for (const [, r] of seen) {
+  if (r.못잼) continue;
   n++;
   /* 위 자세 — 손가락은 대상 한가운데에서 **12px 안**이어야 한다(손 그림 자체가 30px 다) */
   const ok = r.자세 === '옆' ? r.벌어짐y <= 24 : r.벌어짐x <= 12;
   if (!ok) { bad++; console.log(`  ✘ ${r.말} → ${r.대상} · ${r.자세} · 벌어짐 x${r.벌어짐x} y${r.벌어짐y}` +
     (r.자세 === '위' ? ` (말풍선은 ${r.말풍선x}, 대상은 ${r.대상x})` : '')); }
 }
-console.log(bad ? `✘ 손가락 ${n} 개 중 ${bad} 개가 딴 데를 가리킨다`
+/* ★ 12-27 f5 — 하나도 못 모았으면 초록이 아니다(그 판은 아무것도 안 잰 판이다) */
+if (!n) { bad++; console.log('✘ 손가락을 하나도 못 모았다 — 잰 것이 없다'); }
+else console.log(bad ? `✘ 손가락 ${n} 개 중 ${bad} 개가 딴 데를 가리킨다`
                 : `✔ 손가락 ${n} 개가 모두 제 대상 위에 있다`);
 console.log('예외', errs.length, errs.slice(0, 2).join(' | '));
 await page.close();

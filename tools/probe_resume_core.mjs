@@ -14,6 +14,7 @@ let bad = 0, n = 0;
 const ok = (c, m, d = '') => { n++; console.log(`${c ? '  OK' : 'FAIL'}  ${m}${d !== '' ? '  → ' + d : ''}`); if (!c) bad++; return c; };
 const exc = [];
 const page = await launch({ width: W, height: H, dpr: 2 });
+const night = await (await import('./night_hand.mjs')).nightHand(page);   /* ★ 12-27 f5 — 밤 물음(#nightPanel)에 답하고, 가려던 데까지 걸었는지 본다 */
 page.on((method, p) => { if (method === 'Runtime.exceptionThrown') exc.push(((p.exceptionDetails.exception && p.exceptionDetails.exception.description) || p.exceptionDetails.text || '').split('\n')[0]); });
 await page.send('Runtime.enable');
 const J = async (js) => { const r = JSON.parse(await page.eval(`(async()=>{ try { return JSON.stringify((await (${js})) ?? null); } catch(e) { return JSON.stringify({탈:e.message}); } })()`, true)); if (r && r.탈) console.log('  ⚠ 자의 탈', r.탈, js.slice(0, 90)); return r; };

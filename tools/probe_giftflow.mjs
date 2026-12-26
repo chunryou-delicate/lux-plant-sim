@@ -14,6 +14,7 @@ _wd.unref && _wd.unref(); process.on('exit', () => clearTimeout(_wd));
 
 const BASE = process.env.BYEOT_URL || 'http://localhost:8963';
 const page = await launch({ width: 1280, height: 900, dpr: 1, mobile: false });
+const night = await (await import('./night_hand.mjs')).nightHand(page);   /* ★ 12-27 f5 — 밤 물음(#nightPanel)에 답하고, 가려던 데까지 걸었는지 본다 */
 const errs = [];
 /* ★ 12-26 f4 — on 은 (method, params) 둘을 준다. 옛 꼴(m.method)은 한 건도 못 들었다 */ page.on((method, params) => { if (method === 'Runtime.exceptionThrown')
   errs.push((params.exceptionDetails.exception || {}).description || ''); });
@@ -126,4 +127,5 @@ console.log('■ 놓은 뒤');
 console.log('   ', JSON.stringify(await where()));
 await page.shot('docs/handoff/img/gift/arrive_after.png');
 console.log('■ 콘솔 예외', errs.length, errs.slice(0, 2).join(' | '));
+night.reach(!!arrivedAt, '선물 몬스테라가 올 때까지');
 await page.close();

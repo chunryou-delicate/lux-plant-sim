@@ -35,7 +35,8 @@ async function walk(q, tag) {
     if (placed && !/둘까요/.test(say)) break;
     const at = await J(`(()=>{ const t=document.querySelector('.hintTarget'); if(!t) return null; const r=t.getBoundingClientRect(); return r.width>0 ? { x:r.left+r.width/2, y:r.top+r.height/2 } : null; })()`);
     if (!at) break;
-    await tapAt(at.x, at.y); await clearDlg();
+    const same = () => J(`(()=>{ const t=document.querySelector('.hintTarget'); return t ? (t.id||t.className) : null; })()`), was = await same(); await tapAt(at.x, at.y); await clearDlg();
+    for (let w = 0; w < 20; w++) { const now = await same(); if (now && now !== was) break; await sleep(200); }   /* ★ 12-27 f5 */
   }
   const read = () => J(`(()=>{
     const box=document.getElementById('siruBadges'); const boxOn = box && getComputedStyle(box).display!=='none';
