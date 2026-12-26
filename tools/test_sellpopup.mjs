@@ -44,10 +44,10 @@ const ok = (name, cond, got) => {
 
 const page = await launch({ width: 390, height: 844, dpr: 2, mobile: false });
 const errs = [];
-page.on(m => {
-  if (m.method === 'Runtime.exceptionThrown')
-    errs.push((m.params.exceptionDetails.exception || {}).description ||
-              m.params.exceptionDetails.text);
+/* ★ 12-26 f3 — test_cdp 의 on 은 (method, params) 둘을 준다. 옛 꼴 (m => m.method) 은 늘 비어 끝의 «콘솔 예외 0»이 무엇이 나도 초록이었다 */
+page.on((method, p) => {
+  if (method === 'Runtime.exceptionThrown')
+    errs.push((p.exceptionDetails.exception || {}).description || p.exceptionDetails.text);
 });
 await page.goto(`${BASE}/game.html`);
 await page.eval(`localStorage.clear()`, false);          // ⚠ goto 뒤에
@@ -56,13 +56,22 @@ await page.waitFor('!!window.__rv', 180000, 300);
 await page.waitFor('window.__byeotBooted === true', 180000, 300);
 await sleep(7000);
 
+/* ★ 12-26 f3 — 왜 빨강이었나: 준비로 넘긴 마지막 아침의 «사건 카드»(evPanel)를 안 고른 채 재서, 카드가 팔기 창 위에 남아 있었다(자가 뒤 단추를 js 로 눌러 창을 열었다).
+     사람 손에서는 못 난다: 카드가 떠 있으면 뒤 단추가 안 눌리고, 창이 열려 있으면 카드가 안 뜬다(game.html §evQuietNow).
+     ⇒ 창 이름을 느슨하게 받지 않고, 사람처럼 카드를 고르고 나서 잰다. */
+const pickCard = () => page.eval(`(()=>{ const p=document.getElementById('evPanel'); if(!p||!p.classList.contains('on')) return false;
+  const b=['evB','evA'].map(i=>document.getElementById(i)).find(x=>x&&x.offsetParent&&!x.disabled); if(b) b.click(); return !!b; })()`);
+const settle = async () => {   /* 대사 · 안내 · 카드가 다 걷히고 기다리는 카드도 없을 때까지(카드는 조용해진 뒤 1초마다 살펴 뜬다) */
+  for (let i = 0, calm = 0; i < 60 && calm < 3; i++) { await walk(); const c = await page.eval(`window.__byeotEvCard()`); calm = c.pending || c.shown ? 0 : calm + 1; await sleep(500); }
+  const c = await page.eval(`window.__byeotEvCard()`); return !c.pending && !c.shown;
+};
 async function walk() {
   /* ⚠ 2026-10-24 [core] 총괄 D83 ③ — 08-16(ff448563)부터 1일차 «첫 달 가계부»가 떠 있어 준비 내내 덮였다 → 대사·안내처럼 닫는다 */
   for (let i = 0; i < 80; i++) {
     const busy = await page.eval(`(()=>{const s=document.getElementById('stage'),
       g=document.getElementById('guide'), m=document.getElementById('monthPanel');
       return !!(s&&s.classList.contains('talking'))||!!(g&&g.classList.contains('on'))||!!(m&&m.classList.contains('on'));})()`);
-    if (!busy) return;
+    if (!busy) { if (await pickCard()) { await sleep(280); continue; } return; }
     await page.eval(`(()=>{const s=document.getElementById('dlgSkip'); if(s) s.click();
       const b=document.getElementById('dlgBox'); if(b) b.click();
       const g=document.getElementById('guideClose'); if(g) g.click();
@@ -144,6 +153,7 @@ ok('판이 섰다 — 곳간에 두 판 이상', m0.lots >= 2, `${m0.lots}판`);
 
 /* ══ A. 상점 고르개가 화면 한가운데 팝업으로 뜬다 ═════════════════════ */
 console.log('\n== A. ★★ 팝업이 화면 한가운데 뜨고 뒤가 어두워지나 ==');
+ok('★ 재기 전 판이 조용하다 — 사건 카드가 안 남아 있다', await settle());
 await openTab('shop');
 await click('sellPantry');
 await sleep(600);
@@ -203,9 +213,11 @@ console.log('\n== D. ★★ z 순서 — 메뉴가 팝업을 뚫지 않나 · �
   const hit = await page.eval(`(()=>{const b=document.getElementById('navRoom');
     if(!b) return 'no-nav'; const r=b.getBoundingClientRect();
     const el=document.elementFromPoint(r.x+r.width/2, r.y+r.height/2);
-    return el ? (el.id || el.className || el.tagName) : 'null';})()`);
+    const top = el && el.closest('.pop.on');
+    return (top ? top.id : el ? (el.id || el.className || el.tagName) : 'null') + ' · 열린 창 ' + [...document.querySelectorAll('.pop.on')].map(p => p.id).join(',');})()`);
+  /* ★ 12-26 f3 — 받는 것이 «이 창»이고, 열린 창도 이 창 하나여야 한다(예전 /pop/ 은 다른 창이 받아도 지나갈 수 있었다) */
   ok('★★ 팝업이 열린 동안 메뉴 자리를 눌러도 **팝업이 받는다**',
-     /pantryPanel|pop/.test(String(hit)), String(hit));
+     String(hit) === 'pantryPanel · 열린 창 pantryPanel', String(hit));
 }
 
 /* ══ C. 닫는 길 셋 — 그리고 셋 다 돈이 안 나간다 ═══════════════════════ */

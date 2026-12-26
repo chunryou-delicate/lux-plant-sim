@@ -1615,11 +1615,11 @@ export const SCRIPTS = {
   /* ══ ★ 12-26 n1 — 몬이의 밤 그림(글 plan · 그림 char). 아침 두 줄까지 · 첫 줄은 그림을 본 반응이다(그림에 보이는 것을 읽지 않는다) ══
        맨발 둘 = Day 3 카드에서 고른 것의 이튿날 그림(물음 없음). 참: A 는 발 넷을 봤고 B 는 소리도 못 들었다(위 evBarefootA · B) */
   nightFootA: [
-    { who: 'jachwi', face: 'curious', text: '어제 그 발이네. 위는 왜 비었어?', art: 'night/foot_a.svg' },
-    { who: 'moni',   face: 'calm',    text: '네가 발만 봤잖아.', art: 'night/foot_a.svg' }
+    { who: 'jachwi', face: 'curious', text: '네가 그린 거야? 위는 왜 비었어?', art: 'night/foot_a.svg' },
+    { who: 'moni',   face: 'calm',    text: '네가 어제 발만 봤잖아.', art: 'night/foot_a.svg' }
   ],
   nightFootB: [
-    { who: 'jachwi', face: 'curious', text: '네가 그린 거야? 발이 없는데.', art: 'night/foot_b.svg' },
+    { who: 'jachwi', face: 'curious', text: '네가 그린 거야? 이게 뭔데?', art: 'night/foot_b.svg' },
     { who: 'moni',   face: 'calm',    text: '어제 그 맨발. 소리도 안 났잖아.', art: 'night/foot_b.svg' }
   ],
   nightWishA: [
@@ -3822,7 +3822,7 @@ function nightWeave(id, mine, S) {
       return c.ntwish === 0 ? add({ who: 'jachwi', face: 'happy', text: '그림 속 창 앞엔 트럭이 안 서네.', art: 'night/wish_a.svg' }) : mine;
     case 'chatOneroomMorning':
       return c.ntwish === 0 ? add({ who: 'jachwi', face: 'happy', text: '그림 속 그 창이 진짜 생겼네.', art: 'night/wish_a.svg' }, { who: 'moni', face: 'calm', text: '이 창엔 밤도 와.' })
-        : c.ntwish === 1 ? add({ who: 'jachwi', face: 'calm', text: '식구 그림에 나만 없더라.', art: 'night/wish_b.svg' }, { who: 'moni', face: 'happy', text: '이 방 그림엔 너도 그려 넣을게.' }) : mine;
+        : c.ntwish === 1 ? add({ who: 'jachwi', face: 'calm', text: '그림 속 식구가 진짜 여기 있네.', art: 'night/wish_b.svg' }, { who: 'moni', face: 'happy', text: '같이 살 식구라며.' }) : mine;
     case 'monsteraArrived':
       return c.ntwish === 1 ? mine.map(l => (l.text === '줄기 하나뿐인데… 네 머리 잎이랑 닮았다.' ? { ...l, text: '줄기 하나뿐인데… 그림 속 너랑 닮았다.' } : l)) : mine;
     case 'spearFurled': {   /* 몬이 «새순이야!» 바로 뒤 — 나의 혼잣말 두 줄로 끝나는 차례는 그대로 */

@@ -2278,7 +2278,7 @@
   .siruRow .nm{flex:1 1 140px;min-width:120px;font-size:12.5px;font-weight:700;color:rgba(255,255,255,.92)}
   .siruRow .nm small{display:block;margin-top:3px;font-size:10.5px;font-weight:400;
     color:var(--dim);line-height:1.45;word-break:keep-all}
-  .siruRow .rowbtns{flex:0 1 auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .siruRow .rowbtns{flex:0 1 auto;display:flex;gap:10px 6px;flex-wrap:wrap;justify-content:flex-end}   /* ★ 12-26 f3 — 두 줄로 접힐 때 44px 자리끼리 안 겹치게 위아래 틈 10 */
   .siruRow button{flex:0 0 auto;min-height:34px}
   .siruRow.thirsty{border-color:rgba(143,216,234,.42);background:rgba(143,216,234,.08)}
   /* ══ ★★ 2026-08-17 — **시루 한 줄을 납작하게** (박사님: *"5단 칸을 줄여서 물주기·자리
@@ -2293,7 +2293,7 @@
   .siru > .siruhead, .siru > .cells, .siru > .siruline{grid-column:1}
   .siru > .sirubtns{grid-column:2;grid-row:1 / span 3;margin-top:0;
     align-items:stretch;min-width:96px}
-  .siru > .sirubtns button{flex:1 1 0;min-height:34px}
+  .siru > .sirubtns button{flex:1 0 auto;min-height:34px}   /* ★ 12-26 f3 — 1 1 0(반씩)이면 «📍 자리»보다 긴 글이 늘 잘렸다 → 제 글 폭 먼저, 남는 폭만 나눈다 */
   .siru:last-child{margin-bottom:0}
   .siru.ready{border-color:rgba(255,200,110,.45);background:rgba(255,200,110,.09)}
   .siru.thirsty{border-color:rgba(143,216,234,.42);background:rgba(143,216,234,.08)}
@@ -2350,14 +2350,17 @@
   .sirubtns:empty{display:none}
   .sirubtns button{flex:1;min-height:34px;border-radius:9px;border:0;padding:0 8px;
     font-weight:700;font-size:11.5px;box-shadow:0 2px 0 rgba(0,0,0,.25);
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    white-space:nowrap}   /* ★ 12-26 f3 — 말줄임(…)을 걷었다. 단추가 제 글 폭이라 넘칠 일이 없고, 가려 두면 아래 44px 자리가 잘린다 */
+  /* ★ 12-26 f3 — 보이는 높이 34px 은 그대로(줄을 납작하게 · 박사님 08-17), «눌리는 자리»만 위아래로 넓혀 --tap(44px). 줄의 안 여백 안이라 옆 줄과 안 겹친다 */
+  .siru > .sirubtns button,.siruRow button{position:relative}
+  .siru > .sirubtns button::before,.siruRow button::before{content:'';position:absolute;left:0;right:0;top:50%;height:max(100%,var(--tap));transform:translateY(-50%)}
   .sirubtns button.water{background:linear-gradient(180deg,#8fd8ea,#5fb9d4);color:#0d2a33}
   .sirubtns button.harvest{background:linear-gradient(180deg,#ffd98f,#f0b45c);color:#3a2708}
   .sirubtns button.sow{background:linear-gradient(180deg,#a8e6a3,#78c97a);color:#12331a}
   .sirubtns button.sow.tired{opacity:.55;filter:saturate(.6)}   /* ★ 11-02 7C4 꼬리 — 물 줄 몫(바닥 회색 · 방 말풍선 흐림과 같은 결) */
   /* ★ 12-18 core(총괄 b12 MINOR) — 씨앗 단추(🛒 씨앗 주문 · 🌱 씨앗 오는 중 · 🌱 씨앗 없음)가 선 줄은 두 단추가 «제 글 폭».
        위 flex:1 1 0 은 칸(두 글 폭의 합)을 반씩 나눠 «📍 자리»보다 긴 글은 늘 잘렸다. 다른 줄(심기 · 물 · 거두기)은 그대로 반반 */
-  .siru > .sirubtns > button.seedq{flex:1 1 auto}
+  .siru > .sirubtns > button.seedq{flex:1 0 auto}
   .siru > .sirubtns > button.seedq ~ button{flex:0 0 auto}
   .sirubtns button.ghost{background:rgba(255,255,255,.08);color:rgba(255,255,255,.72);
     box-shadow:none;font-weight:600}

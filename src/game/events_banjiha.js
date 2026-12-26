@@ -316,10 +316,10 @@ function newCardOf(S, B, c, blocked) {
      ★ 날짜 · 돈 · 자람 · 카드의 날은 하나도 안 바뀐다. 새 저장 칸 0 — seen[열쇠] = 물은 날 · choice[열쇠] = 0 | 1([그냥 잔다]는 seen 만).
      ★ 비키는 밤 — 오늘 카드를 안 고른 날 · 내일 카드가 설 수 있는 날 · 앞 밤 물음과 닷새 안 · 밥상 창을 방금 닫은 밤
      맨발 그림은 물음이 없다 — Day 3 카드에서 고른 것이 이튿날 그림이 된다(§nightMorningOf) */
-/* 창(첫 날 · 끝 날) — plan y-20261226/plan-night-picture 가 88판에서 «이튿날 아침이 가장 빈 밤»으로 골랐다: 손가락 판 6 · 15 · 27. 끝 날에는 밥상 창을 닫은 밤에도 묻는다 */
+/* 창(첫 날 · 끝 날) — plan y-20261226/plan-night-picture 가 88판에서 «이튿날 아침이 가장 빈 밤»으로 골랐다: 손가락 판 6 · 15 · 27. 셋째 수(없으면 끝 날)부터는 밥상 창을 닫은 밤에도 묻는다 */
 const NIGHT_WINDOW = Object.freeze({
-  /* 첫 고양이 카드가 선 날 밤 ~ Day 12 · 몬스테라가 온 날과 그 앞날은 비킨다(그 아침은 말이 많다) */
-  ntwish: (S, B, day) => (B.seen.cat1 == null || monsteraDayNear(S, day) ? null : [B.seen.cat1, 12]),
+  /* 첫 고양이 카드가 선 날 밤 ~ Day 12(밥상 창은 Day 8 까지만 비킨다 — 밤마다 창을 보는 사람은 12 에만 물어 트럭 뒷말과 한 아침에 겹쳤다) · 몬스테라가 온 날과 그 앞날은 비킨다(그 아침은 말이 많다) */
+  ntwish: (S, B, day) => (B.seen.cat1 == null || monsteraDayNear(S, day) ? null : [B.seen.cat1, 12, 9]),
   /* 트럭 카드 이튿날 밤부터 · 첫 새순 전 · 몬스테라가 방에 놓여 있을 때. 끝을 + 4 로 — 보통 3배의 첫 새순이 트럭 + 7 이라 + 6 이면 밤마다 밥상 창을 보는 사람은 그림과 새순이 같은 아침에 겹쳤다 */
   ntdream: (S, B, day, c) => (B.seen.truck == null || (S.tutorial.learned && S.tutorial.learned.spear) || !c.monHome ? null : [B.seen.truck + 1, B.seen.truck + 4]),
   /* 둘째 월세 나흘 앞(못 물었으면 사흘 · 이틀) */
@@ -341,7 +341,7 @@ export function nightKeyOf(S, { meal = false } = {}) {
   const c = bjContextOf(S);
   for (const k of NIGHT_KEYS) {
     const w = B.seen[k] != null ? null : NIGHT_WINDOW[k](S, B, day, c);
-    if (!w || day < w[0] || day > w[1] || (meal && day < w[1])) continue;
+    if (!w || day < w[0] || day > w[1] || (meal && day < (w[2] ?? w[1]))) continue;
     /* 내일 카드가 설 수 있으면 다음 밤으로(월세 앞 그림만 그대로 — 뒤로 밀수록 아침이 더 붐빈다. 그림 먼저 · 카드 다음으로 선다) */
     if (k !== 'ntface' && day < w[1] && (oldCardMayStand(S, B, c, day + 1) || newCardOf(S, B, { ...c, day: day + 1 }, false))) return null;
     return k;

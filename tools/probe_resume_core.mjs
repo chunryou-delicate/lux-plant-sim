@@ -85,7 +85,9 @@ S1.stop = async () => {
   await fresh(read(SV.d14)); await readAll(); const a = await J(`document.getElementById('plantToday').innerText`); ok(a === '', '㉤-1 잘 자라는 판을 켠 직후 → 아래 줄이 빔', JSON.stringify(a));
   await fresh(read(SV.d14, S => { S.dliHist = S.dliHist.map(v => (typeof v === 'number' ? 0.2 : { ...v, dli: 0.2 })); })); await readAll();
   const b = await J(`({ t: document.getElementById('plantToday').innerText, where: (document.getElementById('mcWhere')||{}).innerText })`); await shot('stop');
-  ok(/자라지 않고 있습니다/.test(b.t), '㉤-2 빛이 모자라 멈춘 판을 켠 직후 → 까닭 한 줄', JSON.stringify(b));
+  /* ★ 12-26 f3 — 왜 빨강이었나: 12-25 w1 이 «자리는 밝은데 7일 평균만 덜 찬» 판의 글을 통째로 바꿨는데 이 자는 옛 글 «자라지 않고 있습니다»를 기다렸다.
+       이 판이 바로 그 판이라(자리 그대로 · dliHist 만 0.2) 그 줄을 끝까지 맞춰 본다(옛 글 · 다른 까닭의 글이면 빨강) */
+  ok(b.t.trim() === '⏸ 아직은 자라지 않습니다 — 자리는 이제 밝습니다. 그대로 두면 며칠 뒤부터 자랍니다', '㉤-2 빛이 모자라 멈춘 판을 켠 직후 → 까닭 한 줄', JSON.stringify(b));
 };
 /* ㉥ 새 잎 — 말린 새순이 펴지는 날을 먼저 찾고, 그 전날 판을 다시 켜 첫 [다음 날]을 누른다 */
 S1.leaf = async () => {
