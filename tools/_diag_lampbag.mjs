@@ -1,7 +1,7 @@
 import { launch, sleep } from './test_cdp.mjs';
 const BASE = process.env.BYEOT_URL || 'http://localhost:8963';
 const page = await launch({ width: 390, height: 844, dpr: 2, mobile: false });
-const errs=[]; page.on(m=>{ if(m.method==='Runtime.exceptionThrown') errs.push((m.params.exceptionDetails.exception||{}).description||''); });
+const errs=[]; /* ★ 12-26 f4 — on 은 (method, params) 둘을 준다. 옛 꼴(m.method)은 한 건도 못 들었다 */ page.on((method, params) =>{ if(method==='Runtime.exceptionThrown') errs.push((params.exceptionDetails.exception||{}).description||''); });
 await page.goto(`${BASE}/game.html`); await page.eval(`localStorage.clear()`,false);
 await page.goto(`${BASE}/game.html`);
 await page.waitFor('window.__byeotBooted === true', 180000, 300); await sleep(6000);

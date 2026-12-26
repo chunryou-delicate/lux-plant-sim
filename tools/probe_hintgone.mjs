@@ -18,8 +18,8 @@ const ok = (n, c, g) => { console.log(`${c ? '  OK' : 'FAIL'}  ${n}${g == null ?
 
 const page = await launch({ width: 390, height: 844, dpr: 2, mobile: false });
 const errs = [];
-page.on(m => { if (m.method === 'Runtime.exceptionThrown')
-  errs.push((m.params.exceptionDetails.exception || {}).description || m.params.exceptionDetails.text); });
+/* ★ 12-26 f4 — on 은 (method, params) 둘을 준다. 옛 꼴(m.method)은 한 건도 못 들었다 */ page.on((method, params) => { if (method === 'Runtime.exceptionThrown')
+  errs.push((params.exceptionDetails.exception || {}).description || params.exceptionDetails.text); });
 await page.goto(`${BASE}/game.html`);
 await page.eval(`localStorage.clear()`, false);
 await page.goto(`${BASE}/game.html`);

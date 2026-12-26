@@ -52,10 +52,10 @@ const errsAll = [];
 for (const W of WIDTHS) {
   console.log(`\n████ ${W} × 844 ████████████████████████████████████████`);
   const page = await launch({ width: W, height: 844, dpr: 2, mobile: false });
-  page.on(m => {
-    if (m.method === 'Runtime.exceptionThrown')
-      errsAll.push(`${W}: ` + ((m.params.exceptionDetails.exception || {}).description ||
-                               m.params.exceptionDetails.text));
+  /* ★ 12-26 f4 — on 은 (method, params) 둘을 준다. 옛 꼴(m.method)은 한 건도 못 들었다 */ page.on((method, params) => {
+    if (method === 'Runtime.exceptionThrown')
+      errsAll.push(`${W}: ` + ((params.exceptionDetails.exception || {}).description ||
+                               params.exceptionDetails.text));
   });
   await page.goto(`${BASE}/game.html`);
   await page.eval(`localStorage.clear()`, false);            // ⚠ goto 뒤에

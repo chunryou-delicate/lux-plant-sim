@@ -10,23 +10,23 @@ const wd = setTimeout(() => { console.error('⏱ 자가 제한'); process.exit(2
 wd.unref && wd.unref();
 const page = await launch({ width: 390, height: 844, dpr: 1 });
 const errs = [], fails = [], mimes = new Map();
-page.on((m) => {
-  if (m.method === 'Runtime.consoleAPICalled' && /error|warning/.test(m.params.type || ''))
-    errs.push('[' + m.params.type + '] ' + (m.params.args || []).map(a =>
+/* ★ 12-26 f4 — on 은 (method, params) 둘을 준다. 옛 꼴(m.method)은 한 건도 못 들었다 */ page.on((method, params) => {
+  if (method === 'Runtime.consoleAPICalled' && /error|warning/.test(params.type || ''))
+    errs.push('[' + params.type + '] ' + (params.args || []).map(a =>
       String(a.value !== undefined ? a.value : (a.description || a.unserializableValue || ''))).join(' ').slice(0, 300));
-  if (m.method === 'Runtime.exceptionThrown') {
-    const d = m.params.exceptionDetails || {};
+  if (method === 'Runtime.exceptionThrown') {
+    const d = params.exceptionDetails || {};
     errs.push('[throw] ' + (d.text || '') + ' ' + ((d.exception || {}).description || '').slice(0, 300));
   }
-  if (m.method === 'Network.responseReceived') {
-    const r = m.params.response || {};
+  if (method === 'Network.responseReceived') {
+    const r = params.response || {};
     if (r.status >= 400) fails.push(r.status + ' ' + String(r.url).slice(-70));
     const u = String(r.url);
     if (/\.(glb|json|js|html|png|webp|mp3|ogg)(\?|$)/i.test(u))
       mimes.set(u.split('/').pop().slice(-40), (r.mimeType || '?') + ' ' + r.status);
   }
-  if (m.method === 'Network.loadingFailed')
-    fails.push('FAIL ' + (m.params.errorText || '') + ' ' + (m.params.type || ''));
+  if (method === 'Network.loadingFailed')
+    fails.push('FAIL ' + (params.errorText || '') + ' ' + (params.type || ''));
 });
 await page.send('Network.enable', {});
 await page.send('Runtime.enable', {});

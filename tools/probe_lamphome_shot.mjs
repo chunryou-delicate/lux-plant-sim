@@ -21,9 +21,9 @@ fs.mkdirSync(OUT, { recursive: true });
 
 const page = await launch({ width: 900, height: 900, dpr: 2, mobile: false });
 const errs = [];
-page.on(m => {
-  if (m.method === 'Runtime.exceptionThrown')
-    errs.push((m.params.exceptionDetails.exception || {}).description || m.params.exceptionDetails.text);
+/* ★ 12-26 f4 — on 은 (method, params) 둘을 준다. 옛 꼴(m.method)은 한 건도 못 들었다 */ page.on((method, params) => {
+  if (method === 'Runtime.exceptionThrown')
+    errs.push((params.exceptionDetails.exception || {}).description || params.exceptionDetails.text);
 });
 await page.goto(`${BASE}/game.html?engine=1&room=banjiha`);
 await page.waitFor('!!window.__rv && !!window.__io && !!window.__io.light', 180000, 300);

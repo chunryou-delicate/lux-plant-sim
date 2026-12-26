@@ -1,5 +1,6 @@
 /* tools/probe_rowcut.mjs — core 12-26 f3 : [식물] 탭 줄 단추의 글이 잘리나 · 누르는 자리가 44px 인가 · 줄이 옆으로 넘치나
    시루(다섯 꼴 + 씨앗 없음 · 오는 중) · 무순 재배판 · 몬스테라(이름 긴 그루 포함) · 빈 화분 · 삽수 줄. 저장 판은 읽기만(줄 꼴은 켠 뒤 메모리에서 세운다)
+   12-26 f4 — 삽수 줄도 센다 · SAVE=파일 이면 그 저장을 켠 그대로만 잰다(줄 꼴은 안 세운다)
    WS=320,360,390 · PAGES=game.html[,_game_before.html](앞의 것이 재는 판 · 나머지는 견줌만 하고 빨강에 안 센다) · OUT · BYEOT_URL · SAVES */
 import fs from 'node:fs';
 const { launch, sleep } = await import('./test_cdp.mjs');
@@ -7,7 +8,7 @@ const BASE = process.env.BYEOT_URL || 'http://127.0.0.1:9479', OUT = process.env
 const WS = (process.env.WS || '320,360,390').split(',').map(Number), PAGES = (process.env.PAGES || 'game.html').split(',');
 if (OUT) fs.mkdirSync(OUT, { recursive: true });
 let bad = 0; const exc = [];
-const o = JSON.parse(fs.readFileSync(`${DIR}/runs/pace/normal_d25_390.json`, 'utf8'));
+const o = JSON.parse(fs.readFileSync(process.env.SAVE || `${DIR}/runs/pace/normal_d25_390.json`, 'utf8'));
 /* 줄 꼴 세우기 — 셈은 코어(cropPotList)가 그대로 한다. 여기서는 칸만 채운다 */
 const STAGE = seeds => `(()=>{ const S=window.__S(), fp=S.firstPlay, b=fp.beansprout, d=S.day, base=JSON.parse(JSON.stringify(b.pots[0]));
   /* 자리는 방이 아는 칸에서 — 이름과 좌표가 어긋나면 조도 엔진이 던져 그리기가 통째로 멎는다(그러면 옛 줄이 그대로 남아 «초록»처럼 보인다) */
@@ -38,24 +39,24 @@ for (const W of WS) { const page = await launch({ width: W, height: 800, dpr: 2,
   for (const pg of PAGES) { const mine = pg === PAGES[0], tag = pg.replace(/\W/g, ''); o.savedAtMs = Date.now();
     await page.goto(`${BASE}/data/balance/homes.json`); await page.eval(`(()=>{ localStorage.clear(); localStorage.setItem('byeot/save/1', ${JSON.stringify(JSON.stringify(o))}); localStorage.setItem('byeot.guide.seen','1'); return 1; })()`);
     await page.goto(`${BASE}/${pg}`); await page.waitFor('window.__byeotBooted === true && !!window.__rv', 240000, 200); await sleep(2500);
-    for (const st of ['그대로', '씨앗 있음', '씨앗 없음']) { let L = []; if (st !== '그대로') L = await J(STAGE(st === '씨앗 있음' ? 9 : 0));
+    for (const st of process.env.SAVE ? ['그대로'] : ['그대로', '씨앗 있음', '씨앗 없음']) { let L = []; if (st !== '그대로') L = await J(STAGE(st === '씨앗 있음' ? 9 : 0));
       await J(`(()=>{ window.__byeotSheet.open('plants'); return 1; })()`); await sleep(900);
       /* 켠 직후에는 덮개 · 울타리가 한동안 누름을 삼킨다 — 단추 한가운데가 진짜 눌릴 때까지 기다리고, 끝내 안 눌리면 무엇이 덮었나를 적고 빨강 */
       let cov = null; for (let i = 0; i < 40; i++) { cov = await J(COVER); if (!cov) break; await sleep(250); } if (cov) { if (mine) bad++; console.log(`${mine ? 'FAIL' : '  앞'}  ${W} ${pg} · ${st} — 단추를 무엇이 덮고 있다`, cov); }
       const r = await J(MEAS);
-      const all = r.rows.flatMap(x => x.B.map(b => ({ 줄: x.이름, 꼴: x.꼴, ...b }))), list = all.filter(b => !/cutRow/.test(b.꼴)), cutR = all.filter(b => /cutRow/.test(b.꼴));
+      const all = r.rows.flatMap(x => x.B.map(b => ({ 줄: x.이름, 꼴: x.꼴, ...b }))), list = all, cutR = all.filter(b => /cutRow/.test(b.꼴));
       /* 세운 꼴이 진짜 그려졌나 — 안 서면 초록이 아니다 */
       const miss = (WANT[st] || []).filter(k => !list.some(b => b.ko === k)), nS = r.rows.filter(x => /^siru( |$)/.test(x.꼴)).length; if (st !== '그대로' && (miss.length || nS !== 10 || L.length)) { bad++; console.log(`FAIL  ${W} ${pg} · ${st} — 줄 꼴이 안 섰다`, JSON.stringify({ 없는단추: miss, 시루줄: nS, 말: L.map(x => x.slice(0, 160)) })); }
-      const cut = list.filter(b => b.잘림), low = list.filter(b => b.눌림 < 44), out = list.filter(b => b.밖), small = list.filter(b => b.글꼴 < 11.5), ov = r.rows.filter(x => x.넘침 && !/cutRow/.test(x.꼴));
+      const cut = list.filter(b => b.잘림), low = list.filter(b => b.눌림 < 44), out = list.filter(b => b.밖), small = list.filter(b => b.글꼴 < 11.5), ov = r.rows.filter(x => x.넘침);
       const good = !cut.length && !low.length && !out.length && !small.length && !ov.length && !r.창넘침 && !r.폭 && list.length > 0; if (mine && !good) bad++;
       console.log(`${good ? '  OK' : mine ? 'FAIL' : '  앞'}  ${W} ${pg} · ${st} — 단추 ${list.length} · 글 잘림 ${cut.length} · 눌림 44 아래 ${low.length} · 줄 밖 ${out.length} · 11.5px 아래 ${small.length} · 넘친 줄 ${ov.length}${r.창넘침 || r.폭 ? ' · 창이 옆으로 넘침' : ''}`);
       if (cut.length) console.log('        잘림', cut.map(b => `${b.줄} «${b.ko}» 칸 ${b.w} 글 ${b.text}`).join(' | '));
       if (low.length) console.log('        낮음', [...new Set(low.map(b => `${b.꼴.split(' ')[0]} ${b.ko} ${b.h}/${b.눌림}`))].join(' | '));
       if (ov.length) console.log('        넘침', ov.map(x => x.이름).join(' | '));
       console.log('        줄 높이', r.rows.filter(x => !/cutRow/.test(x.꼴)).map(x => `${x.이름} ${x.줄높이}${x.머리줄 > 20 ? '(이름 두 줄)' : ''}`).join(' · '));
-      if (cutR.length) console.log('        삽수 줄(안 세고 적기만)', JSON.stringify(cutR.map(b => [b.ko, b.잘림, b.눌림])));
+      if (cutR.length) console.log('        삽수 줄', cutR.length, JSON.stringify([...new Set(cutR.map(b => `${b.ko} ${b.h}/${b.눌림}${b.잘림 ? ' 잘림' : ''}`))]));
       /* 사진 — 두 판을 같은 자리에서(손가락 안내는 둘 다 가리고, 안내가 창을 굴리면 다시) · 뒤 둘은 목록의 아래쪽(무순) */
-      if (OUT) for (const [k, sel, blk] of [['siru', '#siruBox', 'start'], ['musun', '#siruList .siru:last-child', 'end'], ['plant', '#plantBox', 'start']]) { for (let n = 0; n < 6; n++) {
+      if (OUT) for (const [k, sel, blk] of [['siru', '#siruBox', 'start'], ['musun', '#siruList .siru:last-child', 'end'], ['plant', '#plantBox', 'start'], ['cut', '#cutBox', 'start']]) { for (let n = 0; n < 6; n++) {
         const y = await J(`(()=>{ if(!document.getElementById('qNoHint')){ const s=document.createElement('style'); s.id='qNoHint'; s.textContent='#hint,#hintSpot{visibility:hidden!important}'; document.head.appendChild(s); } const e=document.querySelector('${sel}'); e.scrollIntoView({block:'${blk}'}); return e.getBoundingClientRect().top; })()`);
         await sleep(120); await page.shot(`${OUT}/${W}_${tag}_${['그대로', '씨앗 있음', '씨앗 없음'].indexOf(st)}_${k}.png`); if (Math.abs(y - await J(`document.querySelector('${sel}').getBoundingClientRect().top`)) < 2) break; } } } }
   await page.close(); }

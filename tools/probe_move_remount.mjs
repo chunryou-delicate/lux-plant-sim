@@ -16,8 +16,8 @@ if (OUTDIR) fs.mkdirSync(OUTDIR, { recursive: true });
 const page = await launch({ width: 390, height: 844, dpr: 1 });
 let bad = 0; const ok = (c, m) => { console.log(`  ${c ? 'OK  ' : 'FAIL'} ${m}`); if (!c) bad++; };
 const logs = [];
-page.on(m => { if (m.method === 'Runtime.exceptionThrown') logs.push('EXC ' + JSON.stringify(m.params.exceptionDetails).slice(0, 300));
-  if (m.method === 'Runtime.consoleAPICalled' && /error|warn/.test(m.params.type)) logs.push(m.params.type + ' ' + m.params.args.map(a => a.value ?? a.description ?? '').join(' ').slice(0, 300)); });
+/* ★ 12-26 f4 — on 은 (method, params) 둘을 준다. 옛 꼴(m.method)은 한 건도 못 들었다 */ page.on((method, params) => { if (method === 'Runtime.exceptionThrown') logs.push('EXC ' + JSON.stringify(params.exceptionDetails).slice(0, 300));
+  if (method === 'Runtime.consoleAPICalled' && /error|warn/.test(params.type)) logs.push(params.type + ' ' + params.args.map(a => a.value ?? a.description ?? '').join(' ').slice(0, 300)); });
 const J = async (js, ms = 300000) => JSON.parse(await page.eval(`(async()=>{ try { return JSON.stringify(await (${js})); } catch(e) { return JSON.stringify({탈:e.message}); } })()`, true, ms));
 const skip = async () => { for (let k = 0; k < 4; k++) { for (let i = 0; i < 40; i++) {
   if (await page.eval(`String(document.getElementById('stage').classList.contains('talking'))`) !== 'true') break;
