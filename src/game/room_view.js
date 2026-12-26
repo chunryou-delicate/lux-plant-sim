@@ -1735,6 +1735,37 @@ export async function createRoomView(canvas, opts = {}) {
     return true;
   }
 
+  /* ★ 12-26 f2 — 심고 나서 그 시루가 살짝 눌렸다 돌아온다(손맛). 크기만 잠깐 바꾸고 끝나면 제 크기로 되돌린다 —
+     자리 · 빛 · 그림자 · 길은 하나도 안 건드린다. 도는 동안 그루가 다시 지어지면(심으면 모양이 바뀐다) 새 그루로 갈아탄다 */
+  const PRESS_MS = 420, PRESS_Y = 0.13, PRESS_XZ = 0.05;
+  const presses = new Map();       // potId → { t0, g, base }
+  const pressRest = st => { if (st && st.g && st.base) st.g.scale.copy(st.base); };
+  function stepPress(now) {
+    if (!presses.size) return false;
+    for (const [id, st] of presses) {
+      const p = plantOf(id), g = (p && p.group) || null;
+      if (g !== st.g) { pressRest(st); st.g = g; st.base = g ? g.scale.clone() : null; }
+      const t = (now - st.t0) / PRESS_MS;
+      if (!g || t >= 1) { pressRest(st); presses.delete(id); continue; }
+      if (t <= 0) continue;
+      const u = (t - 0.26) / 0.74;
+      const k = u < 0 ? 1 - Math.pow(1 - t / 0.26, 2) : Math.cos(u * Math.PI * 1.5) * (1 - u);   // 눌림 → 되돌아오며 한 번 살짝 솟는다
+      g.scale.set(st.base.x * (1 + PRESS_XZ * k), st.base.y * (1 - PRESS_Y * k), st.base.z * (1 + PRESS_XZ * k));
+    }
+    return true;
+  }
+  function pressPots(ids) {
+    const t0 = performance.now(); let n = 0;
+    for (const raw of (Array.isArray(ids) ? ids : [ids])) {
+      const id = raw == null ? '' : String(raw);
+      if (!id || !plantOf(id)) continue;
+      pressRest(presses.get(id));
+      presses.set(id, { t0: t0 + n * 70, g: null, base: null }); n++;
+    }
+    if (n) needsRender = true;
+    return n;
+  }
+
   function updateCam() {
     const { az, el, dist } = cam;
     ctx.cam.position.set(
@@ -5617,7 +5648,7 @@ export async function createRoomView(canvas, opts = {}) {
     /* ★ zoomTo 를 빠뜨리면 안 된다 (2026-08-16) — 휠 한 칸을 나눠 그리는 동안
        needsRender 는 첫 장에서 꺼지고 tween 도 없다. 그러면 **노는 중(10fps)** 으로
        읽혀 나머지 장이 96ms 씩 벌어진다. 나눠 그리는 뜻이 통째로 사라진다. */
-    if (needsRender || tween || zoomTo != null || pendingDrag || walkDrag || rings.size) return LV_BUSY;
+    if (needsRender || tween || zoomTo != null || pendingDrag || walkDrag || rings.size || presses.size) return LV_BUSY;
     return LV_IDLE;
   }
   /* 그 단계에서 한 장 사이의 최소 간격[ms]. 4ms 여유는 예전 값 그대로다
@@ -5663,7 +5694,7 @@ export async function createRoomView(canvas, opts = {}) {
       const d = pendingDrag; pendingDrag = null;
       if (d === walkDrag) d.target = showWalkGhost(walkTargetAt(d.px, d.py));
     }
-    const moving = stepZoom(now) | stepTween(now) | pulseRings(now) | stepCharacters(now, false, level);
+    const moving = stepZoom(now) | stepTween(now) | stepPress(now) | pulseRings(now) | stepCharacters(now, false, level);
     if (!needsRender && !moving && !forceContinuous) {
       /* ★ 노는 동안은 fps 를 세지 않는다. 여기서 세면 "가만히 있어서 1초에 두 장만
          그렸다"가 "1초에 두 장밖에 못 그린다"로 읽혀 화질을 멋대로 떨어뜨린다.
@@ -10345,6 +10376,8 @@ export async function createRoomView(canvas, opts = {}) {
       const f = b => ({ min: [b.min.x, b.min.y, b.min.z].map(v => +v.toFixed(3)), max: [b.max.x, b.max.y, b.max.z].map(v => +v.toFixed(3)) });
       return { n, box: f(b0), precise: f(b1) };
     },
+    /* ★ 12-26 f2 — 심은 시루들이 차례로 살짝 눌렸다 돌아온다. 없는 화분은 건너뛴다 · 눌린 수를 돌려준다 */
+    pressPots(ids) { return pressPots(ids); },
     plants() {
       return [...plants].map(([key, p]) => ({
         key, potId: p.potId || null, free: isFreeSlotId(key),

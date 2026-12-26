@@ -1477,6 +1477,22 @@
   #evPanel #evFace .evPhoto figcaption{font-size:12px;line-height:1.7;font-weight:700;text-align:center;color:#4b4036}
   /* 단추 둘의 폭은 글 길이대로 — 좁은 둘째 단추에서 «물방울을 들여다 / 본다»로 꺾였다(360) */
   #evPanel .pbtns button, #evPanel .pbtns button.go{flex:1 1 auto}
+  /* ★ 12-26 n1 — 몬이의 크레용 그림: 작은 종이 한 장 · 살짝 기울게 · 오른쪽([건너뛰기] 위) · 말하는 얼굴은 그대로 */
+  #sceneArt.paper{--artS:min(42vw, 164px);left:auto;right:16px;bottom:calc(100% + 40px);transform:rotate(2.4deg);
+       border:0;border-radius:3px;background:#fbf4e3;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+  #sceneArt.on.paper ~ #dlgBox:not(.noface) #dlgFace{visibility:visible}
+  /* 자기 전 하나 — .pop 이라 시계 · 울타리 · 손가락이 있는 규칙 그대로 물러선다. 밤이 된 방이 보여야 해서 덮개는 옅게, 카드는 아래에 */
+  #nightPanel{align-items:flex-end;padding-bottom:calc(var(--safe-b) + 18px);-webkit-backdrop-filter:none;backdrop-filter:none;
+       background:linear-gradient(180deg,rgba(8,6,20,0) 30%,rgba(8,6,20,.62) 100%)}
+  #nightPanel .popcard{opacity:0;transform:translateY(18px);transition:opacity .28s ease,transform .28s ease;padding:14px 14px 10px;outline:none}
+  #nightPanel.ask .popcard{opacity:1;transform:none}
+  #nightPanel:not(.ask) button{pointer-events:none}
+  #nightPanel .ntHead{display:flex;gap:10px;align-items:center;min-height:64px}
+  #nightPanel #nightMoni{flex:0 0 64px;height:64px;border-radius:50%;background:#2a2340 no-repeat 50% 12%/118% auto;border:1px solid rgba(255,255,255,.16)}
+  #nightPanel #nightText{white-space:pre-line;font-size:14px;line-height:1.55;color:var(--ink,#f3eee6);word-break:keep-all}
+  #nightPanel .pbtns button, #nightPanel .pbtns button.go{flex:1 1 0;word-break:keep-all}
+  #nightPanel #nightSleep{display:block;margin:6px 0 0 auto;min-height:var(--tap);padding:0 14px;background:none;border:0;box-shadow:none;color:rgba(255,255,255,.72);font-size:13px}
+  @media (prefers-reduced-motion:reduce){ #nightPanel .popcard{transition:none} }
   /* 찍은 사진은 테가 다 보이게 대사 상자와 [건너뛰기] 위로 띄운다 */
   #sceneArt.photo{border:9px solid #f7f3ea;border-radius:5px;bottom:calc(100% + 40px)}
   #evPanel #evText{white-space:pre-line;font-size:14px;line-height:1.55;color:var(--ink,#f3eee6)}
@@ -1746,6 +1762,17 @@
   #questChip{transition:opacity .2s ease .45s,visibility 0s linear .45s}
   #questChip b{word-break:keep-all;text-wrap:balance}   /* ★ 12-25 w4 */
   #questChip>span,#event b,#event i{text-wrap:balance}   /* ★ 12-25 mw4(총괄) — 끝 낱말 하나만 둘째 줄에 떨어지던 것 · mw6 «>» — 안쪽 «N일 남음» 덩이(§chipTextSet)까지 칸으로 서서 늘 두 줄이던 것 */
+  /* ★ 12-26 f2 — 끝난 할 일에 ✓ 도장. 글자 칸은 안 건드린다(새 할 일 글은 밑에 이미 서 있고, 끝난 일 이름이 잠깐 덮었다 걷힌다) */
+  #questChip.qdone{min-width:150px}
+  #questChip.qdone::before{content:attr(data-done);position:absolute;inset:0;z-index:1;display:flex;align-items:center;
+    padding:4px 38px 4px 10px;border-radius:11px;background:#181421;color:#d9d2e4;
+    font-size:11.5px;font-weight:600;line-height:1.3;text-align:left;word-break:keep-all}
+  #questChip.qdone::after{content:"✓";position:absolute;z-index:2;right:7px;top:50%;width:26px;height:26px;margin-top:-13px;box-sizing:border-box;
+    display:grid;place-items:center;border-radius:50%;border:2px solid var(--gold);color:var(--gold);
+    font-size:15px;font-weight:800;line-height:1;opacity:0;transform:rotate(-12deg)}
+  #questChip.qdone.go::after{opacity:1;animation:feelStamp .24s ease-out}
+  @keyframes feelStamp{0%{opacity:0;transform:rotate(-12deg) scale(2.2)}65%{opacity:1;transform:rotate(-12deg) scale(.88)}100%{opacity:1;transform:rotate(-12deg) scale(1)}}
+  @media (prefers-reduced-motion:reduce){#questChip.qdone.go::after{animation:none}}
   #questChip b{display:block;font-size:10.5px;font-weight:700;color:var(--gold);
     letter-spacing:.02em;margin-bottom:2px}
   #questChip>span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
@@ -2823,6 +2850,14 @@
     <div class="psub" id="evText"></div>
     <div class="psub" id="evNote" style="display:none"></div>
     <div class="pbtns"><button id="evA" class="go" type="button"></button><button id="evB" class="ghost" type="button" style="display:none"></button></div>
+  </div>
+</div>
+<!-- ★ 12-26 n1 — 자기 전 하나(몬이의 밤 그림 · 글 dialogue §NIGHT_CARDS · 언제 events_banjiha §nightKeyOf) -->
+<div id="nightPanel" class="pop" aria-hidden="true" data-nofinger="1">
+  <div class="popcard" role="dialog" aria-modal="true" aria-labelledby="nightText" tabindex="-1">
+    <div class="ntHead"><div id="nightMoni" aria-hidden="true"></div><div id="nightText"></div></div>
+    <div class="pbtns"><button id="nightA" class="go" type="button"></button><button id="nightB" class="go" type="button"></button></div>
+    <button id="nightSleep" type="button">그냥 잔다 ▸</button>
   </div>
 </div>
 <div id="homePanel" class="pop" aria-hidden="true">
@@ -4019,11 +4054,11 @@ import { setFirst10On, first10On, createDialogue, createStoryteller, SPEAKERS,
 import { createMusic } from './src/game/music.js';
 /* ★ 2026-10-31 총괄 D96 — 반지하 사건 카드. 글(카드 · 뒷일 배너)은 plan 몫 dialogue §EVENT_CARDS — 아직 없을 수 있어 «통째로» 받는다(이름을 꺼내 가져오면 없는 이름에서 부팅이 멎는다) */
 import * as DIALOGUE_ALL from './src/game/dialogue.js';
-import { setBanjihaEvents2On, setBanjihaEventsOn, banjihaEventsOn, applyBjChoice, varieGuessAnswer, bjChoicesOf, bjContextOf, BJ_STAMINA_CHOICE, deferBjCard, bjBlockedBy } from './src/game/events_banjiha.js';
+import { setBanjihaEvents2On, setBanjihaEventsOn, banjihaEventsOn, applyBjChoice, varieGuessAnswer, bjChoicesOf, bjContextOf, BJ_STAMINA_CHOICE, deferBjCard, bjBlockedBy, nightKeyOf, pickNight, nightMorningOf } from './src/game/events_banjiha.js';
 /* ★ 2026-10-10 남녀·캐릭터 «추후 분기»의 길(plan-branch-job-gender §3) — 성별을 읽는 곳은 heroGenderNow() 하나 */
 import { heroGenderOf, portraitNameOf } from './src/game/hero_branch.js';
 import { setHeroGender as setHeroGenderV2 } from './src/game/v2_hero.js';
-/* ★ 효과음 — 딸칵·사각사각·물·저벅저벅·띠로롱·턱 (2026-08-16 박사님 요청 · sfx-to-plan.md) */
+/* ★ 효과음 — 딸칵·사각사각·물·저벅저벅·띠로롱·턱 (2026-08-16 박사님 요청 · sfx-to-plan.md) · 동전·도장·흙(12-26 f2) */
 import { sfx } from './src/game/sfx.js';
 /* v2: 방 소리(냉장고 웅·창 너머 발소리·밤비)와 카메라 연출 — 끄기 ?v2amb=0 · ?v2cam=0 · ?v2=0 */
 import { createAmbience } from './src/game/ambience.js';
@@ -4068,6 +4103,7 @@ import { noteZoomOpened } from './src/game/leaf_wait.js';
 const ENDING_URL = (() => { try { return new URLSearchParams(location.search).get('endingTarget'); } catch { return null; } })();
 /* ★ 2026-10-31 D93 ⑤ M3 견줄 깃발 — ?m3=0 이면 곳간을 옛 규칙(14끼 · 앞에서 n판)으로 판다(first_play §setPantryLegacyRule · 옛 판과 나란히 재기 전용) */
 try { if (new URLSearchParams(location.search).get('m3') === '0') setPantryLegacyRule(true); } catch { }
+try { if (new URLSearchParams(location.search).get('night') === '0') DIALOGUE_ALL.setNightDrawOn(false); } catch { }   /* 12-26 n1 — 몬이의 밤 그림을 끈다 */
 /* ★ 2026-10-31 총괄 D96 — 반지하 사건(events_banjiha) · ?ev=0 이면 통째로 끈다(growth «끔 대 켬»과 같은 깃발) */
 try { if (new URLSearchParams(location.search).get('ev') === '0') setBanjihaEventsOn(false); } catch { }
 try { if (new URLSearchParams(location.search).get('ev2') === '0') { setBanjihaEvents2On(false); setFirst10On(false); } } catch { }   /* 12-25 x1 — 새 사건 열한 장만 끈다 */
@@ -13725,6 +13761,7 @@ function checkQuests(turn, knownAtBoot = null) {
     if (r.finished.length) bjDeferPending('quest');           /* ★ D98 ㉮ — 할 일이 끝난 아침엔 사건 카드를 내일로 */
     if (r.opened.length) questNewSeen = false;               /* 「볼 것이 생겼다」 — 점을 켠다 */
     if (r.finished.length) questNewSeen = false;
+    if (r.finished.length && !knownAtBoot) feelQuestDone(r.finished);   /* ★ 12-26 f2 — ✓ 도장(칩이 보일 때 한 번) */
     /* ★★ 2026-11-01 총괄 D100 ③ · [plan] §4-1 — 무늬 할 일을 닫은 날 한 번 배너(대사 oneroom_varie_closed 는 같은 묶음 r.events 로 선다) */
     { const vc = (r.events || []).find(e => e && e.id === 'oneroom_varie_closed');
       if (vc) {
@@ -16008,6 +16045,87 @@ function noteHarvest(r) {
   try { const g = DOGAM.dogamHarvest(S, r); dogamGot(g, 'harvest'); dogamHandLine(g); } catch (e) { console.warn('[도감 거둠]', e && e.message); }
 }
 
+/* ══ ★ 12-26 f2 손맛 — 팔기 · 할 일 완료 · 심기 끝(총괄) ══════════════════════════════
+   셋 다 «된 뒤»에만 부른다(실패는 guard 가 던져 이 줄에 안 닿는다) · 배너 · 글 · 값은 하나도 안 더한다 · 끄기 ?feel=0
+   · 소리: 손짓 하나에 하나. 띠로롱(아침 소식 · 체력 +1)이 막 난 자리에는 덧대지 않는다(§feelSound).
+   · 움직임: 기기에서 «움직임 줄이기»를 켰으면 뺀다(§feelCalm). */
+const FEEL = new URLSearchParams(location.search).get('feel') !== '0';
+const feelCash = { now: null, prev: null, at: 0, to: null, raf: 0, timer: 0 };
+var feelStamp = null, feelStampTimer = 0;
+function feelCalm() { try { return !!matchMedia('(prefers-reduced-motion:reduce)').matches; } catch { return false; } }
+function feelSound(name) {
+  try { return sfx.since('chime') < 700 ? false : sfx[name](); } catch (e) { console.warn('[손맛 소리]', name, e && e.message); return false; }
+}
+/* 소지금 글자는 이 한 곳에서 쓴다 — 올라가는 중에 또 그려도(§draw 는 한 손짓에 여러 번 온다) 숫자가 튀지 않게 */
+const cashKo = n => `${n.toLocaleString()}원`;
+function cashPut(n) {
+  const c = feelCash;
+  if (c.now !== n) { c.prev = c.now; c.now = n; c.at = performance.now(); }
+  if (c.raf && c.to === n) return;
+  feelCashEnd();
+  $('resFood').textContent = cashKo(n);
+}
+function feelCashEnd() {
+  const c = feelCash; if (!c.raf) return;
+  cancelAnimationFrame(c.raf); clearTimeout(c.timer); c.raf = 0; c.timer = 0;
+  $('resFood').textContent = cashKo(c.to);
+}
+/* 팔았다 — 동전 소리 · 소지금이 0.5초 동안 올라간다. ⚠ 그린 «뒤»에 부른다(앞 값과 지금 값을 §cashPut 이 안다).
+   사람 손짓일 때만 올린다: 연출을 끈 판(검사 · ?fast=1) · 손짓 없이 부른 길 · 가린 창은 곧바로 끝 값이다 */
+function feelSold() {
+  if (!FEEL) return;
+  feelSound('coin');
+  const c = feelCash, from = c.prev, to = c.now;
+  if (from == null || !(to > from) || performance.now() - c.at > 1500 || feelCalm() || dayAnimOff() || document.hidden) return;
+  try { if (navigator.userActivation && !navigator.userActivation.isActive) return; } catch { }
+  feelCashEnd();
+  const el = $('resFood'); let t0 = 0;
+  c.to = to; el.textContent = cashKo(from);
+  const step = () => {
+    if (!t0) t0 = performance.now();           /* 첫 그림 틀부터 센다 — 판 뒤 대사 · 방 그리기가 길어도 앞이 안 잘린다 */
+    const t = (performance.now() - t0) / 500;
+    if (t >= 1) { feelCashEnd(); return; }
+    el.textContent = cashKo(Math.round(from + (to - from) * (1 - Math.pow(1 - t, 3))));
+    c.raf = requestAnimationFrame(step);
+  };
+  c.raf = requestAnimationFrame(step);
+  c.timer = setTimeout(feelCashEnd, 2000);      /* 그림 틀이 멎어도 끝 값은 선다 */
+}
+/* 심었다 — 흙을 톡톡 · 그 시루(들)가 살짝 눌렸다 돌아온다. 묶음도 소리는 한 번 */
+function feelSown(ids) {
+  if (!FEEL) return;
+  feelSound('soil');
+  try { if (!feelCalm() && roomView && roomView.pressPots) roomView.pressPots((ids || []).filter(Boolean)); }
+  catch (e) { console.warn('[손맛 심기]', e && e.message); }
+}
+/* 할 일을 끝냈다 — 칩에 ✓ 도장 하나. 끝난 그 순간엔 배너 · 대사가 칩을 가리므로 **칩이 눈에 보이게 된 때** 찍고, 소리도 그때 같이 낸다.
+   그날 안에 못 보면 버린다(어제 일에 도장을 안 찍는다). */
+function feelQuestDone(ids) {
+  const chip = $('questChip'), id = (ids || [])[0];
+  if (!FEEL || !chip || !id) return;
+  feelStamp = { id, day: S.day, at: Date.now() };
+  if (chip.classList.contains('go')) return;      /* 앞 도장이 찍히는 중 — 그것이 끝나면 이어서 찍는다(§feelStampTick) */
+  chip.dataset.done = questKo(id); chip.classList.add('qdone');
+  clearTimeout(feelStampTimer); feelStampTimer = setTimeout(feelStampTick, 80);
+}
+function feelStampOff() { const c = $('questChip'); c.classList.remove('qdone', 'go'); delete c.dataset.done; }
+function feelChipSeen(chip) {
+  if (document.hidden || talkingNow() || !chip.offsetParent) return false;
+  const cs = getComputedStyle(chip); if (cs.visibility !== 'visible' || +cs.opacity < 0.95) return false;
+  const q = chip.getBoundingClientRect(), top = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2);
+  return !!(top && chip.contains(top));
+}
+function feelStampTick() {
+  const st = feelStamp, chip = $('questChip');
+  if (!st) { feelStampOff(); return; }
+  if (S.day !== st.day || Date.now() - st.at > 180000) { feelStamp = null; feelStampOff(); return; }
+  if (!feelChipSeen(chip)) { feelStampTimer = setTimeout(feelStampTick, 200); return; }
+  feelStamp = null;
+  chip.dataset.done = questKo(st.id); chip.classList.add('qdone', 'go');
+  feelSound('stamp');
+  feelStampTimer = setTimeout(() => { chip.classList.remove('go'); feelStampTick(); }, 1200);
+}
+
 /* ax12 · 하루 정산 뒤의 기록끼리만 비교한다. 오늘 산 것과 판 것은 내일 아침에 반영된다. */
 const AX12 = new URLSearchParams(location.search).get('ax12') !== '0';
 function ax12Gain(ts, day) {
@@ -16042,7 +16160,7 @@ function drawJourney() {
   if (!fp || !fp.enabled) {
     try {
       const ts0 = S.tutorial; $('resFoodLabel').textContent = '소지금';
-      $('resFood').textContent = `${(ts0 ? ts0.cashWon : 0).toLocaleString()}원`;
+      cashPut(ts0 ? ts0.cashWon : 0);
       const sv0 = staminaView(S), el0 = $('resSta'); if (el0 && sv0) el0.textContent = `${sv0.left}/${sv0.max}`;
     } catch { }
     return;
@@ -16059,7 +16177,7 @@ function drawJourney() {
      ⚠ 두 값이 서로 다른 것을 잰다: `ts.cashWon` 은 지갑, `food.cashFoodWon` 은 오늘 식비다.
        위에는 **지갑**을 둔다 — 늘 보여야 하는 값은 "지금 쓸 수 있는 것"이다. */
   $('resFoodLabel').textContent = '소지금';
-  $('resFood').textContent = `${(ts ? ts.cashWon : 0).toLocaleString()}원`;
+  cashPut(ts ? ts.cashWon : 0);   /* ★ 12-26 f2 — 쓰는 곳은 하나(§cashPut) */
   /* 체력 — 아래 막대와 **같은 값**을 본다(staminaView 하나가 정본이다) */
   const sv = staminaView(S);
   const staEl = $('resSta');
@@ -17249,6 +17367,7 @@ const siruPlant = guard((id, kind) => {
   /* ★ 2026-09-25 (#2) — 「회전」은 안 배운 말이다. 심은 것·물 줄 것만 말한다(값은 r 이 낸다) */
   banner(`${ko} 씨앗을 심었습니다`, `씨앗 ${r.seedsUsed}봉지 · 물을 주면 자라기 시작합니다`);
   syncRoom(); checkQuests(lastTurn); draw();   /* 심은 그 순간에 할 일 줄을 넘긴다(§afterPlace 와 같은 까닭) */
+  feelSown([id]);   /* ★ 12-26 f2 */
 });
 /* ax6 · 콩나물 수확 한 번이 남았을 때만 두 물 주기 경로에서 같은 알림 한 장. */
 function ax6WaterNotice(kind, days, fromMark) {
@@ -17321,6 +17440,7 @@ const siruSow = guard((id, kind) => {
   const r = resowCrop(S, { kind, potIds: [id], slots: io.light.room.slots, size: io.light.room.size });
   banner('다시 심었습니다', `씨앗 ${r.seedsUsed}봉지 · 물을 줘야 시작합니다`);
   draw();
+  feelSown([id]);   /* ★ 12-26 f2 */
 });
 /* ══ 탭 단추의 점 — **상태는 점으로, 사건은 배너로** (2026-08-15) ═══════════
    ------------------------------------------------------------
@@ -18055,6 +18175,8 @@ function showFirstPlayEvents(turn) {
   const ids = story.turn(catOn ? turn : { ...turn, ax10: false }, S);
   if (ids.includes('nudgeSiruPush')) bjDeferPending('nudge');   /* ★ D98 ㉮ — 시루 재촉이 선 날 카드는 내일 */
   try { nickLeafSwap(ids); } catch (e) { console.warn('[이름 부르기]', e && e.message); }   /* ★ 12-26 y13 */
+  let nt = null; try { nt = nightMorningOf(S); } catch (e) { console.warn('[밤 그림]', e && e.message); }
+  if (nt && !DLG_SEEN.has(nt)) ids.unshift(nt);   /* ★ 12-26 n1 — 그림이 먼저 «혼자» 서고(§DLG_SOLO) 그날 대사는 닫힌 뒤에 선다 — [건너뛰기]가 그림만 넘긴다 */
   if (ids.length) dlgOpen(ids);
 }
 /* ★ 2026-10-31 총괄 D98 ㉮ — 아직 안 띄운 오늘 사건 카드를 이튿날로(events_banjiha §deferBjCard) · 할 일이 끝난 아침(§checkQuests) · 시루 재촉 날 */
@@ -18763,7 +18885,7 @@ const commitNextDay = guard((repeatMeal = false) => {
    돌려주는 값 = 실제로 넘겼나. 거짓이면 부르는 쪽이 시계를 세운다. */
 function autoNextDay() {
   try {
-    if (dayAnimRunning) return false;
+    if (dayAnimRunning || nightNow) return false;
     const b = $('next');
     if (!b || b.disabled) return false;              // 시루를 놓기 전엔 잠겨 있다
     const go = $('gameOver');
@@ -18774,7 +18896,7 @@ function autoNextDay() {
        ★ 2026-10-31 총괄 D90 #9 — 이제 `clockPaused()` 도 끄는 동안 시계를 멈춘다(§clockHeldByHands).
          이 줄은 그대로 둔다(시계가 마침 하루 끝에 서 있을 때의 둘째 문 — 손을 떼면 몇 초 뒤에 간다). */
     if (drag.on || picked.mode || furnPicked.mode) return false;
-    goNextDay();
+    goNextDay(false, 'auto');   /* 12-26 n1 — 자리를 비운 사람에게는 안 묻는다 */
     return true;
   } catch (e) { console.warn('[하루]', e && e.message); return false; }
 }
@@ -18794,17 +18916,68 @@ function mealLastWrite() {
     localStorage.setItem(MEAL_LAST_KEY, JSON.stringify({ day: S.day, sig: mealSigOf(ms), asDefault: mealG == null && mealBy == null }));
   } catch { }
 }
-function goNextDay(repeatMeal = false) {
-  if (dayAnimRunning) return;                 // 연출 중 겹쳐 부르지 않는다(건너뛰기는 따로다)
+/* ══ ★★ 12-26 n1 — 자기 전 하나(몬이의 밤 그림) ══
+     [다음 날] → 0.45초 동안 방이 밤이 되고 → 물음 하나(단추 둘 · [그냥 잔다]) → 있던 새벽 연출. 묻는 밤은 한 달에 많아야 셋이다.
+     ⛔ 어떤 경우에도 하루가 멎거나 두 번 가지 않는다 — go 는 한 번만 · 물은 날과 다르면 버린다 · 못 띄우면 거짓(예전처럼 넘어간다)
+     ⚠ var · 값 없이 — 시계(§clockPaused)가 이 줄보다 먼저 돌아도 «초기화 전» 오류가 안 난다 */
+var nightNow, nightPickedAt;   /* nightPickedAt — 고른 바로 뒤의 같은 두드림이 새벽 연출을 걷어 아침 첫 줄까지 넘기던 것(§dayAnim pointerdown) */
+const NIGHT_T01 = 22.5 / 24, NIGHT_FALL_MS = 450, NIGHT_DEAF_MS = 600;
+function nightShut() {
+  const p = $('nightPanel'); p.classList.remove('on', 'ask'); p.setAttribute('aria-hidden', 'true');
+  nightNow = null;
+  try { updateHint(); } catch { }
+}
+function nightAsk(go, from) {
+  if (from === 'auto' || dayAnimOff()) return false;
+  try {
+    const key = nightKeyOf(S, { meal: from === 'meal' }), c = key && DIALOGUE_ALL.NIGHT_CARDS[key];
+    if (!c) return false;
+    const n = nightNow = { key, day: S.day, go, back: dayPhase, deafTo: Infinity };
+    $('nightText').textContent = c.text; $('nightA').textContent = c.a; $('nightB').textContent = c.b;
+    $('nightMoni').style.backgroundImage = `url(./assets/characters/portraits/portrait_${portraitNameOf('moni', 'curious', heroGenderNow())}.webp)`;
+    const p = $('nightPanel'); p.classList.remove('ask'); p.classList.add('on'); p.setAttribute('aria-hidden', 'false'); try { p.querySelector('.popcard').focus({ preventScroll: true }); } catch { }   /* 첫 틀부터 덮는다 — 두 번 두드린 손이 방에 안 떨어진다 */
+    try { updateHint(); } catch { }
+    const show = () => { if (nightNow !== n) return; p.classList.add('ask'); n.deafTo = performance.now() + NIGHT_DEAF_MS; };
+    /* 이미 밤이면 그대로 묻는다(되감지 않는다) */
+    const len = NIGHT_T01 - dayPhase, dusk = dayPhase >= DAWN_T01 && len > 0;
+    if (!dusk) { show(); return true; }
+    const t0 = performance.now(), p0 = dayPhase;
+    const step = (now) => {
+      if (nightNow !== n || p.classList.contains('ask')) return;
+      const k = Math.max(0, Math.min(1, (now - t0) / NIGHT_FALL_MS));
+      dayPhase = p0 + len * (1 - (1 - k) * (1 - k)); paintDayClock();
+      if (k >= 1) show(); else requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+    setTimeout(() => { if (nightNow === n && !p.classList.contains('ask')) show(); }, NIGHT_FALL_MS + 900);   /* 탭이 숨어 rAF 가 멎어도 묻는다 */
+    return true;
+  } catch (e) { console.warn('[밤 그림]', e && e.message); try { nightShut(); } catch { nightNow = null; } return false; }
+}
+function nightChoose(k) {
+  const n = nightNow; if (!n || performance.now() < n.deafTo) return;
+  nightShut(); nightPickedAt = performance.now();
+  if (n.day !== S.day) return;
+  try { pickNight(S, n.key, k); const a = DIALOGUE_ALL.NIGHT_CARDS[n.key].arts[k === 0 || k === 1 ? k : 2]; if (a) new Image().src = SCENE_ART_DIR + a; } catch (e) { console.warn('[밤 그림]', e && e.message); }
+  n.go();
+}
+/* 뒤로 가기 — 안 자고 낮으로 돌아간다. 다시 [다음 날]을 누르면 같은 것을 묻는다 */
+function nightBack() { const n = nightNow; nightShut(); try { planMeal(S, null); } catch { } /* 밥상 창에서 고른 g 이 남아 저절로 간 하루에 먹히지 않게(§closeMealPanel 과 같이) */ if (n && n.day === S.day) { dayPhase = n.back; paintDayClock(); } }
+$('nightA').onclick = guard(() => nightChoose(0));
+$('nightB').onclick = guard(() => nightChoose(1));
+$('nightSleep').onclick = guard(() => nightChoose(null));
+window.__byeotNight = () => ({ now: nightNow ? nightNow.key : null, ask: $('nightPanel').classList.contains('ask'), would: (() => { try { return nightKeyOf(S); } catch (e) { return 'ERR ' + e.message; } })(), morning: nightMorningOf(S) });   /* 재는 손잡이 */
+function goNextDay(repeatMeal = false, from = '') {
+  if (dayAnimRunning || nightNow) return;                 // 연출 중 겹쳐 부르지 않는다(건너뛰기는 따로다)
   if (!Y6_OFF) try { const e = $('event'); if (e && e.classList.contains('on')) { clearTimeout(bannerTimer); e.classList.remove('on'); bannerSawTalk = false; e._dgLong = false; } } catch (e) { void e; }   /* ★ 12-26 y6b — 어제 알림은 어제로 끝낸다 */
   try { errBox.clear(); } catch { }           /* 중반 M3 — 하루가 가면 어제의 오류 상자는 치운다 */
-  mealLastWrite();                            /* D13 — 오늘 넘긴 상을 적는다(고른 g 을 비우기 «전») */
-  mealOpen = false; mealG = null;
-  drawMealPanel();
+  /* D13 — 오늘 넘긴 상을 적는다(고른 g 을 비우기 «전») · ★ 12-26 n1 — «정말 자는 순간»에 적는다: 밤 물음에서 뒤로 갔다 다시 누르면 «오늘 이미 넘긴 상»이라며 밥상 창이 또 떴다 */
+  const mealDone = () => { mealLastWrite(); mealOpen = false; mealG = null; drawMealPanel(); };
+  if (from === 'meal') mealDone();
   /* ★ 2026-10-31 D93 ④ m8 — 하루가 가면 빛 분포를 끈다: 켤 때의 날씨 · 계절(지난 턴)로 잰 값이라 다음 날엔 낡는다 ·
        켜 둔 채 며칠 방을 덮었다(비판 둘째 판 Day 27~32). 다시 보려면 다시 켠다(그날 조건으로 다시 잰다) */
   lightHeatOff();
-  runDayAnim(repeatMeal === true ? () => commitNextDay(true) : commitNextDay);
+  const go = () => { if (from !== 'meal') mealDone(); runDayAnim(repeatMeal === true ? () => commitNextDay(true) : commitNextDay); };
+  if (!nightAsk(go, from)) go();   /* ★ 12-26 n1 */
 }
 /* ★ 그만두기 — **하루가 안 간다.** 고른 값도 디폴트로 되돌린다.
    ⚠ 열 때 `planMeal(디폴트)` 를 이미 적어 뒀으므로 닫을 때 되돌려 놓지 않으면,
@@ -18814,7 +18987,7 @@ function closeMealPanel() {
   try { planMeal(S, null); } catch { }
   drawMealPanel();
 }
-$('mealGo').onclick     = guard(() => { if (endingLockedNow()) { closeMealPanel(); banner(CHAPTER_KO.locked, CHAPTER_KO.lockedSub); return; } goNextDay(); });   /* D28 · D59 진로를 고르면 풀림 · ★ 8C1 글 */
+$('mealGo').onclick     = guard(() => { if (endingLockedNow()) { closeMealPanel(); banner(CHAPTER_KO.locked, CHAPTER_KO.lockedSub); return; } goNextDay(false, 'meal'); });   /* D28 · D59 진로를 고르면 풀림 · ★ 8C1 글 */
 $('mealCancel').onclick = guard(() => closeMealPanel());
 
 $('next').onclick = guard((ev) => {
@@ -18827,6 +19000,7 @@ $('next').onclick = guard((ev) => {
        (덮개가 위를 덮고 있어 손가락으로는 덮개가 먼저 받는다. 이 갈래는 코드로
         부르는 길·키보드 길을 위한 것이다.) */
   if (dayAnimRunning) { skipDayAnim(); return; }
+  if (nightNow) return;   /* 12-26 n1 — 초점이 남은 단추에 Enter 가 또 듣던 것 */
   /* ★ 2026-10-08 D28 — 엔딩을 낸 판은 시간이 안 간다 · ★ 11-03 8C1 — 그 자리는 [🏡 진로 고르기](§drawNext) — 누르면 진로 화면을 다시 연다 */
   if (endingLockedNow()) { openChapterEnd(); return; }
   /* ★ 11-03 총괄 post19 A — 반지하 첫 플레이 문이다: 이사 뒤(원룸 · 산 집)에는 서지 않는다. 이삿짐을 가방에 둔 채 날을 넘기면
@@ -19105,6 +19279,7 @@ function paintSceneArt(line) {
   if (img.dataset.bad === '1') { box.classList.remove('on'); return; }
   box.classList.toggle('photo', line.scriptId === 'evPhoto1A');
   box.classList.toggle('bean', name === WHITE_BEAN_ART);
+  box.classList.toggle('paper', name.startsWith('night/'));   /* 12-26 n1 */
   box.classList.add('on');
 }
 window.__sceneArt = () => { const b = $('sceneArt'), i = $('sceneArtImg'); return { on: !!(b && b.classList.contains('on')), src: i ? i.dataset.src || null : null }; };   /* 재는 손잡이 */
@@ -19241,7 +19416,7 @@ window.__dlgLog = [];
    ══════════════════════════════════════════════════════════════════════════ */
 /* 혼자 떠야 하는 장면 — 「한 판에 한 번뿐이고, 놓치면 되돌릴 수 없는 것」만 넣는다
    ★ 2026-09-25 — 스크립트 id 로 적는다. 'moved_out'(사건 id)은 안 맞아 이사 장면이 혼자 안 떴다 · 'varieConfirmed' 는 없는 대사 */
-const DLG_SOLO = new Set(['monsteraArrived', 'intro', 'movedOut']);
+const DLG_SOLO = new Set(['monsteraArrived', 'intro', 'movedOut', ...DIALOGUE_ALL.NIGHT_SCRIPT_IDS]);   /* 12-26 n1 — 몬이의 밤 그림도 혼자 */
 const DLG_MAX_PER_OPEN = 2;
 let dlgHold = [];
 /* 미뤄 둔 것을 내보낸다 — 대사가 하나도 안 떠 있을 때만(덮으면 미룬 뜻이 없어진다) */
@@ -19269,6 +19444,8 @@ function dlgOpenLineStale(id) {
 }
 function dlgOpen(scriptIds) {
   let ids = [].concat(scriptIds).filter(Boolean);
+  /* ★ 12-26 n1 — 몬이의 밤 그림이 떠 있는 동안 들어온 것은 서랍에 둔다. 같은 줄에 붙이면 [건너뛰기] 한 번에 그 아침의 «첫 새순» 같은 대사까지 사라졌다(할 일 확인이 뒤늦게 부른다 · 빈 목록으로 불러도 서랍이 쏟아졌다) */
+  { const cur = dlg.current(); if (cur && DIALOGUE_ALL.NIGHT_SCRIPT_IDS.includes(cur.scriptId)) { dlgHold = [...dlgHold, ...ids.filter(id => !dlgHold.includes(id))]; return ids.length > 0; } }
   /* ★ 12-16 도감(plan §8-1 ②) — 첫 거둠 사슬 맨 끝에 몬 한 마디(dogamFirst) · 도감에 찬 칸이 있고 그 판에서 안 열었을 때만.
        ⚠ 거둠 끝 줄(questDoneFirstHarvest)은 같은 날 harvest 와 겹쳐 조용하다(SAME_DAY_QUIET) — 그래서 첫 거둠 대본(harvest · harvestGreen)도 닻으로 본다 */
   if (['questDoneFirstHarvest', 'harvest', 'harvestGreen'].some(x => ids.includes(x)) && !ids.includes('dogamFirst') && dogamFirstDue()) { if (!first10On()) ids.push('dogamFirst'); try { dogamLongArm(); } catch (e) { void e; } }
@@ -22415,10 +22592,11 @@ function sellSpeciesNow(id, opt = {}) {
   const ko = SPC.SPECIES_KO[r.pot.species] || '새 식물';
   try { creditSpeciesSale(S, r.won, { ko, log: m => pushLog(S, m) }); } catch (e) { banner('값을 못 받았습니다', (e && e.message) || ''); return; }
   banner(`💰 ${josa(ko, '을', '를')} 넘겼습니다`, `${r.won.toLocaleString()}원`);
-  try { sfx.thud(); } catch { }
+  if (!FEEL) try { sfx.thud(); } catch { }   /* ★ 12-26 f2 — 판 것은 동전 소리로 맞춘다(아래) */
   try { syncRoom(); } catch { }
   try { checkQuests(lastTurn); } catch { }
   fillSlots(); draw();
+  feelSold();
 }
 window.__byeotSpeciesSell = (id) => sellSpeciesNow(id);   /* 재는 손잡이 — 카드 [팔기]와 같은 함수 */
 /* ★ D56 — 구근 심기 · 되팔기(카드 단추가 부른다) */
@@ -22437,8 +22615,9 @@ function sellCormNow(arg) {
     creditSpeciesSale(S, won, { ko: '알로카시아 구근', log: m => pushLog(S, m) });
   } catch (e) { banner('팔지 못했습니다', (e && e.message) || ''); return; }
   banner('💰 구근을 넘겼습니다', `${won.toLocaleString()}원 — 무늬였는지는 이제 모릅니다`);
-  try { sfx.thud(); } catch { }
+  if (!FEEL) try { sfx.thud(); } catch { }   /* ★ 12-26 f2 */
   draw();
+  feelSold();
 }
 window.__byeotCormSell = (arg) => sellCormNow(arg);   /* 재는 손잡이 */
 /* PP 자르기 — 그 마디 «바로 위» */
@@ -24634,8 +24813,9 @@ function bindPicked() {
         /* ★ 2026-10-04 — 치운 것은 제목 한 줄. ⛔ 「0원이 들어왔습니다」를 안 쓴다 — 아무것도 안 들어왔다([plan] ③) */
         if (r.clearOnly) banner(`${josa(r.ko, '을', '를')} 치웠습니다`);
         else banner(`${josa(r.ko, '을', '를')} 팔았습니다`, `${r.won.toLocaleString()}원이 들어왔습니다`);
-        try { sfx.thud(); } catch { }
+        if (!FEEL || r.clearOnly) try { sfx.thud(); } catch { }   /* ★ 12-26 f2 — 치운 것(0원)은 «턱» 그대로 · 판 것은 동전 */
         draw();
+        if (!r.clearOnly) feelSold();
         /* 방은 «가볍게» 다시 짓는다 — 놓기와 같은 창구다(§refreshFurniture · 실측 273 ms) */
         (async () => {
           try {
@@ -25201,6 +25381,7 @@ function clockPaused() {
       /* ★ 2026-08-15 — 넘기는 연출이 도는 동안도 멈춘다. 두 루프가 같은 `dayPhase` 를
          밀면 해가 두 배로 뛰고, 6시에 세워 놓은 값도 다음 프레임에 밀려난다. */
       || dayAnimRunning
+      || !!nightNow   /* 12-26 n1 — 밤 물음 동안(첫 틀부터) */
       || document.hidden
       || clockHeldByHands();
 }
@@ -25371,7 +25552,7 @@ function runDayAnim(done) {
   /* ★ 12-25 w5 — 덮개는 손이 닿는 순간 걷히고, 같은 손가락의 click 은 밑의 [다음 날]에 떨어져 하루가 더 갔다.
      그 click 하나와, 걷힌 뒤 0.45초 안의 [다음 날]을 삼킨다. 새로 댄 손(pointerdown)은 그대로 듣는다. 끄기 ?w5=0 */
   let skipTap = false, skipAt = -1e9;
-  if (box) box.addEventListener('pointerdown', (e) => { e.preventDefault(); if (skipDayAnim()) { skipTap = true; skipAt = performance.now(); } });
+  if (box) box.addEventListener('pointerdown', (e) => { e.preventDefault(); if (performance.now() - nightPickedAt < 500) return; /* 12-26 n1 */ if (skipDayAnim()) { skipTap = true; skipAt = performance.now(); } });
   if (!/[?&]w5=0(?:&|$)/.test(location.search)) {
     addEventListener('pointerdown', () => { skipTap = false; }, true);
     addEventListener('click', (e) => {
@@ -25617,6 +25798,7 @@ const reallySow = guard((potId, kind = 'beansprout') => {
          `씨앗 ${rs.reduce((a, r) => a + (r.seedsUsed || 0), 0)}봉지` + tailS);
   if (firstN > 0) { try { syncRoom(); checkQuests(lastTurn); } catch (e) { console.warn('[C8 첫 심기]', e && e.message); } }   /* §siruPlant 와 같이 — 심은 그 순간 할 일 줄 */
   draw();
+  feelSown(order.slice(0, rs.length).map(x => x && x.id));   /* ★ 12-26 f2 — 묶음도 소리는 한 번 */
 });
 
 /* ★파는 순간 그루가 사라진다. growth 3D 는 코어가 못 지우므로 신호를 받아 화면이 정리한다 */
@@ -25626,6 +25808,7 @@ $('sellSurplus').onclick = guard(() => {
   const r = sellCropSurplus(S);
   banner('잉여 채소를 넘겼습니다', `${r.won.toLocaleString()}원`);
   draw();
+  feelSold();   /* ★ 12-26 f2 */
 });
 
 /* ══ ★★ 곳간 채소 팔기 — **몇 판인지 고르고 나서** 판다 (2026-08-15) ═══════════════
@@ -25821,6 +26004,7 @@ $('sellSurplusBtn').onclick = guard(() => {
       const r = sellPantryCrop(S, sur.lots, { kind: null });
       banner(SELL_NO_ASK_KO.title.replace('{n}', String(sur.lots)), SELL_NO_ASK_KO.sub.replace('{won}', Math.round(r.won || 0).toLocaleString('ko-KR')));
       checkQuests(lastTurn); draw();
+      feelSold();         /* ★ 12-26 f2 */
       cheerFirstSale();   /* ★ 12-26 y6 */
       return;
     }
@@ -25937,6 +26121,7 @@ window.__byeotPopClose = () => {
   /* ★ 2026-08-18 — 주문 개수 창. 셋 다 **돈이 안 나간다** */
   if (buyOpen)        { closeBuyPanel();    return true; }
   if (pantrySellOpen) { closePantryPanel(); return true; }
+  if (nightNow)       { nightBack();        return true; }   /* 12-26 n1 — Esc 도 뒤로 가기와 같이 */
   if (mealOpen)       { closeMealPanel();   return true; }
   return false;
 };
@@ -25953,7 +26138,7 @@ const backDepthOf = st => ((st && st.byeotBack) | 0);
 let backDepth = backDepthOf(history.state), backJump = null, backSayTimer = null;
 /* 창마다 «그만두기/✕»와 같은 함수. 여기 없는 창(사건 카드 · 새 품종 이름)은 답을 골라야 하는 창이라 안 닫는다 */
 const BACK_POP = {
-  slotPanel: () => closeSlotPanel(), shopEndPanel: () => closeShopEnd(), nickPanel: () => closeNick(), homePanel: () => closeHomeAsk(),
+  slotPanel: () => closeSlotPanel(), shopEndPanel: () => closeShopEnd(), nickPanel: () => closeNick(), nightPanel: () => nightBack(), homePanel: () => closeHomeAsk(),
   movePanel: () => closeMoveAsk(), varieAsk: () => closeVarieAsk(), recordsPanel: () => closeRecordsPanel(), dogamPanel: () => closeDogam(),
   pantryPanel: () => closePantryPanel(), mealPanel: () => closeMealPanel(), buyPanel: () => closeBuyPanel(), monthPanel: () => closeMonthPanel(),
   questPanel: () => closeQuestPanel(), diaryPanel: () => closeDiaryPanel(), feedbackPanel: () => closeFeedback(), xferPanel: () => closeXfer() };
@@ -26059,6 +26244,7 @@ $('pantryGo').onclick = guard(() => {
          `${r.whatKo} ${r.whatG} · ${r.won.toLocaleString()}원이 들어왔습니다`);
   checkQuests(lastTurn);   /* ★ 2026-11-01 총괄 D99 ② — 지갑이 바뀐 자리(§doDeal 과 같게) · 낮 move_ready_ok · 판 그 자리에서 할 일 끝 */
   draw();
+  feelSold();   /* ★ 12-26 f2 */
 });
 
 /* ★한 번 되묻는다 (2026-08-05) — 파는 것은 **되돌릴 수 없고**, 그 판의 몬스테라가 사라진다.
@@ -26255,6 +26441,7 @@ const doDeal = guard((listingId) => {
   /* ★ 2026-08-18 — 판 그 자리에서 ⑤가 끝나야 「팔렸다 → 이제 남은 건 돈뿐이야」가 온다 */
   checkQuests(lastTurn);
   syncRoom(); draw();
+  feelSold();   /* ★ 12-26 f2 */
   /* ★★ 2026-11-01 총괄 D100 §0 · [plan] soldLastVarie — 판 뒤 무늬 원천이 0 이 됐으면 한 번(판 그 자리에서 · 창을 닫은 뒤).
        ⚠ 폰 [상점] 판(시트)이 대사를 덮으므로(#4) 판을 닫고 말한다 — 모그루가 나간 순간이라 방으로 돌아가는 것이 맞다 */
   /* ★ 2026-11-02 총괄 C2 · [plan] 507ba40d P3 — 판 그 자리에서 이사 단추가 살았으면(canMoveOut ok) move_ready 를 그 자리에서 낸다(afterSale · 무늬 원천 · 버티나).

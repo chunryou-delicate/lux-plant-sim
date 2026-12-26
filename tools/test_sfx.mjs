@@ -97,7 +97,7 @@ try {
   /* ── ①②③ 여섯 목소리 ─────────────────────────────────────────── */
   const names = await page.eval(`(async () => (await import('/src/game/sfx.js')).NAMES)()`);
   const spec  = await page.eval(`(async () => (await import('/src/game/sfx.js')).SPEC)()`);
-  ok(Array.isArray(names) && names.length === 6, '여섯 가지가 다 있다', (names || []).join(' · '));
+  ok(Array.isArray(names) && names.length === 9, '아홉 가지가 다 있다(여섯 + 12-26 f2 동전 · 도장 · 흙)', (names || []).join(' · '));
 
   const rows = [];
   for (const n of names) {
@@ -116,7 +116,7 @@ try {
   for (const r of rows) ok(r.ms > 8, `${r.ko} 이 너무 짧지 않다`, `${r.ms}ms`);
   {
     const set = new Set(rows.map(r => r.rms.toFixed(6)));
-    ok(set.size === rows.length, '여섯이 서로 다른 소리다 (배선이 한 데로 안 갔다)', `${set.size}/${rows.length} 가지`);
+    ok(set.size === rows.length, '아홉이 서로 다른 소리다 (배선이 한 데로 안 갔다)', `${set.size}/${rows.length} 가지`);
   }
   /* 표에 적은 길이와 실제로 잰 길이가 같은 자리에 있나 — 표가 낡으면 표가 거짓말을 한다 */
   for (const r of rows) {

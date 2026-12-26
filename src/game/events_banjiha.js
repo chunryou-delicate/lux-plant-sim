@@ -37,11 +37,12 @@
    ⚠ 몬이는 수를 말하지 않는다 — 수는 배너(뒷일 won)가 말한다.
 ============================================================ */
 import { u01 } from '../growth/species_growth.js';
-import { cropPotList, cropQualityOf } from './first_play.js';
+import { cropPotList, cropQualityOf, monsteraArrivalLeft } from './first_play.js';
 import { canAct as canActStamina, spend as spendStamina } from './stamina.js';
 import { seasonAt, seasonDayAt } from './tutorial.js';
 import { EVENT_SCRIPT } from './dialogue.js';   /* 그날 «대사가 서는» 사건(막는 날 가르기) — 대사 표가 정본 */
 import { catNameOf } from './dialogue.js';      /* 12-26 y11 — 고양이 이름(cat3 단추) */
+import { nightDrawOn } from './dialogue.js';    /* 12-26 n1 — 몬이의 밤 그림(?night=0 이면 거짓) */
 
 const SALT = 0xb5e7;
 const MIN_GAP = 6;   /* 카드와 카드 사이 적어도 이만큼(되풀이 · 큰 차례 모두) · ★ D98 ㉯ 4 → 6(plan «6~10일» · growth: 첫 단추 판 176곳 중 62곳이 딱 4일 — 되풀이 시계가 쉼 끝나자마자 붙음) */
@@ -73,6 +74,9 @@ export function banjihaEvents2On() { return EV2_ON; }
 const NEW_CHOICES = Object.freeze({ mvbox: 2, mvwall: 2, photoeye: 1, catnose: 1, kidsagain: 2, varieguess: 2, barefoot: 2, photo1: 2, photo2: 1, trygreen: 2, trygreen2: 1, rain1: 2, snail1: 2, snail2: 1, twin: 1, catgift: 1, coldwind: 2, firstlight: 1 });
 export const BJ_NEW_KEYS = Object.freeze(Object.keys(NEW_CHOICES));
 const isNewKey = k => Object.prototype.hasOwnProperty.call(NEW_CHOICES, k);
+/* ★ 12-26 n1 — 자기 전 하나(밤 물음). 카드가 아니다: BJ_KEYS · 카드 간격 · 여섯 장 셈에 안 든다(있던 카드의 날이 하루도 안 바뀐다) */
+export const NIGHT_KEYS = Object.freeze(['ntwish', 'ntdream', 'ntface']);
+const cardDays = B => Object.entries(B.seen).filter(([k, d]) => !NIGHT_KEYS.includes(k) && Number.isInteger(d)).map(([, d]) => d);
 const NEW_FROM = 16, NEW_GAP = 4, NEW_AHEAD = 3, NEW_EARLY = 60, NEW_EARLY_MAX = 6;   /* Day 60 앞에는 새 카드 여섯 장까지 — 뒤(이사 전)에도 남긴다(총괄 21:18) */
 /* 간밤에 비 소리가 났나 — ambience.js §rainyNight(day-1) 과 같은 식(Growth 12-25 · 2,999일 견줌) · 0.45 = AMB.rain.chance */
 export function rainedLastNight(day) {
@@ -112,7 +116,7 @@ export function createBjEvents() {
 export function bjEventsSnapshot(x) {
   if (!x || typeof x !== 'object') return null;
   const int = v => (Number.isInteger(v) ? v : null);
-  const keyOk = k => BJ_KEYS.includes(k);
+  const keyOk = k => BJ_KEYS.includes(k) || NIGHT_KEYS.includes(k);   /* 12-26 n1 — 밤 물음도 같은 칸(seen · choice)에 산다 */
   const seen = {}, choice = {};
   for (const [k, d] of Object.entries(x.seen || {})) if (keyOk(k) && Number.isInteger(d)) seen[k] = d;
   for (const [k, c] of Object.entries(x.choice || {})) if (keyOk(k) && (c === 0 || c === 1)) choice[k] = c;
@@ -272,7 +276,7 @@ function withoutGuess(B) {
 }
 function guessCardOf(S, B, c, blocked) {
   if (!EV2_ON || blocked || B.card || B.seen.varieguess != null || c.varieWait !== true || c.day < NEW_FROM) return null;
-  const back = Object.values(B.seen).filter(Number.isInteger).map(d => c.day - d);
+  const back = cardDays(B).map(d => c.day - d);
   if (back.some(n => n < GUESS_GAP) || back.filter(n => n < 10).length >= 3) return null;   /* 지난 열흘에 석 장이 섰으면 쉰다 */
   for (let d = c.day + 1; d < c.day + NEW_AHEAD; d++) if (oldCardMayStand(S, B, c, d) || newCardOf(S, B, { ...c, day: d }, false)) return null;
   return 'varieguess';
@@ -297,7 +301,7 @@ function newCardOf(S, B, c, blocked) {
   if (day < NEW_EARLY && BJ_NEW_KEYS.filter(k => B.seen[k] != null && !secondStory(B, k)).length - (B.seen.barefoot != null ? 1 : 0) >= NEW_EARLY_MAX) return null;
   if (B.open == null && B.seen.cat1 != null && B.seen.truck == null && day <= 20) return null;   /* x6 — 화분을 창턱에 놓는 순간 트럭 카드가 이튿날 설 수 있다 */
   const mix = mixOf(S, B);
-  const lastAny = Object.values(B.seen).reduce((a, d) => (Number.isInteger(d) && d > a ? d : a), -99);
+  const lastAny = cardDays(B).reduce((a, d) => (d > a ? d : a), -99);
   const list = newCardsOf(S, B, c, mix); if (!list.length) return null;
   const key = list[0];
   /* 창이 좁거나 뒷이야기인 것은 나흘이면 서고, 나머지는 판에 따라 나흘~엿새를 쉰다(조용한 날) */
@@ -305,6 +309,62 @@ function newCardOf(S, B, c, blocked) {
   if (day - lastAny < calm) return null;
   for (let d = day + 1; d < day + NEW_AHEAD; d++) if (oldCardMayStand(S, B, c, d)) return null;
   return key;
+}
+
+/* ══ ★★ 12-26 n1 — 자기 전 하나(몬이의 밤 그림) · 박사님 «응넣어» ══
+     [다음 날]을 누른 밤, 몬이가 하나 묻는다 → 고르고 자면 아침에 크레용 그림이 와 있다 → 며칠 뒤 그 그림이 진짜가 된다.
+     ★ 날짜 · 돈 · 자람 · 카드의 날은 하나도 안 바뀐다. 새 저장 칸 0 — seen[열쇠] = 물은 날 · choice[열쇠] = 0 | 1([그냥 잔다]는 seen 만).
+     ★ 비키는 밤 — 오늘 카드를 안 고른 날 · 내일 카드가 설 수 있는 날 · 앞 밤 물음과 닷새 안 · 밥상 창을 방금 닫은 밤
+     맨발 그림은 물음이 없다 — Day 3 카드에서 고른 것이 이튿날 그림이 된다(§nightMorningOf) */
+/* 창(첫 날 · 끝 날) — plan y-20261226/plan-night-picture 가 88판에서 «이튿날 아침이 가장 빈 밤»으로 골랐다: 손가락 판 6 · 15 · 27. 끝 날에는 밥상 창을 닫은 밤에도 묻는다 */
+const NIGHT_WINDOW = Object.freeze({
+  /* 첫 고양이 카드가 선 날 밤 ~ Day 12 · 몬스테라가 온 날과 그 앞날은 비킨다(그 아침은 말이 많다) */
+  ntwish: (S, B, day) => (B.seen.cat1 == null || monsteraDayNear(S, day) ? null : [B.seen.cat1, 12]),
+  /* 트럭 카드 이튿날 밤부터 · 첫 새순 전 · 몬스테라가 방에 놓여 있을 때. 끝을 + 4 로 — 보통 3배의 첫 새순이 트럭 + 7 이라 + 6 이면 밤마다 밥상 창을 보는 사람은 그림과 새순이 같은 아침에 겹쳤다 */
+  ntdream: (S, B, day, c) => (B.seen.truck == null || (S.tutorial.learned && S.tutorial.learned.spear) || !c.monHome ? null : [B.seen.truck + 1, B.seen.truck + 4]),
+  /* 둘째 월세 나흘 앞(못 물었으면 사흘 · 이틀) */
+  ntface: (S) => { const r = S.tutorial.rent; return r && r.paidCount === 1 && Number.isInteger(r.nextDueDay) ? [r.nextDueDay - 4, r.nextDueDay - 2] : null; }
+});
+function monsteraDayNear(S, day) {
+  const fp = S.firstPlay; if (!fp || !fp.monstera || fp.enabled === false) return false;
+  if (fp.monstera.arrived) { const p = (S.pots || [])[0]; return !!p && p.arrivedOnDay === day; }
+  const left = monsteraArrivalLeft(fp); if (left && left.harvestsLeft > 1) return false;
+  let rows = []; try { rows = cropPotList(fp, day) || []; } catch { rows = []; }
+  return rows.some(r => r && r.placed && (r.kind || 'beansprout') === 'beansprout' && (r.ready || (r.growing && Number.isFinite(r.daysLeft) && r.daysLeft <= 1)));   /* 내일 거두면 온다 */
+}
+const NIGHT_GAP = 5;   /* 밤 물음끼리 */
+export function nightKeyOf(S, { meal = false } = {}) {
+  const ts = S && S.tutorial, B = ts && ts.bjEvents;
+  if (!nightDrawOn() || !EV_ON || !EV2_ON || !B || !B.seen || !ts.enabled || ts.movedOut || ts.homeOwned || B.card) return null;   /* B.card — 오늘 카드를 아직 안 골랐다 */
+  const day = S.day;
+  if (NIGHT_KEYS.some(k => B.seen[k] != null && day - B.seen[k] < NIGHT_GAP)) return null;
+  const c = bjContextOf(S);
+  for (const k of NIGHT_KEYS) {
+    const w = B.seen[k] != null ? null : NIGHT_WINDOW[k](S, B, day, c);
+    if (!w || day < w[0] || day > w[1] || (meal && day < w[1])) continue;
+    /* 내일 카드가 설 수 있으면 다음 밤으로(월세 앞 그림만 그대로 — 뒤로 밀수록 아침이 더 붐빈다. 그림 먼저 · 카드 다음으로 선다) */
+    if (k !== 'ntface' && day < w[1] && (oldCardMayStand(S, B, c, day + 1) || newCardOf(S, B, { ...c, day: day + 1 }, false))) return null;
+    return k;
+  }
+  return null;
+}
+/* 고른다 — k = 0 | 1 · 그 밖은 [그냥 잔다](물은 날만 적는다). 카드 · 간격 · 되풀이 시계는 안 건드린다 */
+export function pickNight(S, key, k) {
+  const B = bjOf(S);
+  if (!B || !NIGHT_KEYS.includes(key) || B.seen[key] != null) return false;
+  B.seen[key] = S.day;
+  if (k === 0 || k === 1) B.choice[key] = k;
+  return true;
+}
+/* 오늘 아침에 설 그림 대본 — 없으면 null */
+const NIGHT_MORNING = Object.freeze({ ntwish: ['nightWishA', 'nightWishB', 'nightWishZ'], ntdream: ['nightDreamA', 'nightDreamB', null], ntface: ['nightFaceA', 'nightFaceB', null] });
+export function nightMorningOf(S) {
+  const ts = S && S.tutorial, B = ts && ts.bjEvents;
+  if (!nightDrawOn() || !EV_ON || !EV2_ON || !B || !B.seen || !ts.enabled || ts.movedOut || ts.homeOwned) return null;
+  const y = S.day - 1, of = k => (B.choice && (B.choice[k] === 0 || B.choice[k] === 1) ? B.choice[k] : 2);
+  if (B.seen.barefoot === y && of('barefoot') < 2) return of('barefoot') === 0 ? 'nightFootA' : 'nightFootB';
+  const k = NIGHT_KEYS.find(q => B.seen[q] === y);
+  return k ? NIGHT_MORNING[k][of(k)] : null;
 }
 
 /* ★ 아침 한 번 — 뒷일(김치 · 반찬)을 치르고, 오늘 카드 하나를 고른다. turn.events 에 싣고 그 사건들을 돌려준다.

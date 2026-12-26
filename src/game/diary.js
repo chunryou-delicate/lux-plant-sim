@@ -34,7 +34,8 @@ import { cropSites, CROP_KINDS, cropPotPlaced } from './first_play.js';
 import { josa } from './josa.js';
 import { potNameOf, nickOf } from './nick.js';
 import { SPECIES_KO } from './species.js';
-import { BJ_KEYS, bjChoicesOf, rainedLastNight } from './events_banjiha.js';
+import { BJ_KEYS, NIGHT_KEYS, bjChoicesOf, rainedLastNight } from './events_banjiha.js';
+import { nightDrawOn } from './dialogue.js';
 import { GRADE_KO } from './job_shop.js';
 import { catNameOf, CAT_UNNAMED } from './dialogue.js';   /* 12-26 y11 — 고양이 이름 */
 
@@ -97,6 +98,12 @@ export const DIARY_KO = Object.freeze({
   'ev:firstlight': '창으로 아침 볕이 곧게 들어왔다.',
   'ev:barefoot:a': '창에 바짝 붙어 맨발의 주인을 찾았다.',   /* 12-26 y4 */
   'ev:barefoot:b': '맨발의 발소리에 가만히 귀를 기울였다.',
+  'ev:ntwish:a': '몬이 그림에는 벽보다 큰 창이 있었다.',   /* 12-26 n1 — 몬이의 밤 그림. 고른 날이 아니라 그림이 온 날에 적는다(§diaryEv2Line) */
+  'ev:ntwish:b': '몬이가 그린 식구는 다 몬이였다.',
+  'ev:ntdream:a': '몬스테라가 높이 올라가는 꿈 그림을 받았다.',
+  'ev:ntdream:b': '몬스테라가 물을 실컷 먹는 꿈 그림을 받았다.',
+  'ev:ntface:a': '그림 속의 나는 활짝 웃고 있었다.',
+  'ev:ntface:b': '그림 속의 몬이는 방보다 컸다.',
   'ev:kimchi': '윗집 할머니가 김치를 주셨다.',
   'ev:side_dish': '할머니가 준 추석 음식을 먹었다.',
   'ev:side_dish2': '할머니가 준 추석 음식을 마저 먹었다.',   /* 12-26 y16c — 둘째 날 */
@@ -189,7 +196,7 @@ export const DIARY_ALT = Object.freeze({
 });
 const SOW_KEYS = new Set(['busy:sow', 'one:sow']);
 /* ★ 12-25 x2d — 새 사건 열한 장(ev2) · 그 줄이 대신한 되풀이 열쇠는 a.x(있던 저장 칸)에 산다 */
-const EV2_KEYS = Object.freeze(['mvbox', 'mvwall', 'photoeye', 'catnose', 'kidsagain', 'varieguess', 'photo1', 'photo2', 'trygreen', 'trygreen2', 'rain1', 'snail1', 'snail2', 'twin', 'catgift', 'coldwind', 'firstlight', 'barefoot']);
+const EV2_KEYS = Object.freeze(['mvbox', 'mvwall', 'photoeye', 'catnose', 'kidsagain', 'varieguess', 'photo1', 'photo2', 'trygreen', 'trygreen2', 'rain1', 'snail1', 'snail2', 'twin', 'catgift', 'coldwind', 'firstlight', 'barefoot', 'ntwish', 'ntdream', 'ntface']);
 const FIRST10_KEYS = Object.freeze(['see:cat_think', 'see:sill_sun', 'see:night_rain']);   /* 12-26 y4 */
 const ev2Hid = e => (e && typeof e.k === 'string' && ((EV2_KEYS.includes(e.k.split(':')[1]) && e.k.startsWith('ev:')) || FIRST10_KEYS.includes(e.k)) && e.a && typeof e.a.x === 'string') ? e.a.x : null;
 /* 오늘 심은 것이라야 참인 꼴(«씨앗을 심고 …») — 0 · 2 · 나머지 1 · 3 은 어제 심고 오늘 물만 준 날에도 참이다 */
@@ -683,8 +690,8 @@ export function diaryFirst10Line(S, picks, d) {
 export function diaryEv2Line(S, picks, d) {
   const B = S && S.tutorial && S.tutorial.bjEvents;
   if (!B || !B.seen || picks.length !== 1 || !/^(one|quiet|busy|harvest|sky):|^sell_crop$/.test(picks[0].k)) return picks;
-  const key = EV2_KEYS.find(k => B.seen[k] === d); if (!key) return picks;
-  const c = B.choice && B.choice[key], k = DIARY_KO[`ev:${key}`] ? `ev:${key}` : (c === 0 || c === 1) ? `ev:${key}:${c === 0 ? 'a' : 'b'}` : null;
+  const key = EV2_KEYS.find(k => !NIGHT_KEYS.includes(k) && B.seen[k] === d) || (nightDrawOn() ? NIGHT_KEYS.find(k => B.seen[k] === d - 1) : null); if (!key) return picks;   /* 12-26 n1 — 밤 그림은 이튿날 줄 */
+  const c0 = B.choice && B.choice[key], c = key === 'ntwish' && c0 == null ? 1 : c0,   /* [그냥 잔다]에도 식구 그림이 온다 */ k = DIARY_KO[`ev:${key}`] ? `ev:${key}` : (c === 0 || c === 1) ? `ev:${key}:${c === 0 ? 'a' : 'b'}` : null;
   if (!k) return picks;
   const v = picks[0].a && picks[0].a.v;
   return [{ k, a: { x: picks[0].k, ...(v > 0 ? { v } : {}), ...(key === 'catgift' && catNameOf(S) ? { i: catNameOf(S) } : {}) } }];

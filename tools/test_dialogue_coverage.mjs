@@ -49,7 +49,7 @@ import { nextDay, harvestCrop } from '../src/game/loop.js';
 import { firstPlayRulesFromBalance, placeBeansprout, moveMonstera,
          beansproutReady, cropSites, addCropPot } from '../src/game/first_play.js';   /* cropSites — ★ D92 이삿짐 판 · addCropPot — ★ D93 무순 판 */
 import { nudgeWaitReason } from '../src/game/nudge_wait.js';                 /* ★ D93 m5 crop_mix 기다림 */
-import { CAT_NAMES, EVENT_CARDS } from '../src/game/dialogue.js';             /* 12-26 y11 고양이 이름 */
+import { CAT_NAMES, EVENT_CARDS, NIGHT_SCRIPT_IDS } from '../src/game/dialogue.js';             /* 12-26 y11 고양이 이름 */
 import { QUEST_WAIT_WHAT } from '../src/game/quest.js';                       /* ★ D93 m5 기다림 글 열쇠 */
 import {
   SCRIPTS, SPEAKERS, CHATTER, REPEATABLE, EVENT_SCRIPT,
@@ -660,6 +660,7 @@ check('데이터 — 대사마다 «부르는 자리»가 있다 («불린다»�
     /* ★ 2026-10-08 [plan] — `winterCameBanjiha` 가 늘었다. 겨울 `season` 하나가 방(S.tutorial.movedOut · ev.movedOut)으로 둘로 갈린다 */
     /* ★ 2026-10-08 [plan] — `hungryTalk2` 가 늘었다. `hungry` 사건 하나가 남은 날 홀/짝으로 두 벌을 번갈아 쓴다(같은 말이 연달아 안 서게) */
     /* ★ 2026-10-08 [plan] — 삽수 사건 갈림(scriptOf): 경고 마지막 날 · 뿌리낸 밝기 둘(중간은 이벤트 표 이름) */
+    ...NIGHT_SCRIPT_IDS,   /* 12-26 n1 — 몬이의 밤 그림: 화면이 §nightMorningOf 가 준 이름으로 띄운다 */
     'god1', 'rentFirst', 'rentAgain', 'autumnCame', 'winterCame', 'winterCameBanjiha', 'brokeTalkAgain', 'hungryTalk2',
     /* ★ 2026-10-31 [plan] D95 ⑨ — 겨울 멈춤(plant_stalled_winter)이 빛 고정 판(novice)에서 갈린다 */
     'plantStalledWinterBanjiha',

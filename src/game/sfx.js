@@ -47,6 +47,11 @@
    | 띠로롱 chime | 5음 아르페지오 A4·C5·E5·A5 (삼각+옥타브 사인) | 585ms | 461ms | 0.204 | 0.0235 | **배경 음악과 안 부딪히게** music.js 가 쓰는 5음 음계(A C D E G)에서 뽑았다. 75ms 간격으로 올라가 「좋은 일」로 읽힌다. 3화음을 한 번에 쌓으면 씩씩해져 선물의 결이 아니다 |
    | 턱 thud    | 사인 190→58Hz + 로우패스 잡음 + 380Hz 좁은 울림 | 165ms | 78ms | 0.449 | 0.0225 | 「놓았다」는 **질량이 멈추는 소리**다. 저벅보다 높게 시작해 더 낮게 떨어지고 더 세다(0.449 vs 0.307) — 그 차이가 「걷는다」와 「놓았다」를 가른다. 380Hz Q4 울림 하나가 「바닥」이 아니라 「가구 위」로 만든다 |
 
+   ★ 2026-12-26 f2 — 셋을 더했다(팔기 · 할 일 완료 · 심기 끝). 같은 자로 쟀다:
+   | 동전 coin  | 높은 사인 셋(A6·E7·C7) + 안 맞는 배음 2.71배 + 6.2kHz 잡음 | 380ms | 279ms | 0.202 | 0.0151 | 쇠는 배음이 정수배가 아니라야 쇠로 들린다. 음은 띠로롱과 같은 5음 음계라 음악과 안 부딪히고, 두 옥타브 위라 띠로롱과 안 헷갈린다 |
+   | 도장 stamp | 사인 150→70Hz + 로우패스 잡음(1.5kHz) + 떼는 소리 하나 | 190ms | 111ms | 0.302 | 0.0146 | 「턱」보다 낮고 짧게 눌렀다가 90ms 뒤 여린 «쩍»(종이에서 떨어지는 소리)이 붙어야 도장이다 |
+   | 흙 soil    | 눌린 잡음(920/800Hz) 두 덩이 + 부스러지는 잡음(1.35kHz) + 낮은 사인 | 270ms | 176ms | 0.239 | 0.0084 | 손바닥으로 «톡톡». 한 번이면 「턱」의 약한 꼴로 들린다. 폰 스피커는 400Hz 아래를 거의 못 내므로 너무 깎으면 폰에서 안 들린다 |
+
    ★ 세기를 왜 저렇게 갈랐나 — **한 번 나는 소리는 세게, 되풀이되는 소리는 여리게.**
      딸칵·턱·띠로롱은 사건이라 들려야 하고, 저벅·사각사각은 몇 초씩 이어지므로
      같은 세기로 두면 그것만 들린다. 첫 판은 딸칵이 0.157 로 턱(0.487)의 3분의 1이라
@@ -66,7 +71,11 @@ export const SPEC = {
   water:  { ko: '물',       dur: 0.520, throttleMs: 600 },
   step:   { ko: '저벅',     dur: 0.140, throttleMs: 30, loopMs: 420 },
   chime:  { ko: '띠로롱',   dur: 0.585, throttleMs: 80 },
-  thud:   { ko: '턱',       dur: 0.165, throttleMs: 40 }
+  thud:   { ko: '턱',       dur: 0.165, throttleMs: 40 },
+  /* ★ 12-26 f2 — 한 손짓에 한 번씩만 나는 소리라 삼킴을 길게(200ms) 둔다: 같은 손이 두 길로 불러도 한 번 */
+  coin:   { ko: '동전',     dur: 0.380, throttleMs: 200 },
+  stamp:  { ko: '도장',     dur: 0.190, throttleMs: 200 },
+  soil:   { ko: '흙',       dur: 0.270, throttleMs: 200 }
 };
 export const NAMES = Object.keys(SPEC);
 
@@ -213,7 +222,40 @@ function vThud(ctx, dest, at, o = {}) {
   });
 }
 
-export const VOICES = { tap: vTap, scrape: vScrape, water: vWater, step: vStep, chime: vChime, thud: vThud };
+/* 동전 — 팔아서 돈이 들어왔다. 쇠 소리는 배음이 정수배가 아니다(2.71배 · 빨리 죽는다) */
+const COIN_MIDI = [93, 100, 96];                        // A6 E7 C7 — 띠로롱과 같은 음계, 두 옥타브 위
+const COIN_AT = [0, 0.065, 0.120], COIN_V = [1, 0.8, 0.55];
+function vCoin(ctx, dest, at, o = {}) {
+  const v = o.gain == null ? 1 : o.gain;
+  for (let i = 0; i < COIN_MIDI.length; i++) {
+    const t = at + COIN_AT[i], hz = midiHz(COIN_MIDI[i]), g = COIN_V[i] * v;
+    tone(ctx, dest, t, { hz, type: 'sine', peak: 0.15 * g, attack: 0.002, decay: 0.21 });
+    tone(ctx, dest, t, { hz: hz * 2.71, type: 'sine', peak: 0.045 * g, attack: 0.001, decay: 0.07 });
+    noiseHit(ctx, dest, t, { peak: 0.16 * g, attack: 0.001, decay: 0.012, hz: 6200, q: 1.4, off: (o.off || 0) + i * 0.05, dur: 0.02 });
+  }
+}
+
+/* 도장 — 할 일 칩에 ✓ 가 찍힌다. 눌렀다(낮고 짧게) → 뗀다(여린 «쩍») */
+function vStamp(ctx, dest, at, o = {}) {
+  const v = o.gain == null ? 1 : o.gain;
+  tone(ctx, dest, at, { hz: 150, to: 70, type: 'sine', peak: 0.40 * v, attack: 0.002, decay: 0.075 });
+  noiseHit(ctx, dest, at, { peak: 0.26 * v, attack: 0.001, decay: 0.028, type: 'lowpass', hz: 1500, q: 0.6, off: o.off || 0.2, dur: 0.04 });
+  noiseHit(ctx, dest, at + 0.092, { peak: 0.07 * v, attack: 0.003, decay: 0.030, hz: 2600, q: 1.1, off: (o.off || 0.2) + 0.2, dur: 0.045 });
+}
+
+/* 흙 — 심고 나서 손바닥으로 톡톡. 두 번째가 조금 여리고 낮다 */
+function vSoil(ctx, dest, at, o = {}) {
+  const v = o.gain == null ? 1 : o.gain;
+  for (let i = 0; i < 2; i++) {
+    const t = at + i * 0.125, g = (i ? 0.72 : 1) * v;
+    const off = (o.off || 0.1) + i * 0.23;
+    noiseHit(ctx, dest, t, { peak: 0.46 * g, attack: 0.004, decay: 0.060, type: 'lowpass', hz: i ? 800 : 920, q: 0.6, off: off % 0.8, dur: 0.08 });
+    noiseHit(ctx, dest, t + 0.018, { peak: 0.085 * g, attack: 0.006, decay: 0.050, hz: 1350, q: 0.8, off: (off + 0.31) % 0.8, dur: 0.07 });
+    tone(ctx, dest, t, { hz: i ? 112 : 124, to: 66, type: 'sine', peak: 0.17 * g, attack: 0.004, decay: 0.06 });
+  }
+}
+
+export const VOICES = { tap: vTap, scrape: vScrape, water: vWater, step: vStep, chime: vChime, thud: vThud, coin: vCoin, stamp: vStamp, soil: vSoil };
 
 /* ============================================================
    ④ 바깥에서 쓰는 것
@@ -313,6 +355,8 @@ export function createSfx(ctx, opt = {}) {
   api.isEnabled = () => enabled;
   api.setVolume = (v) => { try { master.gain.setValueAtTime(Math.max(0, Math.min(1, v)), ctx.currentTime); } catch { } };
   api.ctx = () => ctx;
+  /* ★ 12-26 f2 — 그 소리가 난 지 몇 ms 인가(안 났으면 Infinity). 띠로롱이 막 난 자리에 다른 소리를 덧대지 않으려고 묻는다 */
+  api.since = (name) => (last[name] == null ? Infinity : Math.max(0, (ctx.currentTime - last[name]) * 1000));
   api.dispose = () => { api.stopAll(); try { master.disconnect(); comp.disconnect(); } catch { } };
   return api;
 }
@@ -351,6 +395,7 @@ function makeLazy() {
   /* 첫 손짓에 미리 깨워 두고 싶을 때. 안 불러도 첫 `tap()` 이 같은 일을 한다 */
   out.unlock = () => { const r = get(true); if (r && r.ctx && r.ctx().state === 'suspended') { try { r.ctx().resume(); } catch { } } return !!r; };
   out.isOpen = () => !!real;
+  out.since = (name) => (real ? real.since(name) : Infinity);
   return out;
 }
 export const sfx = makeLazy();

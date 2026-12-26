@@ -1612,6 +1612,45 @@ export const SCRIPTS = {
     { who: 'moni',   face: 'calm',    text: '무거운 애는 아니네.' },
     { who: 'jachwi', face: 'curious', text: '누구지. 또 지나가려나?' }
   ],
+  /* ══ ★ 12-26 n1 — 몬이의 밤 그림(글 plan · 그림 char). 아침 두 줄까지 · 첫 줄은 그림을 본 반응이다(그림에 보이는 것을 읽지 않는다) ══
+       맨발 둘 = Day 3 카드에서 고른 것의 이튿날 그림(물음 없음). 참: A 는 발 넷을 봤고 B 는 소리도 못 들었다(위 evBarefootA · B) */
+  nightFootA: [
+    { who: 'jachwi', face: 'curious', text: '어제 그 발이네. 위는 왜 비었어?', art: 'night/foot_a.svg' },
+    { who: 'moni',   face: 'calm',    text: '네가 발만 봤잖아.', art: 'night/foot_a.svg' }
+  ],
+  nightFootB: [
+    { who: 'jachwi', face: 'curious', text: '네가 그린 거야? 발이 없는데.', art: 'night/foot_b.svg' },
+    { who: 'moni',   face: 'calm',    text: '어제 그 맨발. 소리도 안 났잖아.', art: 'night/foot_b.svg' }
+  ],
+  nightWishA: [
+    { who: 'jachwi', face: 'surprise', text: '이러면 벽이 없잖아.', art: 'night/wish_a.svg' },
+    { who: 'moni',   face: 'cheer',    text: '대신 밤도 없어.', art: 'night/wish_a.svg' }
+  ],
+  nightWishB: [
+    { who: 'jachwi', face: 'surprise', text: '식구가 다 너잖아.', art: 'night/wish_b.svg' },
+    { who: 'moni',   face: 'calm',     text: '제일 자신 있는 얼굴이라.', art: 'night/wish_b.svg' }
+  ],
+  /* [그냥 잔다]를 누른 판 */
+  nightWishZ: [
+    { who: 'jachwi', face: 'curious', text: '이건 언제 그렸어?', art: 'night/wish_b.svg' },
+    { who: 'moni',   face: 'calm',    text: '너 잘 때. 심심해서.', art: 'night/wish_b.svg' }
+  ],
+  nightDreamA: [
+    { who: 'jachwi', face: 'surprise', text: '저러다 떨어지면 어떡해.', art: 'night/dream_a.svg' },
+    { who: 'moni',   face: 'calm',     text: '꿈이라 괜찮아.', art: 'night/dream_a.svg' }
+  ],
+  nightDreamB: [
+    { who: 'jachwi', face: 'surprise', text: '저렇게 마셔도 돼?', art: 'night/dream_b.svg' },
+    { who: 'moni',   face: 'teach',    text: '꿈에서만.', art: 'night/dream_b.svg' }
+  ],
+  nightFaceA: [
+    { who: 'jachwi', face: 'surprise', text: '나 이렇게 안 웃는데.', art: 'night/face_a.svg' },
+    { who: 'moni',   face: 'calm',     text: '월세 날에 보라고 그렸어.', art: 'night/face_a.svg' }
+  ],
+  nightFaceB: [
+    { who: 'jachwi', face: 'surprise', text: '네가 방보다 크네?', art: 'night/face_b.svg' },
+    { who: 'moni',   face: 'cheer',    text: '월세 날엔 좀 커야지.', art: 'night/face_b.svg' }
+  ],
   /* 맨발 카드를 본 판의 첫 고양이(§scriptOf ev.bare) — 첫 줄만 더하고 뒤는 evCat1A · evCat1B 그대로 */
   evCat1ABare: [
     { who: 'jachwi', face: 'surprise', text: '그 맨발이 너였구나.' },
@@ -3760,6 +3799,45 @@ export function catNameOf(S) {
   return (c && CAT_NAMES[c.cat3]) || null;
 }
 /* 큐에 막 들어온 줄(from 번째부터)을 그 판에 맞춘다 — ① 작별에 이웃 두 줄 ② {고양이} 이름. 판을 모르면(S 없음) 끼우지 않고 «그 고양이»로 채운다 */
+/* ★ 12-26 n1 — 밤 물음의 글(창 §nightPanel) */
+export const NIGHT_CARDS = Object.freeze({
+  ntwish:  Object.freeze({ text: '몬이가 이 방을 그려 놨다.\n"하나 더 그려 넣을까? 뭐가 좋아?"', a: '아주 큰 창', b: '같이 살 식구', arts: Object.freeze(['night/wish_a.svg', 'night/wish_b.svg', 'night/wish_b.svg']) }),
+  ntdream: Object.freeze({ text: '밤이 되니 몬스테라도 조용하다.\n"쟤는 무슨 꿈을 꿀까?"', a: '높이 올라가는 꿈', b: '물을 실컷 먹는 꿈', arts: Object.freeze(['night/dream_a.svg', 'night/dream_b.svg']) }),
+  ntface:  Object.freeze({ text: '곧 월세 날이다.\n"기운 나게 그려 줄게. 누구 그릴까?"', a: '나를 그려 줘', b: '너를 그려 줘', arts: Object.freeze(['night/face_a.svg', 'night/face_b.svg']) })
+});
+export const NIGHT_SCRIPT_IDS = Object.freeze(['nightFootA', 'nightFootB', 'nightWishA', 'nightWishB', 'nightWishZ', 'nightDreamA', 'nightDreamB', 'nightFaceA', 'nightFaceB']);   /* 아침 그림 대본 — 화면이 «혼자» 띄운다(events_banjiha §nightMorningOf · game.html §DLG_SOLO) */
+let NIGHT_DRAW_ON = true;   /* ?night=0 */
+export function setNightDrawOn(on) { NIGHT_DRAW_ON = !!on; }
+export function nightDrawOn() { return NIGHT_DRAW_ON; }
+/* 며칠 뒤 그림이 진짜가 되는 줄 — 있던 대본에 끼운다(새 대본 · 새 사건 0). 고른 판만 · 맨발은 그 그림을 정말 본 판만(그 앞 판에서 이어 온 사람은 못 봤다) */
+function nightWeave(id, mine, S) {
+  const c = (S && S.tutorial && S.tutorial.bjEvents && S.tutorial.bjEvents.choice) || {}, saw = q => !!(S && S.talk && Array.isArray(S.talk.seen) && S.talk.seen.includes(q));
+  const add = (...L) => [...mine, ...L.map(l => ({ ...l, scriptId: id }))];
+  switch (id) {
+    case 'evCat1ABare': case 'evCat1BBare':
+      if (saw('nightFootA')) return add({ who: 'moni', face: 'cheer', text: '그럼 그 그림, 위는 이렇게.', art: 'night/foot_full.svg' });
+      if (saw('nightFootB')) return add({ who: 'moni', face: 'cheer', text: '그 맨발, 이제 다 그렸어.', art: 'night/foot_full.svg' });
+      return mine;
+    case 'evTruckA': case 'evTruckB':
+      return c.ntwish === 0 ? add({ who: 'jachwi', face: 'happy', text: '그림 속 창 앞엔 트럭이 안 서네.', art: 'night/wish_a.svg' }) : mine;
+    case 'chatOneroomMorning':
+      return c.ntwish === 0 ? add({ who: 'jachwi', face: 'happy', text: '그림 속 그 창이 진짜 생겼네.', art: 'night/wish_a.svg' }, { who: 'moni', face: 'calm', text: '이 창엔 밤도 와.' })
+        : c.ntwish === 1 ? add({ who: 'jachwi', face: 'calm', text: '식구 그림에 나만 없더라.', art: 'night/wish_b.svg' }, { who: 'moni', face: 'happy', text: '이 방 그림엔 너도 그려 넣을게.' }) : mine;
+    case 'monsteraArrived':
+      return c.ntwish === 1 ? mine.map(l => (l.text === '줄기 하나뿐인데… 네 머리 잎이랑 닮았다.' ? { ...l, text: '줄기 하나뿐인데… 그림 속 너랑 닮았다.' } : l)) : mine;
+    case 'spearFurled': {   /* 몬이 «새순이야!» 바로 뒤 — 나의 혼잣말 두 줄로 끝나는 차례는 그대로 */
+      const at = mine.findIndex(l => l.who === 'moni' && /^새순이야!/.test(l.text)); if (at < 0 || (c.ntdream !== 0 && c.ntdream !== 1)) return mine;
+      return [...mine.slice(0, at + 1), { who: 'moni', ...(c.ntdream === 0 ? { face: 'cheer', text: '올라가는 꿈이 맞았네.', art: 'night/dream_a.svg' } : { face: 'happy', text: '마시는 꿈인 줄 알았는데 크는 꿈이었네.', art: 'night/dream_b.svg' }), scriptId: id }, ...mine.slice(at + 1)];
+    }
+    case 'rentAgain2': {
+      const r = S && S.tutorial && S.tutorial.rent;
+      if (!r || r.paidCount !== 2 || S.tutorial.brokeSinceDay != null) return mine;   /* 넷째 · 여섯째 월세에도 서는 대본이다 · 바닥난 날은 뺀다 */
+      return c.ntface === 0 ? add({ who: 'jachwi', face: 'happy', text: '…그 그림 따라 웃게 되네.', art: 'night/face_a.svg' })
+        : c.ntface === 1 ? add({ who: 'jachwi', face: 'happy', text: '오늘은 네가 좀 커 보인다.', art: 'night/face_b.svg' }) : mine;
+    }
+    default: return mine;
+  }
+}
 export function weaveLines(queue, from, S = null) {
   const id = queue[from] && queue[from].scriptId; let mine = queue.slice(from);
   if (id === 'movedOut') {
@@ -3775,6 +3853,7 @@ export function weaveLines(queue, from, S = null) {
   /* ★ 12-26 y16d — 첫 자르기를 안 배운 채 이사한 판: 무늬 장면 둘째 줄 뒤에 자르는 법 넉 줄 */
   if ((id === 'varieHalfMoon' || id === 'varieHalfLate') && S && S.tutorial && S.tutorial.movedOut && ((S.stamina && S.stamina.questsOpenedOn) || {}).first_cut == null)
     mine = [...mine.slice(0, 2), ...SCRIPTS[EVENT_SCRIPT.varie_cut_how].map(l => ({ ...l, scriptId: id })), ...mine.slice(2)];
+  if (NIGHT_DRAW_ON && S) mine = nightWeave(id, mine, S);   /* ★ 12-26 n1 */
   const name = catNameOf(S) || CAT_UNNAMED;
   mine = mine.map(l => (String(l.text).includes('{고양이}') ? { ...l, text: l.text.replaceAll('{고양이}', name) } : l));
   return [...queue.slice(0, from), ...mine];
@@ -4594,7 +4673,8 @@ const varieWaiting = c => c.giftFirst && !c.movedOut && Number.isFinite(c.luckyO
 let FIRST10_ON = true;
 export function setFirst10On(on) { FIRST10_ON = !!on; }
 export function first10On() { return FIRST10_ON; }
-const FIRST10_KEEP = new Set(['chatMoniName', 'dogamFirst', 'statusSecondEve', 'evBarefootA', 'evBarefootB']);
+const FIRST10_KEEP = new Set(['chatMoniName', 'dogamFirst', 'statusSecondEve', 'evBarefootA', 'evBarefootB',
+  'nightFootA', 'nightFootB', 'nightWishA', 'nightWishB', 'nightWishZ']);   /* 12-26 n1 — 그림 답은 storyteller 밖에서 선다. 읽다 끄고 다시 켠 판이 이것을 «말한 날»로 세면 chatCrop2 가 밀린다 */
 const keepsQuiet = id => FIRST10_ON && FIRST10_KEEP.has(id);
 const MONI_NAME_EARLY = 10;   /* 이 날까지 이름 이야기를 들은 판은 뒤 잡담에서 chatMoniName · chatMoniName2 를 다시 안 낸다(§repeatOk) */
 /* ★ 12-26 y15 — 원룸 첫 아침(chatOneroomMorning)이 참인 아침: 이사 이튿날부터 열나흘 안 · 맑은 날(하늘을 모르면 안 선다)
