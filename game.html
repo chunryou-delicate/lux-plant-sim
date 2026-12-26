@@ -360,6 +360,10 @@
   .popcard .ptitle{font-size:15px;font-weight:700;color:var(--gold);
     line-height:1.45;word-break:keep-all}
   .popcard .psub{font-size:11.5px;color:var(--dim);margin-top:3px;word-break:keep-all}
+  /* ★ 12-26 z3 — [방] · [할 일] 탭의 같은 글(화면 밝기 · 월세 · 이사비 · 지금 할 것 · 잠긴 줄)도 창 안과 같은 크기 · 색. 예전엔 바탕 글(16px · 흰색) 그대로였다 */
+  #sheet .plots{font-size:11.5px;line-height:1.55;color:rgba(255,255,255,.72);word-break:keep-all;margin:4px 0 5px}
+  #sheet .psub{font-size:11.5px;line-height:1.55;color:rgba(255,255,255,.72);word-break:keep-all}
+  #sheet #questGoalTab{font-size:14px;font-weight:700;line-height:1.45;color:#fff}   /* 이사비 · 내 집 목표 두 줄 — 이 탭에서 가장 먼저 읽을 숫자(총괄) */
   .popcard .plots{font-size:11.5px;line-height:1.55;color:rgba(255,255,255,.72);
     word-break:keep-all;margin:9px 0 2px}
   /* ★ 고르는 줄 — **44px 밑으로 내리지 말 것**(엄지로 누른다). 예전 밥상 줄이 36px 이었다 */
@@ -750,6 +754,11 @@
   .shopRow button{min-height:34px;padding:0 12px;border-radius:9px;font-size:12px;flex:0 0 auto}
   .shopRow .have{font-size:11px;color:var(--leaf);white-space:nowrap;min-width:34px;text-align:right}
   #shopPending:empty,#sellHint:empty{display:none}
+  /* ★ 12-26 z3 — #surplusHint 는 잉여 채소가 있는 날에만 글이 선다. 비어도 26px 를 먹어 두 단추 사이가 벌어졌다 */
+  #surplusHint:empty{display:none}
+  #sellHint,#surplusHint,#pantryHint{margin-top:8px}
+  #sellHint,#surplusHint{min-height:0}
+  #surplusHint + .btns{margin-top:12px}
   #shopPending{margin-bottom:8px;color:var(--gold)}
   /* ★되묻는 중인 버튼 (2026-08-05 · confirmOnce). 색으로 "다음 탭은 진짜다"를 말한다 —
      글자만 바뀌면 폰에서 못 보고 그대로 한 번 더 누른다. */
@@ -808,6 +817,9 @@
   .bagslot .art{width:44px;height:44px;margin:0 auto;border-radius:9px;display:grid;place-items:center;
     background:url(./assets/ui/slot_plate.png) center/100% 100% no-repeat;overflow:hidden}
   .bagslot .art img{width:100%;height:100%;object-fit:contain;padding:4px}
+  /* ★ 12-26 z4 — 바탕을 걷은 짙은 그림(검은 포트 · 새 종 잎)이 어두운 칸에 묻히지 않게 뒤에만 은은한 빛 */
+  :is(.bagslot .art,.dhead) img:is([src*="/ui/bag/pot_nursery_black"],[src*="/ui/bag/al_leaf"],[src*="/ui/bag/pp_leaf"],[src*="/ui/bag/sc_leaf"],[src*="/ui/bag/ca_leaf"]){
+    background:radial-gradient(closest-side,rgba(240,230,205,.62) 0,rgba(240,230,205,.5) 45%,rgba(240,230,205,0) 100%)}
   /* ★ 마땅한 원화가 없는 품목(모종포트·수경병)은 **글자 한 자와 색**으로 대신한다.
      에셋을 새로 만들지 않는다 — 없는 그림을 지어내면 나중에 진짜 그림과 어긋난다. */
   .bagslot .art b{font-weight:700;font-size:18px;color:#14101c;width:30px;height:30px;
@@ -4663,7 +4675,12 @@ let arrivalSlotId = null;
    ★★ 2026-08-10 — 큰 카드가 없어져서 **격자 칸이 이 그림을 그린다**(§BAG_ART).
      그래서 여기서 `$('cropThumb').src` 에 대입하지 않는다 — 그 칸은 `drawBag` 이 다시
      그릴 때마다 새로 만들어지므로, 한 번 대입해 둔 값은 다음 그리기에 지워진다. */
-const BAG_SIRU_PIC = OPEN_SIRU.bagThumbnail;
+/* ★ 12-26 z4 — 물건 썸네일은 흰 바탕째 구운 그림이라 어두운 칸에서 흰 네모로 떴다 ⇒ 바탕만 걷은 같은 그림(assets/ui/bag)을 쓴다.
+   흰 종이가 필요한 자리(에셋 목록 등)는 옛 파일을 그대로 쓴다 · 끄기 ?z4=0 */
+const Z4_ON = (() => { try { return new URLSearchParams(location.search).get('z4') !== '0'; } catch { return true; } })();
+const cutPic = (p) => (Z4_ON && p) ? String(p).replace(/^.*\/thumbs\/([a-z_]+\.png)$/, './assets/ui/bag/$1') : p;
+const SIRU_OPEN_PIC = cutPic(OPEN_SIRU.thumbnail);
+const BAG_SIRU_PIC = cutPic(OPEN_SIRU.bagThumbnail);
 /* 무순 칸 그림 — 콩나물이 manifest 에서 오는 것과 같은 자리다.
    ⚠ 파일 이름을 여기 적는 것은 콩나물이 `openSiruContractFromManifest` 를 갖는 것과 달리
      무순엔 아직 계약 함수가 없어서다. 계약이 생기면 그때 갈아탄다(그때까지는 이 한 줄이 정본).
@@ -4673,11 +4690,11 @@ const BAG_SIRU_PIC = OPEN_SIRU.bagThumbnail;
      그림이 다 자란 판이면 글(「아직 안 심었습니다」)과 그림이 다른 말을 한다 —
      2026-08-09 에 콩나물 썸네일에서 겪은 그 사고와 같은 모양이다.
      ⚠ 새 그림은 `container_tray_s.glb` 를 그대로 찍은 것이다(tools/glb_thumb). */
-const MUSUN_TRAY_PIC = './assets/crops/thumbs/container_tray_s_empty.png';
+const MUSUN_TRAY_PIC = cutPic('./assets/crops/thumbs/container_tray_s_empty.png');
 /* ★ 2026-08-18 — **싹이 난 판**의 그림. 위 빈 판의 짝이고 같은 GLB 를 찍은 두 장이다.
    쓰는 데는 한 곳뿐이다 — 방에 서서 **이미 심긴** 판의 [자세히] 카드(§detail.siru).
    ⚠ 가방·상점 칸은 그대로 빈 판이다(거기 있는 것은 언제나 안 심은 판이다). */
-const MUSUN_TRAY_GROWN_PIC = './assets/crops/thumbs/container_tray_s.png';
+const MUSUN_TRAY_GROWN_PIC = cutPic('./assets/crops/thumbs/container_tray_s.png');
 $('musunThumb').src = MUSUN_TRAY_PIC;
 
 /* ---- 셀렉트 채우기 ---- */
@@ -6416,7 +6433,7 @@ const detail = {
     return {
       /* ★ 상세 창 그림도 **뚜껑 덮인 빈 시루**다 — 이 창이 말하는 것이 빈 용기다(위 ⚠).
          머리 그림만 고치고 여기를 두면, 카드는 빈 시루인데 눌러서 연 창은 다 자란 시루가 된다. */
-      art: OPEN_SIRU.bagThumbnail, title: '콩나물 시루',
+      art: BAG_SIRU_PIC, title: '콩나물 시루',
       sub: spare > 0 ? `가방에 ${spare}개` : '가방에 없음',
       body: `<div class="row"><span>가방에 남은 것</span><b>${spare}개</b></div>`
         + (standing ? `<div class="row"><span>방에 서 있는 것</span><b>${standing}개</b></div>` : '')
@@ -6461,7 +6478,7 @@ const detail = {
     return {
       /* 심긴 것은 **열린/싹 난** 그림, 안 심긴 것은 빈 그림 — 글과 그림이 같은 말을 한다 */
       art: row.kind === 'musun' ? (row.sown && !row.harvested ? MUSUN_TRAY_GROWN_PIC : MUSUN_TRAY_PIC)   /* y6 — 거둔 것은 빈 그릇 */
-                                : (row.sown && !row.harvested ? OPEN_SIRU.thumbnail : OPEN_SIRU.bagThumbnail),
+                                : (row.sown && !row.harvested ? SIRU_OPEN_PIC : BAG_SIRU_PIC),
       title: `${row.kindKo} ${siruNameKo(row)}`,
       sub: where,
       body: r2('자란 칸', `${row.ageDays} / ${row.harvestDays}칸`)
@@ -6492,7 +6509,7 @@ const detail = {
   boxCard(kind) {
     const n = boxedCountOf(kind), musunK = kind === 'musun';
     return {
-      art: musunK ? MUSUN_TRAY_GROWN_PIC : OPEN_SIRU.thumbnail,
+      art: musunK ? MUSUN_TRAY_GROWN_PIC : SIRU_OPEN_PIC,
       title: musunK ? '이삿짐 — 무순 재배판' : '이삿짐 — 콩나물 시루',
       sub: `${n}개 · 놓으면 이어서 자랍니다`,
       body: '<p>살던 방에서 자라던 채로 싸 온 짐이다. 가방에 있는 동안에는 날이 가지 않는다 — 놓으면 그날부터 이어서 자란다.</p>'   /* ★ 12-15 U12 ④ — «반지하에서» → «살던 방에서»(투룸 이삿짐은 원룸에서 왔다) */
@@ -10888,16 +10905,16 @@ const BAG_ART = Object.freeze({
   siru:          BAG_SIRU_PIC,
   /* ★ 2026-08-11 — 상점에서 사서 가방에 쟁인 재배판도 **빈 판**이다(§MUSUN_TRAY_PIC) */
   sprout_tray:   MUSUN_TRAY_PIC,
-  bean_seed:     './assets/crops/thumbs/seed_dicot.png',      // 콩은 쌍떡잎
-  radish_seed:   './assets/crops/thumbs/seed_dicot.png',      // 무도 쌍떡잎
-  monstera_seed: './assets/crops/thumbs/seed_monocot.png',    // 몬스테라(천남성과)는 외떡잎
+  bean_seed:     cutPic('./assets/crops/thumbs/seed_dicot.png'),      // 콩은 쌍떡잎
+  radish_seed:   cutPic('./assets/crops/thumbs/seed_dicot.png'),      // 무도 쌍떡잎
+  monstera_seed: cutPic('./assets/crops/thumbs/seed_monocot.png'),    // 몬스테라(천남성과)는 외떡잎
   /* ★★ 2026-08-12 — **글자를 그림으로 바꿨다.** 이 둘은 원화가 없어 「포」·「병」이라는
      글자 한 자로 서 있었다. 지어낸 그림을 넣은 것이 아니라 **이미 있던 GLB 를 찍었다**
      (`tools/glb_thumb.mjs` · 다른 썸네일과 같은 규약: 512² · 흰 배경 · 납작한 색 + 무늬).
      ⚠ 유리 수경병은 그냥 찍으면 **흰 바탕에 흰 실루엣**이라 안 보였다(재서 확인).
        투명한 재질은 색을 조금 누르고 뒷면까지 그려서 가장자리가 진해지게 했다(§glb_thumb). */
-  pot:           './assets/pots/thumbs/pot_nursery_black.png',
-  jar:           './assets/pots/thumbs/pot_glassjar.png',
+  pot:           cutPic('./assets/pots/thumbs/pot_nursery_black.png'),
+  jar:           cutPic('./assets/pots/thumbs/pot_glassjar.png'),
   /* ★★★ 2026-08-17 — **화분 넷이 글자로만 서 있었다** (박사님: *"지금 화분 구매 시 모양이
      안 나와. 콘크리트 사각 화분인데 아이템창 모양도 그냥 글자고"*).
      ⚠ 그림이 없어서가 **아니었다** — `assets/pots/thumbs/` 에 넷 다 이미 찍혀 있었고
@@ -10905,9 +10922,9 @@ const BAG_ART = Object.freeze({
      ⚠ 크림도자기는 몬스테라가 신고 오는 그 화분이라 GLB 가 `monstera/pot.glb` 다 —
        그 썸네일이 따로 없으므로 **검은 모종포트 그림을 되쓰지 않고** 글자로 둔다
        (남의 그림을 쓰면 화면이 조용히 거짓말한다 · §BAG_LETTER 가 그 자리다). */
-  pot_concrete_round:  './assets/pots/thumbs/pot_concrete_round.png',
-  pot_terracotta:      './assets/pots/thumbs/pot_terracotta_wood.png',
-  pot_concrete_square: './assets/pots/thumbs/pot_concrete_square.png'
+  pot_concrete_round:  cutPic('./assets/pots/thumbs/pot_concrete_round.png'),
+  pot_terracotta:      cutPic('./assets/pots/thumbs/pot_terracotta_wood.png'),
+  pot_concrete_square: cutPic('./assets/pots/thumbs/pot_concrete_square.png')
 });
 /* ★ 원화가 없는 품목은 **글자 한 자와 색**으로 세운다. 지어낸 그림은 나중에 진짜 그림이
    왔을 때 어긋나기 때문이다. ⚠ 2026-08-12 현재 여기 남은 품목은 **없다** — 표는 남긴다.
@@ -11121,8 +11138,8 @@ function boxPlacedBanner(r, ko) {
    ⚠ **[먹기] 단추는 안 만들었다.** 먹는 셈은 하루가 갈 때 도는 것이고(§밥상 창),
      자동/반자동/수동은 아직 안 정해졌다(plan-2026-08-14 §B). 여기는 **보여 주는 자리**다. */
 const HARVEST_ART = Object.freeze({
-  beansprout: './assets/crops/thumbs/beansprout_l.png',
-  musun:      './assets/crops/thumbs/sprout_radish_l.png'
+  beansprout: cutPic('./assets/crops/thumbs/beansprout_l.png'),
+  musun:      cutPic('./assets/crops/thumbs/sprout_radish_l.png')
 });
 function harvestedCropHTML() {
   const fp = S.firstPlay;
@@ -11185,8 +11202,8 @@ function sheetTo(tab) { try { window.__byeotSheet.open(tab); } catch (e) { conso
 function markRoomTabSeen() { try { const ts = S && S.tutorial; if (ts && !ts.roomTabSeen) { ts.roomTabSeen = true; } } catch (e) { console.warn('[D100 #8]', e && e.message); } }
 for (const id of ['navRoom', 'tabRoom']) { const el = document.getElementById(id); if (el) el.addEventListener('click', () => markRoomTabSeen()); }
 const CUT_ART = Object.freeze({
-  jar:  './assets/pots/thumbs/pot_glassjar.png',
-  soil: './assets/pots/thumbs/pot_nursery_black.png'
+  jar:  cutPic('./assets/pots/thumbs/pot_glassjar.png'),
+  soil: cutPic('./assets/pots/thumbs/pot_nursery_black.png')
 });
 /* 갈래 낱말 — 화분(`monsteraSeed:*`)과 **같은 손버릇**이다. 한 낱말이 끝까지 삽수 id 를 나른다 */
 const isCutPlace = (what) => /^cutting:/.test(String(what || ''));
@@ -11225,11 +11242,11 @@ function cuttingBagHTML() {
 
 /* ══ ★★ 2026-10-09 D45 — 가방의 새 식물(그루 · 찾은 구근 · 산 재고) ═══════════════════════
    그루는 끌거나 눌러서 놓는다(삽수와 같은 손). 구근·산 재고는 누르면 그 자리에서 그루가 되어 놓인다(심기 = 놓기). */
-const SPECIES_ART = Object.freeze({ pink_princess: './assets/plants/pink_princess/thumbs/pp_leaf_mid.png',
-                                    alocasia_frydek: './assets/plants/alocasia/thumbs/al_leaf_mid.png',
+const SPECIES_ART = Object.freeze({ pink_princess: cutPic('./assets/plants/pink_princess/thumbs/pp_leaf_mid.png'),
+                                    alocasia_frydek: cutPic('./assets/plants/alocasia/thumbs/al_leaf_mid.png'),
                                     /* ★ D71 — 새 두 종(leaf 썸네일) */
-                                    scindapsus: './assets/plants/scindapsus/thumbs/sc_leaf_mid.png',
-                                    calathea: './assets/plants/calathea/thumbs/ca_leaf_mid.png' });
+                                    scindapsus: cutPic('./assets/plants/scindapsus/thumbs/sc_leaf_mid.png'),
+                                    calathea: cutPic('./assets/plants/calathea/thumbs/ca_leaf_mid.png') });
 /* 산 재고 → 종 · 이름 · 누르면(D71 sc_cutting — 가게 sc_ask 뒤 상점 «줄기 삽수») */
 const SPECIES_STOCK = Object.freeze({
   al_corm:    { species: 'alocasia_frydek', ko: '알로카시아 구근', verb: '심으세요' },
@@ -11412,7 +11429,7 @@ function drawBag() {
          id 가 칸 글에 들어 있어 하나 놓으면 글이 바뀌고 다시 그려진다(아래 «같은 글이면 안 그린다» ⚠) */
   {
     const cells = [];
-    for (const [kind, ko, art, thumbId, det] of [['beansprout', '이삿짐 — 콩나물 시루', OPEN_SIRU.thumbnail, 'boxThumbB', 'cropBox'],
+    for (const [kind, ko, art, thumbId, det] of [['beansprout', '이삿짐 — 콩나물 시루', SIRU_OPEN_PIC, 'boxThumbB', 'cropBox'],
                                                   ['musun', '이삿짐 — 무순 재배판', MUSUN_TRAY_GROWN_PIC, 'boxThumbM', 'musunBox']]) {
       const list = boxedPotsOf(kind);
       if (!list.length) continue;
