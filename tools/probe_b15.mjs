@@ -218,7 +218,7 @@ S1.giftsow = async () => {
   ok(sown, 'giftsow ㉠ 심기를 먼저 골라도 첫 누름에 된다(울타리 없음)', JSON.stringify({ sown })); await sleep(1500); await dlg(); await sleep(900); s = await st(); ok(/물/.test(s.say), 'giftsow ㉡ 심은 뒤엔 그 짝(물)이 먼저', JSON.stringify(s)); await shot('giftsow_water');
 };
 S1.arrive = async () => {   /* Plan §9 — 도착 대사 일곱째 줄 «밥은 콩나물, 이사비를 크게 버는 쪽은 얘야.» 줄 수 · 사진 */
-  await load(SV.d14); await J(`window.__dlgOpen(['monsteraArrived'])`); let hit = null;
+  await load(SV.d7); await J(`window.__dlgOpen(['monsteraArrived'])`); let hit = null;   /* ★ 12-27 f6 — d14 는 이미 도착을 본 판이라 다시 안 열린다 */
   for (let i = 0; i < 16; i++) { await sleep(400); const t = await J(`(()=>{ const e=document.getElementById('dlgText'); return e?e.innerText:null; })()`); if (/이사비를/.test(t || '')) { hit = t; break; } await J(`(()=>{ document.getElementById('dlgBox').click(); return 1; })()`); }
   await sleep(900); const L = await lines('#dlgText'); await shot('arrive_line'); ok(!!hit && L && L.n <= 2, `arrive ${W} 도착 대사 새 줄`, JSON.stringify(L)); await dlg();
 };

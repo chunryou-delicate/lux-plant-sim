@@ -81,11 +81,14 @@ console.log('■ 열린 날(questsOpenedOn) —', JSON.stringify(opened), '· �
 console.log('');
 console.log('=== 날마다 나온 대사 (독촉은 ★) ===');
 const isNudge = id => /^nudge/.test(id);
-let twice = [], withOthers = [], seen = {};
+const isCardAnswer = id => /^ev[A-Z]/.test(id);   /* ★ 12-27 f6b — 사건 카드를 고른 뒤의 대답(고른 손에서만 선다) */
+let twice = [], withOthers = [], pushCard = [], withCard = [], seen = {};
 for (const d of Object.keys(byDay).map(Number).sort((a, b) => a - b)) {
   const ids = byDay[d]; const n = ids.filter(isNudge);
   if (n.length > 1) twice.push(d);
-  if (n.length && ids.some(x => !isNudge(x))) withOthers.push(d);
+  if (n.length && ids.some(x => !isNudge(x) && !isCardAnswer(x))) withOthers.push(d);
+  if (n.length && ids.some(isCardAnswer)) withCard.push(d);
+  if (n.includes('nudgeSiruPush') && ids.some(isCardAnswer)) pushCard.push(d);
   for (const x of n) if (seen[x] == null) seen[x] = d;
   console.log(`  d${String(d).padStart(2)}  ${ids.map(x => isNudge(x) ? '★' + x : x).join(' · ')}`);
 }
@@ -98,11 +101,13 @@ const round = JSON.parse(await page.eval(`(async()=>{ try {
 } catch(e){ return JSON.stringify({ 탈:e.message }); } })()`, true, 30000));
 console.log('');
 console.log('=== 판정 ===');
-const ok = (ko, v, why) => console.log(`  ${v ? 'OK  ' : 'FAIL'} ${ko}  → ${why}`);
+let bad = 0, all = 0;   /* ★ 12-27 f6 — FAIL 이 있으면 exit=1 */
+const ok = (ko, v, why) => { all++; if (!v) bad++; console.log(`  ${v ? 'OK  ' : 'FAIL'} ${ko}  → ${why}`); };
 ok('열린 날이 적힌다', !!opened && Object.keys(opened).length >= 3, JSON.stringify(opened));
 ok('독촉이 «나온다»(안 한 날에 하나라도)', Object.keys(seen).length >= 1, JSON.stringify(seen));
 ok('★ 하루에 독촉이 «둘» 나온 날이 없다', twice.length === 0, twice.length ? 'd' + twice.join(',d') : '없음');
-ok('★ 독촉이 난 날엔 다른 대사가 «없다»(하루 한 줄)', withOthers.length === 0, withOthers.length ? 'd' + withOthers.join(',d') : '없음');
+ok('★ 독촉이 난 날엔 다른 대사가 «없다»(하루 한 줄)', withOthers.length === 0, (withOthers.length ? 'd' + withOthers.join(',d') : '없음') + ` · 카드 대답과 같이 선 날 ${withCard.length ? 'd' + withCard.join(',d') : '없음'}(규칙대로)`);
+ok('★ D98 — 시루 재촉이 선 날엔 사건 카드가 «없다»(카드는 내일로)', pushCard.length === 0, pushCard.length ? 'd' + pushCard.join(',d') : '없음');
 /* ★ 2026-09-04 차례(plan-quest-nudge ⓖ~ⓛ): 사건 > 독촉 > 잡담. ①②③ 동안(열린 날+1 ~ +13)은 «사건 없는 날마다» 독촉이다.
    ④(열린 날+14 ~)는 잡담 줄로 내려서 «매일은 아니다». 여기서 임자 퀘스트 = 가장 먼저 열렸는데 안 끝난 것. */
 const takenSet = new Set(taken);
@@ -151,4 +156,6 @@ ok('낯이 «날»에 따라 갈린다(권함 → 궁금 순)',
    (seen.nudgeOffer == null || seen.nudgeAsk == null) || seen.nudgeOffer < seen.nudgeAsk, JSON.stringify(seen));
 ok('세이브에 실리고 되읽어도 같다', !!(round.실림 && round.같음), JSON.stringify(round));
 await page.shot('docs/handoff/img/nudge.png').catch(() => {});
+console.log(bad ? `⛔ ${bad}개 FAIL / ${all}` : `✓ 다 통과 ${all}`);
+if (bad) process.exitCode = 1;
 await page.close(); clearTimeout(wd);
