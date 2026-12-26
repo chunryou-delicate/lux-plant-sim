@@ -712,6 +712,7 @@
   #meChip.dgDot img{border-radius:50%}
   #meChip.dgDot::after{content:attr(data-dg);position:absolute;left:50%;top:calc(100% + 2px);transform:translateX(-50%);white-space:nowrap;
     padding:1px 5px;border-radius:8px;background:#ffb454;color:#241a08;font-size:9.5px;font-weight:800;line-height:1.35}
+  @media (max-width:480px){ #meChip.dgDot::after{transform:translateX(max(-50%, -25px))} }   /* ★ 12-26 z1 — 얼굴 가운데는 왼쪽에서 29px. 두 자리 수면 절반 폭이 그보다 커 화면 밖으로 나갔다 → 4px 안쪽에 머문다 */
   /* ★ 12-18 core m3(총괄 A8 A a030~a033) — 표지가 누름을 받는다(pointer-events:none 뺌) · 누름은 #meChip 으로 가고 onclick 이 표지 자리를 갈라 도감을 연다 */
   /* 배너 아래 줄 단추 «📖 도감에 들었다 — … ›»(§8-1 ①) */
   #event .evDogam{display:block;margin:6px auto 0;padding:5px 10px;min-height:44px;border-radius:9px;border:1px solid rgba(36,26,8,.35);
@@ -1043,12 +1044,12 @@
   #dlgFace{position:absolute;left:6px;bottom:100%;margin-bottom:-18px;
        height:var(--faceH);width:calc(var(--faceH) * 3 / 4);
        background:center bottom/contain no-repeat;
-       filter:drop-shadow(0 6px 18px rgba(0,0,0,.6));pointer-events:none;
+       pointer-events:none;
        /* ★아래를 흐리게 지운다. 그림 밑변이 일자로 끝나 몸이 잘린 판때기처럼 보였다 —
           대화상자로 녹아들게 하면 상자 위로 솔았다는 것이 자연스럽다. */
        -webkit-mask-image:linear-gradient(180deg,#000 78%,rgba(0,0,0,0) 99%);
        mask-image:linear-gradient(180deg,#000 78%,rgba(0,0,0,0) 99%)}
-  #dlgBox.noface #dlgFace{left:10px;width:64px;height:64px;bottom:auto;top:14px;margin:0;
+  #dlgBox.noface #dlgFace{left:10px;width:64px;height:64px;bottom:auto;top:14px;margin:0;filter:drop-shadow(0 6px 18px rgba(0,0,0,.6));
        border-radius:50%;background:radial-gradient(circle at 50% 45%,
          rgba(255,229,168,.95) 0,rgba(255,190,96,.42) 42%,rgba(255,180,84,0) 72%);
        animation:godPulse 2.6s ease-in-out infinite}
@@ -1956,6 +1957,7 @@
   #waterCrop .btnTail, #harvestCrop .btnTail, #waterPot .btnTail, #resow .btnTail{display:block;font-size:11px;font-weight:600;
     opacity:.86;overflow:hidden;text-overflow:ellipsis}
   /* ★ 12-23 core(비판 11판 m9 ㉢) — 좁은 폭(360)에서 «(4개 중 1개 · 체력 1 — 물 줄 체력 1 …)»로 잘리던 꼬리는 두 줄로 접는다(낱말 사이) · 단추 키는 글만큼 */
+  @media (max-width:480px) and (max-height:613px){ #sellSurplusBtn{left:calc(var(--safe-l) + 62px)} }   /* ★ 12-26 z1 — 낮은 폰에서는 탭 기둥(왼쪽 8 + 폭 48)과 높이가 겹친다 → 그 오른쪽으로 */
   @media (max-width:480px){ #sellSurplusBtn{bottom:198px} }   /* ★ 12-23 p84 — 심기 단추(아래 128 + 여백 9 + 두 줄 54 = 191) 위로 7px 띄움 */
   @media (min-width:390px) and (max-width:480px){   /* ★ 12-23 p81 — 390 도 꼬리 두 줄까지(글자 크기는 그대로) */
     #waterCrop, #harvestCrop, #waterPot, #resow{height:auto;min-height:50px;padding-top:6px;padding-bottom:6px}
@@ -5695,7 +5697,7 @@ function hintAtPoint(cx, cy, say, r = 48, pointOf = null) {
 /* ★ 2026-11-02 총괄 · 비판 6판 #13(사진 d05_004) — 상점 줄 위에 비운 말풍선 자리(틈)를 걷는다 · except 줄은 둔다(지금 짚는 줄) */
 function hintRoomClear(except) {
   try {
-    for (const x of document.querySelectorAll('#shopList .shopRow[data-hint-room], #sheet .siru[data-hint-room], #sheet .siruRow[data-hint-room]'))
+    for (const x of document.querySelectorAll('#shopList .shopRow[data-hint-room], #sheet .siru[data-hint-room], #sheet .siruRow[data-hint-room], #sheet .siruRow .rowbtns[data-hint-room]'))
       if (x !== except) { x.style.marginTop = ''; delete x.dataset.hintRoom; }
   } catch (e) { void e; }
 }
@@ -5784,13 +5786,16 @@ function placeHintAt(el, say) {
     /* ★ 11-02 덤 ③ ② — [식물] 창 줄(시루 .siru · 몬스테라 · 빈 화분 .siruRow)의 단추를 짚을 때도 같은 틈(줄 단추는 좁아 위아래 줄 글을 덮었다) */
     const row = (!h.classList.contains('side') && el.closest) ? el.closest('#shopList .shopRow, #sheet .siru, #sheet .siruRow') : null;
     if (row) {
-      shopRoomRow = row;
-      const rr = row.getBoundingClientRect();
-      const cur = parseFloat(row.style.marginTop) || 0;
-      const need = Math.max(0, Math.ceil(hh - (r.top - rr.top) - 4 + 2));   /* 말풍선 꼭대기 = 줄 원래 꼭대기 + 2px */
+      /* ★ 12-26 z1 — 단추가 이름 «아랫줄»로 넘어간 줄(폰의 몬스테라 · 빈 화분)은 이름과 단추 «사이»에 틈을 낸다. 줄 위에 내면 말풍선이 이름을 덮었다 */
+      const acts = row.classList.contains('siruRow') ? el.closest('.rowbtns') : null, nmEl = acts ? row.querySelector('.nm') : null;
+      const room = nmEl && nmEl.getBoundingClientRect().bottom <= acts.getBoundingClientRect().top + 1 ? acts : row;
+      shopRoomRow = room;
+      const rr = room.getBoundingClientRect();
+      const cur = parseFloat(room.style.marginTop) || 0;
+      const need = Math.max(0, Math.ceil(hh - (r.top - rr.top) - 4 + 2 - (room === row ? 0 : parseFloat(getComputedStyle(row).rowGap) || 0)));   /* 말풍선 꼭대기 = 줄 원래 꼭대기 + 2px */
       if (Math.abs(need - cur) > 0.5) {
-        const first = !row.dataset.hintRoom;
-        row.style.marginTop = need + 'px'; row.dataset.hintRoom = '1';
+        const first = !room.dataset.hintRoom;
+        room.style.marginTop = need + 'px'; room.dataset.hintRoom = '1';
         if (first) {
           /* 처음 낼 때 — 말풍선 꼭대기가 굴림 칸(시트 몸) 위로 나가거나 줄이 아래로 빠지면 굴려 맞춘다(말풍선 꼭대기가 먼저) */
           let sc = row.parentElement;
@@ -19166,7 +19171,10 @@ function dlgPaint() {
     $('dlgFace').style.backgroundImage = apron
       ? `url(${dir}/portrait_jachwi_${file}_apron.webp)`     /* 한 겹 — 앞치마 몸 밑에 다른 옷 몸이 비치지 않게 */
       : `url(${dir}/portrait_${name}.webp), url(${dir}/portrait_${base}.webp)`;
-  } else $('dlgFace').style.backgroundImage = '';   /* ★식물신 — CSS 의 빛이 드러나야 한다 */
+    /* ★ 12-26 z2 — 표정 그림은 밑이 비어 있다(여 55 · 남 136 / 800). 한 사람 안에서는 같은 만큼 내려 머리 자리를 맞춘다 */
+    $('dlgFace').style.backgroundPosition = line.who === 'jachwi' ? `left 50% bottom calc(var(--faceH) * ${gender === 'm' ? '-.17' : '-.069'})` : '';
+    if (!apron && name !== base) faceOneLayer(`${dir}/portrait_${name}.webp`);
+  } else { $('dlgFace').style.backgroundImage = ''; $('dlgFace').style.backgroundPosition = ''; }   /* ★식물신 — CSS 의 빛이 드러나야 한다 */
   try { const ev0 = $('event'); if (ev0 && ev0.classList.contains('on')) bannerSawTalk = true; } catch (e) { void e; }   /* ★ #9 — 떠 있는 배너는 대사가 닫힌 뒤 더 둔다(§bannerArm) */
   try { dlgInviteNote(line.text); } catch (e) { void e; }   /* ★ 12-23 m14 — 이 줄이 권한 곳은 그날 울타리 밖(§dlgInviteNote) */
   $('stage').classList.add('talking');
@@ -19174,6 +19182,14 @@ function dlgPaint() {
      대화는 그 사이에 열리고 닫힌다 — 그러면 손가락과 말풍선이 대화 직전 상태로 멈춰 있다.
      실제로 말풍선이 대화 뒤에 안 떴다. */
   refreshOverlays();
+}
+/* ★ 12-26 z2 — 표정 그림을 다 받았으면 밑에 깐 기본 얼굴을 걷는다. 두 장이 비쳐 머리 윤곽이 둘로 보였다 */
+const faceReady = new Set();
+function faceOneLayer(src) {
+  const el = $('dlgFace'), two = el.style.backgroundImage;
+  const one = () => { if (el.style.backgroundImage === two) el.style.backgroundImage = `url(${src})`; };
+  if (faceReady.has(src)) { one(); return; }
+  try { const im = new Image(); im.onload = () => { faceReady.add(src); one(); }; im.src = src; } catch (e) { void e; }
 }
 /* ★ 2026-08-09 — 예전에는 여기서 빨리감기를 세웠다(말하는 동안 날짜가 가면 대사와 화면이
    어긋나므로). 빨리감기가 없어져 세울 것이 없다 — [다음 날]은 한 번에 하루라 어긋날 틈이 없다. */
