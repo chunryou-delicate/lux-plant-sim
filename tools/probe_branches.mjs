@@ -32,6 +32,8 @@
      ★ 자르기를 막은 말(cutBlockedReason) — 그날 자를 마디 후보 중 «가장 앞» 마디의 말을 날마다 센다(반지하/원룸 따로)
      ★ 삽수에서 다시 자르기(원룸) — 흙에 자리 잡은 삽수에서 잘라 봤나 · 됐나 · 막혔으면 그 말
    ⚠ 이 자의 «사람»은 화면을 안 거친다 — 손가락·대사 차례는 night_play(총괄) 몫. 여기는 «규칙이 길을 막는 날»을 센다.
+   ★ 2026-12-26 — **원룸을 잴 때는 EQ_RECUT=1 을 켠다.** 이 깃발 없이 잰 원룸 돈 · 할 일 숫자는 낮게 나온다
+     (삽수에서 다시 자를 때 잎이 여러 장인 마디를 골라 병에 넣으려다 날마다 막힘 · 사람은 화면에서 안 막힌다). 기본은 예전 수와 견주려고 그대로 둔다.
    ⚠ 값을 하나도 안 바꾼다(월세·목표는 지금 게임 그대로 · 목표만 가정값을 준다 — 엔딩 목표가 아직 null 이라).
 ============================================================ */
 import fs from 'node:fs';
@@ -564,7 +566,8 @@ export async function play(name, seed, opt = {}) {
           /* ⚠ 2026-10-08 — nodeId 를 안 넘겨 «모르는 마디: undefined» 로 늘 깨졌다(자의 버그). 삽수 마디는 코어가 자기 잎에서 읽는다(cuttableNodesOfCutting).
                ⚠ 화면(game.html)에는 삽수에서 자르는 단추가 «없다» — 여기 숫자는 «규칙은 되나»이지 «사람이 할 수 있나»가 아니다 */
           if (out.breed && P.breedCare && cuttingsOf(S).filter(x => x && x.status !== 'dead' && x.varieFromCut).length >= (out.breed.cap ?? 8)) break;   /* C ⑤ 상한 */
-          const cn = cuttableNodesOfCutting(c), pick = cn.find(n => n.variegatedLeaves > 0) || cn[0];
+          /* ★ 12-26 EQ_RECUT=1 — 화면(game.html [식물] «✂ 이 삽수에서»)과 같은 차례: 무늬 마디 먼저 · 그중 잎이 적은 것. 없으면 예전 그대로(가장 아래 마디 → 잎이 여럿이면 병에 날마다 막힌다) */
+          const cn = cuttableNodesOfCutting(c), pick = process.env.EQ_RECUT === '1' ? cn.slice().sort((x, y) => ((y.variegatedLeaves > 0) - (x.variegatedLeaves > 0)) || (x.leaves - y.leaves))[0] : (cn.find(n => n.variegatedLeaves > 0) || cn[0]);
           if (!pick) { out.recut.why['마디 없음'] = (out.recut.why['마디 없음'] || 0) + 1; break; }
           try { takeCutting(S, { motherCuttingId: c.id, nodes: cn, nodeId: pick.nodeId, container: 'jar', at: atOf(light, rootFree(cuttingsOf(S).filter(x => x.status !== 'dead'))), slots: light.room.slots }); out.recut.ok++; out.cuts.fromCutting++; dayCuts++; }
           catch (e) { const k = reasonKey(e && e.message); out.recut.why[k] = (out.recut.why[k] || 0) + 1; }
