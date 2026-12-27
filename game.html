@@ -926,6 +926,9 @@
   .qrow .qtodo{margin-top:3px;font-size:11.5px;line-height:1.55;color:rgba(255,255,255,.78);
     word-break:keep-all}
   .qrow .qwhy{margin-top:3px;font-size:11px;line-height:1.5;color:var(--dim);word-break:keep-all}
+  /* ★ 12-27 f7 — [할 일] 창의 내 집 목표 금액(탭은 z3 의 #questGoalTab 이 맨 위에서 크게 말한다) */
+  #questPanel .qrow.open[data-qid="oneroom_home_fund"] .qtodo:not(.qwait){font-size:13px;font-weight:700;line-height:1.45;color:#fff}
+  #questPanel #questHome{font-size:14px;font-weight:700;line-height:1.45;color:#fff}
   /* ★ D50 — 기다림 줄(사람 손으로 할 것이 없다)은 할 일 글보다 한 톤 낮게 */
   .qrow .qtodo.qwait{color:rgba(255,255,255,.55);font-style:italic}
   /* 보상 — **오른쪽 끝에 세로로 선다.** 줄 안에 섞으면 「무엇을 받나」가 안 읽힌다 */
@@ -1809,8 +1812,7 @@
   #chapterEndArt{display:block;width:100%;max-width:300px;aspect-ratio:1/1;object-fit:cover;margin:0 auto 12px;border-radius:12px}
   @media (max-height:640px){ #chapterEndArt{max-width:180px} }
   /* ★ 11-03 8C6(plan §4 ㉮) — 진로 고르기 화면(카드 셋)에서만 그림을 줄인다: 목표 줄 셋 · 아래 한 줄이 늘어 390 · 360 에서 카드가 36px 넘쳐 굴렀다(core red50) */
-  #chapterEnd.jobpick #chapterEndArt{max-width:200px;margin-bottom:10px}
-  @media (max-height:640px){ #chapterEnd.jobpick #chapterEndArt{max-width:150px} }
+  #chapterEnd.jobpick #chapterEndArt{max-width:200px;max-width:clamp(120px,calc(100dvh - 620px),200px);margin-bottom:10px}   /* ★ 12-27 f7 — 그림 말고 나머지가 616px(두고 가는 것 줄까지) */
   #chapterEnd h2{font-size:20px;font-weight:800;color:#f0a35f;margin:0 0 8px}
   #chapterEnd p{font-size:13px;line-height:1.6;color:var(--dim);margin:0 0 14px}
   #chapterEnd .pbtns{display:flex;gap:8px;justify-content:center}
@@ -13972,7 +13974,7 @@ function questRowsHtml(v) {
         ? `<div class="qtodo">${esc(q.waitDo)}</div><div class="qwhy">${esc(q.why)}</div>`   /* plan 85af8fd7 — 먼저 할 손 */
       : q.waiting && q.waitWhat
         ? `<div class="qtodo qwait">기다리는 중 — ${esc(q.waitWhat)}</div><div class="qwhy">${esc(q.why)}</div>`   /* D50 */
-        : `<div class="qtodo">${esc(q.todo)}</div><div class="qwhy">${esc(q.why)}</div>`
+        : `<div class="qtodo">${q.id === 'oneroom_home_fund' ? esc(q.todo).replace(/ · (목표 [^ ]+)$/, ' · <span class="nowrap">$1</span>') : esc(q.todo)}</div><div class="qwhy">${esc(q.why)}</div>`   /* ★ 12-27 f7 — «목표 / 500만»으로 안 갈린다 */
           + (QUEST_HAND_CAP_IDS.includes(q.id) ? (() => { const t = questHandCapKo(); return t ? `<div class="qwhy qcap">${esc(t)}</div>` : ''; })() : '');   /* ★ P9 — 열린 시루 · 재배판 줄 */
     const cls = state === 'done' ? 'done' : state === 'open' ? 'open' : 'lock';
     /* ⚠ `data-qid` 를 붙인다 — 화면이 **일부만** 그리게 됐으므로, 검사가 「어느 줄이
