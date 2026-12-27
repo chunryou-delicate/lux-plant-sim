@@ -34,9 +34,9 @@ async function pickDebugPort() {
 }
 
 const CHROME_CANDIDATES = [
+  process.env.CHROME_PATH,   /* ★ 12-27 — 적어 주면 그것부터(시험용 크롬 · docs/handoff/master-b18-fun-20261226.md §7) */
   'C:/Program Files/Google/Chrome/Application/chrome.exe',
-  'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
-  process.env.CHROME_PATH
+  'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe'
 ].filter(Boolean);
 
 export function findChrome() {
