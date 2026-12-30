@@ -502,7 +502,8 @@ export function createPostFx(ctx, opts = {}) {
     }
     R.setRenderTarget(prevTarget);
     /* renderer.info 를 장면 한 장의 값으로 — 후처리 패스는 세지 않는다 */
-    ir.frame = snap.frame; ir.calls = snap.calls; ir.triangles = snap.triangles;
+    /* 틀 번호(ir.frame)는 되돌리지 않는다 — three 는 이 번호로 «이 기하를 이번 틀에 올렸나»를 본다. 되돌리면 덧칠이 이미 쓴 번호와 겹쳐, 다시 지은 화분 · 줄기를 안 올려 컴퓨터 화면에서 사라진다(12-30 · tools/test_postfx_frame.mjs) */
+    ir.calls = snap.calls; ir.triangles = snap.triangles;
     ir.points = snap.points; ir.lines = snap.lines;
     lastMs = performance.now() - t0;
     frames++;
