@@ -2038,7 +2038,8 @@ export async function createRoomView(canvas, opts = {}) {
         const youngVarie = kindR === 'cutpot' && ((rec.spec.status === 'established' &&
                            Array.isArray(rec.spec.leafVarie) && rec.spec.leafVarie.some(Boolean))   /* ★ D46 — 작은 그루의 무늬 잎 */
                            || (rec.spec.species && rec.spec.species !== 'monstera'));              /* ★ D45 — 새 두 종의 잎 판(쓸 때 한 장씩 온다) */
-        if (kindR !== 'monstera' && !youngVarie) continue;
+        const branchVarie = isCutKind(kindR) && Array.isArray(rec.spec.leafVarie) && rec.spec.leafVarie.some(Boolean);   /* ★ 12-30 — 병 · 흙 속 «자른 그 가지»의 무늬 잎 */
+        if (kindR !== 'monstera' && !youngVarie && !branchVarie) continue;
         if (kindR === 'monstera' && !hasVarieLeaf(rec.spec.leafState)) continue;
         rec.skinDirty = true;                       // needsRebuild 가 이 표를 본다
         try {
@@ -2653,8 +2654,17 @@ export async function createRoomView(canvas, opts = {}) {
         growthDays: spec.motherGrowthDays,
         seed: Number.isFinite(spec.motherSeed) ? spec.motherSeed : undefined,
         leafState: spec.leafState || null,
+        leafSkins: spec.leafState ? (spec.branchSkins || null) : null,
+        /* ★ 12-30 — 모주 표가 없으면(모주를 팔았다) 삽수 장부로 그린다. 가지의 잎 수와 다르면 조립기가 안 쓴다 */
+        carried: (Array.isArray(spec.leafVarie) ? spec.leafVarie : []).map((v, i) => ({
+          varie: !!v,
+          midSkin: (Array.isArray(spec.leafSkins) && spec.leafSkins[i]) || null,
+          matSkin: (Array.isArray(spec.leafMatSkins) && spec.leafMatSkins[i]) || null
+        })),
         potD: MONSTERA_POT_D
       });
+      /* 무늬 그림이 늦게 온다 — 모주 · 작은 그루처럼 도착하면 다시 짓는다(§rebuildVariePlants) */
+      if (branch && branch.userData && branch.userData.skinsPending) { try { watchSkins(asm); noteSkinTip(asm); } catch { } }
     } catch (e) { warnOnce('branch', '[방뷰] 자란 가지를 못 떼어냈습니다 — 예전 길로 그립니다:', e); return false; }
     if (!branch) return false;
     const u = branch.userData || {};
@@ -2669,6 +2679,8 @@ export async function createRoomView(canvas, opts = {}) {
     const h = u.sizeM && u.sizeM.h;
     if (Number.isFinite(h) && h > want && want > 0) branch.scale.setScalar(want / h);
     g.add(branch);
+    /* 재는 자가 무엇을 그렸는지 보는 창구 — 게임은 안 읽는다 */
+    g.userData.cutBranch = { leafCount: u.leafCount, varieLeafKeys: u.varieLeafKeys || [], seed: u.seed, skinsPending: u.skinsPending || 0 };
     return true;
   }
 
@@ -3400,7 +3412,7 @@ export async function createRoomView(canvas, opts = {}) {
        실제로 일어나는 일이다. 배열은 짧으니 통째로 이어 붙이는 것이 제일 싸고 안 샌다. */
     const j = a => (Array.isArray(a) ? a.map(v => (v == null ? '-' : v === true ? '1' : v === false ? '0' : v)).join(',') : '');
     return `${cutLeafCountOf(s)}|${s.variegated ? 1 : 0}|${s.rooted ? 1 : 0}|${s.stem || '-'}` +
-           `|${j(s.leafVarie)}|${j(s.leafGrades)}|${j(s.leafSkins)}` +
+           `|${j(s.leafVarie)}|${j(s.leafGrades)}|${j(s.leafSkins)}|${skinTableKey(s.branchSkins)}` +
            /* ★ 2026-10-09 D46 — 자리 잡음(작은 그루로 바뀜) · 다음 잎까지 온 몫(1/20 걸음 · 꼴이 이것으로 자란다) · 성숙잎 그림 */
            `|${s.status || '-'}|${Number.isFinite(s.nextLeaf01) ? Math.round(s.nextLeaf01 * 20) : '-'}|${j(s.leafMatSkins)}` +
            /* ★ D45 — 새 두 종: 잎(번호·단계·분홍 몫)과 철(구근·잠)이 바뀌면 다시 짓는다 · grewLeaves(growth e4fa24c4) */

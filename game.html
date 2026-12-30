@@ -17,7 +17,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <!-- 지금 보고 있는 판이 언제 것인지. 캐시가 의심되면 이걸 본다 -->
-<meta name="byeot-build" content="2026-12-30T1034-b14a">
+<meta name="byeot-build" content="2026-12-30T1207-b14b">
 <!-- ★★ 글씨 (2026-08-06 박사님: "글씨체가 이상해. 한글이 안 읽히네 뭔가. 잘 안 보여").
      Pretendard 를 **실제로 받아 온다.** 이름만 적어 두면 그 글씨가 깔린 기계에서만 보이고,
      안 깔린 기계에서는 조용히 system-ui 로 떨어진다 — 화면이 기계마다 달라진다.
@@ -3740,7 +3740,7 @@ import { catalogList, orderItem, shopStatus, priceOf,
          POT_KINDS } from './src/game/shop.js';
 /* ★ 삽수 — 규칙과 수치는 전부 propagation.js 것이다. 여기서는 부르기만 한다
    (날짜를 여기서 다시 세면 화면과 코어가 갈라진다). */
-import { takeCutting, repotCutting, cuttableNow, cutBudgetOf, cutBlockedReason,
+import { takeCutting, repotCutting, cuttableNow, cutBudgetOf, cutBlockedReason, cutBranchLeafRows,
          cuttingsOf, cuttingSnapshot, containerItemOf, graceDaysOf, isNoviceMode,
          /* ★ 2026-08-16 — 삽수도 **끌어서** 놓는다(§cuttingBagHTML). 자리 함수는 화분·시루와 같은 것이다 */
          setCuttingAt,
@@ -9962,7 +9962,9 @@ const reallyCut = guard((nodeId, container) => {
        **0 으로 메꾸면 씨앗 한 톨이 병에 들어앉는다.** */
     let momDays = null;
     try { const d = io.growth.growthDays(); if (Number.isFinite(d)) momDays = d; } catch { }
-    const momSeed = (S.sim && Number.isFinite(S.sim.seed)) ? S.sim.seed : null;
+    /* ★ 12-30 — 모주 «그루»의 씨앗이다. 예전엔 판 씨앗(늘 0)을 적어 딴 그루의 가지가 섰다. 화분에 안 적혀 있으면 기본 그루(null) */
+    const momPot = pot0(S);
+    const momSeed = (momPot && Number.isInteger(momPot.growthSeed)) ? momPot.growthSeed : null;
     /* ★ 잎 등급을 딸려 보낸다(§cutLeafGradesOf) — 못 읽으면 안 넘기고, 코어가 확정문 §5 로 떨어뜨린다 */
     const grades = cutLeafGradesOf(pot0(S), nodes.find(x => x.nodeId === nodeId));
     /* ★ 2026-10-24 D82 ③ — 모주의 «새 잎 무늬율»은 growth 정본(growth_adapter §varieChanceNow · 지금 꽂힌 첫 그루)에서 받아 넘긴다.
@@ -19020,6 +19022,9 @@ function syncRoom() {
        ⚠ 코어 실측: `METHODS.water.maxLeaves === 1` 이라 **병에 오는 잎은 0~1장**이다.
          두 장까지 받는 것은 흙 포트 몫이다. */
     const want = new Set();
+    /* ★ 12-30 — 지금 꽂힌 첫 화분의 잎(자르기를 안 뺀 원본)과 그 그림. 못 읽으면 null · 빈 표 */
+    const momRows = (() => { try { return io.growth.leafState(); } catch { return null; } })();
+    const momSkins = (() => { try { return potLeafSkinsOf(S, p) || {}; } catch { return {}; } })();
     for (const c of cuttingsOf(S)) {
       if (!c.at && !c.slotId) continue;
       const cont = CONTAINERS[c.container] || {};
@@ -19040,6 +19045,7 @@ function syncRoom() {
       const seed = (S.sim && S.sim.seed) || 0;
       const varie = Array.isArray(c.leafVarie) ? c.leafVarie : [];
       const grades = Array.isArray(c.leafGrade) ? c.leafGrade : [];
+      const cutRows = cutBranchLeafRows(c, p, momRows, ids => io.growth.leafKeysOfNodes(ids));   /* ★ 12-30 — 이 삽수가 들고 온 잎의 표(아래 leafState) */
       const spec = { kind: c.container === 'jar' ? 'cutjar' : 'cutpot',
                      potId: c.id, variegated: !!c.variegated,
                      rooted: c.status !== 'rooting',
@@ -19058,10 +19064,21 @@ function syncRoom() {
                      nodeId: (c.source && c.source.nodeId) || null,
                      motherGrowthDays: (c.source && Number.isFinite(c.source.motherGrowthDays))
                                        ? c.source.motherGrowthDays : null,
-                     motherSeed: (c.source && Number.isFinite(c.source.motherSeed))
-                                 ? c.source.motherSeed : null,
-                     /* 무늬는 이 칸을 줘야 난다 — 화분에 이미 넘기는 그 값 그대로다(§leafStateForRoom) */
-                     leafState: leafStateForRoom(p),
+                     /* ★ 12-30 — 적힌 씨앗이 먼저다(화분을 팔고 새로 심으면 같은 이름의 딴 그루가 선다).
+                          옛 세이브의 0 은 «판 씨앗»을 잘못 적은 것 — 이 삽수를 자른 기록이 있는 화분의 씨앗, 그것도 없으면 기본 그루(null) */
+                     motherSeed: (() => {
+                       const ms = c.source && c.source.motherSeed;
+                       if (Number.isInteger(ms) && ms > 0) return ms;
+                       const m = (S.pots || []).find(q => q && q.id === c.motherPotId && (q.cuts || []).some(x => x && x.cuttingId === c.id));
+                       return (m && Number.isInteger(m.growthSeed)) ? m.growthSeed : null;
+                     })(),
+                     /* ★ 12-30 — 모주 표(§leafStateForRoom)가 아니라 «이 삽수가 들고 온 잎»의 표다(propagation §cutBranchLeafRows).
+                          모주 표에서는 바로 이 잎들이 «잘려 나간 잎»이라 병에 잎 없는 막대가 섰다.
+                          null(모주를 팔았다 따위)이면 방이 위 leafVarie · leafGrades 로 그린다 */
+                     leafState: cutRows,
+                     /* 모주에서 그 잎이 쓰던 그림 그대로 — 화분에 넘기는 표와 같은 함수(D4). 이 가지의 잎 것만 */
+                     branchSkins: cutRows ? cutRows.filter(r => !r.dropped && momSkins[r.leafBirth])
+                       .map(r => ({ leafBirth: r.leafBirth, mid: momSkins[r.leafBirth].midSkin || null, mat: momSkins[r.leafBirth].matSkin || null })) : null,
                      /* ★★ 2026-10-09 D46(총괄) — **흙에 자리 잡은 삽수는 «작은 그루»로 그린다**(growth youngPlantOf · 4c22fd48).
                           예전엔 방이 «자른 날의 모주 가지»(branchOf)를 그대로 다시 지어 삽수가 흙에서 키운 잎을 몰랐다
                           (leaf 실측: 120일 잎 1→2장인데 그림 0.08% 차이). 꼴은 «잎 수 + 다음 잎까지 온 몫»이 정한다(growth).

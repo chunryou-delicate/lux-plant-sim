@@ -612,6 +612,9 @@ async function build(opt) {
          growthDays  ★ **자를 때 모주의 유효 생장일**이다(조각이 자란 날이 아니다)
          seed        모주의 씨앗
          leafState   자를 때의 잎별 상태(안 주면 이 인스턴스가 굴린다 — 위 §한계)
+         leafSkins   ★ 12-30 잎마다의 그림(assemble 과 같은 표). 안 주면 굴린다
+         carried     ★ 12-30 leafState 를 못 줄 때(모주를 팔았다)만 본다 — 삽수 장부 `[{ varie, midSkin, matSkin }]`
+                     아래(오래된 잎) → 위. 가지의 잎 수와 다르면 안 쓴다(지어내지 않는다)
          potD/lightAz/photo  모주를 그릴 때 쓴 값 그대로. 크기가 방의 모주와 같아진다
 
        userData (호출부가 검사·배치에 쓴다)
@@ -631,18 +634,32 @@ async function build(opt) {
       if (!mm) return null;                                  // 이름 꼴이 아니면 짓지 않는다
       const axisKey = mm[1], segIndex = +mm[2];
 
+      const build = (leafState, leafSkins) => assembler.assemble({ growthDays: o.growthDays, seed: o.seed, potD: o.potD,
+                                      lightAz: o.lightAz, photo: o.photo, leafState, leafSkins });
+      const rowOf = () => { try { return (G.cuttableNodes() || []).find(r => r && r.nodeId === nodeId) || null; } catch (e) { return null; } };
       let mother = null;
-      try {
-        mother = assembler.assemble({ growthDays: o.growthDays, seed: o.seed, potD: o.potD,
-                                      lightAz: o.lightAz, photo: o.photo, leafState: o.leafState });
-      } catch (e) { return null; }
+      try { mother = build(o.leafState, o.leafSkins); } catch (e) { return null; }
 
       /* ★ 정본에 그 마디가 있나 — 없으면 **아무것도 안 만든다.**
          (모르는 이름·아직 안 난 마디가 여기서 걸린다. 지어내지 않는 자리다) */
-      let row = null;
-      try { row = (G.cuttableNodes() || []).find(r => r && r.nodeId === nodeId) || null; }
-      catch (e) { row = null; }
+      let row = rowOf();
       if (!row) { disposeTree(mother); return null; }
+
+      /* ★ 12-30 — 잎 상태를 못 받았고 삽수 장부가 있으면, 이 가지의 잎(난 차례)에 장부를 앉혀 한 번 더 짓는다 */
+      if (!Array.isArray(o.leafState) && Array.isArray(o.carried) && o.carried.length
+          && Array.isArray(row.leafBirths) && row.leafBirths.length === o.carried.length) {
+        const st = new Map(), sk = [];
+        row.leafBirths.slice().sort((a, b) => a - b).forEach((lb, i) => {
+          const l = o.carried[i] || {};
+          const r = st.get(lb) || { leafBirth: lb, varie: false, matured: false, fade: 0, dropped: false };
+          if (l.varie) { r.varie = true; if (l.midSkin || l.matSkin) sk.push({ leafBirth: lb, mid: l.midSkin || null, mat: l.matSkin || null }); }
+          st.set(lb, r);
+        });
+        disposeTree(mother);
+        try { mother = build([...st.values()], sk); } catch (e) { return null; }
+        row = rowOf();
+        if (!row) { disposeTree(mother); return null; }
+      }
 
       const inner = mother.children[0];
       if (!inner || !inner.children.length) { disposeTree(mother); return null; }

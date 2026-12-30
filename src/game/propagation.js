@@ -801,6 +801,37 @@ function aboveOnAxis(nodeId, ids) {
   for (const id of ids) { const b = axisIdxOf(id); if (b && b.axis === a.axis && a.idx >= b.idx) return true; }
   return false;
 }
+/* ★ 2026-12-30 — **병 속 가지에 «자른 그 잎»이 없었다** (총괄 · 새 몬스테라 밑조사 mon_work/code/CONTRACT.md §6).
+     났던 일: 삽수에게도 모주의 표(game.html §leafStateForRoom)를 그대로 넘겼다. 그 표는 «잘려 나간 잎»을 dropped 로 적는데,
+       그 잎이 바로 삽수가 들고 온 잎이다 ⇒ 병에는 늘 잎 없는 막대가 섰다.
+     ⇒ 삽수에게는 «제가 들고 온 잎만 붙어 있는» 표를 준다. 남의 잎은 다 떨어진 것으로 적는다(이 가지에 없거나 먼저 잘려 나갔다).
+   인자  c            삽수(cutting/2)
+         pot          모주 화분 — 지금 생장 창에 꽂힌 그루여야 한다(rows 가 그 그루의 것)
+         rows         growth_adapter.leafState() 의 줄(leafBirth · varie · matured · leafKeys)
+         keysOfNodes  growth_adapter.leafKeysOfNodes — 옛 기록(leafKeys 없는 cuts)일 때만 묻는다
+   반환  줄 배열 · 또는 **null**(모주가 없다 · 다른 그루다 · 잎 수나 무늬 수가 자를 때 기록과 다르다).
+         null 이면 부르는 쪽이 삽수 장부(leafVarie · leafGrade)로 그린다 — 어림잡아 채우지 않는다. */
+export function cutBranchLeafRows(c, pot, rows, keysOfNodes) {
+  const src = c && c.source;
+  if (!src || typeof src.nodeId !== 'string' || c.motherCuttingId) return null;
+  if (!pot || pot.id !== c.motherPotId || !Array.isArray(rows) || !rows.length) return null;
+  const rec = (Array.isArray(pot.cuts) ? pot.cuts : []).find(x => x && x.cuttingId === c.id && x.nodeId === src.nodeId);
+  let keys = rec && Array.isArray(rec.leafKeys) && rec.leafKeys.length ? rec.leafKeys : null;
+  if (!keys && typeof keysOfNodes === 'function') {
+    try { const k = keysOfNodes([src.nodeId]); keys = k && Array.isArray(k.leafKeys) && k.leafKeys.length ? k.leafKeys : null; }
+    catch { keys = null; }
+  }
+  if (!keys) return null;
+  const mine = new Set(keys.map(String));
+  let n = 0, v = 0;
+  const out = rows.map(r => {
+    const has = Array.isArray(r.leafKeys) ? r.leafKeys.filter(k => mine.has(k)).length : 0;
+    if (!has) return { leafBirth: r.leafBirth, varie: false, matured: false, fade: 0, dropped: true };
+    n += has; if (r.varie) v += has;
+    return { leafBirth: r.leafBirth, varie: !!r.varie, matured: !!r.matured, fade: 0, dropped: false };
+  });
+  return (n === src.leaves && v === src.variegatedLeaves) ? out : null;
+}
 export function isGhostCutNode(n, gone) {
   if (!n || !gone) return false;
   /* ⚠ 열쇠를 모르는 마디(합성 시험 마디 · 열쇠 칸 없는 옛 plant_grow)는 **안 막는다** — 모르면 안 막는다.
