@@ -17,7 +17,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <!-- 지금 보고 있는 판이 언제 것인지. 캐시가 의심되면 이걸 본다 -->
-<meta name="byeot-build" content="2026-12-30T1207-b14b">
+<meta name="byeot-build" content="2026-12-31T0610-b14c">
 <!-- ★★ 글씨 (2026-08-06 박사님: "글씨체가 이상해. 한글이 안 읽히네 뭔가. 잘 안 보여").
      Pretendard 를 **실제로 받아 온다.** 이름만 적어 두면 그 글씨가 깔린 기계에서만 보이고,
      안 깔린 기계에서는 조용히 system-ui 로 떨어진다 — 화면이 기계마다 달라진다.
@@ -17976,13 +17976,14 @@ function toggleMusic() {
    켤 수는 없다 — 막힌 AudioContext 를 들고 있으면 나중에 눌러도 안 나는 상태가 된다.
    ⇒ **첫 조작 한 번**에 얹는다. 어차피 이 게임은 첫 화면에서 뭔가를 누르게 되어 있다.
    ⚠ 한 번만 듣고 스스로 뗀다(`once`). 안 떼면 탭할 때마다 start 를 부르게 된다. */
+document.addEventListener('visibilitychange', () => { if (musicCtx && music && music.isPlaying()) (document.hidden ? musicCtx.suspend() : musicCtx.resume()).catch(() => {}); });
 function armMusicAutostart() {
   if (!musicWanted()) return;
-  const go = () => {
-    try { if (musicWanted()) startMusic(); }
+  const go = (e) => {
+    try { if (musicWanted() && !(e.target.closest && e.target.closest('#btnMusic'))) startMusic(); }
     catch (e) { console.warn('[음악] 자동 시작 실패 —', (e && e.message) || e); }
   };
-  for (const ev of ['pointerdown', 'keydown', 'touchstart'])
+  for (const ev of ['pointerdown', 'keydown', 'touchstart', 'touchend', 'click'])
     window.addEventListener(ev, go, { once: true, passive: true });
 }
 
